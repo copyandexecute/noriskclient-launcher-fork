@@ -93,7 +93,7 @@ use commands::font_command::list_system_fonts;
 #[cfg(desktop)]
 use commands::process_command::{
     fetch_crash_report, focus_main_window, get_log_view_rows, get_log_view_status,
-    get_log_view_text, get_process, get_process_log_cursor,
+    get_log_view_text, get_play_recap, get_process, get_process_log_cursor,
     get_processes, open_minecraft_log_window, open_single_log_window,
     set_discord_state, stop_process,
 };
@@ -760,6 +760,8 @@ pub fn run() {
             get_icons_for_archives,
             #[cfg(desktop)]
             get_norisk_packs_resolved,
+            #[cfg(desktop)]
+            get_play_recap,
             #[cfg(desktop)]
             get_process_log_cursor,
             #[cfg(desktop)]

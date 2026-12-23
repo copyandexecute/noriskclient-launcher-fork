@@ -7,8 +7,11 @@ use crate::minecraft::downloads::mod_resolver::{
 use crate::state::event_state::{
     publish_process_exit, EventPayload, EventType, MinecraftProcessExitedPayload,
 };
+use crate::state::db::launcher_pool;
+use crate::state::play_session_store::{self, PlaySession};
 use crate::state::{self, post_init::PostInitializationHandler, State};
 use crate::utils::file_utils::read_file_content_lossy;
+use crate::utils::game_sessions;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use dashmap::{DashMap, Entry};
@@ -24,11 +27,12 @@ use tokio::sync::Mutex;
 use tokio::sync::OnceCell;
 use tokio::sync::RwLock;
 use tokio::task::JoinHandle;
-use tokio::time::{interval, Duration};
+use tokio::time::{interval, Duration, MissedTickBehavior};
 use uuid::Uuid;
 
 const PROCESSES_FILENAME: &str = "processes.json";
 const START_SLACK_SECS: i64 = 60;
+const PROCESS_CHECK_SECS: u64 = 10;
 
 pub struct ProcessManager {
     app_handle: Arc<tauri::AppHandle>,
@@ -274,6 +278,23 @@ pub enum ProcessState {
 #[derive(Debug)]
 struct Process {
     metadata: ProcessMetadata,
+    server_seconds: HashMap<String, i64>,
+}
+
+async fn record_play_session(metadata: &ProcessMetadata, servers: HashMap<String, i64>) {
+    let session = PlaySession {
+        id: metadata.id,
+        started_at: metadata.start_time,
+        seconds: Utc::now().signed_duration_since(metadata.start_time).num_seconds().max(0),
+        servers,
+    };
+    let recorded = match launcher_pool().await {
+        Ok(pool) => play_session_store::record(&pool, &session).await,
+        Err(e) => Err(e),
+    };
+    if let Err(e) = recorded {
+        log::warn!("Could not remember the play session {}: {}", metadata.id, e);
+    }
 }
 
 pub fn started_with_game(launched_at: DateTime<Utc>, process_started_secs: u64) -> bool {
@@ -370,6 +391,7 @@ impl ProcessManager {
                         );
                         let process_entry = Process {
                             metadata: metadata.clone(), // metadata hier klonen
+                            server_seconds: HashMap::new(),
                         };
                         processes_map_writer.insert(process_entry.metadata.id, process_entry);
                         log::debug!(
@@ -574,6 +596,7 @@ impl ProcessManager {
 
         let process_entry = Process {
             metadata: metadata.clone(),
+            server_seconds: HashMap::new(),
         };
 
         {
@@ -700,12 +723,17 @@ impl ProcessManager {
                 success = true;
             }
 
-            let exiting_process_metadata_clone: Option<ProcessMetadata> = {
+            let (exiting_process_metadata_clone, server_seconds) = {
                 let processes_map_reader = processes_arc_clone.read().await;
                 processes_map_reader
                     .get(&process_id)
-                    .map(|p_entry| p_entry.metadata.clone())
+                    .map(|p_entry| (p_entry.metadata.clone(), p_entry.server_seconds.clone()))
+                    .unzip()
             };
+
+            if let (Some(metadata), Some(servers)) = (&exiting_process_metadata_clone, server_seconds) {
+                record_play_session(metadata, servers).await;
+            }
 
             // Accumulate playtime on the profile. `last_played` is already set at launch-time;
             // here we add the session duration to the running total so the Hero stat reflects
@@ -1013,7 +1041,8 @@ impl ProcessManager {
         _app_handle: Arc<tauri::AppHandle>,
         processes_arc: Arc<RwLock<HashMap<Uuid, Process>>>,
     ) {
-        let mut interval = interval(Duration::from_secs(10));
+        let mut interval = interval(Duration::from_secs(PROCESS_CHECK_SECS));
+        interval.set_missed_tick_behavior(MissedTickBehavior::Delay);
         log::trace!("Starting periodic process checker task.");
 
         loop {
@@ -1041,6 +1070,7 @@ impl ProcessManager {
             let global_state = global_state_res.unwrap();
 
             let mut dead_process_ids_from_map: Vec<Uuid> = Vec::new();
+            let mut current_servers: Vec<(Uuid, String)> = Vec::new();
             if !pids_to_check_in_map.is_empty() {
                 let mut sys = System::new();
                 let pids_to_refresh: Vec<Pid> = pids_to_check_in_map
@@ -1053,6 +1083,17 @@ impl ProcessManager {
                     if find_game(&sys, pid, launched_at).is_none() {
                         log::warn!("Periodic check found managed process {} (PID: {}) no longer running. Marking for removal.", id, pid);
                         dead_process_ids_from_map.push(id);
+                    } else if let Some(server) = game_sessions::server_of(pid) {
+                        current_servers.push((id, server));
+                    }
+                }
+            }
+
+            if !current_servers.is_empty() {
+                let mut processes_map_writer = processes_arc.write().await;
+                for (id, server) in current_servers {
+                    if let Some(process) = processes_map_writer.get_mut(&id) {
+                        *process.server_seconds.entry(server).or_default() += PROCESS_CHECK_SECS as i64;
                     }
                 }
             }
@@ -1064,10 +1105,14 @@ impl ProcessManager {
                     dead_process_ids_from_map
                 );
                 let mut processes_map_writer = processes_arc.write().await;
-                for id in &dead_process_ids_from_map {
-                    processes_map_writer.remove(id);
-                }
+                let dead_processes: Vec<Process> = dead_process_ids_from_map
+                    .iter()
+                    .filter_map(|id| processes_map_writer.remove(id))
+                    .collect();
                 drop(processes_map_writer);
+                for process in dead_processes {
+                    record_play_session(&process.metadata, process.server_seconds).await;
+                }
                 // Speichere Änderungen an der Prozessliste
                 if let Err(e) = global_state.process_manager.save_processes().await {
                     log::error!(

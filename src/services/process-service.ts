@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 // Import the actual type with corrected path
 import type { ProcessMetadata, CrashlogDto } from "../types/processState";
 import type { CrashCheckResult } from "../types/crash-analysis";
+import type { PlayRecap } from "../types/playRecap";
 import type { LogLevel } from "../store/useProcessStore";
 import { getLauncherConfig } from "./launcher-config-service";
 import { hasPermission } from "./permission-service";
@@ -185,4 +186,8 @@ export function getLogViewText(
   maxBytes: number,
 ): Promise<string> {
   return invoke<string>("get_log_view_text", { sessionId, filter, start, end, maxBytes });
+}
+
+export function getPlayRecap(from: Date, to: Date): Promise<PlayRecap> {
+  return invoke<PlayRecap>("get_play_recap", { fromMs: from.getTime(), toMs: to.getTime() });
 }

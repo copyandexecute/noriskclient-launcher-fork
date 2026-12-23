@@ -1,4 +1,6 @@
 use crate::error::{AppError, CommandError};
+use crate::state::db::launcher_pool;
+use crate::state::play_session_store::{self, PlayRecap};
 use crate::state::process_state::ProcessMetadata;
 use crate::state::state_manager::State;
 use crate::utils::log_view::{
@@ -32,6 +34,11 @@ pub async fn stop_process(process_id: Uuid) -> Result<(), CommandError> {
     let state = State::get().await?;
     state.process_manager.stop_process(process_id).await?;
     Ok(())
+}
+
+#[tauri::command]
+pub async fn get_play_recap(from_ms: i64, to_ms: i64) -> Result<PlayRecap, CommandError> {
+    Ok(play_session_store::recap(&launcher_pool().await?, from_ms, to_ms).await?)
 }
 
 #[derive(serde::Serialize)]

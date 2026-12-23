@@ -6,6 +6,7 @@ import { readStored, writeStored } from "../../../utils/local-storage";
 import { ContinueWidget } from "./ContinueWidget";
 import { QuickJoinWidget } from "./QuickJoinWidget";
 import { FriendsWidget } from "./FriendsWidget";
+import { RecapWidget } from "./RecapWidget";
 import { ClipsWidget, ScreenshotsWidget } from "./MediaWidgets";
 import { CalculatorWidget, ClockWidget, NotesWidget } from "./ToolWidgets";
 
@@ -24,6 +25,7 @@ const WIDGETS: RailWidget[] = [
   { id: "friends", titleKey: "rail_widgets.friends.title", icon: "solar:users-group-rounded-bold", Component: FriendsWidget },
   { id: "clips", titleKey: "rail_widgets.clips.title", icon: "solar:videocamera-record-bold", Component: ClipsWidget },
   { id: "screenshots", titleKey: "rail_widgets.screenshots.title", icon: "solar:gallery-bold", Component: ScreenshotsWidget },
+  { id: "recap", titleKey: "rail_widgets.recap.title", icon: "solar:chart-2-bold", Component: RecapWidget },
   { id: "clock", titleKey: "rail_widgets.clock.title", icon: "solar:clock-square-bold", Component: ClockWidget },
   { id: "notes", titleKey: "rail_widgets.notes.title", icon: "solar:notes-bold", Component: NotesWidget },
   { id: "calculator", titleKey: "rail_widgets.calculator.title", icon: "solar:calculator-bold", Component: CalculatorWidget },
