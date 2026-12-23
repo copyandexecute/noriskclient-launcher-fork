@@ -420,7 +420,7 @@ export function ModDetailHeader({ project, accentColor, showVersions, onToggleVe
           </div>
 
           {/* Stats + Install Button */}
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
             <div className="flex items-center gap-4 text-sm text-white/70 font-minecraft">
               <div className="flex items-center gap-1">
                 <Icon icon="solar:download-minimalistic-bold" className="w-4 h-4" />
