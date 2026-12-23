@@ -49,6 +49,12 @@ function fakeAppImage(t: { after: (fn: () => void) => void }) {
   };
   script(join(tools, "ldconfig"), "exit 127");
 
+  const plugins = join(system, "gstreamer-1.0");
+  mkdirSync(plugins);
+  for (const name of ["app", "playback", "autodetect", "isomp4"]) {
+    writeFileSync(join(plugins, `libgst${name}.so`), "");
+  }
+
   const start = (env: Record<string, string> = {}) => {
     const run = spawnSync(join(appdir, "AppRun"), ["norisk://a b"], {
       encoding: "utf8",
@@ -57,7 +63,7 @@ function fakeAppImage(t: { after: (fn: () => void) => void }) {
     assert.equal(run.status, 0, run.stderr);
     return run.stdout.trim();
   };
-  return { appdir, system, library, systemHas, start };
+  return { appdir, system, plugins, library, systemHas, start };
 }
 
 const BUNDLED = "bundled libs= gst=1 gtk=1 args=norisk://a b";
@@ -83,5 +89,19 @@ test("a 32-bit or optimized-only WebKit is not used", linuxOnly, (t) => {
   app.systemHas(`libwebkit2gtk-4.1.so.0 (libc6) => ${app.library}`);
   assert.equal(app.start(), BUNDLED);
   app.systemHas(`libwebkit2gtk-4.1.so.0 (libc6,x86-64, hwcap: "x86-64-v3") => ${app.library}`);
+  assert.equal(app.start(), BUNDLED);
+});
+
+test("a system without the GStreamer plugins WebKit needs keeps the bundled one", linuxOnly, (t) => {
+  const app = fakeAppImage(t);
+  app.systemHas();
+  rmSync(join(app.plugins, "libgstautodetect.so"));
+  assert.equal(app.start(), BUNDLED);
+});
+
+test("a system WebKit the launcher cannot load falls back to the bundled one", linuxOnly, (t) => {
+  const app = fakeAppImage(t);
+  app.systemHas();
+  writeFileSync(join(app.system, "libc.so.6"), "damaged");
   assert.equal(app.start(), BUNDLED);
 });
