@@ -73,6 +73,10 @@ export class ModrinthService {
     });
   }
 
+  static async getUserProjects(userId: string): Promise<ModrinthProject[]> {
+    return invoke<ModrinthProject[]>("get_modrinth_user_projects", { userId });
+  }
+
   static async downloadAndInstallModpack(
     projectId: string,
     versionId: string,

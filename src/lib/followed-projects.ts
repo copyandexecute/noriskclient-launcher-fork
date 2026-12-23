@@ -24,7 +24,8 @@ export interface FollowNotice {
   source: ModPlatform;
   title: string;
   projectType: string;
-  versionNumber: string;
+  creator?: string;
+  versionNumber: string | null;
   gameVersion: string | null;
   createdAt: string;
   seen: boolean;

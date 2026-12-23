@@ -96,6 +96,7 @@ function curseforgeToUnified(
 ): UnifiedProjectDetails {
   // Convert CurseForge authors to team members
   const teamMembers: UnifiedTeamMember[] = (mod.authors || []).map(author => ({
+    id: null,
     username: author.name,
     avatar_url: null, // CurseForge doesn't provide author avatars
     role: "Author",
@@ -295,6 +296,7 @@ export function ModDetailPage({
 
                 // Convert all members to unified format
                 teamMembers = sortedMembers.map(m => ({
+                  id: m.user.id,
                   username: m.user.username,
                   avatar_url: m.user.avatar_url,
                   role: m.role,

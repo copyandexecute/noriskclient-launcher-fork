@@ -216,6 +216,7 @@ export interface UnifiedLicense {
 }
 
 export interface UnifiedTeamMember {
+  id: string | null;
   username: string;
   avatar_url: string | null;
   role: string;

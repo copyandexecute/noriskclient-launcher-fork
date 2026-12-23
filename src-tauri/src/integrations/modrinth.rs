@@ -1084,6 +1084,12 @@ pub async fn get_project_members(project_id_or_slug: String) -> Result<Vec<Modri
     Ok(members)
 }
 
+pub async fn get_user_projects(user_id: &str) -> Result<Vec<ModrinthProject>> {
+    let url = format!("{}/user/{}/projects", MODRINTH_API_BASE_URL, urlencoding::encode(user_id));
+    let response = crate::config::HTTP_CLIENT.get(&url).send().await?.error_for_status()?;
+    read_list(response, "user projects").await
+}
+
 pub const WHITELISTED_MODPACK_DOMAINS: &[&str] = &[
     "cdn.modrinth.com",
     "github.com",

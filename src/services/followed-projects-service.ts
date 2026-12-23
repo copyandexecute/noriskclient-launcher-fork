@@ -9,23 +9,12 @@ import {
   type FollowNotice,
 } from "../lib/followed-projects";
 import { useFollowedProjectsStore } from "../store/followed-projects-store";
-import type { UnifiedVersion } from "../types/unified";
-import { DATAPACK_LOADER } from "../utils/mod-install";
-import UnifiedService from "./unified-service";
-
-type VersionQuery = Pick<FollowedProject, "id" | "source" | "projectType" | "rule">;
-
-export async function loadFollowedVersions({ id, source, projectType, rule }: VersionQuery): Promise<UnifiedVersion[]> {
-  const response = await UnifiedService.getModVersions({
-    source,
-    project_id: id,
-    loaders: projectType === "datapack" ? [DATAPACK_LOADER] : undefined,
-    game_versions: rule.kind === "gameVersion" ? [rule.gameVersion] : undefined,
-  });
-  return response.versions;
-}
+import { creatorNews } from "../lib/followed-creators";
+import { findCreatorNotices } from "./followed-creators-service";
+import { loadFollowedVersions } from "./followed-versions";
 
 export function noticeText(notice: FollowNotice): string {
+  if (notice.creator) return i18n.t("follow.notice.new_project", { title: notice.title, creator: notice.creator });
   return notice.gameVersion
     ? i18n.t("follow.notice.game_version", { title: notice.title, gameVersion: notice.gameVersion })
     : i18n.t("follow.notice.version", { title: notice.title, version: notice.versionNumber });
@@ -44,7 +33,7 @@ async function findNotice(project: FollowedProject): Promise<FollowNotice | null
 }
 
 async function checkAll(): Promise<void> {
-  const { projects, generalRule } = useFollowedProjectsStore.getState();
+  const { projects, creators, generalRule, generalCreatorRule } = useFollowedProjectsStore.getState();
   const found: FollowNotice[] = [];
   for (const project of projects.filter((entry) => needsCheck(entry, generalRule))) {
     try {
@@ -52,6 +41,13 @@ async function checkAll(): Promise<void> {
       if (notice) found.push(notice);
     } catch (error) {
       console.warn(`[FollowedProjects] Could not check ${followKey(project)}:`, error);
+    }
+  }
+  for (const creator of creators.filter((entry) => creatorNews(entry, generalCreatorRule) !== "off")) {
+    try {
+      found.push(...(await findCreatorNotices(creator)));
+    } catch (error) {
+      console.warn(`[FollowedProjects] Could not check the creator ${creator.id}:`, error);
     }
   }
   if (found.length === 0) return;

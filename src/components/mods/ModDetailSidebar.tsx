@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import type { UnifiedProjectDetails } from "../../types/unified";
 import { UnifiedDependencyType } from "../../types/unified";
 import type { AccentColor } from "../../store/useThemeStore";
+import { FollowCreatorButton } from "./FollowCreatorButton";
 import { openExternalUrl } from "../../services/tauri-service";
 
 interface ModDetailSidebarProps {
@@ -316,33 +317,35 @@ export function ModDetailSidebar({ project, accentColor }: ModDetailSidebarProps
             {t("mod_detail.team_count", { count: project.team_members.length })}
           </h3>
 
-          <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+          <div className="space-y-2 max-h-64 overflow-y-auto pr-3">
             {project.team_members.map((member, index) => (
-              <button
-                key={index}
-                onClick={() => openExternalUrl(member.profile_url)}
-                className="flex items-center gap-2 w-full text-left hover:bg-white/5 rounded-md p-1 -m-1 transition-colors group"
-              >
-                {member.avatar_url ? (
-                  <img
-                    src={member.avatar_url}
-                    alt={member.username}
-                    className="w-8 h-8 rounded-full object-cover flex-shrink-0"
-                  />
-                ) : (
-                  <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
-                    <Icon icon="solar:user-bold" className="w-4 h-4 text-white/50" />
+              <div key={member.id ?? index} className="flex items-center gap-1">
+                <button
+                  onClick={() => openExternalUrl(member.profile_url)}
+                  className="flex items-center gap-2 flex-1 min-w-0 text-left hover:bg-white/5 rounded-md p-1 -m-1 transition-colors group"
+                >
+                  {member.avatar_url ? (
+                    <img
+                      src={member.avatar_url}
+                      alt={member.username}
+                      className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                    />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
+                      <Icon icon="solar:user-bold" className="w-4 h-4 text-white/50" />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-minecraft text-white truncate group-hover:text-accent transition-colors">{member.username}</p>
+                    <p className="text-[10px] text-white/50 font-minecraft truncate">{member.role}</p>
                   </div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-minecraft text-white truncate group-hover:text-accent transition-colors">{member.username}</p>
-                  <p className="text-[10px] text-white/50 font-minecraft truncate">{member.role}</p>
-                </div>
-                <Icon
-                  icon="solar:arrow-right-up-bold"
-                  className="w-3 h-3 text-white/0 group-hover:text-white/50 flex-shrink-0 transition-colors"
-                />
-              </button>
+                  <Icon
+                    icon="solar:arrow-right-up-bold"
+                    className="w-3 h-3 text-white/0 group-hover:text-white/50 flex-shrink-0 transition-colors"
+                  />
+                </button>
+                <FollowCreatorButton member={member} />
+              </div>
             ))}
           </div>
         </div>

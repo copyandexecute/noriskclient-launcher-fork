@@ -389,6 +389,13 @@ pub async fn get_modrinth_project_members(
 }
 
 #[tauri::command]
+pub async fn get_modrinth_user_projects(
+    user_id: String,
+) -> Result<Vec<modrinth::ModrinthProject>, CommandError> {
+    Ok(modrinth::get_user_projects(&user_id).await?)
+}
+
+#[tauri::command]
 pub async fn clear_content_cache_command(
 ) -> Result<crate::state::content_cache_state::CacheClearStats, CommandError> {
     log::info!("Received clear_content_cache_command");

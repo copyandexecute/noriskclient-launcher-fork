@@ -3,14 +3,14 @@ import { Icon } from "@iconify/react";
 import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { findNews, followKey, newestVersion, type FollowedProject, type FollowRule } from "../../lib/followed-projects";
-import { loadFollowedVersions } from "../../services/followed-projects-service";
+import { loadFollowedVersions } from "../../services/followed-versions";
 import { ModrinthService } from "../../services/modrinth-service";
 import { useFollowedProjectsStore } from "../../store/followed-projects-store";
 import { ABOVE_IMAGE_VIEWER, useGlobalModalStore } from "../../hooks/useGlobalModal";
-import { cn } from "../../lib/utils";
 import { Modal } from "../ui/Modal";
 import { Select } from "../ui/Select";
 import { Button } from "../ui/buttons/Button";
+import { FollowRuleChoice } from "./FollowRuleChoice";
 
 const RULE_KINDS: FollowRule["kind"][] = ["general", "all", "release", "gameVersion"];
 
@@ -91,24 +91,12 @@ function FollowProjectModal({ target, onClose }: FollowProjectModalProps) {
         </div>
       }
     >
-      <div className="px-6 pt-4 space-y-2 font-minecraft" role="radiogroup" aria-label={t("follow.question")}>
-        <p className="text-sm text-white/70 mb-3">{t("follow.question")}</p>
-        {RULE_KINDS.map((option) => (
-          <button
-            key={option}
-            type="button"
-            role="radio"
-            aria-checked={kind === option}
-            onClick={() => setKind(option)}
-            className={cn(
-              "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border text-left text-sm transition-colors",
-              kind === option ? "border-accent bg-white/10 text-white" : "border-white/10 bg-black/20 text-white/70 hover:text-white",
-            )}
-          >
-            <Icon icon={kind === option ? "solar:check-circle-bold" : "solar:record-linear"} className="w-5 h-5 flex-shrink-0" />
-            {t(`follow.rule.${option}`)}
-          </button>
-        ))}
+      <div className="px-6 pt-4 space-y-2">
+        <FollowRuleChoice<FollowRule["kind"]>
+          options={RULE_KINDS.map((option) => ({ value: option, label: t(`follow.rule.${option}`) }))}
+          value={kind}
+          onChange={setKind}
+        />
         {kind === "gameVersion" && (
           <Select value={gameVersion} onChange={setGameVersion} options={gameVersionOptions} size="sm" variant="secondary" />
         )}
