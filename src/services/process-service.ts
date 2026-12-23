@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 // Import the actual type with corrected path
 import type { ProcessMetadata, CrashlogDto } from "../types/processState";
-import type { CrashCheckResult } from "../types/crash-analysis";
+import type { CrashCheckResult, LastCrash } from "../types/crash-analysis";
 import type { LogLevel } from "../store/useProcessStore";
 import { getLauncherConfig } from "./launcher-config-service";
 import { hasPermission } from "./permission-service";
@@ -149,6 +149,10 @@ export async function fetchCrashReport(profileId: string, processId?: string, pr
     console.error(`[ProcessService] Failed to fetch crash report:`, error);
     return null;
   }
+}
+
+export function getLastCrash(profileId: string): Promise<LastCrash> {
+  return invoke<LastCrash>("get_last_crash", { profileId });
 }
 
 /**

@@ -1,11 +1,14 @@
 use crate::error::{AppError, CommandError};
-use crate::state::process_state::ProcessMetadata;
+use crate::state::process_state::{
+    build_crash_mod_manifest, crash_modpack_info, newest_crash_report, ProcessMetadata, ProcessState,
+};
 use crate::state::state_manager::State;
+use crate::utils::file_utils::read_file_content_lossy;
 use crate::utils::log_view::{
     log_view_rows, log_view_status, log_view_text, LogViewFilter, LogViewRows, LogViewStatus,
 };
 use chrono::{DateTime, Utc};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use tauri::Manager;
 use uuid::Uuid;
 
@@ -213,6 +216,91 @@ pub async fn fetch_crash_report(profile_id: Uuid, process_id: Option<Uuid>, proc
         .fetch_latest_crash_report(profile_id, process_id, parsed_start_time)
         .await?;
     Ok(crash_content)
+}
+
+#[derive(serde::Serialize)]
+pub struct CrashLogFile {
+    pub name: String,
+    pub modified: DateTime<Utc>,
+    pub content: String,
+}
+
+impl CrashLogFile {
+    async fn read(path: &Path, modified: DateTime<Utc>) -> Result<Self, AppError> {
+        Ok(Self {
+            name: path
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+                .unwrap_or_default(),
+            modified,
+            content: read_file_content_lossy(path).await?,
+        })
+    }
+}
+
+#[derive(serde::Serialize)]
+pub struct LastCrash {
+    pub crash_report: Option<CrashLogFile>,
+    pub game_log: Option<CrashLogFile>,
+    pub same_session: bool,
+    pub metadata: ProcessMetadata,
+}
+
+#[tauri::command]
+pub async fn get_last_crash(profile_id: Uuid) -> Result<LastCrash, CommandError> {
+    let state = State::get().await?;
+    let profile = state.profile_manager.get_profile(profile_id).await?;
+    let folder = state
+        .profile_manager
+        .get_profile_instance_path(profile_id)
+        .await?;
+
+    let crash_report = match newest_crash_report(&folder.join("crash-reports"), None).await? {
+        Some((path, modified)) => Some(CrashLogFile::read(&path, modified).await?),
+        None => None,
+    };
+    let log_path = folder.join("logs").join("latest.log");
+    let game_log = match tokio::fs::metadata(&log_path).await.and_then(|m| m.modified()) {
+        Ok(modified) => Some(CrashLogFile::read(&log_path, modified.into()).await?),
+        Err(_) => None,
+    };
+
+    let same_session = crash_report
+        .as_ref()
+        .zip(profile.last_played)
+        .is_some_and(|(report, started)| report.modified >= started);
+    let memory_max_mb = if profile.is_standard_version {
+        state.config_manager.get_config().await.global_memory_settings.max
+    } else {
+        profile.settings.memory.max
+    };
+    let metadata = ProcessMetadata {
+        id: Uuid::new_v4(),
+        profile_id,
+        start_time: profile.last_played.unwrap_or_else(Utc::now),
+        state: ProcessState::Stopped,
+        pid: 0,
+        account_uuid: None,
+        account_name: None,
+        minecraft_version: Some(profile.game_version.clone()),
+        modloader: Some(profile.loader.as_str().to_string()),
+        modloader_version: profile.loader_version.clone(),
+        norisk_pack: profile.effective_norisk_pack_id().await,
+        profile_name: Some(profile.name.clone()),
+        profile_image_url: None,
+        post_exit_hook: None,
+        memory_max_mb,
+        log_session_id: None,
+        mods: build_crash_mod_manifest(&profile, &state, None).await,
+        modpack: crash_modpack_info(&profile),
+    };
+
+    Ok(LastCrash {
+        crash_report,
+        game_log,
+        same_session,
+        metadata,
+    })
 }
 
 #[cfg(desktop)]

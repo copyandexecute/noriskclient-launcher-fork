@@ -261,6 +261,32 @@ pub async fn build_crash_mod_manifest(
     out
 }
 
+pub async fn newest_crash_report(
+    crash_reports_dir: &std::path::Path,
+    since: Option<DateTime<Utc>>,
+) -> Result<Option<(PathBuf, DateTime<Utc>)>> {
+    if !crash_reports_dir.exists() {
+        return Ok(None);
+    }
+    let mut newest: Option<(PathBuf, DateTime<Utc>)> = None;
+    let mut entries = async_fs::read_dir(crash_reports_dir).await.map_err(AppError::Io)?;
+    while let Some(entry) = entries.next_entry().await.map_err(AppError::Io)? {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if !(name.starts_with("crash-") && name.ends_with(".txt")) {
+            continue;
+        }
+        let Ok(metadata) = async_fs::metadata(entry.path()).await else { continue };
+        let Ok(modified) = metadata.modified().map(DateTime::<Utc>::from) else { continue };
+        if !metadata.is_file() || since.is_some_and(|since| modified < since) {
+            continue;
+        }
+        if newest.as_ref().is_none_or(|(_, time)| modified > *time) {
+            newest = Some((entry.path(), modified));
+        }
+    }
+    Ok(newest)
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum ProcessState {
     Starting,
@@ -1202,41 +1228,9 @@ impl ProcessManager {
             return Ok(None);
         }
         
-        // 2. Find the latest crash-*.txt file by modification time
-        let mut latest_crash_file: Option<(PathBuf, std::time::SystemTime)> = None;
+        let latest_crash_file = newest_crash_report(&crash_reports_dir, process_start_time).await?;
         
-        let mut entries = async_fs::read_dir(&crash_reports_dir).await.map_err(AppError::Io)?;
-        while let Some(entry) = entries.next_entry().await.map_err(AppError::Io)? {
-            let path = entry.path();
-            if path.is_file() {
-                if let Some(file_name) = path.file_name() {
-                    let name_str = file_name.to_string_lossy();
-                    if name_str.starts_with("crash-") && name_str.ends_with(".txt") {
-                        if let Ok(metadata) = async_fs::metadata(&path).await {
-                            if let Ok(modified) = metadata.modified() {
-                                // Skip crash reports that are older than the process start time
-                                if let Some(start_time) = process_start_time {
-                                    let start_system_time: std::time::SystemTime = start_time.into();
-                                    if modified < start_system_time {
-                                        log::debug!("Skipping crash report {:?} - created before process start time", path);
-                                        continue;
-                                    }
-                                }
-                                match &latest_crash_file {
-                                    None => latest_crash_file = Some((path.clone(), modified)),
-                                    Some((_, latest_time)) if modified > *latest_time => {
-                                        latest_crash_file = Some((path.clone(), modified));
-                                    }
-                                    _ => {}
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        
-        // 3. If found, read content and optionally emit events
+        // 2. If found, read content and optionally emit events
         if let Some((crash_file_path, _)) = latest_crash_file {
             log::info!("Found latest crash report: {:?}", crash_file_path);
             

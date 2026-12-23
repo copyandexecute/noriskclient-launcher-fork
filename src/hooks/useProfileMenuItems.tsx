@@ -4,6 +4,7 @@ import type { ContextMenuItem } from "../components/ui/SettingsContextMenu";
 import type { UnifiedModpackVersionsResponse } from "../types/unified";
 import { CardBackgroundPicker } from "../components/profiles/CardBackgroundPicker";
 import { ExportProfileModal } from "../components/profiles/ExportProfileModal";
+import { LastCrashModal } from "../components/modals/LastCrashModal";
 import { ModpackVersionsModal } from "../components/modals/ModpackVersionsModal";
 import { useGlobalModal } from "./useGlobalModal";
 import { usePinnedProfilesStore } from "../store/usePinnedProfilesStore";
@@ -99,6 +100,12 @@ export function useProfileMenuItems(profile: Profile, actions: ProfileMenuAction
       label: t("profiles.openFolder"),
       icon: "solar:folder-bold",
       onClick: () => openProfileFolder(profile.id),
+    },
+    {
+      id: "last-crash",
+      label: t("last_crash.title"),
+      icon: "solar:shield-warning-bold",
+      onClick: () => showOnce("last-crash", (close) => <LastCrashModal profile={profile} onClose={close} />),
     },
     {
       id: "delete",

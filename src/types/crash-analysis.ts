@@ -1,6 +1,8 @@
 // Contract for the backend crashlog-check response and the launcher-side crash-fix actions.
 // Shared by the analysis modal, its presenter and the crash-fix service.
 
+import type { ProcessMetadata } from "./processState";
+
 export type CrashSource = "wiki" | "auto" | "none";
 export type CrashStatus = "solved" | "investigating" | null;
 
@@ -34,4 +36,17 @@ export interface CrashCheckResult {
   culpritMods: string[];
   workaround?: string | null; // temporary remedy text from the wiki entry (authored)
   loaderGenerationMismatch?: boolean; // mods built for a different MC/Forge generation (e.g. Polyfrost on 1.7.10)
+}
+
+export interface CrashLogFile {
+  name: string;
+  modified: string;
+  content: string;
+}
+
+export interface LastCrash {
+  crash_report: CrashLogFile | null;
+  game_log: CrashLogFile | null;
+  same_session: boolean;
+  metadata: ProcessMetadata;
 }
