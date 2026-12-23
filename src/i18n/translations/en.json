@@ -51,6 +51,8 @@
   "settings.concurrent_io.tooltip": "Maximum number of files written to disk simultaneously. Lower values reduce disk stress and I/O errors.",
   "settings.border_radius": "Border Radius",
   "settings.border_radius.tooltip": "Adjust the corner roundness of all UI elements. 0px is square (Minecraft-style), higher values make corners more rounded.",
+  "settings.window_opacity": "Window opacity",
+  "settings.window_opacity.tooltip": "How solid pop-up windows, menus and hints are. The higher the value, the less of what is behind them shines through.",
   "settings.theme.title": "Theme",
   "settings.theme.description": "Select a theme to customize your launcher's appearance",
   "settings.theme.none": "You don't own any themes yet. You get them at events like the advent calendar.",

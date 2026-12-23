@@ -51,6 +51,8 @@
   "settings.concurrent_io.tooltip": "Maximale Anzahl gleichzeitig auf die Festplatte geschriebener Dateien. Niedrigere Werte reduzieren Festplattenbelastung.",
   "settings.border_radius": "Eckenradius",
   "settings.border_radius.tooltip": "Passe die Eckenrundung aller UI-Elemente an. 0px ist eckig (Minecraft-Stil), höhere Werte machen Ecken runder.",
+  "settings.window_opacity": "Deckkraft der Fenster",
+  "settings.window_opacity.tooltip": "Wie deckend Fenster, Menüs und Hinweise sind. Je höher der Wert, desto weniger scheint durch, was dahinter liegt.",
   "settings.theme.title": "Theme",
   "settings.theme.description": "Wähle ein Theme um das Aussehen des Launchers anzupassen",
   "settings.theme.none": "Du besitzt noch keine Themes. Du bekommst sie bei Events wie dem Adventskalender.",

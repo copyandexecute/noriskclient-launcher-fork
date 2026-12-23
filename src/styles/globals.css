@@ -575,6 +575,16 @@ html.no-backdrop-blur [style*="backdrop-filter"] {
     isolation: isolate;
 }
 
+html.custom-window-opacity .glass-panel {
+    background-color: rgb(16 16 20 / var(--window-opacity)) !important;
+}
+
+@supports (background-color: color-mix(in srgb, red 14%, black)) {
+    html.custom-window-opacity .glass-panel {
+        background-color: color-mix(in srgb, color-mix(in srgb, var(--glass-tint, rgb(var(--accent-rgb))) 14%, #0c0c10) var(--window-opacity), transparent) !important;
+    }
+}
+
 html.no-backdrop-blur .glass-panel {
     background-color: #101014 !important;
 }

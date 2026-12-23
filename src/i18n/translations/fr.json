@@ -100,6 +100,8 @@
   "settings.concurrent_io.tooltip": "Nombre maximum de fichiers écrits sur le disque simultanément. Des valeurs plus basses réduisent le stress du disque et les erreurs I/O.",
   "settings.border_radius": "Rayon des Bordures",
   "settings.border_radius.tooltip": "Ajustez l'arrondi des coins de tous les éléments de l'interface. 0px est carré (style Minecraft), des valeurs plus élevées rendent les coins plus arrondis.",
+  "settings.window_opacity": "Opacité des fenêtres",
+  "settings.window_opacity.tooltip": "Opacité des fenêtres, des menus et des infobulles. Plus la valeur est élevée, moins l'arrière-plan transparaît.",
   "settings.theme.title": "Thème",
   "settings.theme.description": "Sélectionnez un thème pour personnaliser l'apparence de votre launcher",
   "settings.theme.none": "Vous n'avez encore aucun thème. Vous les obtenez lors d'événements comme le calendrier de l'Avent.",

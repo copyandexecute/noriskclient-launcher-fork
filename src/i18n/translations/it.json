@@ -100,6 +100,8 @@
   "settings.concurrent_io.tooltip": "Numero massimo di file scritti su disco contemporaneamente. Valori più bassi riducono lo stress del disco e gli errori I/O.",
   "settings.border_radius": "Raggio bordi",
   "settings.border_radius.tooltip": "Regola l'arrotondamento degli angoli di tutti gli elementi UI. 0px è quadrato (stile Minecraft), valori più alti rendono gli angoli più arrotondati.",
+  "settings.window_opacity": "Opacità delle finestre",
+  "settings.window_opacity.tooltip": "Quanto sono coprenti finestre, menu e suggerimenti. Più alto è il valore, meno si vede ciò che c'è dietro.",
   "settings.theme.title": "Tema",
   "settings.theme.description": "Seleziona un tema per personalizzare l'aspetto del launcher",
   "settings.theme.none": "Non possiedi ancora nessun tema. Li ottieni durante eventi come il calendario dell'Avvento.",

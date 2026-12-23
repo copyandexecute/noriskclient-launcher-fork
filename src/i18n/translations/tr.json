@@ -100,6 +100,8 @@
   "settings.concurrent_io.tooltip": "Aynı anda diske yazılan maksimum dosya sayısı. Düşük değerler disk stresini ve G/Ç hatalarını azaltır.",
   "settings.border_radius": "Kenar Yuvarlaklığı",
   "settings.border_radius.tooltip": "Tüm arayüz öğelerinin köşe yuvarlaklığını ayarlayın. 0px kare (Minecraft tarzı), daha yüksek değerler köşeleri daha yuvarlak yapar.",
+  "settings.window_opacity": "Pencere opaklığı",
+  "settings.window_opacity.tooltip": "Açılır pencerelerin, menülerin ve ipuçlarının ne kadar opak olduğu. Değer yükseldikçe arkadakiler daha az görünür.",
   "settings.theme.title": "Tema",
   "settings.theme.description": "Başlatıcınızın görünümünü özelleştirmek için bir tema seçin",
   "settings.theme.none": "Henüz hiç temanız yok. Temaları advent takvimi gibi etkinliklerde alırsınız.",

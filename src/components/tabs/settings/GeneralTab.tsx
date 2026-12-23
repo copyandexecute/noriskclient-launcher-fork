@@ -10,7 +10,7 @@ import { ColorPicker } from "../../ColorPicker";
 import { ColorPickerModal } from "../../modals/ColorPickerModal";
 import { SettingsSection } from "../../ui/settings/SettingsSection";
 import { SettingRow } from "../../ui/settings/SettingRow";
-import { useThemeStore } from "../../../store/useThemeStore";
+import { MAX_WINDOW_OPACITY, MIN_WINDOW_OPACITY, useThemeStore } from "../../../store/useThemeStore";
 import { useGlobalModal } from "../../../hooks/useGlobalModal";
 import { useConfirmDialog } from "../../../hooks/useConfirmDialog";
 import { useLauncherTheme } from "../../../hooks/useLauncherTheme";
@@ -19,7 +19,7 @@ import { PERMISSION } from "../../../constants/permissions";
 import { invalidateAnalyticsCache } from "../../../services/analytics-service";
 import { LANGUAGE_OPTIONS, type SupportedLanguage } from "../../../i18n";
 import { useSettingsConfig, useSettingsKeywords } from "./settings-context";
-import { supportsClips } from "../../../utils/platform";
+import { isLinux, supportsClips } from "../../../utils/platform";
 import { useCapturePermissionsReady } from "../../../store/capture-permissions-store";
 import { useStreamerModeStore } from "../../../store/streamer-mode-store";
 import { STREAMER_MODE_SETTINGS, type StreamerModeSetting } from "../../../lib/streamer-mode";
@@ -28,7 +28,7 @@ export function GeneralTab() {
   const { t } = useTranslation();
   const kw = useSettingsKeywords();
   const { config, tempConfig, setTempConfig, saving } = useSettingsConfig();
-  const { language, setLanguage, accentColor, borderRadius, setBorderRadius, setAnalyticsConsent } =
+  const { language, setLanguage, accentColor, borderRadius, setBorderRadius, windowOpacity, setWindowOpacity, setAnalyticsConsent } =
     useThemeStore();
   const { showModal, hideModal } = useGlobalModal();
   const { confirm, confirmDialog } = useConfirmDialog();
@@ -404,6 +404,29 @@ export function GeneralTab() {
             icon={<Icon icon="solar:widget-bold" className="w-3 h-3" />}
           />
         </SettingRow>
+        {!isLinux() && (
+          <SettingRow
+            label={t("settings.window_opacity")}
+            description={t("settings.window_opacity.tooltip")}
+            searchKeywords={kw("settings.window_opacity", "opacity", "transparency", "transparenz", "deckkraft", "durchsichtig")}
+            disabled={saving}
+            vertical
+          >
+            <RangeSlider
+              value={windowOpacity}
+              onChange={setWindowOpacity}
+              min={MIN_WINDOW_OPACITY}
+              max={MAX_WINDOW_OPACITY}
+              step={10}
+              disabled={saving}
+              variant="flat"
+              size="sm"
+              minLabel={`${MIN_WINDOW_OPACITY}%`}
+              maxLabel={`${MAX_WINDOW_OPACITY}%`}
+              icon={<Icon icon="solar:layers-bold" className="w-3 h-3" />}
+            />
+          </SettingRow>
+        )}
       </SettingsSection>
     </div>
   );

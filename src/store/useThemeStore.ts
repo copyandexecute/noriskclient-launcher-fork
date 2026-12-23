@@ -203,6 +203,9 @@ export const DEFAULT_BORDER_RADIUS = 0;
 export const MIN_BORDER_RADIUS = 0;
 export const MAX_BORDER_RADIUS = 32;
 
+export const MIN_WINDOW_OPACITY = 10;
+export const MAX_WINDOW_OPACITY = 100;
+
 let borderRadiusAnalyticsDebounceId: ReturnType<typeof setTimeout> | null = null;
 
 interface ThemeState {
@@ -224,6 +227,9 @@ interface ThemeState {
   borderRadius: number;
   setBorderRadius: (radius: number) => void;
   applyBorderRadiusToDOM: () => void;
+  windowOpacity: number;
+  setWindowOpacity: (percent: number) => void;
+  applyWindowOpacityToDOM: () => void;
   // ProfilesTabV2 persistent filters
   profilesTabActiveGroup: string;
   profilesTabSortBy: string;
@@ -274,6 +280,7 @@ export const useThemeStore = create<ThemeState>()(
       hasAcceptedCapeGuidelines: false,
       customColorHistory: [],
       borderRadius: DEFAULT_BORDER_RADIUS,
+      windowOpacity: MIN_WINDOW_OPACITY,
       // ProfilesTabV2 persistent filters - defaults
       profilesTabActiveGroup: "all",
       profilesTabSortBy: "last_played",
@@ -404,7 +411,20 @@ export const useThemeStore = create<ThemeState>()(
         if (rgbValue) {
           document.documentElement.style.setProperty("--accent-rgb", rgbValue);
         }
-      },      applyBorderRadiusToDOM: () => {
+      },
+
+      setWindowOpacity: (percent: number) => {
+        set({ windowOpacity: percent });
+        get().applyWindowOpacityToDOM();
+      },
+
+      applyWindowOpacityToDOM: () => {
+        const { windowOpacity } = get();
+        document.documentElement.style.setProperty("--window-opacity", `${windowOpacity}%`);
+        document.documentElement.classList.toggle("custom-window-opacity", windowOpacity > MIN_WINDOW_OPACITY);
+      },
+
+      applyBorderRadiusToDOM: () => {
         const { borderRadius } = get();
         
         document.documentElement.style.setProperty("--border-radius", `${borderRadius}px`);
@@ -508,6 +528,7 @@ export const useThemeStore = create<ThemeState>()(
         if (state) {
           state.applyAccentColorToDOM();
           state.applyBorderRadiusToDOM();
+          state.applyWindowOpacityToDOM();
           // Apply language on rehydrate
           if (state.language) {
             import("../i18n/i18n").then((mod) => mod.default.changeLanguage(state.language));
