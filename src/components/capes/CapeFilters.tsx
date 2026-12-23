@@ -9,6 +9,7 @@ import { useMinecraftAuthStore } from "../../store/minecraft-auth-store";
 export interface CapeFiltersData {
   sortBy?: string;
   timeFrame?: string;
+  theme?: string;
   showOwnedOnly?: boolean;
   showFavoritesOnly?: boolean;
   showVanillaOnly?: boolean;

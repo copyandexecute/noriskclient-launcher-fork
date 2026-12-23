@@ -176,7 +176,7 @@ use commands::path_commands::resolve_image_path;
 use commands::cape_command::{
     browse_capes, check_is_moderator, delete_cape, download_template_and_open_explorer, equip_cape,
     get_player_capes, unequip_cape, upload_cape, add_favorite_cape, remove_favorite_cape,
-    get_capes_by_hashes, get_owned_capes_list,
+    get_capes_by_hashes, get_owned_capes_list, get_cape_themes, set_cape_themes,
 };
 
 use commands::cosmetic_command::{
@@ -844,6 +844,8 @@ pub fn run() {
             get_equipped_cosmetics_cached,
             get_random_local_emote,
             get_owned_capes_list,
+            get_cape_themes,
+            set_cape_themes,
             equip_cape,
             delete_cape,
             check_is_moderator,

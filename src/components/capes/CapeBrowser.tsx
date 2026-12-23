@@ -5,6 +5,7 @@ import {
   downloadTemplateAndOpenExplorer,
   equipCape,
   getPlayerCapes,
+  getCapeThemes,
   getOwnedCapesList,
   unequipCape,
 } from "../../services/cape-service";
@@ -36,6 +37,8 @@ import { preloadIcons } from "../../lib/icon-utils";
 import { deleteCape, checkIsModerator, getCapeImageUrl, preloadCapeImages } from "../../services/cape-service";
 import { toast } from "react-hot-toast";
 import { UploadCapeModal } from "./UploadCapeModal";
+import { CapeThemeChips } from "./CapeThemeChips";
+import { CapeThemesModal } from "./CapeThemesModal";
 import { ConfirmDeletionModal } from "./ConfirmDeletionModal";
 import { CapeGuidelinesModal } from "./CapeGuidelinesModal";
 import { isCapeInReview } from "../../utils/cape-error-translations";
@@ -81,6 +84,7 @@ export function CapeBrowser(): JSX.Element {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isExperimental, setIsExperimental] = useState(false);
   const [isModerator, setIsModerator] = useState(false);
+  const [themes, setThemes] = useState<string[]>([]);
 
   useEffect(() => {
     getLauncherConfig().then(config => {
@@ -184,11 +188,11 @@ export function CapeBrowser(): JSX.Element {
       return myCapes;
     }
 
-    if (filters.showFavoritesOnly) {
+    if (filters.showFavoritesOnly || filters.theme) {
       return allCapes;
     }
     return [createNoCapePlaceholder(), ...allCapes];
-  }, [filters.showOwnedOnly, filters.showFavoritesOnly, filters.showVanillaOnly, myCapes, allCapes, vanillaCapes, favoriteCapeIds, searchQuery]); // Add searchQuery to trigger re-render when search changes
+  }, [filters.showOwnedOnly, filters.showFavoritesOnly, filters.showVanillaOnly, filters.theme, myCapes, allCapes, vanillaCapes, favoriteCapeIds, searchQuery]); // Add searchQuery to trigger re-render when search changes
 
   const paginationInfo = useMemo(() => {
     // When searching, always use allPagination for search results
@@ -236,6 +240,7 @@ export function CapeBrowser(): JSX.Element {
   useEffect(() => {
     if (!activeAccount) return;
     checkIsModerator().then(setIsModerator).catch(() => setIsModerator(false));
+    getCapeThemes().then(setThemes).catch(() => setThemes([]));
   }, [activeAccount]);
 
   useEffect(() => {
@@ -414,6 +419,7 @@ export function CapeBrowser(): JSX.Element {
               currentFilters.timeFrame === ""
                 ? undefined
                 : currentFilters.timeFrame,
+            theme: currentFilters.theme,
           };
           response = await browseCapes(browseOptions);
           nextCursorRef.current = response.nextCursor;
@@ -583,6 +589,14 @@ export function CapeBrowser(): JSX.Element {
     }
   };
 
+  const handleThemeToggle = (theme: string) => {
+    const newFilters = { ...filters, theme: theme === filters.theme ? undefined : theme };
+    setFilters(newFilters);
+    setSearchQuery("");
+    setCurrentPage(0);
+    fetchCapesData(0, newFilters, "", false);
+  };
+
   const handleSearchChange = (value: string) => {
     const previousValue = searchQuery;
     setSearchQuery(value);
@@ -723,6 +737,21 @@ export function CapeBrowser(): JSX.Element {
     ));
   };
 
+  const handleEditThemes = (cape: CosmeticCape) => {
+    const close = () => hideModal('cape-themes-modal');
+    showModal('cape-themes-modal', (
+      <CapeThemesModal
+        cape={cape}
+        themes={themes}
+        onSaved={(saved) => {
+          setMyCapes((capes) => capes.map((own) => (own._id === cape._id ? { ...own, themes: saved } : own)));
+          close();
+        }}
+        onClose={close}
+      />
+    ));
+  };
+
   const handleModeratorDeleteCapeClick = (cape: CosmeticCape) => {
     showModal('mod-delete-cape-modal', (
       <ConfirmDeletionModal
@@ -760,6 +789,7 @@ export function CapeBrowser(): JSX.Element {
           <UploadCapeModal
             previewImageUrl={imageUrl}
             previewImagePath={filePath}
+            themes={themes}
             formatErrorMessage={formatErrorMessage}
             isWarningMessage={isWarningMessage}
             onCancelUpload={handleCancelUpload}
@@ -1032,6 +1062,15 @@ export function CapeBrowser(): JSX.Element {
                   )}
                 </div>
               </div>
+              {themes.length > 0 && !filters.showOwnedOnly && !filters.showFavoritesOnly && !filters.showVanillaOnly && (
+                <CapeThemeChips
+                  themes={themes}
+                  selected={filters.theme && !searchQuery ? [filters.theme] : []}
+                  onToggle={handleThemeToggle}
+                  disabled={isLoading || isFetchingMore}
+                  className="mt-3"
+                />
+              )}
             </div>
             </>)}
 
@@ -1047,6 +1086,7 @@ export function CapeBrowser(): JSX.Element {
               searchQuery={searchQuery}
               canDelete={(filters.showOwnedOnly && !!activeAccount) && !(searchQuery && searchQuery.trim() !== "") && !filters.showVanillaOnly}
               onDeleteCape={handleDeleteCapeClick}
+              onEditThemes={themes.length > 0 && filters.showOwnedOnly && !searchQuery ? handleEditThemes : undefined}
               loadMoreItems={loadMoreCapes}
               hasMoreItems={hasMoreItems}
               isFetchingMore={isFetchingMore}

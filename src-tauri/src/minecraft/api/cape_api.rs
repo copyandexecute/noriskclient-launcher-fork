@@ -36,6 +36,8 @@ pub struct CosmeticCape {
     pub blur_hash: Option<String>,
     #[serde(default, rename = "creatorName", skip_serializing_if = "Option::is_none")]
     pub creator_name: Option<String>,
+    #[serde(default)]
+    pub themes: Vec<String>,
 }
 
 impl CosmeticCape {
@@ -108,6 +110,7 @@ pub struct CapeBrowseQuery<'a> {
     pub filter_has_elytra: Option<bool>,
     pub filter_creator: Option<&'a Uuid>,
     pub time_frame: Option<&'a str>,
+    pub theme: Option<&'a str>,
 }
 
 const LEGACY_CURSOR: &str = "page:";
@@ -261,6 +264,9 @@ impl CapeApi {
         }
         if let Some(time_frame) = query.time_frame {
             params.insert("timeFrame", time_frame.to_string());
+        }
+        if let Some(theme) = query.theme {
+            params.insert("theme", theme.to_string());
         }
 
         let response = nrc_get(url)
@@ -493,6 +499,7 @@ impl CapeApi {
     /// - norisk_token: Authentication token
     /// - player_uuid: UUID of the player uploading the cape
     /// - image_path: Path to the cape image file (PNG)
+    /// - themes: Themes other players can find the cape under
     /// - is_experimental: Whether to use the experimental API endpoint
     ///
     /// Returns:
@@ -502,6 +509,7 @@ impl CapeApi {
         norisk_token: &str,
         player_uuid: &Uuid,
         image_path: &PathBuf,
+        themes: &[String],
         is_experimental: bool,
     ) -> Result<CapeUploadResponse> {
         let endpoint = "cape";
@@ -525,6 +533,9 @@ impl CapeApi {
 
         let mut query_params = HashMap::new();
         query_params.insert("uuid", player_uuid.to_string());
+        if !themes.is_empty() {
+            query_params.insert("themes", themes.join(","));
+        }
 
         debug!(
             "[Cape API] Sending POST request with image data ({} bytes) and parameters: {:?}",
@@ -539,6 +550,31 @@ impl CapeApi {
             .text("Cape upload")
             .await?;
         Ok(CapeUploadResponse { cape_hash })
+    }
+
+    pub async fn get_themes(&self, norisk_token: &str, is_experimental: bool) -> Result<Vec<String>> {
+        let url = format!("{}/cape/themes", Self::get_api_base(is_experimental));
+        let response = nrc_get(url).bearer(norisk_token).send("Cape themes").await?;
+        if response.status() == reqwest::StatusCode::NOT_FOUND {
+            debug!("[Cape API] Cape themes are not available here");
+            return Ok(Vec::new());
+        }
+        crate::utils::api_utils::parse_response_with_logging(response, "Cape themes").await
+    }
+
+    pub async fn set_themes(
+        &self,
+        norisk_token: &str,
+        cape_hash: &str,
+        themes: &[String],
+        is_experimental: bool,
+    ) -> Result<()> {
+        let url = format!("{}/cape/{}/themes", Self::get_api_base(is_experimental), cape_hash);
+        nrc_put(url)
+            .bearer(norisk_token)
+            .query(&[("themes", themes.join(","))])
+            .expect_success("Cape set themes")
+            .await
     }
 
     /// Fetch multiple capes by hashes (max 100)

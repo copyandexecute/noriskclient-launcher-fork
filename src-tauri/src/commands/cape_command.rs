@@ -1,3 +1,4 @@
+use crate::commands::request_context::account_ctx;
 use crate::error::{AppError, CommandError};
 use crate::minecraft::api::cape_api::{CapeApi, CapeBrowsePage, CapeBrowseQuery, CapeUploadResponse, CosmeticCape};
 use crate::minecraft::api::mc_api::MinecraftApiService;
@@ -17,6 +18,7 @@ pub struct BrowseCapesPayload {
     filter_has_elytra: Option<bool>,
     filter_creator: Option<String>,
     time_frame: Option<String>,
+    theme: Option<String>,
     norisk_token: Option<String>,
     request_uuid: Option<String>,
 }
@@ -98,6 +100,7 @@ pub async fn browse_capes(
         filter_has_elytra: payload.filter_has_elytra,
         filter_creator: filter_creator_uuid.as_ref(),
         time_frame: payload.time_frame.as_deref(),
+        theme: payload.theme.as_deref(),
     };
     let result = cape_api
         .browse_capes_page(
@@ -527,6 +530,20 @@ pub async fn remove_favorite_cape(
         })
 }
 
+#[tauri::command]
+pub async fn get_cape_themes() -> Result<Vec<String>, CommandError> {
+    let ctx = account_ctx(None).await?;
+    Ok(CapeApi::new().get_themes(&ctx.token, ctx.is_experimental).await?)
+}
+
+#[tauri::command]
+pub async fn set_cape_themes(cape_hash: String, themes: Vec<String>) -> Result<(), CommandError> {
+    let ctx = account_ctx(None).await?;
+    Ok(CapeApi::new()
+        .set_themes(&ctx.token, &cape_hash, &themes, ctx.is_experimental)
+        .await?)
+}
+
 /// Check if the current user is a moderator (team member)
 #[tauri::command]
 pub async fn check_is_moderator() -> Result<bool, CommandError> {
@@ -643,6 +660,7 @@ pub async fn delete_cape(
 #[tauri::command]
 pub async fn upload_cape(
     image_path: String,
+    themes: Option<Vec<String>>,
     norisk_token: Option<String>,
     player_uuid: Option<Uuid>,
 ) -> Result<CapeUploadResponse, CommandError> {
@@ -704,6 +722,7 @@ pub async fn upload_cape(
             &token_to_use,
             &uuid_to_use,
             &image_path_buf,
+            &themes.unwrap_or_default(),
             is_experimental,
         )
         .await

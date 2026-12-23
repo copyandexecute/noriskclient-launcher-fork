@@ -308,6 +308,7 @@ export interface CapeListProps {
   searchQuery?: string;
   canDelete?: boolean;
   onDeleteCape?: (cape: CosmeticCape) => void;
+  onEditThemes?: (cape: CosmeticCape) => void;
   loadMoreItems?: () => void;
   hasMoreItems?: boolean;
   isFetchingMore?: boolean;
@@ -362,6 +363,7 @@ export function CapeList({
   searchQuery = "",
   canDelete = false,
   onDeleteCape,
+  onEditThemes,
   loadMoreItems,
   hasMoreItems = false,
   isFetchingMore = false,
@@ -523,6 +525,16 @@ export function CapeList({
             onClick: (cape: CosmeticCape | VanillaCape) => void toggleFavorite(capeIdOf(cape)),
           },
         ]),
+    ...(onEditThemes
+      ? [
+          {
+            id: "themes",
+            label: t("capes.themes.edit"),
+            icon: "mdi:tag",
+            onClick: (cape: CosmeticCape | VanillaCape) => onEditThemes(cape as CosmeticCape),
+          },
+        ]
+      : []),
     ...(canDelete && onDeleteCape
       ? [
           {

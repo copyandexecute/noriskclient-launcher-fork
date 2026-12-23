@@ -4,6 +4,7 @@ import { Modal } from "../ui/Modal";
 import { SkinRenderer } from "@noriskclient/nrc-skin-renderer/react";
 import { WebGLBoundary } from "../WebGLBoundary";
 import { CapeImage } from "./CapeImage";
+import { CapeThemeChips, MAX_THEMES_PER_CAPE, toggleTheme } from "./CapeThemeChips";
 import { Button } from "../ui/buttons/Button";
 import { IconButton } from "../ui/buttons/IconButton";
 import { Icon } from "@iconify/react";
@@ -51,6 +52,7 @@ const padCapeToPreviewSize = (imageUrl: string, onSize: (size: ImageSize) => voi
 interface UploadCapeModalProps {
   previewImageUrl: string;
   previewImagePath: string;
+  themes: string[];
   formatErrorMessage: (error: unknown) => string;
   isWarningMessage: (error: unknown) => boolean;
   onCancelUpload: () => void;
@@ -59,6 +61,7 @@ interface UploadCapeModalProps {
 export function UploadCapeModal({
   previewImageUrl,
   previewImagePath,
+  themes,
   formatErrorMessage,
   isWarningMessage,
   onCancelUpload
@@ -77,6 +80,7 @@ export function UploadCapeModal({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadWarning, setUploadWarning] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [selectedThemes, setSelectedThemes] = useState<string[]>([]);
   const [showElytraPreview, setShowElytraPreview] = useState(false);
 
   const handleConfirmUpload = async () => {
@@ -85,7 +89,7 @@ export function UploadCapeModal({
     setUploadWarning(null);
 
     try {
-      await uploadCape(previewImagePath);
+      await uploadCape(previewImagePath, selectedThemes);
 
       toast.success(t('capes.capeUploadedSuccess'));
 
@@ -190,6 +194,21 @@ export function UploadCapeModal({
             />
           )}
         </div>
+        {themes.length > 0 && (
+          <div className="mb-6">
+            <p className="text-white/80 mb-2 text-center text-sm font-minecraft">
+              {t('capes.themes.hint', { max: MAX_THEMES_PER_CAPE })}
+            </p>
+            <CapeThemeChips
+              themes={themes}
+              selected={selectedThemes}
+              max={MAX_THEMES_PER_CAPE}
+              disabled={isUploading}
+              onToggle={(theme) => setSelectedThemes(toggleTheme(selectedThemes, theme))}
+              className="justify-center"
+            />
+          </div>
+        )}
         <div className="flex justify-center gap-4">
           <Button
             onClick={handleConfirmUpload}

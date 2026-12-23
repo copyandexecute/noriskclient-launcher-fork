@@ -114,21 +114,29 @@ export interface CapeUploadResponse {
  * Upload a new cape image for the active player
  *
  * @param imagePath Path to the cape image file (PNG)
+ * @param themes Themes other players can find the cape under
  * @param noriskToken Optional NoRisk token
  * @param playerUuid Optional UUID of the player (defaults to active account)
  * @returns A promise that resolves to the cape upload response with hash
  */
 export const uploadCape = (
   imagePath: string,
+  themes: string[] = [],
   noriskToken?: string,
   playerUuid?: string
 ): Promise<CapeUploadResponse> => {
   return invoke('upload_cape', {
     imagePath,
+    themes,
     noriskToken,
     playerUuid
   });
 };
+
+export const getCapeThemes = (): Promise<string[]> => invoke('get_cape_themes');
+
+export const setCapeThemes = (capeHash: string, themes: string[]): Promise<void> =>
+  invoke('set_cape_themes', { capeHash, themes });
 
 /**
  * Unequip the currently equipped cape for the active player
