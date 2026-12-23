@@ -3208,6 +3208,7 @@
   "profiles.launcherImport.card.unsupported_no_game_version": "Questa istanza non indica una versione di Minecraft, quindi non può essere importata",
   "profiles.launcherImport.card.unsupported_unknown_loader": "Il mod loader di questa istanza non è ancora supportato",
   "profiles.launcherImport.card.unsupported_unreadable": "Non è stato possibile leggere questa cartella",
+  "profiles.launcherImport.card.unsupported_game_version_too_old": "Le mod per versioni di Minecraft precedenti alla 1.7.10 non funzionano ancora in questo launcher",
   "profiles.launcherImport.card.unsupported_no_game_directory": "Questa istanza non ha una cartella Minecraft",
   "profiles.launcherImport.manual.add": "Aggiungi una cartella launcher a mano",
   "profiles.launcherImport.manual.dialog_title": "Scegli una cartella launcher",

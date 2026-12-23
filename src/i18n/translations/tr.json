@@ -3207,6 +3207,7 @@
   "profiles.launcherImport.card.unsupported_no_game_version": "Bu örnek bir Minecraft sürümü belirtmiyor, bu yüzden içe aktarılamaz",
   "profiles.launcherImport.card.unsupported_unknown_loader": "Bu örneğin mod yükleyicisi henüz desteklenmiyor",
   "profiles.launcherImport.card.unsupported_unreadable": "Bu örnek klasörü okunamadı",
+  "profiles.launcherImport.card.unsupported_game_version_too_old": "1.7.10 öncesi Minecraft sürümlerinin modları bu başlatıcıda henüz çalışmıyor",
   "profiles.launcherImport.card.unsupported_no_game_directory": "Bu örneğin Minecraft klasörü yok",
   "profiles.launcherImport.manual.add": "Launcher klasörünü elle ekle",
   "profiles.launcherImport.manual.dialog_title": "Bir launcher klasörü seç",

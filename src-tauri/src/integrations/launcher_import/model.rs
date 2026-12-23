@@ -17,6 +17,7 @@ pub enum ExternalLauncher {
     CurseForge,
     VanillaLauncher,
     ModrinthApp,
+    Technic,
 }
 
 impl ExternalLauncher {
@@ -29,6 +30,7 @@ impl ExternalLauncher {
             Self::CurseForge => "curseforge",
             Self::VanillaLauncher => "vanilla_launcher",
             Self::ModrinthApp => "modrinth_app",
+            Self::Technic => "technic",
         }
     }
 
@@ -41,6 +43,7 @@ impl ExternalLauncher {
             Self::CurseForge => "CurseForge App",
             Self::VanillaLauncher => "Minecraft Launcher",
             Self::ModrinthApp => "Modrinth App",
+            Self::Technic => "Technic Launcher",
         }
     }
 
@@ -53,6 +56,7 @@ impl ExternalLauncher {
             Self::CurseForge => "CURSEFORGE",
             Self::VanillaLauncher => "MINECRAFT",
             Self::ModrinthApp => "MODRINTH",
+            Self::Technic => "TECHNIC",
         }
     }
 }
@@ -82,6 +86,7 @@ pub enum UnsupportedReason {
     UnknownLoader,
     Unreadable,
     NoGameDirectory,
+    GameVersionTooOld,
 }
 
 #[derive(Serialize, Clone, Debug)]

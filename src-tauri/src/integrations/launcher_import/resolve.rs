@@ -16,6 +16,7 @@ use std::sync::Arc;
 use uuid::Uuid;
 
 const MAX_JARS: usize = 5000;
+const MOD_EXTENSIONS: &[&str] = &[".jar", ".zip"];
 const SKIPPED_DIRS: &[&str] = &[".connector", ".index", ".cache", ".fabric", ".mixin.out"];
 
 #[derive(Debug, Default)]
@@ -44,15 +45,13 @@ pub struct DiscoveredJar {
 
 pub fn strip_disabled(raw_name: &str) -> Option<(String, bool)> {
     let lower = raw_name.to_ascii_lowercase();
+    let is_mod = |name: &str| MOD_EXTENSIONS.iter().any(|extension| name.ends_with(extension));
 
     if let Some(stem) = lower.strip_suffix(".disabled") {
-        return stem
-            .ends_with(".jar")
+        return is_mod(stem)
             .then(|| (raw_name[..raw_name.len() - ".disabled".len()].to_string(), false));
     }
-    lower
-        .ends_with(".jar")
-        .then(|| (raw_name.to_string(), true))
+    is_mod(&lower).then(|| (raw_name.to_string(), true))
 }
 
 async fn collect_jars_in(dir: &Path, out: &mut Vec<DiscoveredJar>, recurse: bool) {

@@ -3046,6 +3046,7 @@
   "profiles.launcherImport.card.unsupported_no_game_version": "Diese Instanz nennt keine Minecraft Version und kann deshalb nicht importiert werden",
   "profiles.launcherImport.card.unsupported_unknown_loader": "Der Mod Loader dieser Instanz wird noch nicht unterstützt",
   "profiles.launcherImport.card.unsupported_unreadable": "Dieser Instanzordner konnte nicht gelesen werden",
+  "profiles.launcherImport.card.unsupported_game_version_too_old": "Mods für Minecraft-Versionen vor 1.7.10 laufen in diesem Launcher noch nicht",
   "profiles.launcherImport.card.unsupported_no_game_directory": "Diese Instanz hat keinen Minecraft Ordner",
   "profiles.launcherImport.manual.add": "Launcher Ordner von Hand hinzufügen",
   "profiles.launcherImport.manual.dialog_title": "Launcher Ordner auswählen",

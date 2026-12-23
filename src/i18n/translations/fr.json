@@ -3210,6 +3210,7 @@
   "profiles.launcherImport.card.unsupported_no_game_version": "Cette instance n'indique aucune version de Minecraft, elle ne peut donc pas être importée",
   "profiles.launcherImport.card.unsupported_unknown_loader": "Le chargeur de mods de cette instance n'est pas encore pris en charge",
   "profiles.launcherImport.card.unsupported_unreadable": "Ce dossier d'instance n'a pas pu être lu",
+  "profiles.launcherImport.card.unsupported_game_version_too_old": "Les mods pour les versions de Minecraft antérieures à la 1.7.10 ne fonctionnent pas encore dans ce launcher",
   "profiles.launcherImport.card.unsupported_no_game_directory": "Cette instance n'a pas de dossier Minecraft",
   "profiles.launcherImport.manual.add": "Ajouter un dossier de launcher à la main",
   "profiles.launcherImport.manual.dialog_title": "Choisis un dossier de launcher",

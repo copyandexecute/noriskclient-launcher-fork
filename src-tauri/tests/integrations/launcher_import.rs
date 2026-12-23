@@ -1,7 +1,7 @@
 use noriskclient_launcher_v3_lib::integrations::launcher_import::adapter::LauncherAdapter;
 use noriskclient_launcher_v3_lib::integrations::launcher_import::adapters::{
     atlauncher::AtLauncherAdapter, curseforge_app::CurseForgeAppAdapter, mmc::MmcAdapter,
-    modrinth_app::ModrinthAppAdapter,
+    modrinth_app::ModrinthAppAdapter, technic::TechnicAdapter,
 };
 use noriskclient_launcher_v3_lib::integrations::launcher_import::cfg::{decode_text, CfgFile};
 use noriskclient_launcher_v3_lib::integrations::launcher_import::copy;
@@ -559,6 +559,100 @@ async fn an_atlauncher_instance_reads_its_pack_metadata() {
     assert_eq!(instance.declared_mods[0].file_name, "sodium.jar");
 }
 
+async fn technic_instance(slug: &str, version_json: &str) -> (TempDir, ExternalInstance) {
+    let temp = TempDir::new().unwrap();
+    let root = temp.path().join(".technic");
+    let dir = root.join("modpacks").join(slug);
+    write(&root.join("installedPacks"), "{}");
+    write(
+        &root.join("assets/packs").join(slug).join("cache.json"),
+        r#"{"name":"tekkit-legends","displayName":"Tekkit Legends","minecraft":"1.7.10"}"#,
+    );
+    write(&dir.join("bin/version.json"), version_json);
+    write_jar(&dir.join("mods/BuildCraft.jar"));
+    write_jar(&dir.join("mods/OldMod.zip"));
+
+    let adapter = TechnicAdapter;
+    let resolved = adapter.probe(&root).await.unwrap();
+    assert_eq!(adapter.count_instances(&resolved).await, 1);
+    let instance = adapter.read_instance(&resolved, &dir).await.unwrap();
+    (temp, instance)
+}
+
+async fn technic_reference(version_json: &str) -> ExternalInstanceRef {
+    technic_instance("pack", version_json).await.1.reference
+}
+
+#[tokio::test]
+async fn a_technic_pack_reads_its_name_version_loader_and_mods() {
+    let (_temp, instance) = technic_instance(
+        "tekkit-legends",
+        r#"{"id":"1.7.10-Forge10.13.4.1614-1.7.10","inheritsFrom":"1.7.10",
+            "libraries":[{"name":"net.minecraftforge:forge:1.7.10-10.13.4.1614-1.7.10"}]}"#,
+    )
+    .await;
+
+    assert_eq!(instance.reference.name, "Tekkit Legends");
+    assert_eq!(instance.reference.game_version.as_deref(), Some("1.7.10"));
+    assert_eq!(instance.loader(), ModLoader::Forge);
+    assert_eq!(
+        instance.reference.loader_version.as_deref(),
+        Some("1.7.10-10.13.4.1614-1.7.10")
+    );
+    assert_eq!(instance.reference.mod_count, Some(2));
+    assert_eq!(instance.reference.unsupported, None);
+}
+
+#[tokio::test]
+async fn technic_version_files_of_every_loader_are_understood() {
+    for (json, game_version, loader, loader_version) in [
+        (
+            r#"{"id":"1.7.10-Forge10.13.2.1291","libraries":[{"name":"net.minecraftforge:forge:1.7.10-10.13.2.1291"}]}"#,
+            "1.7.10",
+            ModLoader::Forge,
+            Some("1.7.10-10.13.2.1291"),
+        ),
+        (
+            r#"{"id":"1.20.1-forge-47.2.0","inheritsFrom":"1.20.1","libraries":[]}"#,
+            "1.20.1",
+            ModLoader::Forge,
+            Some("47.2.0"),
+        ),
+        (
+            r#"{"id":"neoforge-21.1.90","inheritsFrom":"1.21.1","libraries":[]}"#,
+            "1.21.1",
+            ModLoader::NeoForge,
+            Some("21.1.90"),
+        ),
+        (
+            r#"{"id":"fabric-loader-0.16.9-1.21.1","inheritsFrom":"1.21.1","libraries":[{"name":"net.fabricmc:fabric-loader:0.16.9"}]}"#,
+            "1.21.1",
+            ModLoader::Fabric,
+            Some("0.16.9"),
+        ),
+        (r#"{"id":"1.12.2"}"#, "1.12.2", ModLoader::Vanilla, None),
+    ] {
+        let reference = technic_reference(json).await;
+
+        assert_eq!(reference.game_version.as_deref(), Some(game_version), "{json}");
+        assert_eq!(reference.loader(), loader, "{json}");
+        assert_eq!(reference.loader_version.as_deref(), loader_version, "{json}");
+        assert_eq!(reference.unsupported, None, "{json}");
+    }
+}
+
+#[tokio::test]
+async fn technic_packs_that_cannot_run_are_flagged() {
+    let too_old = technic_reference(
+        r#"{"id":"1.6.4-Forge9.11.1.965","libraries":[{"name":"net.minecraftforge:minecraftforge:9.11.1.965"}]}"#,
+    )
+    .await;
+    assert_eq!(too_old.unsupported, Some(UnsupportedReason::GameVersionTooOld));
+
+    let unknown = technic_reference(r#"{"id":"Cleanroom-0.3.0","inheritsFrom":"1.12.2"}"#).await;
+    assert_eq!(unknown.unsupported, Some(UnsupportedReason::UnknownLoader));
+}
+
 #[test]
 fn a_disabled_jar_keeps_its_real_name() {
     assert_eq!(
@@ -568,6 +662,10 @@ fn a_disabled_jar_keeps_its_real_name() {
     assert_eq!(
         resolve::strip_disabled("sodium.jar"),
         Some(("sodium.jar".to_string(), true))
+    );
+    assert_eq!(
+        resolve::strip_disabled("OldMod.zip.disabled"),
+        Some(("OldMod.zip".to_string(), false))
     );
     assert_eq!(resolve::strip_disabled("notes.txt"), None);
     assert_eq!(resolve::strip_disabled("readme.txt.disabled"), None);

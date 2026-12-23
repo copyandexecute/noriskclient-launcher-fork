@@ -12,6 +12,7 @@ pub fn adapters() -> Vec<Box<dyn LauncherAdapter>> {
         Box::new(super::adapters::mmc::MmcAdapter::prism()),
         Box::new(super::adapters::mmc::MmcAdapter::multimc()),
         Box::new(super::adapters::atlauncher::AtLauncherAdapter),
+        Box::new(super::adapters::technic::TechnicAdapter),
     ]
 }
 

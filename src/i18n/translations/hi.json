@@ -3213,6 +3213,7 @@
   "profiles.launcherImport.card.unsupported_no_game_version": "इस इंस्टेंस में Minecraft संस्करण नहीं है, इसलिए इसे आयात नहीं किया जा सकता",
   "profiles.launcherImport.card.unsupported_unknown_loader": "इस इंस्टेंस का मॉड लोडर अभी समर्थित नहीं है",
   "profiles.launcherImport.card.unsupported_unreadable": "इस इंस्टेंस फ़ोल्डर को पढ़ा नहीं जा सका",
+  "profiles.launcherImport.card.unsupported_game_version_too_old": "1.7.10 से पहले के Minecraft संस्करणों के मॉड इस लॉन्चर में अभी नहीं चलते",
   "profiles.launcherImport.card.unsupported_no_game_directory": "इस इंस्टेंस में Minecraft फ़ोल्डर नहीं है",
   "profiles.launcherImport.manual.add": "लॉन्चर फ़ोल्डर खुद जोड़ें",
   "profiles.launcherImport.manual.dialog_title": "एक लॉन्चर फ़ोल्डर चुनें",

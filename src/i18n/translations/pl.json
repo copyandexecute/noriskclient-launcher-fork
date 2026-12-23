@@ -3241,6 +3241,7 @@
   "profiles.launcherImport.card.unsupported_no_game_version": "Ta instancja nie podaje wersji Minecrafta, więc nie można jej zaimportować",
   "profiles.launcherImport.card.unsupported_unknown_loader": "Loader modów tej instancji nie jest jeszcze wspierany",
   "profiles.launcherImport.card.unsupported_unreadable": "Nie udało się odczytać folderu tej instancji",
+  "profiles.launcherImport.card.unsupported_game_version_too_old": "Mody dla wersji Minecrafta starszych niż 1.7.10 jeszcze nie działają w tym launcherze",
   "profiles.launcherImport.card.unsupported_no_game_directory": "Ta instancja nie ma folderu Minecrafta",
   "profiles.launcherImport.manual.add": "Dodaj folder launchera ręcznie",
   "profiles.launcherImport.manual.dialog_title": "Wybierz folder launchera",

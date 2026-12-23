@@ -3243,6 +3243,7 @@
   "profiles.launcherImport.card.unsupported_no_game_version": "В этой сборке не указана версия Minecraft, поэтому её нельзя импортировать",
   "profiles.launcherImport.card.unsupported_unknown_loader": "Загрузчик модов этой сборки пока не поддерживается",
   "profiles.launcherImport.card.unsupported_unreadable": "Не удалось прочитать папку этой сборки",
+  "profiles.launcherImport.card.unsupported_game_version_too_old": "Моды для версий Minecraft до 1.7.10 пока не работают в этом лаунчере",
   "profiles.launcherImport.card.unsupported_no_game_directory": "У этой сборки нет папки Minecraft",
   "profiles.launcherImport.manual.add": "Добавить папку лаунчера вручную",
   "profiles.launcherImport.manual.dialog_title": "Выбери папку лаунчера",

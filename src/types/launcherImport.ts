@@ -13,13 +13,15 @@ export type ExternalLauncherId =
   | "gdlauncher"
   | "curseforge"
   | "vanilla_launcher"
-  | "modrinth_app";
+  | "modrinth_app"
+  | "technic";
 
 export type UnsupportedReason =
   | "no_game_version"
   | "unknown_loader"
   | "unreadable"
-  | "no_game_directory";
+  | "no_game_directory"
+  | "game_version_too_old";
 
 export type ContentBucketKey =
   | "mods"

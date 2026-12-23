@@ -7,6 +7,7 @@ const ICONS: Record<ExternalLauncherId, string> = {
   multimc: "solar:box-minimalistic-bold",
   atlauncher: "solar:widget-bold",
   gdlauncher: "solar:gamepad-bold",
+  technic: "solar:settings-minimalistic-bold",
   vanilla_launcher: "solar:widget-4-bold",
 };
 
