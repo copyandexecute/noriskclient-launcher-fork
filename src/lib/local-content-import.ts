@@ -1,43 +1,47 @@
 import { toast } from "react-hot-toast";
 
 import i18n from "../i18n/i18n";
-import { installLocalContentToProfile } from "../services/content-service";
+import { importSchematicsToProfile, installLocalContentToProfile } from "../services/content-service";
 import { useAppDragDropStore } from "../store/appStore";
 import { ContentType } from "../types/content";
 import { parseErrorMessage } from "../utils/error-utils";
+import { DROP_TARGET_LABELS, type DropTarget } from "./dropped-content";
 
-const ARCHIVE_EXTENSIONS: Partial<Record<ContentType, string>> = {
-  [ContentType.Mod]: "jar",
-  [ContentType.ResourcePack]: "zip",
-  [ContentType.ShaderPack]: "zip",
-  [ContentType.DataPack]: "zip",
+type ImportTarget = DropTarget | `${ContentType}`;
+
+interface LocalContent {
+  type: ContentType;
+  extension: string;
+}
+
+const LOCAL_CONTENT: Partial<Record<ImportTarget, LocalContent>> = {
+  Mod: { type: ContentType.Mod, extension: "jar" },
+  ResourcePack: { type: ContentType.ResourcePack, extension: "zip" },
+  ShaderPack: { type: ContentType.ShaderPack, extension: "zip" },
+  DataPack: { type: ContentType.DataPack, extension: "zip" },
 };
 
-export function archiveExtension(contentType: ContentType | null): string | undefined {
-  return contentType ? ARCHIVE_EXTENSIONS[contentType] : undefined;
+export function archiveExtension(contentType: ContentType): string | undefined {
+  return LOCAL_CONTENT[contentType]?.extension;
 }
 
-export function acceptedContentExtensions(contentType: ContentType | null): string[] | undefined {
-  const extension = archiveExtension(contentType);
-  return extension ? [`.${extension}`, `.${extension}.disabled`] : undefined;
-}
-
-export async function importLocalContent(
-  profileId: string,
-  contentType: ContentType,
-  filePaths: string[],
-  itemType: string,
-): Promise<void> {
-  const toastId = toast.loading(i18n.t("content.toast.importing", { count: filePaths.length, itemType }));
+export async function importFiles(profileId: string, target: ImportTarget, paths: string[]): Promise<void> {
+  const contentType = LOCAL_CONTENT[target]?.type;
+  const itemType = i18n.t(DROP_TARGET_LABELS[target as DropTarget] ?? target);
+  const id = toast.loading(i18n.t("content.toast.importing", { count: paths.length, itemType }));
   try {
-    await installLocalContentToProfile({
-      profile_id: profileId,
-      file_paths: filePaths,
-      content_type: contentType,
-    });
-    toast.success(i18n.t("dragdrop.content_import_success", { count: filePaths.length, itemType }), { id: toastId });
-    useAppDragDropStore.getState().triggerRefresh(contentType);
+    if (contentType) {
+      await installLocalContentToProfile({
+        profile_id: profileId,
+        file_paths: paths,
+        content_type: contentType,
+      });
+      useAppDragDropStore.getState().triggerRefresh(contentType);
+    } else {
+      await importSchematicsToProfile(profileId, paths);
+    }
+    toast.success(i18n.t("dragdrop.content_import_success", { count: paths.length, itemType }), { id });
   } catch (error) {
-    toast.error(i18n.t("dragdrop.content_import_failed", { itemType, error: parseErrorMessage(error) }), { id: toastId });
+    toast.error(i18n.t("dragdrop.content_import_failed", { itemType, error: parseErrorMessage(error) }), { id });
   }
 }
