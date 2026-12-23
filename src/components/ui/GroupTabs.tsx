@@ -10,6 +10,7 @@ export interface GroupTab {
   count: number;
   /** Optional icon for the group */
   icon?: string;
+  canRename?: boolean;
 }
 
 export interface GroupTabsProps {
@@ -30,6 +31,8 @@ export interface GroupTabsProps {
   /** Custom add button icon */
   addButtonIcon?: string;
   vertical?: boolean;
+  onRenameGroup?: (group: GroupTab) => void;
+  renameLabel?: string;
 }
 
 export function GroupTabs({
@@ -42,6 +45,8 @@ export function GroupTabs({
   addButtonText = "ADD GROUP",
   addButtonIcon = "solar:add-circle-bold",
   vertical = false,
+  onRenameGroup,
+  renameLabel,
 }: GroupTabsProps) {
   const accentColor = useThemeStore((state) => state.accentColor);
 
@@ -59,18 +64,36 @@ export function GroupTabs({
         <div className="flex flex-col">
           {groups.map((group) => {
             const active = activeGroup === group.id;
+            const renamable = !!group.canRename && !!onRenameGroup;
             return (
-              <button
-                key={group.id}
-                onClick={() => handleGroupClick(group.id)}
-                className={`relative w-full flex items-center gap-2.5 pl-3 pr-2 py-1.5 rounded text-left font-minecraft text-sm uppercase tracking-wide transition-colors ${
-                  active ? "text-white bg-white/10" : "text-white/55 hover:text-white hover:bg-white/5"
-                }`}
-              >
-                <Icon icon={group.icon ?? "solar:folder-bold"} className="w-4 h-4 shrink-0" />
-                <span className="flex-1 truncate">{group.name}</span>
-                <span className="text-xs text-white/40 tabular-nums">{group.count}</span>
-              </button>
+              <div key={group.id} className="group relative">
+                <button
+                  onClick={() => handleGroupClick(group.id)}
+                  className={`relative w-full flex items-center gap-2.5 pl-3 pr-2 py-1.5 rounded text-left font-minecraft text-sm uppercase tracking-wide transition-colors ${
+                    active ? "text-white bg-white/10" : "text-white/55 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  <Icon icon={group.icon ?? "solar:folder-bold"} className="w-4 h-4 shrink-0" />
+                  <span className="flex-1 truncate">{group.name}</span>
+                  <span
+                    className={`text-xs text-white/40 tabular-nums ${
+                      renamable ? "group-hover:invisible group-focus-within:invisible" : ""
+                    }`}
+                  >
+                    {group.count}
+                  </span>
+                </button>
+                {renamable && (
+                  <button
+                    onClick={() => onRenameGroup(group)}
+                    title={renameLabel}
+                    aria-label={renameLabel}
+                    className="absolute inset-y-0 right-1 flex items-center px-1 text-white/60 hover:text-white opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity"
+                  >
+                    <Icon icon="solar:pen-bold" className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>

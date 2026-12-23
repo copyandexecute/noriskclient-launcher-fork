@@ -35,7 +35,7 @@ import {
 } from "../../services/clip-service";
 import { ClipIconButton } from "./ClipIconButton";
 import { ClipThumbnail } from "./ClipThumbnail";
-import { RenameClipModal } from "./RenameClipModal";
+import { RenameModal } from "../ui/RenameModal";
 import { VerticalExport } from "./VerticalExport";
 import { clipFailure, useClipEngineEvents } from "./useClipEngineEvents";
 import { parseErrorMessage } from "../../utils/error-utils";
@@ -395,8 +395,10 @@ export function ClipGallery({
       {shareDialog}
 
       {renaming && (
-        <RenameClipModal
+        <RenameModal
           key={renaming.path}
+          title={t("clips.gallery.rename")}
+          label={t("clips.gallery.rename_label")}
           currentName={renaming.name}
           onClose={() => setRenaming(null)}
           onConfirm={(name) => rename(renaming, name)}

@@ -2266,19 +2266,19 @@ impl ProfileManager {
     }
 
     /// Helper function to check if a group belongs to NoRisk Client
-    fn is_norisk_client_group(group_name: &str) -> bool {
+    pub(crate) fn is_norisk_client_group(group_name: &str) -> bool {
         let normalized = group_name.to_lowercase();
         normalized == "nrc" || normalized == "noriskclient" || normalized == "norisk client"
     }
 
     /// Helper function to check if a group should NOT use shared Minecraft folder
-    fn is_isolated_group(group_name: &str) -> bool {
+    pub(crate) fn is_isolated_group(group_name: &str) -> bool {
         let normalized = group_name.to_lowercase();
         normalized == "server" || normalized == "modpacks"
     }
 
     /// Sanitizes a group name for safe filesystem usage
-    fn sanitize_group_name(group_name: &str) -> String {
+    pub(crate) fn sanitize_group_name(group_name: &str) -> String {
         sanitize_filename::sanitize(group_name.to_lowercase())
     }
 
