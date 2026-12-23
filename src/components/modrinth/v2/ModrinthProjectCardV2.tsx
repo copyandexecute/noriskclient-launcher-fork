@@ -77,6 +77,8 @@ export interface ModrinthProjectCardV2Props
   installingVersionStates?: Record<string, boolean>;
   installingModpackVersionStates?: Record<string, boolean>;
   onQuickInstallClick: (project: UnifiedModSearchResult | any) => void;
+  onUninstallClick: (project: UnifiedModSearchResult) => void;
+  isUninstalling: boolean;
   onInstallModpackAsProfileClick?: (project: UnifiedModSearchResult) => void;
   onInstallModpackVersionAsProfileClick?: (
     project: UnifiedModSearchResult | any,
@@ -149,6 +151,8 @@ export const ModrinthProjectCardV2 = React.memo<ModrinthProjectCardV2Props>(
     installingVersionStates,
     installingModpackVersionStates,
     onQuickInstallClick,
+    onUninstallClick,
+    isUninstalling,
     onInstallModpackAsProfileClick,
     onInstallModpackVersionAsProfileClick,
     onToggleVersionsClick,
@@ -331,7 +335,7 @@ export const ModrinthProjectCardV2 = React.memo<ModrinthProjectCardV2Props>(
             {/* Status badges */}
             {installStatus && (
               <>
-                {installStatus.is_installed && (
+                {installStatus.is_installed && hit.project_type === "modpack" && (
                   <TagBadge variant="success" size="sm">
                     {t("modrinth.installed")}
                   </TagBadge>
@@ -388,6 +392,22 @@ export const ModrinthProjectCardV2 = React.memo<ModrinthProjectCardV2Props>(
               }}
               size="sm"
             />
+          ) : installStatus?.is_installed && selectedProfile ? (
+            <>
+              <span className="flex items-center gap-1.5 px-2 text-base font-smallcaps text-green-400">
+                <Icon icon="solar:check-circle-bold" className="w-4 h-4" />
+                {t("modrinth.installed")}
+              </span>
+              <ActionButton
+                icon={isUninstalling ? "solar:refresh-bold" : "solar:trash-bin-trash-bold"}
+                iconClassName={isUninstalling ? "animate-spin-fast" : ""}
+                variant="icon-only"
+                disabled={isUninstalling}
+                tooltip={isUninstalling ? t("modrinth.uninstalling") : t("common.uninstall")}
+                onClick={() => onUninstallClick(hit)}
+                size="sm"
+              />
+            </>
           ) : (
             <ActionButton
               label={isQuickInstalling ? t("modrinth.installing") : t("modrinth.install")}
@@ -400,7 +420,7 @@ export const ModrinthProjectCardV2 = React.memo<ModrinthProjectCardV2Props>(
               }
               iconClassName={isQuickInstalling ? "animate-spin-slow" : ""}
               variant={isQuickInstalling ? "secondary" : "primary"}
-              disabled={isQuickInstalling || (!!installStatus?.is_installed && !!selectedProfile)}
+              disabled={isQuickInstalling}
               onClick={(e) => {
                 e.stopPropagation();
                 onQuickInstallClick(hit);

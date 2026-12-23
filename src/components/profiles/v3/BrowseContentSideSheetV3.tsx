@@ -36,6 +36,9 @@ export interface BrowseContentSideSheetV3Props {
   installedOverride?: { projectIds: string[]; versionIds: string[] } | null;
 }
 
+const FULLSCREEN_KEY = "nrc-add-content-fullscreen";
+const MOUSE_BACK_BUTTON = 3;
+
 const CONTENT_TO_PROJECT: Partial<Record<LocalContentType, ModrinthProjectType>> = {
   Mod: "mod",
   ResourcePack: "resourcepack",
@@ -84,27 +87,40 @@ export function BrowseContentSideSheetV3({
   // into the next time the user visits the standalone search.
   useModSearchStoreSnapshot(open);
 
+  const [fullscreen, setFullscreen] = useState(() => localStorage.getItem(FULLSCREEN_KEY) === "true");
+  const toggleFullscreen = () => {
+    localStorage.setItem(FULLSCREEN_KEY, String(!fullscreen));
+    setFullscreen(!fullscreen);
+  };
+
+  const goBack = useCallback(() => {
+    if (detail) {
+      setDetail(null);
+    } else {
+      onClose();
+    }
+  }, [detail, onClose]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      // Stack-aware: ESC pops the detail layer first if it's open, so the
-      // user doesn't accidentally blow away the whole sheet from a nested
-      // view. A second ESC then closes the sheet itself.
-      if (detail) {
-        setDetail(null);
-        return;
-      }
-      onClose();
+      if (e.key === "Escape") goBack();
+    };
+    const onMouseUp = (e: MouseEvent) => {
+      if (e.button !== MOUSE_BACK_BUTTON) return;
+      e.preventDefault();
+      goBack();
     };
     window.addEventListener("keydown", onKey);
+    window.addEventListener("mouseup", onMouseUp);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mouseup", onMouseUp);
       document.body.style.overflow = prevOverflow;
     };
-  }, [open, onClose, detail]);
+  }, [open, goBack]);
 
   if (!open) return null;
 
@@ -135,7 +151,7 @@ export function BrowseContentSideSheetV3({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="glass-panel fixed right-0 top-0 h-full w-[82vw] min-w-[640px] max-w-[1300px] z-[1001] flex flex-col shadow-[0_0_64px_-8px_rgba(0,0,0,0.7)] animate-in slide-in-from-right duration-200 overflow-hidden"
+        className={`glass-panel fixed right-0 top-0 h-full ${fullscreen ? "w-full" : "w-[82vw] min-w-[640px] max-w-[1300px]"} z-[1001] flex flex-col shadow-[0_0_64px_-8px_rgba(0,0,0,0.7)] animate-in slide-in-from-right duration-200 overflow-hidden`}
         style={{
           // Light see-through base — a soft dark veil (~0.42 alpha) takes
           // the edge off what's behind without hiding it, with accent
@@ -206,6 +222,14 @@ export function BrowseContentSideSheetV3({
               <kbd className="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-white/50">esc</kbd>
               <span>{t("common.close")}</span>
             </span>
+            <button
+              onClick={toggleFullscreen}
+              aria-pressed={fullscreen}
+              className="p-2 rounded hover:bg-white/5 text-white/50 hover:text-white transition-colors"
+              title={t("profiles.settings.fullscreen")}
+            >
+              <Icon icon={fullscreen ? "solar:quit-full-screen-bold" : "solar:full-screen-bold"} className="w-4 h-4" />
+            </button>
             <button
               onClick={onClose}
               className="p-2 rounded hover:bg-white/5 text-white/50 hover:text-white transition-colors"

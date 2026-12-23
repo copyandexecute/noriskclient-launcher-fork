@@ -14,6 +14,15 @@ export const statusForNewInstall = (
   norisk_pack_item_details: previous?.norisk_pack_item_details || null,
 });
 
+export const statusAfterUninstall = (
+  previous?: ContentInstallStatus | null,
+): ContentInstallStatus => ({
+  ...statusForNewInstall(previous),
+  is_installed: false,
+  is_enabled: null,
+  found_item_details: null,
+});
+
 export const findBestVersionForProfile = (
   profile: Profile,
   versions: UnifiedVersion[],

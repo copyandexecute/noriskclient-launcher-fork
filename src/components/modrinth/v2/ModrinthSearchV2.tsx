@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react';
 import { setDiscordState } from '../../../utils/discordRpc';
 import { logInfo } from '../../../utils/logging-utils';
-import { findBestVersionForProfile, statusForNewInstall } from '../../../utils/content-status';
+import { findBestVersionForProfile, statusAfterUninstall, statusForNewInstall } from '../../../utils/content-status';
+import { findInstalledContent } from '../../../utils/installed-content';
 import {
   buildInstallPayload,
   fetchVersions,
@@ -229,6 +230,7 @@ export function ModrinthSearchV2({
   const [currentInstallProject, setCurrentInstallProject] = useState<UnifiedModSearchResult | any | null>(null);
   const [currentInstallVersion, setCurrentInstallVersion] = useState<UnifiedVersion | null>(null);
   const [installing, setInstalling] = useState<Record<string, boolean>>({});
+  const [uninstallingProjects, setUninstallingProjects] = useState<Record<string, boolean>>({});
   const [uninstalling, setUninstalling] = useState<Record<string, boolean>>({});
   const [installStatus, setInstallStatus] = useState<Record<string, boolean>>({});
 
@@ -2557,6 +2559,43 @@ export function ModrinthSearchV2({
     });
   };
 
+  const handleUninstallProject = async (project: UnifiedModSearchResult) => {
+    if (!selectedProfile || uninstallingProjects[project.project_id]) return;
+    const profileId = selectedProfile.id;
+    const projectId = project.project_id;
+
+    setUninstallingProjects(prev => ({ ...prev, [projectId]: true }));
+    try {
+      const payload = installTarget?.type === 'syncPack'
+        ? { profile_id: profileId }
+        : await findInstalledContent(profileId, projectId, project.project_type);
+      if (!payload) {
+        toast.error(t('content_manager.errors.mod_missing_sha1_uninstall', { filename: project.title }));
+        return;
+      }
+      await uninstallContentFromTarget(payload, projectId, installTarget);
+
+      setInstalledProjects(prev => ({ ...prev, [projectId]: statusAfterUninstall(prev[projectId]) }));
+      const versions = expandedVersions[projectId];
+      if (Array.isArray(versions)) {
+        setInstalledVersions(prev => {
+          const ofProfile = { ...prev[profileId] };
+          for (const { id } of versions) {
+            if (ofProfile[id]) ofProfile[id] = statusAfterUninstall(ofProfile[id]);
+          }
+          return { ...prev, [profileId]: ofProfile };
+        });
+      }
+      justInstalledOrToggledRef.current = true;
+      onInstallSuccess?.();
+      toast.success(t('content_manager.success.deleted', { name: project.title }));
+    } catch (error) {
+      toast.error(parseErrorMessage(error));
+    } finally {
+      setUninstallingProjects(prev => ({ ...prev, [projectId]: false }));
+    }
+  };
+
   // New function to handle toggling enable/disable state of a version
   const handleToggleEnableVersion = async (
     profileId: string,
@@ -2833,6 +2872,8 @@ export function ModrinthSearchV2({
                       installingVersionStates={installingVersion}
                       installingModpackVersionStates={installingModpackVersion}
                       onQuickInstallClick={overrideDisplayContext === "detail" ? handleDirectQuickInstall : quickInstall}
+                      onUninstallClick={handleUninstallProject}
+                      isUninstalling={uninstallingProjects[hit.project_id] || false}
                       onInstallModpackAsProfileClick={handleInstallModpackAsProfile}
                       onInstallModpackVersionAsProfileClick={handleInstallModpackVersionAsProfile}
                       onToggleVersionsClick={toggleProjectVersions}
@@ -2924,6 +2965,8 @@ export function ModrinthSearchV2({
                       installingVersionStates={installingVersion}
                       installingModpackVersionStates={installingModpackVersion}
                       onQuickInstallClick={overrideDisplayContext === "detail" ? handleDirectQuickInstall : quickInstall}
+                      onUninstallClick={handleUninstallProject}
+                      isUninstalling={uninstallingProjects[hit.project_id] || false}
                       onInstallModpackAsProfileClick={handleInstallModpackAsProfile}
                       onInstallModpackVersionAsProfileClick={handleInstallModpackVersionAsProfile}
                       onToggleVersionsClick={toggleProjectVersions}
