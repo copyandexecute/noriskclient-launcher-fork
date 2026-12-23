@@ -66,17 +66,33 @@ pub fn unpack_world(archive: &Path, target: &Path) -> Result<()> {
     Ok(())
 }
 
+pub fn unpacked_world_size(archive: &Path) -> Result<u64> {
+    let mut zip = ZipArchive::new(File::open(archive)?)?;
+    let root = world_root(&zip)?;
+
+    let mut total = 0u64;
+    for index in 0..zip.len() {
+        let entry = zip.by_index_raw(index)?;
+        if safe_relative_path(entry.name())?.starts_with(&root) {
+            total = total.saturating_add(entry.size());
+        }
+    }
+    Ok(total)
+}
+
 fn world_root(zip: &ZipArchive<File>) -> Result<PathBuf> {
-    let mut roots: Vec<PathBuf> = zip
+    let roots: Vec<PathBuf> = zip
         .file_names()
         .filter_map(|name| safe_relative_path(name).ok())
         .filter(|path| path.file_name().is_some_and(|name| name == LEVEL_FILE))
         .filter_map(|path| path.parent().map(Path::to_path_buf))
         .collect();
 
-    match roots.len() {
-        1 => Ok(roots.remove(0)),
-        0 => Err(AppError::InvalidInput("The zip file contains no Minecraft world.".to_string())),
-        _ => Err(AppError::InvalidInput("The zip file contains more than one Minecraft world.".to_string())),
+    let Some(outermost) = roots.iter().min_by_key(|root| root.components().count()) else {
+        return Err(AppError::InvalidInput("The zip file contains no Minecraft world.".to_string()));
+    };
+    if roots.iter().any(|root| !root.starts_with(outermost)) {
+        return Err(AppError::InvalidInput("The zip file contains more than one Minecraft world.".to_string()));
     }
+    Ok(outermost.clone())
 }
