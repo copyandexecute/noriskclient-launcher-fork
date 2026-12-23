@@ -200,6 +200,7 @@
   "common.actions": "Actions",
   "common.search": "Rechercher...",
   "common.back": "Retour",
+  "common.scroll_to_top": "Retour en haut",
   "common.next": "Suivant",
   "common.try_again": "Réessayer",
   "common.enable": "Activer",

@@ -26,6 +26,7 @@ import { Icon } from "@iconify/react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { useMinecraftAuthStore } from "../../store/minecraft-auth-store";
+import { ScrollToTopButton } from "../ui/ScrollToTopButton";
 import { SearchWithFilters } from "../ui/SearchWithFilters";
 import { useThemeStore } from "../../store/useThemeStore";
 import { useCapeFavoritesStore } from "../../store/useCapeFavoritesStore";
@@ -232,6 +233,7 @@ export function CapeBrowser(): JSX.Element {
 
   const isLoadingRef = useRef(false);
   const nextCursorRef = useRef<string | null>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!activeAccount) return;
@@ -841,7 +843,8 @@ export function CapeBrowser(): JSX.Element {
           />
         </RailPanel>
       )}
-      <div className={`flex-1 hover-scrollbar${activeAccount ? "" : " flex flex-col"}`}>
+      <ScrollToTopButton scroller={scrollerRef} />
+      <div ref={scrollerRef} className={`flex-1 hover-scrollbar${activeAccount ? "" : " flex flex-col"}`}>
         {/* Group tabs and search. Hidden while signed out: every filter here
             needs an account, so the bar would only offer dead controls above an
             empty list. */}
