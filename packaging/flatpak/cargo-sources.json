@@ -3375,14 +3375,14 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
-        "url": "https://static.crates.io/crates/futures-lite/futures-lite-2.6.0.crate",
-        "sha256": "f5edaec856126859abb19ed65f39e90fea3a9574b9707f13539acf4abf7eb532",
-        "dest": "cargo/vendor/futures-lite-2.6.0"
+        "url": "https://static.crates.io/crates/futures-lite/futures-lite-2.7.0.crate",
+        "sha256": "28aadd44bf60a243dd4f49b467a5ff30fee9e4dbaed326795d433ffa8a561730",
+        "dest": "cargo/vendor/futures-lite-2.7.0"
     },
     {
         "type": "inline",
-        "contents": "{\"package\": \"f5edaec856126859abb19ed65f39e90fea3a9574b9707f13539acf4abf7eb532\", \"files\": {}}",
-        "dest": "cargo/vendor/futures-lite-2.6.0",
+        "contents": "{\"package\": \"28aadd44bf60a243dd4f49b467a5ff30fee9e4dbaed326795d433ffa8a561730\", \"files\": {}}",
+        "dest": "cargo/vendor/futures-lite-2.7.0",
         "dest-filename": ".cargo-checksum.json"
     },
     {
@@ -5403,6 +5403,19 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/mac-notification-sys/mac-notification-sys-0.6.16.crate",
+        "sha256": "3742d444d053d3eef0787b08bebde4839dd4540195c8313d119dc4eccbc444a5",
+        "dest": "cargo/vendor/mac-notification-sys-0.6.16"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"3742d444d053d3eef0787b08bebde4839dd4540195c8313d119dc4eccbc444a5\", \"files\": {}}",
+        "dest": "cargo/vendor/mac-notification-sys-0.6.16",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
         "url": "https://static.crates.io/crates/mach2/mach2-0.4.3.crate",
         "sha256": "d640282b302c0bb0a2a8e0233ead9035e3bed871f0b7e81fe4a1ec829765db44",
         "dest": "cargo/vendor/mach2-0.4.3"
@@ -5793,6 +5806,19 @@
         "type": "inline",
         "contents": "{\"package\": \"0676bb32a98c1a483ce53e500a81ad9c3d5b3f7c920c28c24e9cb0980d0b5bc8\", \"files\": {}}",
         "dest": "cargo/vendor/noop_proc_macro-0.3.0",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/notify-rust/notify-rust-4.19.1.crate",
+        "sha256": "218ebf2ec539038fbd9ffbc292e78a186586efcf1e39e51a2df102d0b9b4ef46",
+        "dest": "cargo/vendor/notify-rust-4.19.1"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"218ebf2ec539038fbd9ffbc292e78a186586efcf1e39e51a2df102d0b9b4ef46\", \"files\": {}}",
+        "dest": "cargo/vendor/notify-rust-4.19.1",
         "dest-filename": ".cargo-checksum.json"
     },
     {
@@ -9386,6 +9412,19 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/tauri-plugin-notification/tauri-plugin-notification-2.8.1.crate",
+        "sha256": "14a226bfb8189ec4ab2c1936e66330ad06c44d9f6c54a674338208491dee177f",
+        "dest": "cargo/vendor/tauri-plugin-notification-2.8.1"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"14a226bfb8189ec4ab2c1936e66330ad06c44d9f6c54a674338208491dee177f\", \"files\": {}}",
+        "dest": "cargo/vendor/tauri-plugin-notification-2.8.1",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
         "url": "https://static.crates.io/crates/tauri-plugin-opener/tauri-plugin-opener-2.5.3.crate",
         "sha256": "fc624469b06f59f5a29f874bbc61a2ed737c0f9c23ef09855a292c389c42e83f",
         "dest": "cargo/vendor/tauri-plugin-opener-2.5.3"
@@ -9485,6 +9524,19 @@
         "type": "inline",
         "contents": "{\"package\": \"c52bb6904475a6ca662f15ef787f18ade61d5740a1ee12c45d3b748efdb6f796\", \"files\": {}}",
         "dest": "cargo/vendor/tauri-winres-0.3.7",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/tauri-winrt-notification/tauri-winrt-notification-0.8.1.crate",
+        "sha256": "f37a6c354fd28fc9e322ed9bd47e3959576dad28c9d58ea1cf888cce1c7ccb36",
+        "dest": "cargo/vendor/tauri-winrt-notification-0.8.1"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"f37a6c354fd28fc9e322ed9bd47e3959576dad28c9d58ea1cf888cce1c7ccb36\", \"files\": {}}",
+        "dest": "cargo/vendor/tauri-winrt-notification-0.8.1",
         "dest-filename": ".cargo-checksum.json"
     },
     {
