@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { isMobile } from "../../../lib/platform";
-import { paintsOnCpu } from "../../../utils/platform";
+import { paintsOnCpu, supportsWindowTransparency } from "../../../utils/platform";
 import { ToggleSwitch } from "../../ui/ToggleSwitch";
 import { SnowEffectToggle } from "../../ui/SnowEffectToggle";
 import { SettingsSection } from "../../ui/settings/SettingsSection";
@@ -28,7 +28,8 @@ export function AppearanceTab() {
   const { 
     currentEffect, setCurrentEffect, 
     customMediaUrl, customMediaOpacity, customMediaBlur, customMediaQuality, customMediaOnlyOnPlay, customMediaHideEffects,
-    setCustomMedia, setCustomMediaOpacity, setCustomMediaBlur, setCustomMediaQuality, setCustomMediaOnlyOnPlay, setCustomMediaHideEffects
+    setCustomMedia, setCustomMediaOpacity, setCustomMediaBlur, setCustomMediaQuality, setCustomMediaOnlyOnPlay, setCustomMediaHideEffects,
+    windowTransparency, setWindowTransparency
   } = useBackgroundEffectStore();
   const cpuPainted = paintsOnCpu();
   const cpuPaintedHint = cpuPainted ? t("settings.background.cpu_painted") : undefined;
@@ -129,6 +130,24 @@ export function AppearanceTab() {
             <span className="text-xs text-white/60 font-minecraft">{t("settings.background.quality_high")}</span>
           </div>
         </SettingRow>
+
+        {supportsWindowTransparency() && (
+          <SettingRow label={t("settings.background.window_transparency")} description={t("settings.background.window_transparency.tooltip")} searchKeywords={kw("settings.background.window_transparency", "transparent", "transparenz", "durchsichtig", "opacity", "deckkraft", "wallpaper")}>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-white/60 font-minecraft">0%</span>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                step="5"
+                value={Math.round(windowTransparency * 100)}
+                onChange={(e) => setWindowTransparency(parseInt(e.target.value) / 100)}
+                className="w-24 h-2 bg-white/20 rounded-lg appearance-none cursor-pointer accent-white hover:accent-white/80 transition-colors"
+              />
+              <span className="text-xs text-white/60 font-minecraft">100%</span>
+            </div>
+          </SettingRow>
+        )}
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 py-4">
           {backgroundOptions.map((option) => (

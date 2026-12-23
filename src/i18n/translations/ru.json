@@ -11,6 +11,8 @@
   "settings.sections.interface": "Загрузки и интерфейс",
   "settings.sections.login_cache": "Вход и кэш",
   "settings.background.snow": "Эффект снега",
+  "settings.background.window_transparency": "Прозрачность окна",
+  "settings.background.window_transparency.tooltip": "Рабочий стол просвечивает сквозь фон лаунчера.",
   "settings.background.quality": "Качество",
   "settings.custom_background.title": "Пользовательский фон",
   "settings.custom_background.description": "Выберите собственное изображение или видео в качестве фона.",

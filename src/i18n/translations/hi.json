@@ -11,6 +11,8 @@
   "settings.sections.interface": "डाउनलोड और इंटरफ़ेस",
   "settings.sections.login_cache": "लॉगिन और कैश",
   "settings.background.snow": "बर्फ़ प्रभाव",
+  "settings.background.window_transparency": "विंडो पारदर्शिता",
+  "settings.background.window_transparency.tooltip": "लॉन्चर के बैकग्राउंड के पीछे अपना डेस्कटॉप दिखने दें।",
   "settings.background.quality": "गुणवत्ता",
   "settings.custom_background.title": "कस्टम पृष्ठभूमि",
   "settings.custom_background.description": "अपनी पृष्ठभूमि के रूप में एक कस्टम छवि या वीडियो चुनें।",

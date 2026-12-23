@@ -24,6 +24,7 @@ interface BackgroundEffectState {
   customMediaQuality: "low" | "medium" | "high";
   customMediaOnlyOnPlay: boolean;
   customMediaHideEffects: boolean;
+  windowTransparency: number;
   setCurrentEffect: (effect: string) => void;
   setCustomMedia: (url: string | null, type: "image" | "video" | null) => void;
   setCustomMediaOpacity: (opacity: number) => void;
@@ -31,6 +32,7 @@ interface BackgroundEffectState {
   setCustomMediaQuality: (quality: "low" | "medium" | "high") => void;
   setCustomMediaOnlyOnPlay: (onlyOnPlay: boolean) => void;
   setCustomMediaHideEffects: (hideEffects: boolean) => void;
+  setWindowTransparency: (transparency: number) => void;
 }
 
 export const useBackgroundEffectStore = create<BackgroundEffectState>()(
@@ -44,6 +46,7 @@ export const useBackgroundEffectStore = create<BackgroundEffectState>()(
       customMediaQuality: "high",
       customMediaOnlyOnPlay: true,
       customMediaHideEffects: false,
+      windowTransparency: 0,
       setCurrentEffect: (effect) => set({ currentEffect: effect }),
       setCustomMedia: (url, type) => set({ customMediaUrl: url, customMediaType: type }),
       setCustomMediaOpacity: (opacity) => set({ customMediaOpacity: opacity }),
@@ -51,6 +54,7 @@ export const useBackgroundEffectStore = create<BackgroundEffectState>()(
       setCustomMediaQuality: (quality) => set({ customMediaQuality: quality }),
       setCustomMediaOnlyOnPlay: (onlyOnPlay) => set({ customMediaOnlyOnPlay: onlyOnPlay }),
       setCustomMediaHideEffects: (hideEffects) => set({ customMediaHideEffects: hideEffects }),
+      setWindowTransparency: (transparency) => set({ windowTransparency: transparency }),
     }),
     {
       name: "norisk-background-effect-storage",

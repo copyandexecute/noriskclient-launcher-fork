@@ -11,6 +11,8 @@
   "settings.sections.interface": "Téléchargements et interface",
   "settings.sections.login_cache": "Connexion et cache",
   "settings.background.snow": "Effet de neige",
+  "settings.background.window_transparency": "Transparence de la fenêtre",
+  "settings.background.window_transparency.tooltip": "Laisse apparaître ton bureau à travers le fond du launcher.",
   "settings.background.quality": "Qualité",
   "settings.custom_background.title": "Fond Personnalisé",
   "settings.custom_background.description": "Choisissez une image ou une vidéo personnalisée comme fond.",

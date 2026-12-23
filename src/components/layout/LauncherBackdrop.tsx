@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useEffect, type CSSProperties } from "react";
 import { useThemeStore } from "../../store/useThemeStore";
 import { useBackgroundEffectStore } from "../../store/background-effect-store";
 import { useSnowEffectStore } from "../../store/snow-effect-store";
@@ -8,6 +8,7 @@ import CustomMediaBackground from "../effects/CustomMediaBackground";
 import { Snowfall } from "../../features/snow-effect/Snowfall";
 import { ThemeEffect } from "../effects/ThemeEffect";
 import { hexToRgb } from "../../lib/color";
+import { supportsWindowTransparency } from "../../utils/platform";
 
 const MAX_BASE_CHANNEL = 30;
 
@@ -17,20 +18,26 @@ export function launcherBaseColor(accentHex: string, alpha = 1): string {
   return `rgba(${channel(r)}, ${channel(g)}, ${channel(b)}, ${alpha})`;
 }
 
+function useWindowOpacity(): number {
+  const windowTransparency = useBackgroundEffectStore((s) => s.windowTransparency);
+  return supportsWindowTransparency() ? 1 - windowTransparency : 1;
+}
+
 export function useLauncherSurface(activeTab: string) {
   const accentColor = useThemeStore((s) => s.accentColor);
   const { customMediaUrl, customMediaOnlyOnPlay, customMediaHideEffects } = useBackgroundEffectStore();
   const isCustomMediaVisible = Boolean(customMediaUrl) && (!customMediaOnlyOnPlay || activeTab === "play");
   const shouldShowEffects = !(isCustomMediaVisible && customMediaHideEffects);
-  const base = launcherBaseColor(accentColor.value);
+  const opacity = useWindowOpacity();
+  const base = launcherBaseColor(accentColor.value, opacity);
 
   const style: CSSProperties = {
     backgroundColor: base,
     backgroundSize: "cover",
     backgroundPosition: "center",
     backgroundImage: isCustomMediaVisible
-      ? `linear-gradient(to bottom right, ${launcherBaseColor(accentColor.value, 0.3)}, rgba(0,0,0,0.5))`
-      : `linear-gradient(to bottom right, ${base}, rgba(0,0,0,0.9))`,
+      ? `linear-gradient(to bottom right, ${launcherBaseColor(accentColor.value, 0.3 * opacity)}, rgba(0,0,0,${0.5 * opacity}))`
+      : `linear-gradient(to bottom right, ${base}, rgba(0,0,0,${0.9 * opacity}))`,
   };
 
   return { style, shouldShowEffects };
@@ -40,6 +47,15 @@ export function LauncherBackdrop({ activeTab, showEffects }: { activeTab: string
   const isSnowEnabled = useSnowEffectStore((s) => s.isEnabled);
   const { selectedTheme, selectedThemeBackground } = useLauncherTheme();
   const showThemeBackground = !!selectedThemeBackground && activeTab === "play";
+  const isSeeThrough = useWindowOpacity() < 1;
+
+  useEffect(() => {
+    if (!isSeeThrough) return;
+    document.body.style.backgroundColor = "transparent";
+    return () => {
+      document.body.style.backgroundColor = "";
+    };
+  }, [isSeeThrough]);
 
   return (
     <>

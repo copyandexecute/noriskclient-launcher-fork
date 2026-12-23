@@ -1,4 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { isMobile } from "../lib/platform";
 
 let macOSClipsSupported = false;
 let webviewPaintsOnCpu = false;
@@ -34,6 +35,10 @@ export function isLinux(): boolean {
     /Linux/i.test(navigator.userAgent) &&
     !/Android/i.test(navigator.userAgent)
   );
+}
+
+export function supportsWindowTransparency(): boolean {
+  return !isMobile && (isWindows() || isMacOS());
 }
 
 export function disableBackdropBlurOnLinux(): void {

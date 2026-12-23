@@ -62,6 +62,8 @@
   "settings.background.quality_high": "High",
   "settings.background.cpu_painted": "Off because your system draws the launcher without the graphics card.",
   "settings.background.snow": "Snow Effect",
+  "settings.background.window_transparency": "Window transparency",
+  "settings.background.window_transparency.tooltip": "Let your desktop shine through the launcher background.",
   "settings.background.quality": "Quality",
   "settings.custom_background.title": "Custom Background",
   "settings.custom_background.description": "Choose a custom image or video as your background.",

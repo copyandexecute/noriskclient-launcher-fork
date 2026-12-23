@@ -11,6 +11,8 @@
   "settings.sections.interface": "Pobieranie i interfejs",
   "settings.sections.login_cache": "Logowanie i pamięć podręczna",
   "settings.background.snow": "Efekt śniegu",
+  "settings.background.window_transparency": "Przezroczystość okna",
+  "settings.background.window_transparency.tooltip": "Pozwala pulpitowi prześwitywać przez tło launchera.",
   "settings.background.quality": "Jakość",
   "settings.custom_background.title": "Niestandardowe tło",
   "settings.custom_background.description": "Wybierz własne zdjęcie lub film jako tło.",
