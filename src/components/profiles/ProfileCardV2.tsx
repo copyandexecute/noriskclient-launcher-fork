@@ -590,8 +590,8 @@ export function ProfileCardV2({
           </h3>
           {temporary && <TemporaryTag />}
           {preferredAccount && (
-            <Tooltip content={t('profiles.launchWith', { account: preferredAccount.username })}>
-              <div className="flex items-center gap-1.5 text-white/60">
+            <Tooltip content={t('profiles.launchWith', { account: preferredAccount.username })} wrapperClassName="min-w-16 shrink-[9999]">
+              <div className="flex min-w-0 items-center gap-1.5 text-white/60">
                 {preferredAccountAvatarUrl && (
                   <img
                     src={preferredAccountAvatarUrl}
@@ -603,7 +603,7 @@ export function ProfileCardV2({
                     }}
                   />
                 )}
-                <span className="truncate max-w-[100px] text-lg lowercase">{preferredAccount.username}</span>
+                <span className="truncate font-minecraft text-xs normal-case">{preferredAccount.username}</span>
               </div>
             </Tooltip>
           )}
