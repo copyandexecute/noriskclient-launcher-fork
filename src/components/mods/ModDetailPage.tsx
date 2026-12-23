@@ -7,7 +7,7 @@ import { setDiscordState } from "../../utils/discordRpc";
 import { CurseForgeService } from "../../services/curseforge-service";
 import type { ModrinthProject } from "../../types/modrinth";
 import type { CurseForgeMod } from "../../types/curseforge";
-import type { UnifiedProjectDetails, UnifiedTeamMember, UnifiedProjectDependency } from "../../types/unified";
+import type { UnifiedProjectDetails, UnifiedTeamMember, UnifiedProjectDependency, UnifiedModSearchResult } from "../../types/unified";
 import { UnifiedDependencyType } from "../../types/unified";
 import { ModPlatform } from "../../types/unified";
 import { ModDetailHeader } from "./ModDetailHeader";
@@ -186,6 +186,7 @@ interface ModDetailPageProps {
    * that layer instead of the router history.
    */
   onBack?: () => void;
+  onOpenCounterpart?: (counterpart: UnifiedModSearchResult) => void;
   /**
    * When embedded inside another surface (like the V3 sheet) the host
    * already provides its own back control — rendering the page's internal
@@ -203,6 +204,7 @@ export function ModDetailPage({
   projectIdOverride,
   projectTypeOverride,
   onBack,
+  onOpenCounterpart,
   hideBackButton,
   targetProfile,
   installTarget,
@@ -395,6 +397,14 @@ export function ModDetailPage({
     navigate(-1);
   };
 
+  const handleOpenCounterpart = (counterpart: UnifiedModSearchResult) => {
+    if (onOpenCounterpart) {
+      onOpenCounterpart(counterpart);
+      return;
+    }
+    navigate(`/mods/${counterpart.source.toLowerCase()}/${counterpart.project_id}?type=${counterpart.project_type}`);
+  };
+
   // Loading state
   if (isLoading) {
     return (
@@ -473,6 +483,7 @@ export function ModDetailPage({
           accentColor={accentColor}
           showVersions={showVersions}
           onToggleVersions={() => setShowVersions(!showVersions)}
+          onOpenCounterpart={handleOpenCounterpart}
           targetProfile={targetProfile}
           installTarget={installTarget}
         />

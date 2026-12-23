@@ -8,6 +8,7 @@ import { ModPlatform } from "../../types/unified";
 import type { AccentColor } from "../../store/useThemeStore";
 import type { Profile } from "../../types/profile";
 import { TagBadge } from "../ui/TagBadge";
+import { ProjectCounterpartButton } from "./ProjectCounterpartButton";
 import { ActionButton } from "../ui/ActionButton";
 import { ProgressToast } from "../ui/ProgressToast";
 import { openExternalUrl } from "../../services/tauri-service";
@@ -29,6 +30,7 @@ interface ModDetailHeaderProps {
   accentColor: AccentColor;
   showVersions: boolean;
   onToggleVersions: () => void;
+  onOpenCounterpart: (counterpart: UnifiedModSearchResult) => void;
   targetProfile?: Profile;
   installTarget?: ContentInstallTarget;
 }
@@ -62,7 +64,7 @@ function mapProjectTypeToContentType(projectType: string): ContentType | null {
   }
 }
 
-export function ModDetailHeader({ project, accentColor, showVersions, onToggleVersions, targetProfile, installTarget }: ModDetailHeaderProps) {
+export function ModDetailHeader({ project, accentColor, showVersions, onToggleVersions, onOpenCounterpart, targetProfile, installTarget }: ModDetailHeaderProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { profiles, fetchProfiles } = useProfileStore();
@@ -464,6 +466,7 @@ export function ModDetailHeader({ project, accentColor, showVersions, onToggleVe
             />
             {project.source}
           </TagBadge>
+          <ProjectCounterpartButton project={project} onOpen={onOpenCounterpart} />
 
           {/* Project Type */}
           <TagBadge variant="info" size="sm">

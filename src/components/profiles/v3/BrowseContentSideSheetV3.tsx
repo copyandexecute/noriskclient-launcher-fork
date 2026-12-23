@@ -23,6 +23,7 @@ import type { LocalContentType } from "../../../hooks/useLocalContentManager";
 import type { ModrinthProjectType } from "../../../types/modrinth";
 import { ModrinthSearchV2 } from "../../modrinth/v2/ModrinthSearchV2";
 import { ModDetailPage } from "../../mods/ModDetailPage";
+import { ModPlatform } from "../../../types/unified";
 import { useThemeStore } from "../../../store/useThemeStore";
 import { useModSearchStoreSnapshot } from "./useModSearchStoreSnapshot";
 
@@ -267,6 +268,9 @@ export function BrowseContentSideSheetV3({
                 projectIdOverride={detail.projectId}
                 projectTypeOverride={detail.projectType}
                 onBack={() => setDetail(null)}
+                onOpenCounterpart={(counterpart) =>
+                  handleProjectClick(counterpart, counterpart.source === ModPlatform.Modrinth ? "modrinth" : "curseforge")
+                }
                 hideBackButton
                 targetProfile={profile}
                 installTarget={installTarget}
