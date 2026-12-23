@@ -7,15 +7,18 @@ export function useLauncherTheme() {
     selectedThemeId,
     ownedThemes,
     originalAccentColor,
+    failedBackgroundUrl,
     selectTheme,
     refreshOwnedThemes,
     setOriginalAccentColor,
+    markBackgroundFailed,
     getSelectedTheme,
   } = useLauncherThemeStore();
 
   const { accentColor, setAccentColor } = useThemeStore();
   const isApplyingTheme = useRef(false);
   const selectedTheme = getSelectedTheme();
+  const background = themeBackground(selectedTheme);
   const themeAccent = selectedTheme ? themeAccentColor(selectedTheme) : null;
 
   useEffect(() => {
@@ -60,7 +63,8 @@ export function useLauncherTheme() {
   return {
     selectedThemeId: selectedTheme?.id ?? null,
     selectedTheme,
-    selectedThemeBackground: themeBackground(selectedTheme),
+    selectedThemeBackground: background?.url === failedBackgroundUrl ? null : background,
+    markBackgroundFailed,
     isThemeActive: selectedTheme !== null,
     themes: ownedThemes,
     toggleTheme,

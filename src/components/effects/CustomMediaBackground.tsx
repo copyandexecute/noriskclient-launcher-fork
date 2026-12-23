@@ -7,6 +7,7 @@ import type { ThemeBackground } from "../../lib/launcher-themes";
 interface Props {
   activeTab: string;
   media?: ThemeBackground | null;
+  onLoadError?: (url: string) => void;
 }
 
 const themeMediaSettings = (media: ThemeBackground) => ({
@@ -18,7 +19,7 @@ const themeMediaSettings = (media: ThemeBackground) => ({
   customMediaOnlyOnPlay: true,
 });
 
-export default function CustomMediaBackground({ activeTab, media }: Props) {
+export default function CustomMediaBackground({ activeTab, media, onLoadError }: Props) {
   const custom = useBackgroundEffectStore();
   const { customMediaUrl, customMediaType, customMediaOpacity, customMediaBlur, customMediaQuality, customMediaOnlyOnPlay } =
     media ? themeMediaSettings(media) : custom;
@@ -93,6 +94,7 @@ export default function CustomMediaBackground({ activeTab, media }: Props) {
   const handleMediaError = () => {
     logError(`[CustomMediaBackground] failed to load media: ${customMediaUrl}`);
     setMediaError(true);
+    onLoadError?.(customMediaUrl);
   };
 
   return (

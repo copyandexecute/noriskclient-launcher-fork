@@ -17,9 +17,11 @@ interface LauncherThemeState {
   ownedThemes: LauncherTheme[];
   ownerId: string | null;
   originalAccentColor: AccentColor | null;
+  failedBackgroundUrl: string | null;
   selectTheme: (themeId: string | null) => void;
   refreshOwnedThemes: () => Promise<void>;
   setOriginalAccentColor: (color: AccentColor | null) => void;
+  markBackgroundFailed: (url: string) => void;
   getSelectedTheme: () => LauncherTheme | null;
 }
 
@@ -32,9 +34,10 @@ export const useLauncherThemeStore = create<LauncherThemeState>()(
       ownedThemes: [],
       ownerId: null,
       originalAccentColor: null,
+      failedBackgroundUrl: null,
 
       selectTheme: (themeId: string | null) => {
-        set({ selectedThemeId: themeId });
+        set({ selectedThemeId: themeId, failedBackgroundUrl: null });
       },
 
       refreshOwnedThemes: async () => {
@@ -46,7 +49,7 @@ export const useLauncherThemeStore = create<LauncherThemeState>()(
           if (!ownerId) return;
           const ownedThemes = usableThemes(await getOwnedThemes());
           if (request !== refreshRequest) return;
-          set({ ownedThemes });
+          set({ ownedThemes, failedBackgroundUrl: null });
         } catch (error) {
           log("error", `[LauncherTheme] Could not load owned themes: ${error}`);
         }
@@ -54,6 +57,10 @@ export const useLauncherThemeStore = create<LauncherThemeState>()(
 
       setOriginalAccentColor: (color: AccentColor | null) => {
         set({ originalAccentColor: color });
+      },
+
+      markBackgroundFailed: (url: string) => {
+        set({ failedBackgroundUrl: url });
       },
 
       getSelectedTheme: () => {

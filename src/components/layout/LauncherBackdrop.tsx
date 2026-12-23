@@ -38,7 +38,7 @@ export function useLauncherSurface(activeTab: string) {
 
 export function LauncherBackdrop({ activeTab, showEffects }: { activeTab: string; showEffects: boolean }) {
   const isSnowEnabled = useSnowEffectStore((s) => s.isEnabled);
-  const { selectedTheme, selectedThemeBackground } = useLauncherTheme();
+  const { selectedTheme, selectedThemeBackground, markBackgroundFailed } = useLauncherTheme();
   const showThemeBackground = !!selectedThemeBackground && activeTab === "play";
 
   return (
@@ -46,7 +46,7 @@ export function LauncherBackdrop({ activeTab, showEffects }: { activeTab: string
       <CustomMediaBackground activeTab={activeTab} />
       {showEffects &&
         (showThemeBackground ? (
-          <CustomMediaBackground activeTab={activeTab} media={selectedThemeBackground} />
+          <CustomMediaBackground activeTab={activeTab} media={selectedThemeBackground} onLoadError={markBackgroundFailed} />
         ) : (
           <BackgroundEffect />
         ))}
