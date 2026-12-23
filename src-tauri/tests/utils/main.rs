@@ -13,6 +13,7 @@ mod deep_link_utils;
 mod disk_space_utils;
 mod download_utils;
 mod export_utils;
+mod file_links;
 mod file_names;
 mod file_utils;
 mod first_run;

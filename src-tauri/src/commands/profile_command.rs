@@ -14,6 +14,7 @@ use crate::state::state_manager::State;
 pub use crate::minecraft::temp_profile::TempLaunchArgs;
 use crate::minecraft::temp_profile::{build_temp_profile, prepare_temp_launch, run_temp_launch};
 use crate::commands::analytics_command::track_event as track_analytics;
+use crate::utils::file_links::FileLinks;
 use crate::utils::mc_utils::{self, WorldInfo};
 use crate::utils::path_utils::{find_unique_profile_segment, copy_dir_recursively, count_files_recursively};
 use crate::utils::profile_utils::{
@@ -1737,6 +1738,10 @@ pub async fn check_for_group_migration_command(profile_id: Uuid) -> Result<Migra
 
 // === Symlink Commands ===
 
+fn file_links() -> FileLinks {
+    FileLinks::new(LAUNCHER_DIRECTORY.root_dir().join("file_links.json"))
+}
+
 #[derive(Debug, Deserialize)]
 pub struct AddSymlinkParams {
     pub profile_id: Uuid,
@@ -1788,7 +1793,7 @@ pub async fn add_profile_symlink(params: AddSymlinkParams) -> Result<(), Command
     if link_path.exists() {
         if symlink_utils::is_symlink(&link_path).await? {
             symlink_utils::remove_symlink(&link_path).await?;
-        } else {
+        } else if !file_links().remove(&link_path).await? {
             // Backup existing content
             let backup_path = instance_path.join(&normalized_relative).with_extension("backup");
             tokio::fs::rename(&link_path, &backup_path).await
@@ -1799,6 +1804,9 @@ pub async fn add_profile_symlink(params: AddSymlinkParams) -> Result<(), Command
     
     // Create the symlink/junction/hardlink
     symlink_utils::create_symlink(&target_path, &link_path, is_dir).await?;
+    if !symlink_utils::is_symlink(&link_path).await? {
+        file_links().remember(&link_path, &target_path).await?;
+    }
     
     info!("Successfully created symlink at {:?}", link_path);
     Ok(())
@@ -1829,14 +1837,14 @@ pub async fn remove_profile_symlink(
         ))));
     }
     
-    if !symlink_utils::is_symlink(&link_path).await? {
+    if symlink_utils::is_symlink(&link_path).await? {
+        symlink_utils::remove_symlink(&link_path).await?;
+    } else if !file_links().remove(&link_path).await? {
         return Err(CommandError::from(AppError::Other(format!(
             "Path is not a symlink: {}",
             relative_path
         ))));
     }
-    
-    symlink_utils::remove_symlink(&link_path).await?;
     
     info!("Successfully removed symlink at {:?}", link_path);
     Ok(())
@@ -1855,7 +1863,8 @@ pub async fn get_profile_symlinks(profile_id: Uuid) -> Result<Vec<crate::utils::
         .get_profile_instance_path(profile_id)
         .await?;
     
-    let links = symlink_utils::find_all_links(&instance_path).await?;
+    let mut links = symlink_utils::find_all_links(&instance_path).await?;
+    links.extend(file_links().list(&instance_path).await?);
     
     info!("Found {} symlinks for profile {}", links.len(), profile_id);
     Ok(links)

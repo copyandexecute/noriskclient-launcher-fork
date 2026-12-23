@@ -4859,6 +4859,7 @@ dependencies = [
  "rand 0.8.5",
  "regex",
  "reqwest 0.12.15",
+ "same-file",
  "sanitize-filename",
  "semver",
  "serde",
