@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq)]
 #[serde(default)]
@@ -138,4 +138,58 @@ pub struct CosmeticOutfit {
 pub struct CosmeticRealOutfit {
     pub outfit: CosmeticOutfit,
     pub owned_cosmetics: Vec<String>,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct NamedOutfit {
+    #[serde(rename = "_id")]
+    pub id: String,
+    pub name: String,
+    #[serde(flatten)]
+    pub outfit: CosmeticOutfit,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct Wardrobe {
+    pub cosmetic_user: WardrobeUser,
+    pub outfits: Vec<NamedOutfit>,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct WardrobeUser {
+    pub current_outfit: String,
+    #[serde(default)]
+    pub owned_items: HashSet<String>,
+    #[serde(default)]
+    pub temporary_item_information: BTreeMap<String, TemporaryItem>,
+}
+
+#[derive(Deserialize, Clone, Copy, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct TemporaryItem {
+    pub expires_at: i64,
+}
+
+impl WardrobeUser {
+    fn owns(&self, cosmetic_id: &str, now_ms: i64) -> bool {
+        self.owned_items.contains(cosmetic_id)
+            && self
+                .temporary_item_information
+                .get(cosmetic_id)
+                .map_or(true, |item| item.expires_at >= now_ms)
+    }
+
+    pub fn wearable(&self, outfit: &CosmeticOutfit, now_ms: i64) -> CosmeticRealOutfit {
+        CosmeticRealOutfit {
+            owned_cosmetics: outfit
+                .cosmetic_settings
+                .keys()
+                .filter(|id| self.owns(id, now_ms))
+                .cloned()
+                .collect(),
+            outfit: outfit.clone(),
+        }
+    }
 }

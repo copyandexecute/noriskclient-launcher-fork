@@ -1,5 +1,5 @@
 use crate::commands::request_context::account_ctx;
-use crate::error::CommandError;
+use crate::error::{AppError, CommandError};
 use crate::minecraft::api::cosmetic_api::{CosmeticApi, WishlistCard};
 use crate::minecraft::api::cosmetic_pack_api::{
     local_emote_slugs, resolve_pack_cosmetic as api_resolve_pack_cosmetic,
@@ -94,8 +94,13 @@ async fn build_equipped_cosmetics(
     state: &State,
     real_value: Value,
 ) -> Result<EquippedCosmeticsDto, CommandError> {
-    let real: CosmeticRealOutfit = serde_json::from_value(real_value).unwrap_or_default();
+    resolve_outfit(state, serde_json::from_value(real_value).unwrap_or_default()).await
+}
 
+async fn resolve_outfit(
+    state: &State,
+    real: CosmeticRealOutfit,
+) -> Result<EquippedCosmeticsDto, CommandError> {
     let settings_by_id = &real.outfit.cosmetic_settings;
     let custom_cape_hash = real.outfit.custom_cape_hash.clone();
 
@@ -131,6 +136,49 @@ async fn build_equipped_cosmetics(
         cosmetics,
         custom_cape_hash,
     })
+}
+
+#[derive(Serialize)]
+pub struct OutfitDto {
+    pub id: String,
+    pub name: String,
+    pub active: bool,
+    #[serde(flatten)]
+    pub worn: EquippedCosmeticsDto,
+}
+
+#[tauri::command]
+pub async fn get_outfits() -> Result<Vec<OutfitDto>, CommandError> {
+    let ctx = account_ctx(None).await?;
+    let wardrobe = CosmeticApi::new().get_wardrobe(&ctx.token, ctx.is_experimental).await?;
+    let user = wardrobe.cosmetic_user;
+    let now_ms = chrono::Utc::now().timestamp_millis();
+    let state = State::get().await?;
+
+    let mut outfits = Vec::with_capacity(wardrobe.outfits.len());
+    for entry in wardrobe.outfits {
+        outfits.push(OutfitDto {
+            active: entry.id == user.current_outfit,
+            worn: resolve_outfit(&state, user.wearable(&entry.outfit, now_ms)).await?,
+            id: entry.id,
+            name: entry.name,
+        });
+    }
+    Ok(outfits)
+}
+
+#[tauri::command]
+pub async fn equip_outfit(outfit_id: String) -> Result<(), CommandError> {
+    if !is_object_id(&outfit_id) {
+        return Err(AppError::InvalidInput(format!("Invalid outfit id: {}", outfit_id)).into());
+    }
+    let ctx = account_ctx(None).await?;
+    CosmeticApi::new().equip_outfit(&ctx.token, &outfit_id, ctx.is_experimental).await?;
+    Ok(())
+}
+
+fn is_object_id(id: &str) -> bool {
+    id.len() == 24 && id.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
 async fn apply_custom_texture(urls: &mut CosmeticAssetUrlsDto, settings: Option<&CosmeticSettings>) {

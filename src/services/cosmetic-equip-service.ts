@@ -17,6 +17,18 @@ interface EquippedCosmeticsDto {
   customCapeHash: string | null;
 }
 
+export interface Outfit extends EquippedCosmetics {
+  id: string;
+  name: string;
+  active: boolean;
+}
+
+interface OutfitDto extends EquippedCosmeticsDto {
+  id: string;
+  name: string;
+  active: boolean;
+}
+
 export function capeCosmetic(capeId: string, texture: string): ResolvedCosmetic {
   return {
     cosmeticId: `cape:${capeId}`,
@@ -66,4 +78,13 @@ export async function getEquippedCosmeticsCached(
     playerIdentifier,
   });
   return dto ? fromDto(dto) : null;
+}
+
+export async function getOutfits(): Promise<Outfit[]> {
+  const outfits = await invoke<OutfitDto[]>("get_outfits");
+  return outfits.map((dto) => ({ id: dto.id, name: dto.name, active: dto.active, ...fromDto(dto) }));
+}
+
+export async function equipOutfit(outfitId: string): Promise<void> {
+  await invoke<void>("equip_outfit", { outfitId });
 }

@@ -1,7 +1,7 @@
 use crate::{
     error::Result,
-    minecraft::dto::skin_payloads::SkinModelVariant,
-    utils::http_client::{nrc_get, nrc_post},
+    minecraft::dto::{cosmetic_outfit::Wardrobe, skin_payloads::SkinModelVariant},
+    utils::http_client::{nrc_get, nrc_post, nrc_put},
 };
 use log::trace;
 use serde::{Deserialize, Serialize};
@@ -197,6 +197,20 @@ impl CosmeticApi {
             .bearer(norisk_token)
             .json::<serde_json::Value>("Player outfit")
             .await
+    }
+
+    pub async fn get_wardrobe(&self, norisk_token: &str, is_experimental: bool) -> Result<Wardrobe> {
+        let url = format!("{}/user/wardrobe", Self::get_api_base(is_experimental));
+        trace!("[Cosmetic API get_wardrobe] URL: {}", url);
+
+        nrc_get(&url).bearer(norisk_token).json::<Wardrobe>("Wardrobe").await
+    }
+
+    pub async fn equip_outfit(&self, norisk_token: &str, outfit_id: &str, is_experimental: bool) -> Result<()> {
+        let url = format!("{}/user/outfit/{}", Self::get_api_base(is_experimental), outfit_id);
+        trace!("[Cosmetic API equip_outfit] URL: {}", url);
+
+        nrc_put(&url).bearer(norisk_token).expect_success("Equip outfit").await
     }
 
     pub async fn get_wishlist(

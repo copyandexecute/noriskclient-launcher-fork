@@ -28,6 +28,10 @@ import { AccentButton } from "../ui/AccentButton";
 import { CardContextMenu, useCardContextMenu } from "../ui/CardContextMenu";
 import type { ContextMenuItem } from "../ui/SettingsContextMenu";
 import { skinsMissingFrom } from "../../utils/skin-list";
+import { OutfitsView } from "../skins/OutfitsView";
+import { SegmentedControl } from "../ui/SegmentedControl";
+
+type SkinsView = "skins" | "outfits";
 
 function useDelayedFlag(active: boolean, delayMs: number): boolean {
   const [shown, setShown] = useState(false);
@@ -365,6 +369,7 @@ export function SkinsTab() {
   const [selectedLocalSkin, setSelectedLocalSkin] =
     useState<MinecraftSkin | null>(null);
   const [search, setSearch] = useState<string>("");
+  const [view, setView] = useState<SkinsView>("skins");
   const [currentTexture, setCurrentTexture] = useState<{ url: string; variant: SkinVariant } | null>(null);
 
   const { data: appliedSkinIds } = useAsyncResource(
@@ -683,6 +688,22 @@ export function SkinsTab() {
     </button>
   );
 
+  const viewSwitch = (
+    <SegmentedControl<SkinsView>
+      options={[
+        { value: "skins", label: t("nav.skins") },
+        { value: "outfits", label: t("outfits.title") },
+      ]}
+      value={view}
+      onChange={setView}
+      ariaLabel={t("nav.skins")}
+    />
+  );
+
+  if (view === "outfits" && activeAccount) {
+    return <OutfitsView key={activeAccount.id} viewSwitch={viewSwitch} />;
+  }
+
   return (
     <div className="h-full flex flex-col overflow-hidden p-4 relative">
       <CardContextMenu menu={skinMenu} items={openMenuItems} onClose={closeSkinMenu} />
@@ -712,6 +733,7 @@ export function SkinsTab() {
             above an empty page. */}
         {activeAccount && (
           <div className="mb-6 pb-4 border-b border-white/10 flex items-center gap-4">
+            {viewSwitch}
             <div className="flex-1 min-w-0">
               <SearchWithFilters
                 placeholder={t('skins.searchPlaceholder')}
