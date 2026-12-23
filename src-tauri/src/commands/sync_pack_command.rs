@@ -455,20 +455,14 @@ pub async fn open_sync_pack_folder(
     };
 
     let display = path.to_string_lossy().into_owned();
-    let opener = app_handle.opener();
-    let result = if reveal {
-        let reveal_handle = app_handle.clone();
-        let reveal_path = path.clone();
-        tokio::task::spawn_blocking(move || reveal_handle.opener().reveal_item_in_dir(reveal_path))
-            .await
-            .unwrap_or_else(|e| Err(tauri_plugin_opener::Error::Io(std::io::Error::other(e))))
+    if reveal {
+        crate::utils::file_utils::reveal_in_file_manager(path).await?;
     } else {
-        opener.open_path(&display, None::<&str>)
-    };
-
-    result.map_err(|e| {
-        AppError::Other(format!("Could not open the sync pack folder: {}", e))
-    })?;
+        app_handle
+            .opener()
+            .open_path(&display, None::<&str>)
+            .map_err(|e| AppError::Other(format!("Could not open the sync pack folder: {}", e)))?;
+    }
     Ok(display)
 }
 
@@ -513,10 +507,7 @@ pub async fn delete_sync_pack(params: DeleteSyncPackParams) -> Result<(), Comman
 }
 
 #[tauri::command]
-pub async fn export_sync_pack(
-    app_handle: tauri::AppHandle,
-    pack_id: Uuid,
-) -> Result<String, CommandError> {
+pub async fn export_sync_pack(pack_id: Uuid) -> Result<String, CommandError> {
     let state = State::get().await?;
     let pack = state.sync_pack_manager.require_pack(pack_id).await?;
 
@@ -540,12 +531,9 @@ pub async fn export_sync_pack(
     .map_err(|e| AppError::Other(format!("Sync pack export stopped: {}", e)))??;
 
     info!("Exported sync pack {} to {}", pack_id, path);
-    let exported = path.clone();
-    tokio::task::spawn_blocking(move || {
-        if let Err(e) = app_handle.opener().reveal_item_in_dir(exported) {
-            warn!("Could not show the exported sync pack: {}", e);
-        }
-    });
+    if let Err(e) = crate::utils::file_utils::reveal_in_file_manager(PathBuf::from(&path)).await {
+        warn!("Could not show the exported sync pack: {}", e);
+    }
     Ok(path)
 }
 
