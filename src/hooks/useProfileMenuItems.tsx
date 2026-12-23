@@ -3,6 +3,7 @@ import type { Profile } from "../types/profile";
 import type { ContextMenuItem } from "../components/ui/SettingsContextMenu";
 import type { UnifiedModpackVersionsResponse } from "../types/unified";
 import { CardBackgroundPicker } from "../components/profiles/CardBackgroundPicker";
+import { CreateServerModal, canCreateServer } from "../components/profiles/CreateServerModal";
 import { ExportProfileModal } from "../components/profiles/ExportProfileModal";
 import { ModpackVersionsModal } from "../components/modals/ModpackVersionsModal";
 import { useGlobalModal } from "./useGlobalModal";
@@ -66,6 +67,16 @@ export function useProfileMenuItems(profile: Profile, actions: ProfileMenuAction
       onClick: () =>
         showOnce("export-profile", (close) => <ExportProfileModal profile={profile} isOpen={true} onClose={close} />),
     },
+    ...(canCreateServer(profile)
+      ? [
+          {
+            id: "create-server",
+            label: t("profiles.server.menu"),
+            icon: "solar:server-bold",
+            onClick: () => showOnce("create-server", (close) => <CreateServerModal profile={profile} onClose={close} />),
+          },
+        ]
+      : []),
     ...(profile.modpack_info?.source
       ? [
           {

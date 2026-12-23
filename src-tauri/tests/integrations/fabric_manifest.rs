@@ -60,3 +60,19 @@ fn newer_versions_are_told_apart_without_the_build_suffix() {
     assert!(library("0.155.0").is_newer_than(&library("0.152.2")));
     assert!(!library("0.152.2").is_newer_than(&library("0.155.0")));
 }
+
+#[test]
+fn only_mods_that_say_so_are_client_only() {
+    let with_environment = |environment: &str| {
+        FabricManifest::parse(&format!(
+            r#"{{"schemaVersion":1,"id":"menu","version":"1.0.0","environment":{environment}}}"#
+        ))
+        .unwrap()
+        .is_client_only()
+    };
+    assert!(with_environment(r#""client""#));
+    assert!(!with_environment(r#""*""#));
+    assert!(!with_environment(r#""server""#));
+    assert!(!with_environment("[]"));
+    assert!(!library("0.155.0").is_client_only());
+}

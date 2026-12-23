@@ -78,6 +78,16 @@ export async function exportProfile(
   return invoke<string>("export_profile", { params });
 }
 
+export interface LocalServer {
+  path: string;
+  mods: number;
+  client_only_mods: number;
+}
+
+export async function createLocalServer(profileId: string): Promise<LocalServer> {
+  return invoke<LocalServer>("create_local_server", { profileId });
+}
+
 export async function getSystemRamMb(): Promise<number> {
   return invoke<number>("get_system_ram_mb");
 }

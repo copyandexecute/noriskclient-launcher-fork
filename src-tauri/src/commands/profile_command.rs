@@ -26,6 +26,7 @@ use crate::utils::{
 };
 use chrono::Utc;
 use log::{error, info, warn};
+use crate::integrations::local_server::{self, LocalServer};
 use sanitize_filename::sanitize;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -1275,6 +1276,21 @@ pub async fn export_profile(
     }
 
     Ok(result_path.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+pub async fn create_local_server(
+    app_handle: tauri::AppHandle,
+    profile_id: Uuid,
+) -> Result<LocalServer, CommandError> {
+    let server = local_server::create_local_server(profile_id).await?;
+    if let Err(e) = app_handle
+        .opener()
+        .open_path(server.path.to_string_lossy(), None::<&str>)
+    {
+        warn!("Failed to open the server folder: {}", e);
+    }
+    Ok(server)
 }
 
 /// Checks if a profile is currently being launched.

@@ -1,11 +1,18 @@
 use crate::config::{ProjectDirsExt, HTTP_CLIENT, LAUNCHER_DIRECTORY};
-use crate::error::Result;
+use crate::error::{AppError, Result};
 use crate::minecraft::dto::fabric_meta::FabricVersionInfo;
 use crate::utils::file_utils::write_atomic;
 use log::{debug, error};
+use serde::Deserialize;
 use serde_json;
 use std::path::PathBuf;
 use tokio::fs as tokio_fs;
+
+#[derive(Deserialize)]
+struct FabricInstaller {
+    version: String,
+    stable: bool,
+}
 
 pub struct FabricApi {
     base_url: String,
@@ -67,6 +74,26 @@ impl FabricApi {
         }
 
         Ok(versions)
+    }
+
+    pub async fn server_jar_url(&self, minecraft_version: &str, loader_version: &str) -> Result<String> {
+        let installers = HTTP_CLIENT
+            .get(format!("{}/versions/installer", self.base_url))
+            .send()
+            .await
+            .and_then(|response| response.error_for_status())
+            .map_err(|e| AppError::FabricError(format!("Failed to fetch Fabric installers: {}", e)))?
+            .json::<Vec<FabricInstaller>>()
+            .await
+            .map_err(|e| AppError::FabricError(format!("Failed to parse Fabric installers: {}", e)))?;
+        let installer = installers
+            .iter()
+            .find(|installer| installer.stable)
+            .ok_or_else(|| AppError::FabricError("No stable Fabric installer found".to_string()))?;
+        Ok(format!(
+            "{}/versions/loader/{}/{}/{}/server/jar",
+            self.base_url, minecraft_version, loader_version, installer.version
+        ))
     }
 
     pub async fn refresh_loader_versions(

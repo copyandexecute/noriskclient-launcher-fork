@@ -16,6 +16,8 @@ pub struct FabricManifest {
     provides: Vec<String>,
     #[serde(default)]
     depends: HashMap<String, VersionPredicate>,
+    #[serde(default)]
+    environment: serde_json::Value,
 }
 
 #[derive(Deserialize, Debug, Clone)]
@@ -56,6 +58,10 @@ impl FabricManifest {
             .await
             .ok()?;
         Self::parse(&String::from_utf8_lossy(&bytes))
+    }
+
+    pub fn is_client_only(&self) -> bool {
+        self.environment == "client"
     }
 
     pub fn rejects(&self, dependency: &FabricManifest) -> bool {

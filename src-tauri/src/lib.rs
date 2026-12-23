@@ -126,7 +126,7 @@ use commands::profile_command::{
     abort_profile_launch,
     batch_check_content_installed, check_for_group_migration_command, copy_profile, copy_world,
     create_profile, delete_profile, delete_world,
-    export_profile, get_all_profiles_and_last_played, get_local_content,
+    create_local_server, export_profile, get_all_profiles_and_last_played, get_local_content,
     get_log_file_content,
     get_norisk_packs_resolved, get_profile, get_profile_directory_level, add_profile_files,
     get_profile_directory_structure, get_profile_log_files,
@@ -810,6 +810,8 @@ pub fn run() {
             copy_profile,
             #[cfg(desktop)]
             export_profile,
+            #[cfg(desktop)]
+            create_local_server,
             get_launcher_config,
             get_sandbox_unavailable_reason,
             is_streaming_detected,

@@ -10,6 +10,8 @@ pub mod mod_dependencies;
 #[cfg(desktop)]
 pub mod launcher_import;
 #[cfg(desktop)]
+pub mod local_server;
+#[cfg(desktop)]
 pub mod mod_lookup;
 #[cfg(desktop)]
 pub mod modrinth;

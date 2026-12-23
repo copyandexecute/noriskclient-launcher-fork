@@ -3,6 +3,7 @@ mod curseforge_export;
 mod fabric_manifest;
 mod launcher_import;
 mod lenient;
+mod local_server;
 mod mod_dependencies;
 mod mod_lookup;
 mod modrinth;
