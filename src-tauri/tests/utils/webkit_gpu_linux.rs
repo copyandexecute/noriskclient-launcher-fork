@@ -2,7 +2,9 @@
 
 use std::ffi::OsStr;
 
-use noriskclient_launcher_v3_lib::utils::webkit_gpu_linux::{can_force_gpu, nvidia_driver_branch, swaps_red_and_blue};
+use noriskclient_launcher_v3_lib::utils::webkit_gpu_linux::{
+    can_force_gpu, needs_explicit_sync_off, nvidia_driver_branch, swaps_red_and_blue,
+};
 
 fn drivers(names: &[&str]) -> Vec<String> {
     names.iter().map(|name| name.to_string()).collect()
@@ -15,6 +17,13 @@ fn reads_the_branch_of_open_and_proprietary_drivers() {
     assert_eq!(nvidia_driver_branch(open), Some(615));
     assert_eq!(nvidia_driver_branch(proprietary), Some(580));
     assert_eq!(nvidia_driver_branch("GCC version:  gcc version 13.3.0\n"), None);
+}
+
+#[test]
+fn only_sets_the_nvidia_workaround_when_needed_and_unset() {
+    assert!(needs_explicit_sync_off(false, true));
+    assert!(!needs_explicit_sync_off(true, true));
+    assert!(!needs_explicit_sync_off(false, false));
 }
 
 #[test]

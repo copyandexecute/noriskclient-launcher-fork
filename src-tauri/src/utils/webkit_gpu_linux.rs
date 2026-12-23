@@ -4,6 +4,8 @@ use std::path::Path;
 use webkit2gtk::{HardwareAccelerationPolicy, SettingsExt, WebViewExt};
 
 const NVIDIA_DRIVER_VERSION: &str = "/proc/driver/nvidia/version";
+const NVIDIA_CONTROL_DEVICE: &str = "/dev/nvidiactl";
+const DISABLE_EXPLICIT_SYNC: &str = "__NV_DISABLE_EXPLICIT_SYNC";
 const DRM_DEVICES: &str = "/sys/class/drm";
 const FIRST_DRIVER_WITHOUT_FENCE_LEAK: u32 = 590;
 const DISABLE_GBM: &str = "WEBKIT_DMABUF_RENDERER_DISABLE_GBM";
@@ -23,6 +25,18 @@ const USER_OVERRIDES: [&str; 4] = [
 pub fn nvidia_driver_branch(version_file: &str) -> Option<u32> {
     let line = version_file.lines().find(|line| line.starts_with("NVRM version:"))?;
     line.split_whitespace().find_map(|word| word.split_once('.')?.0.parse().ok())
+}
+
+pub fn needs_explicit_sync_off(already_set: bool, nvidia_driver_active: bool) -> bool {
+    !already_set && nvidia_driver_active
+}
+
+pub fn disable_nvidia_explicit_sync() {
+    let nvidia_driver_active =
+        Path::new(NVIDIA_DRIVER_VERSION).exists() || Path::new(NVIDIA_CONTROL_DEVICE).exists();
+    if needs_explicit_sync_off(std::env::var_os(DISABLE_EXPLICIT_SYNC).is_some(), nvidia_driver_active) {
+        std::env::set_var(DISABLE_EXPLICIT_SYNC, "1");
+    }
 }
 
 pub fn can_force_gpu(driver_branch: u32, wayland: bool, render_drivers: &[String]) -> bool {
