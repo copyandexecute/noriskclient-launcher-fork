@@ -20,7 +20,7 @@ import { useThemeStore } from "../../store/useThemeStore";
 import i18n from "../../i18n/i18n";
 
 // Convert Modrinth project to unified format
-function modrinthToUnified(
+export function modrinthToUnified(
   project: ModrinthProject,
   authorName?: string,
   authorAvatarUrl?: string | null,
@@ -89,7 +89,7 @@ function getCurseForgeLoaderName(loaderId: number | undefined): string | null {
 }
 
 // Convert CurseForge mod to unified format
-function curseforgeToUnified(
+export function curseforgeToUnified(
   mod: CurseForgeMod,
   fullDescription?: string,
   dependencies?: UnifiedProjectDependency[]

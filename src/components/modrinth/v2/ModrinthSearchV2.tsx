@@ -2768,6 +2768,7 @@ export function ModrinthSearchV2({
           onSearchTermChange={setSearchTerm}
           projectType={projectType}
           onProjectTypeChange={handleProjectTypeChange}
+          onOpenCollections={filtersInRail ? () => navigate("/collections") : undefined}
           allProjectTypes={allowedProjectTypes || ALL_MODRINTH_PROJECT_TYPES} // Use filtered list
           profiles={internalProfiles}
           selectedProfile={selectedProfile}
@@ -2835,6 +2836,7 @@ export function ModrinthSearchV2({
                       key={hit.project_id}
                       itemIndex={index}
                       hit={hit}
+                      projectType={projectType}
                       accentColor={accentColor}
                       installStatus={currentProjectInstallStatus}
                       isQuickInstalling={quickInstallingProjects[hit.project_id] || false}
@@ -2926,6 +2928,7 @@ export function ModrinthSearchV2({
                       key={hit.project_id}
                       itemIndex={index}
                       hit={hit}
+                      projectType={projectType}
                       accentColor={accentColor}
                       installStatus={currentProjectInstallStatus}
                       isQuickInstalling={quickInstallingProjects[hit.project_id] || false}

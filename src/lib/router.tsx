@@ -50,6 +50,12 @@ export const router = createHashRouter([
         }),
       },
       {
+        path: "collections",
+        lazy: async () => ({
+          Component: (await import("../components/collections/CollectionsPage")).CollectionsPage,
+        }),
+      },
+      {
         path: "mods/:source/:projectId",
         lazy: async () => ({
           Component: (await import("../components/mods/ModDetailPage")).ModDetailPage,

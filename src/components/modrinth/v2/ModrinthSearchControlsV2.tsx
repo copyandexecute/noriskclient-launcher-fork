@@ -26,6 +26,7 @@ interface ModrinthSearchControlsV2Props {
   onSearchTermChange: (term: string) => void;
   projectType: ModrinthProjectType;
   onProjectTypeChange: (type: ModrinthProjectType) => void;
+  onOpenCollections?: () => void;
   allProjectTypes: ModrinthProjectType[]; // This will be ALL_MODRINTH_PROJECT_TYPES from parent
   profiles: Profile[];
   selectedProfile: Profile | null;
@@ -58,6 +59,7 @@ export const ModrinthSearchControlsV2: React.FC<
   onSearchTermChange,
   projectType,
   onProjectTypeChange,
+  onOpenCollections,
   allProjectTypes,
   profiles,
   selectedProfile,
@@ -133,6 +135,16 @@ export const ModrinthSearchControlsV2: React.FC<
                 </svg>
               </div>
             </button>
+            {onOpenCollections && (
+              <button
+                onClick={onOpenCollections}
+                className="flex items-center justify-center px-4 py-2 bg-black/30 hover:bg-black/40 text-white/70 hover:text-white border border-white/10 hover:border-white/20 rounded-lg transition-all duration-200 min-h-[3rem]"
+                title={t('collections.title')}
+                aria-label={t('collections.title')}
+              >
+                <Icon icon="solar:bookmark-bold" className="w-5 h-5" />
+              </button>
+            )}
           </div>
 
           {/* Platform Selection Buttons - ganz rechts */}

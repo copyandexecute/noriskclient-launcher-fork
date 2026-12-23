@@ -23,6 +23,8 @@ import { EventType, type EventPayload } from "../../types/events";
 import { useNavigate } from "react-router-dom";
 import { findBestVersionForProfile } from "../../utils/content-status";
 import { formatCompactNumber } from "../../utils/format-number";
+import { itemFromProject } from "../../lib/collections";
+import { openAddToCollectionModal } from "../collections/AddToCollectionModal";
 
 interface ModDetailHeaderProps {
   project: UnifiedProjectDetails;
@@ -412,7 +414,7 @@ export function ModDetailHeader({ project, accentColor, showVersions, onToggleVe
           </div>
 
           {/* Stats + Install Button */}
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
             <div className="flex items-center gap-4 text-sm text-white/70 font-minecraft">
               <div className="flex items-center gap-1">
                 <Icon icon="solar:download-minimalistic-bold" className="w-4 h-4" />
@@ -426,6 +428,13 @@ export function ModDetailHeader({ project, accentColor, showVersions, onToggleVe
 
             {/* Install Button + Versions Toggle */}
             <div className="flex items-center gap-1">
+              <ActionButton
+                icon="solar:bookmark-bold"
+                variant="icon-only"
+                tooltip={t("collections.add")}
+                onClick={() => openAddToCollectionModal(itemFromProject(project))}
+                size="sm"
+              />
               <ActionButton
                 label={isInstalling ? t("modrinth.installing") : t("modrinth.install")}
                 icon={isInstalling ? "solar:refresh-bold" : "solar:download-minimalistic-bold"}

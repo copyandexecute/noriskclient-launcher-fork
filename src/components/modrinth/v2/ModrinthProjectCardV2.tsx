@@ -16,6 +16,8 @@ import { preloadIcons } from "../../../lib/icon-utils";
 import { useTranslation } from "react-i18next";
 import { Tooltip } from "../../ui/Tooltip";
 import { useNavigate } from "react-router-dom";
+import { itemFromSearch } from "../../../lib/collections";
+import { openAddToCollectionModal } from "../../collections/AddToCollectionModal";
 
 type Profile = any;
 
@@ -70,6 +72,7 @@ interface VersionListPassthroughProps {
 export interface ModrinthProjectCardV2Props
   extends VersionListPassthroughProps {
   hit: UnifiedModSearchResult | any; // Temporary for compatibility
+  projectType: string;
   accentColor: AccentColor;
   installStatus: ContentInstallStatus | null;
   isQuickInstalling?: boolean;
@@ -142,6 +145,7 @@ export interface ModrinthProjectCardV2Props
 export const ModrinthProjectCardV2 = React.memo<ModrinthProjectCardV2Props>(
   ({
     hit,
+    projectType,
     accentColor,
     installStatus,
     isQuickInstalling,
@@ -368,6 +372,16 @@ export const ModrinthProjectCardV2 = React.memo<ModrinthProjectCardV2Props>(
 
         {/* Action Buttons */}
         <div className="flex items-center space-x-1">
+          <ActionButton
+            icon="solar:bookmark-bold"
+            variant="icon-only"
+            tooltip={t("collections.add")}
+            onClick={(e) => {
+              e.stopPropagation();
+              openAddToCollectionModal(itemFromSearch(hit, projectType));
+            }}
+            size="sm"
+          />
           {hit.project_type === "modpack" ? (
             <ActionButton
               label={isInstallingModpackAsProfile ? t("modrinth.installing") : t("modrinth.install")}
