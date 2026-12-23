@@ -37,12 +37,12 @@ use uuid::Uuid;
 // DTOs für Command-Parameter
 #[derive(Deserialize)]
 pub struct CreateProfileParams {
-    name: String,
-    game_version: String,
-    loader: String,
-    loader_version: Option<String>,
-    selected_norisk_pack_id: Option<String>,
-    use_shared_minecraft_folder: Option<bool>,
+    pub name: String,
+    pub game_version: String,
+    pub loader: String,
+    pub loader_version: Option<String>,
+    pub selected_norisk_pack_id: Option<String>,
+    pub use_shared_minecraft_folder: Option<bool>,
 }
 
 // Neue DTO für den copy_profile Command

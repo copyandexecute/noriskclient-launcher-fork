@@ -8,11 +8,12 @@ import type React from "react";
 import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
 import type { Profile } from "../../../types/profile";
+import { useSharedPacksEnabled } from "../../../hooks/useSharedPackSync";
 import type { LocalContentType } from "../../../hooks/useLocalContentManager";
 
 export type NavKey =
   | "mods" | "resourcepacks" | "shaderpacks" | "datapacks" | "nrc"
-  | "worlds" | "screenshots" | "logs" | "files";
+  | "worlds" | "screenshots" | "logs" | "files" | "members";
 
 export interface ContentTab {
   key: NavKey;
@@ -57,6 +58,7 @@ interface ProfileLeftRailV3Props {
 
 export function ProfileLeftRailV3({ profile, activeNavItem, onNavChange }: ProfileLeftRailV3Props) {
   const { t } = useTranslation();
+  const sharedPacks = useSharedPacksEnabled();
 
   const modCount = profile.mod_count ?? profile.mods?.length ?? 0;
 
@@ -77,6 +79,9 @@ export function ProfileLeftRailV3({ profile, activeNavItem, onNavChange }: Profi
         { key: "screenshots", icon: "solar:camera-bold-duotone",      labelKey: "profiles.tabs.screenshots" },
         { key: "logs",        icon: "solar:code-square-bold-duotone", labelKey: "profiles.tabs.logs" },
         { key: "files",       icon: "solar:folder-bold",              labelKey: "profiles.tabs.files" },
+        ...(sharedPacks
+          ? [{ key: "members" as const, icon: "solar:users-group-rounded-bold", labelKey: "shared_packs.tab" }]
+          : []),
       ],
     },
   ];

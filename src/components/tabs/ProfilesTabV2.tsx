@@ -10,6 +10,7 @@ import { Button } from "../ui/buttons/Button";
 import { ProfileCardV2 } from "../profiles/ProfileCardV2";
 import { SearchWithFilters } from "../ui/SearchWithFilters";
 import { MultiVersionFilter } from "../ui/MultiVersionFilter";
+import { SharedPackInvitations } from "../shared-packs/SharedPackInvitations";
 import { GroupTabs, type GroupTab } from "../ui/GroupTabs";
 import { ActionButtons, type ActionButton } from "../ui/ActionButtons";
 import { useNavigate } from "react-router-dom";
@@ -309,20 +310,25 @@ export function ProfilesTabV2() {
 
   if (profiles.length === 0) {
     return (
-      <EmptyState
-        icon="solar:widget-bold"
-        message={t('profiles.noProfilesFound')}
-        action={
-          <Button
-            variant="default"
-            size="md"
-            onClick={() => openWizard(null)}
-            icon={<Icon icon="solar:widget-add-bold" className="w-5 h-5" />}
-          >
-            {t('profiles.createNewProfile')}
-          </Button>
-        }
-      />
+      <div className="h-full flex flex-col p-4">
+        <SharedPackInvitations />
+        <div className="flex-1 min-h-0">
+          <EmptyState
+            icon="solar:widget-bold"
+            message={t('profiles.noProfilesFound')}
+            action={
+              <Button
+                variant="default"
+                size="md"
+                onClick={() => openWizard(null)}
+                icon={<Icon icon="solar:widget-add-bold" className="w-5 h-5" />}
+              >
+                {t('profiles.createNewProfile')}
+              </Button>
+            }
+          />
+        </div>
+      </div>
     );
   }
 
@@ -406,6 +412,8 @@ export function ProfilesTabV2() {
           </button>
         </div>
       )}
+
+      <SharedPackInvitations />
 
       {/* Virtualized profile list. Version-divider headers appear only while a version filter is active. */}
       <div className="flex-1 min-h-0 h-full">

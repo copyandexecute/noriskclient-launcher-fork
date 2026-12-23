@@ -64,6 +64,10 @@ pub mod state;
 #[cfg(not(feature = "test-api"))]
 mod state;
 #[cfg(all(desktop, feature = "test-api"))]
+pub mod shared_packs;
+#[cfg(all(desktop, not(feature = "test-api")))]
+mod shared_packs;
+#[cfg(all(desktop, feature = "test-api"))]
 pub mod sync;
 #[cfg(all(desktop, not(feature = "test-api")))]
 mod sync;
@@ -1002,6 +1006,18 @@ pub fn run() {
             commands::sync_pack_command::list_sync_seed_candidates,
             #[cfg(desktop)]
             commands::sync_pack_command::preview_profile_sync,
+            #[cfg(desktop)]
+            commands::shared_pack_command::sync_shared_packs,
+            #[cfg(desktop)]
+            commands::shared_pack_command::share_profile_as_pack,
+            #[cfg(desktop)]
+            commands::shared_pack_command::invite_to_shared_pack,
+            #[cfg(desktop)]
+            commands::shared_pack_command::accept_shared_pack,
+            #[cfg(desktop)]
+            commands::shared_pack_command::remove_shared_pack_member,
+            #[cfg(desktop)]
+            commands::shared_pack_command::delete_shared_pack,
             #[cfg(desktop)]
             commands::sync_pack_command::get_sync_packs,
             #[cfg(desktop)]

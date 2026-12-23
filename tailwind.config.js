@@ -93,6 +93,6 @@ module.exports = {
   },
   plugins: [
     require("tailwindcss-animate"),
-    ({ addVariant }) => addVariant("short-rail", "@container (max-height: 239px)"),
+    ({ addVariant }) => addVariant("short-rail", "@container (max-height: 265px)"),
   ],
 };

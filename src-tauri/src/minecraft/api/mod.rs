@@ -15,6 +15,8 @@ pub mod mclogs_api;
 pub mod mcreal_api;
 pub mod moderation_api;
 pub mod share_api;
+#[cfg(desktop)]
+pub mod shared_pack_api;
 pub mod vanilla_cape_api;
 
 pub use neo_forge_api::NeoForgeApi;

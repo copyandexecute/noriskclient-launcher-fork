@@ -229,3 +229,6 @@ export const getModNoRiskStatus = (
 
 export const adventCalendarEnabled = (flags: FeatureFlags): boolean =>
   isFlagOn(flags, ADVENT_CALENDAR_FLAG);
+
+export const sharedPacksEnabled = (flags: FeatureFlags): boolean =>
+  isFlagOn(flags, "launcher.shared-packs");

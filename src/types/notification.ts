@@ -254,8 +254,10 @@ export function getNotificationMessage(notification: NotificationContent): strin
     // Base notifications
     case TYPES.SIMPLE_TEXT:
       return (notification as SimpleTextNotification).message;
-    case TYPES.STRING:
-      return (notification as StringNotification).fallback;
+    case TYPES.STRING: {
+      const { translationKey, fallback, args } = notification as StringNotification;
+      return translationKey ? i18n.t(translationKey, { ...args, defaultValue: fallback }) : fallback;
+    }
 
     // Friend notifications
     case TYPES.FRIEND_REQUEST_RECEIVED:

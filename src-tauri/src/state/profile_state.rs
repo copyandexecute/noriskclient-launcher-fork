@@ -1819,6 +1819,20 @@ impl ProfileManager {
         self.save_mods(profile_id, &ids).await
     }
 
+    pub async fn put_mods(&self, profile_id: Uuid, mods: Vec<Mod>) -> Result<()> {
+        let ids: Vec<Uuid> = mods.iter().map(|entry| entry.id).collect();
+        self.edit_mods(profile_id, |profile| {
+            for entry in mods {
+                match profile.mods.iter_mut().find(|known| known.id == entry.id) {
+                    Some(known) => *known = entry,
+                    None => profile.mods.push(entry),
+                }
+            }
+        })
+        .await?;
+        self.save_mods(profile_id, &ids).await
+    }
+
     async fn save_mods(&self, profile_id: Uuid, mod_ids: &[Uuid]) -> Result<()> {
         if mod_ids.is_empty() {
             return Ok(());

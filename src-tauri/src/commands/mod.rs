@@ -54,6 +54,8 @@ pub mod process_command;
 pub mod profile_command;
 #[cfg(desktop)]
 pub mod share;
+#[cfg(desktop)]
+pub mod shared_pack_command;
 pub mod skin_render_command;
 #[cfg(desktop)]
 pub mod support_profile_command;
