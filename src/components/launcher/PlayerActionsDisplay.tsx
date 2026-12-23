@@ -3,6 +3,7 @@ import { MainLaunchButton } from './MainLaunchButton';
 import { PlayerRig } from './PlayerRig';
 import { useThemeStore } from '../../store/useThemeStore';
 import { ServerLaunchCard } from './ServerLaunchCard';
+import { SplashText } from './SplashText';
 import type { PromoOutlineConfig } from '@noriskclient/nrc-skin-renderer/postfx';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -45,6 +46,7 @@ export function PlayerActionsDisplay({
   const { t } = useTranslation();
   const accentColor = useThemeStore((state) => state.accentColor);
   const featureMode = useThemeStore((state) => state.featureMode);
+  const showSplashTexts = useThemeStore((state) => state.showSplashTexts);
   const setFeatureMode = useThemeStore((state) => state.setFeatureMode);
   const navigate = useNavigate();
 
@@ -101,6 +103,7 @@ export function PlayerActionsDisplay({
         displayMode === 'logo' && "z-10"
       )}>
         <PlayerRig playerName={playerName} outline={outline} />
+        {showSplashTexts && <SplashText className="absolute left-[calc(50%+4.5rem)] top-28" />}
 
         {!isLoadingProfiles && (
           <>

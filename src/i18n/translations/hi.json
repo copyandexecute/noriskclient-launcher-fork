@@ -23,6 +23,8 @@
   "settings.custom_background.hide_effects": "अन्य प्रभाव छुपाएं",
   "settings.nav_labels": "साइडबार लेबल",
   "settings.nav_labels.tooltip": "साइडबार आइकनों के नीचे टेक्स्ट दिखाएँ।",
+  "settings.splash_texts": "स्प्लैश टेक्स्ट",
+  "settings.splash_texts.tooltip": "Minecraft की तरह होम पेज पर एक रैंडम पीला टेक्स्ट दिखाएँ।",
   "common.no_results": "कोई परिणाम नहीं",
   "debug.log_level.title": "लॉग स्तर",
   "debug.log_level.label": "लॉन्चर लॉग स्तर",

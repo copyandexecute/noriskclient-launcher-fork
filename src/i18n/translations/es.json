@@ -23,6 +23,8 @@
   "settings.custom_background.hide_effects": "Ocultar otros efectos",
   "settings.nav_labels": "Etiquetas de la barra lateral",
   "settings.nav_labels.tooltip": "Mostrar el texto bajo los iconos de la barra lateral.",
+  "settings.splash_texts": "Textos splash",
+  "settings.splash_texts.tooltip": "Mostrar un texto amarillo aleatorio en la página de inicio, como en Minecraft.",
   "common.no_results": "Sin resultados",
   "debug.log_level.title": "Nivel de registro",
   "debug.log_level.label": "Nivel de registro del launcher",

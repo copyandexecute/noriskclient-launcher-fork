@@ -74,6 +74,8 @@
   "settings.custom_background.hide_effects": "Hide other effects",
   "settings.nav_labels": "Sidebar labels",
   "settings.nav_labels.tooltip": "Show the text labels under the sidebar icons.",
+  "settings.splash_texts": "Splash texts",
+  "settings.splash_texts.tooltip": "Show a random yellow text on the start page, like in Minecraft.",
   "settings.background.matrix_rain": "Matrix Rain",
   "settings.background.enchantment_table": "Enchantment Table",
   "settings.background.nebula_waves": "Nebula Waves",

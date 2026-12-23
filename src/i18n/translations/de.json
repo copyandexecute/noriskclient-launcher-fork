@@ -74,6 +74,8 @@
   "settings.custom_background.hide_effects": "Andere Effekte ausblenden",
   "settings.nav_labels": "Sidebar-Beschriftung",
   "settings.nav_labels.tooltip": "Text unter den Sidebar-Icons anzeigen.",
+  "settings.splash_texts": "Splash-Texte",
+  "settings.splash_texts.tooltip": "Zeigt auf der Startseite einen zufälligen gelben Text wie in Minecraft.",
   "settings.background.matrix_rain": "Matrix Regen",
   "settings.background.enchantment_table": "Zaubertisch",
   "settings.background.nebula_waves": "Nebula Wellen",

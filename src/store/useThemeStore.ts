@@ -215,6 +215,8 @@ interface ThemeState {
   isBackgroundAnimationEnabled: boolean;
   showNavLabels: boolean;
   toggleNavLabels: () => void;
+  showSplashTexts: boolean;
+  toggleSplashTexts: () => void;
   staticBackground: boolean;
   toggleStaticBackground: () => void;
   toggleBackgroundAnimation: () => void;
@@ -269,6 +271,7 @@ export const useThemeStore = create<ThemeState>()(
       accentColor: ACCENT_COLORS.blue,
       isBackgroundAnimationEnabled: false,
       showNavLabels: true,
+      showSplashTexts: false,
       staticBackground: true,
       hasAcceptedTermsOfService: false,
       hasAcceptedCapeGuidelines: false,
@@ -362,6 +365,10 @@ export const useThemeStore = create<ThemeState>()(
 
       toggleNavLabels: () => {
         set((state) => ({ showNavLabels: !state.showNavLabels }));
+      },
+
+      toggleSplashTexts: () => {
+        set((state) => ({ showSplashTexts: !state.showSplashTexts }));
       },
 
       toggleStaticBackground: () => {

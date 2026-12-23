@@ -23,6 +23,8 @@
   "settings.custom_background.hide_effects": "Ukryj inne efekty",
   "settings.nav_labels": "Etykiety paska bocznego",
   "settings.nav_labels.tooltip": "Pokaż tekst pod ikonami paska bocznego.",
+  "settings.splash_texts": "Teksty powitalne",
+  "settings.splash_texts.tooltip": "Pokaż losowy żółty tekst na stronie startowej, jak w Minecrafcie.",
   "common.no_results": "Brak wyników",
   "debug.log_level.title": "Poziom logowania",
   "debug.log_level.label": "Poziom logowania launchera",

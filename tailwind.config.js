@@ -71,6 +71,7 @@ module.exports = {
       },
       animation: {
         float: "float 3s ease-in-out infinite",
+        splash: "splash 0.5s ease-in-out infinite alternate",
         pulse: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         indeterminate: "indeterminate 1.4s ease-in-out infinite",
       },
@@ -78,6 +79,10 @@ module.exports = {
         float: {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-10px)" },
+        },
+        splash: {
+          from: { transform: "scale(1)" },
+          to: { transform: "scale(1.06)" },
         },
         indeterminate: {
           "0%": { transform: "translateX(-100%)" },

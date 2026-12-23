@@ -23,6 +23,8 @@
   "settings.custom_background.hide_effects": "Скрыть другие эффекты",
   "settings.nav_labels": "Подписи боковой панели",
   "settings.nav_labels.tooltip": "Показывать текст под значками боковой панели.",
+  "settings.splash_texts": "Сплэш-тексты",
+  "settings.splash_texts.tooltip": "Показывать случайный жёлтый текст на главной странице, как в Minecraft.",
   "common.no_results": "Нет результатов",
   "debug.log_level.title": "Уровень логирования",
   "debug.log_level.label": "Уровень логирования лаунчера",

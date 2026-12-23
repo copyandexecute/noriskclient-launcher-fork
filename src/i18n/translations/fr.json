@@ -23,6 +23,8 @@
   "settings.custom_background.hide_effects": "Masquer les autres effets",
   "settings.nav_labels": "Libellés de la barre latérale",
   "settings.nav_labels.tooltip": "Afficher le texte sous les icônes de la barre latérale.",
+  "settings.splash_texts": "Textes splash",
+  "settings.splash_texts.tooltip": "Afficher un texte jaune aléatoire sur la page d'accueil, comme dans Minecraft.",
   "common.no_results": "Aucun résultat",
   "debug.log_level.title": "Niveau de journalisation",
   "debug.log_level.label": "Niveau de journalisation du launcher",

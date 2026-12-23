@@ -23,6 +23,8 @@
   "settings.custom_background.hide_effects": "Diğer efektleri gizle",
   "settings.nav_labels": "Kenar çubuğu etiketleri",
   "settings.nav_labels.tooltip": "Kenar çubuğu simgelerinin altındaki metni göster.",
+  "settings.splash_texts": "Splash metinleri",
+  "settings.splash_texts.tooltip": "Ana sayfada Minecraft'taki gibi rastgele sarı bir metin göster.",
   "common.no_results": "Sonuç yok",
   "debug.log_level.title": "Günlük seviyesi",
   "debug.log_level.label": "Başlatıcı günlük seviyesi",

@@ -23,6 +23,8 @@
   "settings.custom_background.hide_effects": "Ocultar outros efeitos",
   "settings.nav_labels": "Rótulos da barra lateral",
   "settings.nav_labels.tooltip": "Mostrar o texto sob os ícones da barra lateral.",
+  "settings.splash_texts": "Textos splash",
+  "settings.splash_texts.tooltip": "Mostrar um texto amarelo aleatório na página inicial, como no Minecraft.",
   "common.no_results": "Sem resultados",
   "debug.log_level.title": "Nível de log",
   "debug.log_level.label": "Nível de log do launcher",

@@ -23,7 +23,7 @@ export function AppearanceTab() {
   const { t } = useTranslation();
   const kw = useSettingsKeywords();
   const { saving } = useSettingsConfig();
-  const { staticBackground, toggleStaticBackground, toggleBackgroundAnimation, showNavLabels, toggleNavLabels } =
+  const { staticBackground, toggleStaticBackground, toggleBackgroundAnimation, showNavLabels, toggleNavLabels, showSplashTexts, toggleSplashTexts } =
     useThemeStore();
   const { 
     currentEffect, setCurrentEffect, 
@@ -104,6 +104,11 @@ export function AppearanceTab() {
         {!isMobile && (
           <SettingRow label={t("settings.nav_labels")} description={t("settings.nav_labels.tooltip")} searchKeywords={kw("settings.nav_labels", "sidebar", "labels", "text", "beschriftung", "navigation", "nav", "icons")}>
             <ToggleSwitch checked={showNavLabels} onChange={toggleNavLabels} size="md" />
+          </SettingRow>
+        )}
+        {!isMobile && (
+          <SettingRow label={t("settings.splash_texts")} description={t("settings.splash_texts.tooltip")} searchKeywords={kw("settings.splash_texts", "splash", "yellow", "gelb", "text", "startseite", "home")}>
+            <ToggleSwitch checked={showSplashTexts} onChange={toggleSplashTexts} size="md" />
           </SettingRow>
         )}
         <SettingRow label={t("settings.background.snow")} description={cpuPaintedHint} searchKeywords={kw("settings.background.snow", "snow", "schnee", "winter")} disabled={saving}>

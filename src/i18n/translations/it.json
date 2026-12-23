@@ -23,6 +23,8 @@
   "settings.custom_background.hide_effects": "Nascondi altri effetti",
   "settings.nav_labels": "Etichette della barra laterale",
   "settings.nav_labels.tooltip": "Mostra il testo sotto le icone della barra laterale.",
+  "settings.splash_texts": "Testi splash",
+  "settings.splash_texts.tooltip": "Mostra un testo giallo casuale nella pagina iniziale, come in Minecraft.",
   "common.no_results": "Nessun risultato",
   "debug.log_level.title": "Livello di log",
   "debug.log_level.label": "Livello di log del launcher",
