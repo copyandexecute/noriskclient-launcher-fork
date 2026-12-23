@@ -90,6 +90,8 @@
   "settings.experimental_mode.tooltip": "Habilitar características experimentales y funcionalidades inestables. Puede causar crashes o comportamientos inesperados.",
   "settings.open_logs": "Abrir Logs al Iniciar",
   "settings.open_logs.tooltip": "Abrir automáticamente la ventana de logs del juego al lanzar Minecraft. Útil para depurar problemas.",
+  "settings.close_logs": "Cerrar Logs al Terminar",
+  "settings.close_logs.tooltip": "Cerrar automáticamente la ventana de logs del juego cuando ya no haya ningún juego en marcha. Tras un fallo permanece abierta.",
   "settings.hide_window": "Ocultar Ventana al Iniciar",
   "settings.hide_window.tooltip": "Ocultar automáticamente la ventana del launcher cuando Minecraft inicia. Reduce el desorden del escritorio durante el juego.",
   "settings.close_to_tray": "Seguir en segundo plano",

@@ -349,6 +349,8 @@ pub struct LauncherConfig {
     pub profile_grouping_criterion: Option<String>,
     #[serde(default = "default_open_logs_after_starting")]
     pub open_logs_after_starting: bool,
+    #[serde(default)]
+    pub close_logs_after_exit: bool,
     #[serde(default = "default_concurrent_io_limit")]
     pub concurrent_io_limit: usize,
     #[serde(default)]
@@ -596,6 +598,7 @@ impl Default for LauncherConfig {
             check_beta_channel: false,
             profile_grouping_criterion: default_profile_grouping_criterion(),
             open_logs_after_starting: default_open_logs_after_starting(),
+            close_logs_after_exit: false,
             concurrent_io_limit: default_concurrent_io_limit(),
             last_played_profile: None,
             hooks: Hooks::default(),
@@ -716,6 +719,9 @@ impl ConfigManager {
                             }
                             if let Some(logs) = obj.get("open_logs_after_starting").and_then(|v| v.as_bool()) {
                                 migrated_config.open_logs_after_starting = logs;
+                            }
+                            if let Some(close) = obj.get("close_logs_after_exit").and_then(|v| v.as_bool()) {
+                                migrated_config.close_logs_after_exit = close;
                             }
                             if let Some(hide) = obj.get("hide_on_process_start").and_then(|v| v.as_bool()) {
                                 migrated_config.hide_on_process_start = hide;
@@ -909,6 +915,12 @@ impl ConfigManager {
                         current.open_logs_after_starting, new_config.open_logs_after_starting
                     );
                 }
+                if current.close_logs_after_exit != new_config.close_logs_after_exit {
+                    info!(
+                        "Changing close logs after exit: {} -> {}",
+                        current.close_logs_after_exit, new_config.close_logs_after_exit
+                    );
+                }
                 if current.concurrent_io_limit != new_config.concurrent_io_limit {
                     info!(
                         "Changing concurrent IO limit: {} -> {}",
@@ -987,6 +999,7 @@ impl ConfigManager {
                     check_beta_channel: new_config.check_beta_channel,
                     profile_grouping_criterion: new_config.profile_grouping_criterion.clone(),
                     open_logs_after_starting: new_config.open_logs_after_starting,
+                    close_logs_after_exit: new_config.close_logs_after_exit,
                     concurrent_io_limit: new_config.concurrent_io_limit,
                     last_played_profile: new_config.last_played_profile,
                     hooks: new_config.hooks,

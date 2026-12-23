@@ -284,6 +284,21 @@ export function GeneralTab() {
         )}
         {!isMobile && (
           <SettingRow
+            label={t("settings.close_logs")}
+            description={t("settings.close_logs.tooltip")}
+            searchKeywords={kw("settings.close_logs", "logs", "log", "protokoll", "close", "schließen")}
+            disabled={saving}
+          >
+            <ToggleSwitch
+              checked={tempConfig?.close_logs_after_exit || false}
+              onChange={(checked) => tempConfig && setTempConfig({ ...tempConfig, close_logs_after_exit: checked })}
+              disabled={saving}
+              size="md"
+            />
+          </SettingRow>
+        )}
+        {!isMobile && (
+          <SettingRow
             label={t("settings.hide_window")}
             description={t("settings.hide_window.tooltip")}
             searchKeywords={kw("settings.hide_window", "window", "fenster", "hide", "verstecken", "minimize")}

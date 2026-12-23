@@ -882,6 +882,11 @@ impl ProcessManager {
                     );
                 }
 
+                #[cfg(desktop)]
+                if success {
+                    Self::close_log_window_if_idle(&state, &app_handle_clone_for_monitor).await;
+                }
+
                 // Execute post-exit hook if process was successful
                 Self::execute_post_exit_hook_if_needed(
                     success,
@@ -1436,6 +1441,22 @@ impl ProcessManager {
                 }
             }
         });
+    }
+
+    #[cfg(desktop)]
+    async fn close_log_window_if_idle(state: &State, app: &tauri::AppHandle) {
+        use tauri::Manager;
+
+        let is_enabled = state.config_manager.get_config().await.close_logs_after_exit;
+        if !is_enabled || state.process_manager.is_game_active().await {
+            return;
+        }
+        let Some(window) = app.get_window(crate::commands::process_command::MINECRAFT_LOG_WINDOW) else {
+            return;
+        };
+        if let Err(e) = window.close() {
+            log::error!("Failed to close the log window after the last game: {}", e);
+        }
     }
 
     // Private helper to schedule the auto-opening of the log window

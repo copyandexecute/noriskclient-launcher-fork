@@ -564,3 +564,8 @@ mod clip_quality_tests {
         }
     }
 }
+
+#[test]
+fn the_log_window_only_closes_after_playing_when_someone_chose_it() {
+    assert!(!LauncherConfig::default().close_logs_after_exit);
+}

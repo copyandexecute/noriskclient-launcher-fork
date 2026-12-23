@@ -90,6 +90,8 @@
   "settings.experimental_mode.tooltip": "Ativar recursos experimentais e funcionalidades instáveis. Pode causar travamentos ou comportamentos inesperados.",
   "settings.open_logs": "Abrir Logs Após Iniciar",
   "settings.open_logs.tooltip": "Abrir automaticamente a janela de logs do jogo ao iniciar o Minecraft. Útil para depurar problemas.",
+  "settings.close_logs": "Fechar Logs Após Jogar",
+  "settings.close_logs.tooltip": "Fechar automaticamente a janela de logs quando já não houver nenhum jogo aberto. Após um crash, continua aberta.",
   "settings.hide_window": "Ocultar Janela ao Iniciar",
   "settings.hide_window.tooltip": "Ocultar automaticamente a janela do launcher quando o Minecraft iniciar. Reduz a desordem na área de trabalho durante o jogo.",
   "settings.close_to_tray": "Continuar em segundo plano",
