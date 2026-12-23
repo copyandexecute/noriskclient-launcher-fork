@@ -72,3 +72,75 @@ fn primary_loader_wins_over_first_entry() {
     assert_eq!(loader, ModLoader::NeoForge);
     assert_eq!(version.as_deref(), Some("47.1.106"));
 }
+
+fn curseforge_file(id: u32, release_type: u32) -> serde_json::Value {
+    serde_json::json!({
+        "id": id,
+        "gameId": 432,
+        "modId": 1,
+        "isAvailable": true,
+        "displayName": "file",
+        "fileName": "file.jar",
+        "releaseType": release_type,
+        "fileStatus": 4,
+        "fileDate": "2026-05-25T13:19:01Z",
+        "fileLength": 1,
+        "downloadCount": 1,
+        "downloadUrl": "https://edge.forgecdn.net/file.jar",
+        "fileFingerprint": 1
+    })
+}
+
+fn update_for_installed(release_type: u32) -> Option<u32> {
+    let index = |file_id: u32, release_type: u32| {
+        serde_json::json!({
+            "gameVersion": "1.21.1",
+            "fileId": file_id,
+            "filename": "file.jar",
+            "releaseType": release_type,
+            "modLoader": 4
+        })
+    };
+    let project: CurseForgeMod = serde_json::from_value(serde_json::json!({
+        "id": 1,
+        "gameId": 432,
+        "name": "Mod",
+        "slug": "mod",
+        "links": {"websiteUrl": ""},
+        "summary": "",
+        "status": 4,
+        "downloadCount": 1,
+        "isFeatured": false,
+        "primaryCategoryId": 1,
+        "mainFileId": 20,
+        "latestFilesIndexes": [index(40, 3), index(30, 2), index(20, 1)],
+        "dateCreated": "2026-01-01T00:00:00Z",
+        "dateModified": "2026-01-01T00:00:00Z",
+        "dateReleased": "2026-01-01T00:00:00Z",
+        "gamePopularityRank": 1,
+        "isAvailable": true,
+        "thumbsUpCount": 1
+    }))
+    .unwrap();
+    let installed: CurseForgeFingerprintMatch = serde_json::from_value(serde_json::json!({
+        "id": 1,
+        "file": curseforge_file(10, release_type),
+        "latestFiles": []
+    }))
+    .unwrap();
+
+    check_mod_update_by_file_index(
+        &project,
+        &installed,
+        &["1.21.1".to_string()],
+        &[curseforge_loader_id_to_string(4).to_string()],
+    )
+    .map(|update| update.file_id)
+}
+
+#[test]
+fn curseforge_updates_stay_in_the_installed_channel() {
+    assert_eq!(update_for_installed(1), Some(20));
+    assert_eq!(update_for_installed(2), Some(30));
+    assert_eq!(update_for_installed(3), Some(40));
+}

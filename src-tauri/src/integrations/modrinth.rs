@@ -107,12 +107,21 @@ pub enum ModrinthDependencyType {
     Embedded,
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, PartialOrd)]
 #[serde(rename_all = "lowercase")]
 pub enum ModrinthVersionType {
     Release,
     Beta,
     Alpha,
+}
+
+impl ModrinthVersionType {
+    pub fn update_channels(&self) -> Vec<Self> {
+        [Self::Release, Self::Beta, Self::Alpha]
+            .into_iter()
+            .filter(|channel| channel <= self)
+            .collect()
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -695,6 +704,56 @@ pub struct ModrinthBulkUpdateRequestBody {
     pub algorithm: String,
     pub loaders: Vec<String>,
     pub game_versions: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version_types: Option<Vec<ModrinthVersionType>>,
+}
+
+pub async fn check_channel_updates(
+    request: ModrinthBulkUpdateRequestBody,
+) -> Result<HashMap<String, ModrinthVersion>> {
+    let mut updates = check_bulk_updates(request.clone()).await?;
+
+    let prereleases: Vec<String> = updates
+        .iter()
+        .filter(|(_, version)| version.version_type != ModrinthVersionType::Release)
+        .map(|(hash, _)| hash.clone())
+        .collect();
+    let installed = get_versions_by_hashes(prereleases, &request.algorithm).await?;
+
+    for channel in [ModrinthVersionType::Release, ModrinthVersionType::Beta] {
+        let hashes = hashes_leaving_channel(&updates, &installed, &channel);
+        if hashes.is_empty() {
+            continue;
+        }
+        for hash in &hashes {
+            updates.remove(hash);
+        }
+        let channel_request = ModrinthBulkUpdateRequestBody {
+            hashes,
+            version_types: Some(channel.update_channels()),
+            ..request.clone()
+        };
+        updates.extend(check_bulk_updates(channel_request).await?);
+    }
+
+    Ok(updates)
+}
+
+pub fn hashes_leaving_channel(
+    updates: &HashMap<String, ModrinthVersion>,
+    installed: &HashMap<String, ModrinthVersion>,
+    channel: &ModrinthVersionType,
+) -> Vec<String> {
+    installed
+        .iter()
+        .filter(|(hash, version)| {
+            version.version_type == *channel
+                && updates
+                    .get(*hash)
+                    .is_some_and(|update| update.version_type > *channel)
+        })
+        .map(|(hash, _)| hash.clone())
+        .collect()
 }
 
 /// Efficiently checks for updates to multiple mods using a single API call.

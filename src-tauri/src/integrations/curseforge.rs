@@ -2474,7 +2474,9 @@ pub fn check_mod_update_by_file_index(
             true
         };
 
-        if has_matching_game_version && has_matching_loader {
+        let stays_in_channel = index_entry.release_type <= fingerprint_match.file.release_type;
+
+        if has_matching_game_version && has_matching_loader && stays_in_channel {
             log::trace!(
                 "Mod {}: Found compatible update via latestFilesIndexes - Index: {}, FileId: {}, GameVersion: {}, ModLoader: {:?}, Filename: '{}'",
                 mod_data.name,

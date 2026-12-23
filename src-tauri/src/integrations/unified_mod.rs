@@ -1085,8 +1085,9 @@ async fn check_modrinth_updates_only(
         algorithm: request.algorithm.clone(),
         loaders: request.loaders.clone(),
         game_versions: request.game_versions.clone(),
+        version_types: None,
     };
-    let modrinth_response = modrinth::check_bulk_updates(modrinth_request).await?;
+    let modrinth_response = modrinth::check_channel_updates(modrinth_request).await?;
     let total_checked = modrinth_response.len();
 
     // Convert Modrinth versions to unified format
