@@ -140,7 +140,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
 
   const accentColor = useThemeStore((s) => s.accentColor);
   const navigate = useNavigate();
-  const { setActiveDropContext, registerRefreshCallback, unregisterRefreshCallback } = useAppDragDropStore();
+  const { setActiveDropContentType, registerRefreshCallback, unregisterRefreshCallback } = useAppDragDropStore();
 
   const backendContentType = contentType as BackendContentType;
 
@@ -148,14 +148,14 @@ export function LocalContentTabV3<T extends LocalContentItem>({
   fetchDataRef.current = manager.fetchData;
   useEffect(() => {
     if (!profile?.id) return;
-    setActiveDropContext(profile.id, backendContentType);
+    setActiveDropContentType(backendContentType);
     const refresh = () => fetchDataRef.current(true);
     registerRefreshCallback(backendContentType, refresh);
     return () => {
-      setActiveDropContext(null, null);
+      setActiveDropContentType(null);
       unregisterRefreshCallback(backendContentType);
     };
-  }, [profile?.id, backendContentType, setActiveDropContext, registerRefreshCallback, unregisterRefreshCallback]);
+  }, [profile?.id, backendContentType, setActiveDropContentType, registerRefreshCallback, unregisterRefreshCallback]);
 
   const [sortBy, setSortBy] = useState<SortKey>("name");
   const [filter, setFilter] = useState<FilterKey>("all");
@@ -564,6 +564,18 @@ export function LocalContentTabV3<T extends LocalContentItem>({
       loading: manager.isUpdatingAll || manager.isCheckingUpdates,
       tooltip: t("profiles.v3.toolbar.updateAllTitle", { count: manager.updatableContentCount }),
       onClick: manager.handleUpdateAllAvailableContent,
+    }] : []),
+    ...(manager.undoableUpdateCount > 0 ? [{
+      id: "undo-update",
+      label: manager.updatableContentCount > 0
+        ? undefined
+        : `${t("profiles.v3.toolbar.undoUpdate")} (${manager.undoableUpdateCount})`,
+      icon: "solar:undo-left-bold",
+      variant: "text" as const,
+      disabled: manager.isUndoingUpdate || manager.isUpdatingAll || manager.itemsBeingUpdated.size > 0,
+      loading: manager.isUndoingUpdate,
+      tooltip: t("profiles.v3.toolbar.undoUpdateTitle"),
+      onClick: manager.handleUndoLastUpdate,
     }] : []),
     {
       id: "refresh",

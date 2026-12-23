@@ -1,3 +1,4 @@
+import type { DroppedKind } from "../lib/dropped-content";
 import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'react-hot-toast';
 import i18n from '../i18n/i18n';
@@ -246,4 +247,12 @@ export function copyContentsToProfile(request: CopyContentsRequest): Promise<Cop
 
 export async function switchModsPlatform(payload: SwitchModsPlatformPayload): Promise<PlatformSwitchResult> {
   return invoke<PlatformSwitchResult>('switch_mods_platform', { payload });
+}
+
+export function detectDroppedContent(filePaths: string[]): Promise<DroppedKind[]> {
+  return invoke<DroppedKind[]>('detect_dropped_content', { filePaths });
+}
+
+export function importSchematicsToProfile(profileId: string, filePaths: string[]): Promise<void> {
+  return invoke<void>('import_schematics_to_profile', { profileId, filePaths });
 }

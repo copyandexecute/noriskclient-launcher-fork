@@ -67,14 +67,12 @@ import { LoaderBadgeV3 } from "./chips/LoaderBadgeV3";
 import { LoaderVersionPickerV3 } from "./chips/LoaderVersionPickerV3";
 import { useHeroChipEditors } from "./chips/useHeroChipEditors";
 import { LocalContentTabV3 } from "./tabs/LocalContentTabV3";
+import { FilesTabV3 } from "./tabs/FilesTabV3";
 import { WorldsTabV3 } from "./tabs/WorldsTabV3";
 import { ScreenshotsTabV3 } from "./tabs/ScreenshotsTabV3";
 import { LogsTabV3 } from "./tabs/LogsTabV3";
 import type { LocalContentItem } from "../../../hooks/useLocalContentManager";
 import { useContentCacheStore } from "../../../store/content-cache-store";
-
-const mainTabFor = (k: NavKey): string =>
-  contentTabOf(k) ? "content" : k;
 
 interface ProfileDetailViewV3Props {
   profile: Profile;
@@ -129,7 +127,7 @@ export function ProfileDetailViewV3({
   const { showModal, hideModal } = useGlobalModal();
   const { openContextMenuId, setOpenContextMenuId } = useThemeStore();
   const { fetchProfiles } = useProfileStore();
-  const { setActiveMainTab: setDragDropMainTab } = useAppDragDropStore();
+  const setOpenProfileId = useAppDragDropStore((state) => state.setOpenProfileId);
   const { openModal: openDuplicateModal } = useProfileDuplicateStore();
 
   const accounts = useMinecraftAuthStore((state) => state.accounts);
@@ -258,9 +256,9 @@ export function ProfileDetailViewV3({
   }, [profile]);
 
   useEffect(() => {
-    setDragDropMainTab(mainTabFor(activeNavItem));
-    return () => { setDragDropMainTab(null); };
-  }, [activeNavItem, setDragDropMainTab]);
+    setOpenProfileId(profile.id);
+    return () => setOpenProfileId(null);
+  }, [profile.id, setOpenProfileId]);
 
   // Modpack-Versions beim Mount laden bzw. wenn sich die Modpack-Quelle aendert.
   // Deps sind serialisiert statt Objekt-Identitaet, damit der Effect nicht bei
@@ -451,9 +449,8 @@ export function ProfileDetailViewV3({
                 const stored = currentProfile.loader_version ?? null;
                 const effectiveVersion = resolved || stored;
                 // `reason: "not_resolved"` with no effective version means the
-                // loader's API has no releases for this MC (e.g. Quilt for
-                // 26.x today) — surface it explicitly instead of the useless
-                // "latest" placeholder.
+                // loader's API has no releases for this MC — surface it
+                // explicitly instead of the useless "latest" placeholder.
                 const notSupported =
                   resolvedLoaderVersion?.reason === "not_resolved" && !effectiveVersion;
                 const stripped = effectiveVersion?.replace(/\s*\(stable\)\s*$/i, "") ?? null;
@@ -650,6 +647,8 @@ export function ProfileDetailViewV3({
           {activeNavItem === "logs" && (
             <LogsTabV3 profile={currentProfile} isActive={true} onRefresh={handleRefresh} />
           )}
+
+          {activeNavItem === "files" && <FilesTabV3 profile={currentProfile} />}
         </main>
 
         <RailPanel>
