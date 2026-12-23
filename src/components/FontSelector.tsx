@@ -5,6 +5,7 @@ import { cn } from "../lib/utils";
 import { FONT_PRESETS } from "../config/fonts";
 import { CUSTOM_FONT_ID, useFontStore } from "../store/font-store";
 import { Combobox } from "./ui/Combobox";
+import { LetterFontList } from "./LetterFontList";
 import { useTranslation } from "react-i18next";
 
 interface FontSelectorProps {
@@ -20,20 +21,21 @@ const COMMON_FONTS = [
 
 export function FontSelector({ disabled }: FontSelectorProps) {
   const { t } = useTranslation();
-  const { fontId, setFont, customFamily, setCustomFamily } = useFontStore();
+  const { fontId, setFont, customFamily, setCustomFamily, letterFonts } = useFontStore();
   const presets = Object.values(FONT_PRESETS);
   const isCustom = fontId === CUSTOM_FONT_ID;
+  const picksSystemFont = isCustom || letterFonts.length > 0;
 
   const [fonts, setFonts] = useState<string[]>(COMMON_FONTS);
 
   useEffect(() => {
-    if (!isCustom) return;
+    if (!picksSystemFont) return;
     invoke<string[]>("list_system_fonts")
       .then((list) => {
         if (Array.isArray(list) && list.length) setFonts(list);
       })
       .catch((err) => console.warn("[FontSelector] list_system_fonts failed:", err));
-  }, [isCustom]);
+  }, [picksSystemFont]);
 
   const tileClass = (selected: boolean) =>
     cn(
@@ -123,6 +125,8 @@ export function FontSelector({ disabled }: FontSelectorProps) {
           <span className="text-xs text-white/40 font-minecraft">{t("settings.font.fonts_available", { count: fonts.length })}</span>
         </div>
       )}
+
+      <LetterFontList fonts={fonts} disabled={disabled} />
     </div>
   );
 }
