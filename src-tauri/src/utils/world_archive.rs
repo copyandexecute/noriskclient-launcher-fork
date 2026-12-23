@@ -1,80 +1,82 @@
 use crate::error::{AppError, Result};
-use std::fs::File;
-use std::io::Read;
+use crate::utils::export_utils::relative_zip_path;
+use crate::utils::import_safety::safe_relative_path;
+use std::fs::{self, File};
+use std::io::BufWriter;
 use std::path::{Path, PathBuf};
-use zip::ZipArchive;
+use zip::write::SimpleFileOptions;
+use zip::{ZipArchive, ZipWriter};
 
-const LEVEL_DAT: &str = "level.dat";
+const LEVEL_FILE: &str = "level.dat";
+const LOCK_FILE: &str = "session.lock";
 
-pub struct WorldArchive {
-    archive: ZipArchive<File>,
-    world_root: PathBuf,
+pub fn pack_world(world: &Path, archive: &Path) -> Result<()> {
+    let base = world.parent().unwrap_or(world);
+    let folder = archive.parent().unwrap_or(Path::new("."));
+    let mut unfinished = tempfile::NamedTempFile::new_in(folder)?;
+
+    let mut writer = ZipWriter::new(BufWriter::new(unfinished.as_file_mut()));
+    add_folder(&mut writer, base, world)?;
+    writer.finish()?;
+
+    unfinished.persist(archive).map_err(|e| AppError::Io(e.error))?;
+    Ok(())
 }
 
-impl WorldArchive {
-    pub fn is_archive(path: &Path) -> bool {
-        path.is_file() && path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("zip"))
-    }
-
-    pub fn open(path: &Path) -> Result<Self> {
-        let mut archive = ZipArchive::new(File::open(path)?)?;
-        let world_root = find_world_root(&mut archive)?.ok_or_else(|| {
-            AppError::InvalidInput(format!(
-                "ZIP file does not contain a valid Minecraft world (missing level.dat): {}",
-                path.display()
-            ))
-        })?;
-        Ok(Self { archive, world_root })
-    }
-
-    pub fn unpacked_size(&mut self) -> Result<u64> {
-        let mut total = 0u64;
-        for index in 0..self.archive.len() {
-            let entry = self.archive.by_index_raw(index)?;
-            if entry.enclosed_name().is_some_and(|name| name.starts_with(&self.world_root)) {
-                total = total.saturating_add(entry.size());
-            }
-        }
-        Ok(total.min(i64::MAX as u64))
-    }
-
-    pub fn extract_into(&mut self, target: &Path) -> Result<()> {
-        for index in 0..self.archive.len() {
-            let mut entry = self.archive.by_index(index)?;
-            if entry.is_dir() || entry.is_symlink() {
-                continue;
-            }
-            let Some(name) = entry.enclosed_name() else {
-                continue;
-            };
-            let Ok(inside_world) = name.strip_prefix(&self.world_root) else {
-                continue;
-            };
-            let destination = target.join(inside_world);
-            if let Some(parent) = destination.parent() {
-                std::fs::create_dir_all(parent)?;
-            }
-            let declared_size = entry.size();
-            std::io::copy(&mut entry.by_ref().take(declared_size), &mut File::create(destination)?)?;
-        }
-        Ok(())
-    }
-}
-
-fn find_world_root(archive: &mut ZipArchive<File>) -> Result<Option<PathBuf>> {
-    let mut found: Option<PathBuf> = None;
-    for index in 0..archive.len() {
-        let entry = archive.by_index_raw(index)?;
-        let Some(name) = entry.enclosed_name() else {
+fn add_folder(writer: &mut ZipWriter<BufWriter<&mut File>>, base: &Path, folder: &Path) -> Result<()> {
+    let options = SimpleFileOptions::default().large_file(true);
+    for entry in fs::read_dir(folder)? {
+        let entry = entry?;
+        let path = entry.path();
+        let kind = entry.file_type()?;
+        let Some(name) = relative_zip_path(base, &path) else {
             continue;
         };
-        if entry.is_dir() || name.file_name().is_none_or(|file| file != LEVEL_DAT) {
-            continue;
-        }
-        let root = name.parent().unwrap_or(Path::new("")).to_path_buf();
-        if found.as_ref().is_none_or(|best| root.components().count() < best.components().count()) {
-            found = Some(root);
+        if kind.is_dir() {
+            writer.add_directory(name, options)?;
+            add_folder(writer, base, &path)?;
+        } else if kind.is_file() && entry.file_name() != LOCK_FILE {
+            writer.start_file(name, options)?;
+            std::io::copy(&mut File::open(&path)?, writer)?;
         }
     }
-    Ok(found)
+    Ok(())
+}
+
+pub fn unpack_world(archive: &Path, target: &Path) -> Result<()> {
+    let mut zip = ZipArchive::new(File::open(archive)?)?;
+    let root = world_root(&zip)?;
+
+    for index in 0..zip.len() {
+        let mut entry = zip.by_index(index)?;
+        let path = safe_relative_path(entry.name())?;
+        let Ok(relative) = path.strip_prefix(&root) else {
+            continue;
+        };
+        let destination = target.join(relative);
+        if entry.is_dir() {
+            fs::create_dir_all(&destination)?;
+        } else if entry.is_file() {
+            if let Some(parent) = destination.parent() {
+                fs::create_dir_all(parent)?;
+            }
+            std::io::copy(&mut entry, &mut File::create(&destination)?)?;
+        }
+    }
+    Ok(())
+}
+
+fn world_root(zip: &ZipArchive<File>) -> Result<PathBuf> {
+    let mut roots: Vec<PathBuf> = zip
+        .file_names()
+        .filter_map(|name| safe_relative_path(name).ok())
+        .filter(|path| path.file_name().is_some_and(|name| name == LEVEL_FILE))
+        .filter_map(|path| path.parent().map(Path::to_path_buf))
+        .collect();
+
+    match roots.len() {
+        1 => Ok(roots.remove(0)),
+        0 => Err(AppError::InvalidInput("The zip file contains no Minecraft world.".to_string())),
+        _ => Err(AppError::InvalidInput("The zip file contains more than one Minecraft world.".to_string())),
+    }
 }
