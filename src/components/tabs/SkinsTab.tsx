@@ -17,6 +17,7 @@ import { toast } from "react-hot-toast";
 import { SearchWithFilters } from "../ui/SearchWithFilters";
 import { useGlobalModal } from "../../hooks/useGlobalModal";
 import { AddSkinModal } from "../modals/AddSkinModal";
+import { SkinEditorModal } from "../skins/editor/SkinEditorModal";
 import { cn } from "../../lib/utils";
 import { useSkinPreview } from "../../hooks/useSkinPreview";
 import { useAsyncResource } from "../../hooks/useAsyncResource";
@@ -44,6 +45,7 @@ function useDelayedFlag(active: boolean, delayMs: number): boolean {
 }
 
 const NO_SKINS: string[] = [];
+const SKIN_EDITOR_ID = "skin-editor-modal";
 const PREVIEW_WIDTH = 120;
 const PREVIEW_HEIGHT = 190;
 
@@ -456,10 +458,29 @@ export function SkinsTab() {
         onSave={saveSkin}
         onSaveAndApply={saveAndApplySkin}
         onAdd={addSkin}
+        onPaint={() => paintSkin(skin)}
         isLoading={localSkinsLoading}
       />
     ));
   };
+
+  const paintSkin = (skin: MinecraftSkin | null) => {
+    hideModal('add-skin-modal');
+    showModal(SKIN_EDITOR_ID, (
+      <SkinEditorModal skin={skin} onSave={savePaintedSkin} onClose={() => hideModal(SKIN_EDITOR_ID)} />
+    ));
+  };
+
+  const savePaintedSkin = async (base64: string, name: string, variant: SkinVariant) => {
+    const painted = await MinecraftSkinService.addPaintedSkin(base64, name, variant);
+    showNewSkin(painted);
+    setSelectedLocalSkin(painted);
+    hideModal(SKIN_EDITOR_ID);
+    toast.success(t('skins.skinAddedSuccess', { name: painted.name }));
+  };
+
+  const showNewSkin = (newSkin: MinecraftSkin) =>
+    setLocalSkins((prevSkins) => [...prevSkins, newSkin].sort((a, b) => a.name.localeCompare(b.name)));
 
   const saveSkin = async (skin: MinecraftSkin) => {
     if (!skin) return;
@@ -501,9 +522,7 @@ export function SkinsTab() {
         targetVariant,
         description,
       );
-      setLocalSkins((prevSkins) =>
-        [...prevSkins, newSkin].sort((a, b) => a.name.localeCompare(b.name)),
-      );
+      showNewSkin(newSkin);
       hideModal('add-skin-modal');
     } catch (err) {
       console.error("Error adding new skin:", err);
@@ -611,6 +630,12 @@ export function SkinsTab() {
       label: t("skins.editProperties"),
       icon: "solar:pen-bold",
       onClick: (skin) => startEditSkin(skin),
+    },
+    {
+      id: "paint",
+      label: t("skins.editor.paint"),
+      icon: "solar:palette-bold",
+      onClick: paintSkin,
     },
     {
       id: "delete",

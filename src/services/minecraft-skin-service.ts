@@ -126,6 +126,16 @@ export class MinecraftSkinService {
         return await invoke<MinecraftSkin>("add_skin_locally", { payload });
     }
 
+    static async addPaintedSkin(base64: string, name: string, variant: SkinVariant): Promise<MinecraftSkin> {
+        const payload: AddLocalSkinCommandPayload = {
+            source: { type: "Base64", details: { base64_content: base64 } },
+            target_skin_name: name,
+            target_skin_variant: variant,
+            description: null
+        };
+        return await invoke<MinecraftSkin>("add_skin_locally", { payload });
+    }
+
     /**
      * Removes a locally stored skin from the database.
      * @param skinId - The ID of the skin to remove.

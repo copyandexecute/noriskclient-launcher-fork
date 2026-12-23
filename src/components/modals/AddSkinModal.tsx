@@ -27,13 +27,14 @@ interface AddSkinModalProps {
     targetVariant: SkinVariant,
     description?: string | null,
   ) => Promise<void>;
+  onPaint: () => void;
   isLoading: boolean;
 }
 
 const DEFAULT_SKIN = "/skins/steve.png";
 
 export const AddSkinModal = memo(
-  ({ skin, onSave, onSaveAndApply, onAdd, isLoading }: AddSkinModalProps) => {
+  ({ skin, onSave, onSaveAndApply, onAdd, onPaint, isLoading }: AddSkinModalProps) => {
     const { t } = useTranslation();
     const [isSlimVariant, setIsSlimVariant] = useState<boolean>(
       skin?.variant === "slim",
@@ -436,6 +437,15 @@ export const AddSkinModal = memo(
                     <span className="font-minecraft text-xs text-white/35">{t('skins.fileHint')}</span>
                   </span>
                 </button>
+                <Button
+                  variant="flat-secondary"
+                  size="sm"
+                  onClick={onPaint}
+                  disabled={busy}
+                  icon={<Icon icon="solar:palette-bold" className="w-4 h-4" />}
+                >
+                  {t('skins.editor.paintNew')}
+                </Button>
               </div>
             ) : (
               <div className="flex-1 flex flex-col gap-6">
@@ -470,9 +480,20 @@ export const AddSkinModal = memo(
                 {skin && (
                   <button
                     type="button"
-                    onClick={() => void handleDownload()}
+                    onClick={onPaint}
                     disabled={busy}
                     className="mt-auto self-start flex items-center gap-2 font-minecraft text-sm text-white/50 hover:text-white transition-colors"
+                  >
+                    <Icon icon="solar:palette-bold" className="w-4 h-4" />
+                    {t('skins.editor.paint')}
+                  </button>
+                )}
+                {skin && (
+                  <button
+                    type="button"
+                    onClick={() => void handleDownload()}
+                    disabled={busy}
+                    className="self-start flex items-center gap-2 font-minecraft text-sm text-white/50 hover:text-white transition-colors"
                   >
                     <Icon icon="solar:download-bold" className="w-4 h-4" />
                     {t('skins.download')}
