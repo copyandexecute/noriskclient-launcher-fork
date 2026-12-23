@@ -43,6 +43,8 @@ pub mod pack_fallback_commands;
 #[cfg(desktop)]
 pub mod pack_rollout_commands;
 pub mod permission_commands;
+#[cfg(desktop)]
+pub mod play_statistics_command;
 pub mod oauth_error_html;
 pub mod oauth_success_html;
 #[cfg(desktop)]

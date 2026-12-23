@@ -78,6 +78,13 @@ export function ProfilesTabV2() {
   // Action buttons configuration
   const actionButtons: ActionButton[] = [
     {
+      id: "statistics",
+      label: "",
+      icon: "solar:chart-square-bold",
+      tooltip: t('statistics.title'),
+      onClick: () => navigate("/statistics"),
+    },
+    {
       id: "create",
       label: t('profiles.create'),
       icon: "solar:widget-add-bold",

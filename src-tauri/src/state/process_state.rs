@@ -7,6 +7,7 @@ use crate::minecraft::downloads::mod_resolver::{
 use crate::state::event_state::{
     publish_process_exit, EventPayload, EventType, MinecraftProcessExitedPayload,
 };
+use crate::state::play_session_store::{self, PlayedSession};
 use crate::state::{self, post_init::PostInitializationHandler, State};
 use crate::utils::file_utils::read_file_content_lossy;
 use async_trait::async_trait;
@@ -288,6 +289,28 @@ fn find_game(sys: &System, pid: u32, launched_at: DateTime<Utc>) -> Option<&sysi
     }
     log::warn!("PID {} now belongs to another program, the game from {} is gone.", pid, launched_at);
     None
+}
+
+async fn record_play(metadata: &ProcessMetadata) {
+    if let Err(e) = try_record_play(metadata).await {
+        log::warn!("Could not record the play time of process {}: {}", metadata.id, e);
+    }
+}
+
+async fn try_record_play(metadata: &ProcessMetadata) -> Result<()> {
+    let pid = metadata.pid;
+    let visit = tokio::task::spawn_blocking(move || crate::utils::game_sessions::visit_of(pid))
+        .await
+        .map_err(|e| AppError::Other(e.to_string()))?;
+    let session = PlayedSession {
+        id: metadata.id,
+        profile_id: metadata.profile_id,
+        profile_name: metadata.profile_name.clone(),
+        minecraft_version: metadata.minecraft_version.clone(),
+        started_at: metadata.start_time.timestamp_millis(),
+    };
+    let pool = state::db::launcher_pool().await?;
+    play_session_store::record(&pool, &session, visit.as_ref(), Utc::now().timestamp_millis()).await
 }
 
 impl ProcessManager {
@@ -711,6 +734,7 @@ impl ProcessManager {
             // here we add the session duration to the running total so the Hero stat reflects
             // cumulative minutes across launches.
             if let Some(metadata) = &exiting_process_metadata_clone {
+                record_play(metadata).await;
                 let elapsed = chrono::Utc::now().signed_duration_since(metadata.start_time);
                 let secs = elapsed.num_seconds().max(0) as u64;
                 if secs > 0 {
@@ -1077,6 +1101,15 @@ impl ProcessManager {
                 }
             }
 
+            let running: Vec<ProcessMetadata> = processes_arc
+                .read()
+                .await
+                .values()
+                .map(|process| process.metadata.clone())
+                .collect();
+            for metadata in &running {
+                record_play(metadata).await;
+            }
         }
     }
 

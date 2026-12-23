@@ -864,6 +864,8 @@ pub fn run() {
             #[cfg(desktop)]
             get_worlds_for_profile,
             #[cfg(desktop)]
+            commands::play_statistics_command::get_play_statistics,
+            #[cfg(desktop)]
             get_servers_for_profile,
             #[cfg(desktop)]
             edit_servers_for_profile,

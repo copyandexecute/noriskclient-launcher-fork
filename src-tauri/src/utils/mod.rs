@@ -120,6 +120,8 @@ pub mod updater_utils;
 pub mod flathub;
 pub mod verified_files;
 #[cfg(desktop)]
+pub mod world_statistics;
+#[cfg(desktop)]
 pub mod world_utils; // <-- Hinzugefügt
 #[cfg(desktop)]
 pub mod trash_utils; // <-- New trash module

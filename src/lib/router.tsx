@@ -44,6 +44,12 @@ export const router = createHashRouter([
         }),
       },
       {
+        path: "statistics",
+        lazy: async () => ({
+          Component: (await import("../components/statistics/StatisticsPage")).StatisticsPage,
+        }),
+      },
+      {
         path: "mods",
         lazy: async () => ({
           Component: (await import("../components/tabs/ModrinthTabV2")).ModrinthTabV2,

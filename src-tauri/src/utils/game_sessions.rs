@@ -4,6 +4,7 @@ use serde::Deserialize;
 use sysinfo::{Pid, ProcessesToUpdate, System};
 
 use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
+use crate::state::play_session_store::ServerVisit;
 
 const START_SLACK_MS: i64 = 5_000;
 
@@ -16,6 +17,13 @@ struct GameSession {
     since: Option<i64>,
 }
 
+impl GameSession {
+    fn server_name(&self) -> Option<String> {
+        let server = self.server.as_deref()?.trim();
+        (!server.is_empty()).then(|| server.to_string())
+    }
+}
+
 fn dir() -> PathBuf {
     LAUNCHER_DIRECTORY.meta_dir().join("game-sessions")
 }
@@ -24,7 +32,20 @@ pub fn server_of(pid: u32) -> Option<String> {
     server_in(&dir(), pid, started_ms(pid))
 }
 
+pub fn visit_of(pid: u32) -> Option<ServerVisit> {
+    visit_in(&dir(), pid, started_ms(pid))
+}
+
 pub fn server_in(dir: &Path, pid: u32, started_ms: Option<i64>) -> Option<String> {
+    session_in(dir, pid, started_ms)?.server_name()
+}
+
+pub fn visit_in(dir: &Path, pid: u32, started_ms: Option<i64>) -> Option<ServerVisit> {
+    let session = session_in(dir, pid, started_ms)?;
+    Some(ServerVisit { server: session.server_name()?, joined_at: session.since? })
+}
+
+fn session_in(dir: &Path, pid: u32, started_ms: Option<i64>) -> Option<GameSession> {
     let path = dir.join(format!("{pid}.json"));
     let bytes = std::fs::read(&path).ok()?;
     let session: GameSession = serde_json::from_slice(&bytes)
@@ -39,8 +60,7 @@ pub fn server_in(dir: &Path, pid: u32, started_ms: Option<i64>) -> Option<String
             return None;
         }
     }
-    let server = session.server?.trim().to_string();
-    (!server.is_empty()).then_some(server)
+    Some(session)
 }
 
 fn started_ms(pid: u32) -> Option<i64> {
