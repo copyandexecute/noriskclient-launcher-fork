@@ -12,7 +12,7 @@ import { getLocalContent } from '../services/profile-service';
 import { type BatchToggleResult, toggleContentFromProfile, toggleContentsFromProfile, uninstallContentFromProfile, uninstallContentsFromProfile, toggleModUpdates, bulkToggleModUpdates } from '../services/content-service';
 import { openPath } from '@tauri-apps/plugin-opener';
 import { revealItemInDir } from '../utils/opener-utils';
-import { getUpdateIdentifier, getContentPlatform } from '../utils/update-identifier-utils';
+import { areUpdatesActive, getUpdateIdentifier, getContentPlatform } from '../utils/update-identifier-utils';
 import { versionLoadersForContent } from '../utils/mod-install';
 import { parseErrorMessage } from "../utils/error-utils";
 import { logWarn } from '../utils/logging-utils';
@@ -601,23 +601,14 @@ export function useLocalContentManager<T extends LocalContentItem>({
     return filteredItems.length > 0 && filteredItems.every(item => selectedItemIds.has(item.filename));
   }, [filteredItems, selectedItemIds]);
 
-  // Calculate the number of actually updatable content (only mods with updates enabled)
   const updatableContentCount = useMemo(() => {
     let count = 0;
     for (const item of items) {
       const updateIdentifier = getUpdateIdentifier(item);
-      if (updateIdentifier && contentUpdates[updateIdentifier]) {
-        // Only count mods that have updates enabled (default to true if null/undefined)
-        const updatesEnabledDefault = item.updates_enabled ?? true;
-        const hasUpdatesEnabled = contentType === 'Mod' && updatesEnabledDefault !== false;
-
-        if (hasUpdatesEnabled) {
-          count++;
-        }
-      }
+      if (updateIdentifier && contentUpdates[updateIdentifier] && areUpdatesActive(item)) count++;
     }
     return count;
-  }, [items, contentUpdates, contentType]);
+  }, [items, contentUpdates]);
 
   const handleSelectAllToggle = useCallback((isChecked: boolean) => {
     setSelectedItemIds(prev => {
@@ -1081,7 +1072,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
       filename: newFilename,
       path: newPath,
       path_str: newPath,
-      is_disabled: false,
+      is_disabled: contentType !== 'Mod' && item.is_disabled,
       sha1_hash: newSha1,
       fallback_version: newVersion.version_number,
       modrinth_info: updatedModrinthInfo,
@@ -1089,7 +1080,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
     };
 
     return updatedItem;
-  }, []);
+  }, [contentType]);
 
   const applySwitchedItems = useCallback((
     switched: { item: T; updatedItem: T }[],
@@ -1228,12 +1219,8 @@ export function useLocalContentManager<T extends LocalContentItem>({
       const updateIdentifier = getUpdateIdentifier(item);
       if (!updateIdentifier || !contentUpdates[updateIdentifier]) continue;
 
-      if (contentType === 'Mod' && item.updates_enabled === false) {
-        console.log(`Skipping ${getDisplayFileName(item)} from bulk update - updates disabled`);
-        continue;
-      }
-      if (contentType === 'Mod' && item.modpack_origin != null && item.updates_enabled !== true) {
-        console.log(`Skipping ${getDisplayFileName(item)} from bulk update - modpack mod`);
+      if (!areUpdatesActive(item)) {
+        console.log(`Skipping ${getDisplayFileName(item)} from bulk update - updates not active`);
         continue;
       }
 

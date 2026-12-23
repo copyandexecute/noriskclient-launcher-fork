@@ -50,3 +50,7 @@ export function getContentPlatform(item: LocalContentItem): 'CurseForge' | 'Modr
   // Default to Modrinth for all other cases
   return 'Modrinth';
 }
+
+export function areUpdatesActive(item: LocalContentItem): boolean {
+  return item.modpack_origin ? item.updates_enabled === true : item.updates_enabled !== false;
+}

@@ -13,7 +13,7 @@ import {
 } from "../../../../hooks/useLocalContentManager";
 import { useVersionOptions } from "../../../../hooks/useVersionOptions";
 import { versionLoadersForContent } from "../../../../utils/mod-install";
-import { getUpdateIdentifier } from "../../../../utils/update-identifier-utils";
+import { areUpdatesActive, getUpdateIdentifier } from "../../../../utils/update-identifier-utils";
 import * as FeatureFlagsService from "../../../../services/feature-flags-service";
 import { useThemeStore } from "../../../../store/useThemeStore";
 import { useAppDragDropStore } from "../../../../store/appStore";
@@ -509,7 +509,9 @@ export function LocalContentTabV3<T extends LocalContentItem>({
       variant: "highlight" as const,
       disabled: manager.isUpdatingAll,
       loading: manager.isUpdatingAll || manager.isCheckingUpdates,
-      tooltip: t("profiles.v3.toolbar.updateAllTitle", { count: manager.updatableContentCount }),
+      tooltip: contentType === "Mod"
+        ? t("profiles.v3.toolbar.updateAllTitle", { count: manager.updatableContentCount })
+        : `${itemTypeNamePlural}: ${t("profiles.v3.toolbar.updateAll")}`,
       onClick: manager.handleUpdateAllAvailableContent,
     }] : []),
     {
@@ -586,12 +588,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
         onQuickUpdate={updateAvailable
           ? () => owner.handleUpdateContentItem(item, updateAvailable)
           : undefined}
-        quickUpdateDisabled={!!updateAvailable && (() => {
-          const isFromModPack = !!item.modpack_origin;
-          return isFromModPack
-            ? item.updates_enabled !== true
-            : item.updates_enabled === false;
-        })()}
+        quickUpdateDisabled={!!updateAvailable && !areUpdatesActive(item)}
         quickUpdateTooltip={updateAvailable
           ? (
             <div className="max-w-xs text-left">
