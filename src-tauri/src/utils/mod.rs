@@ -22,6 +22,7 @@ pub mod disk_space_utils; // Disk space utility for checking available space bef
 pub mod download_utils; // Central download utility for robust file downloads
 #[cfg(desktop)]
 pub mod mod_cache_cleanup; // mod_cache keep-set + debounced startup orphan cleanup (trash)
+#[cfg(desktop)]
 pub mod file_links;
 pub mod file_names;
 pub mod file_utils; // Utilities for file operations like reading archives
