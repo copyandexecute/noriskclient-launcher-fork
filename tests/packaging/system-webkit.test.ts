@@ -32,7 +32,7 @@ function fakeAppImage(t: { after: (fn: () => void) => void }) {
   for (const dir of [join(appdir, "apprun-hooks"), join(appdir, "usr/bin"), system, tools]) {
     mkdirSync(dir, { recursive: true });
   }
-  const report = 'echo "libs=$LD_LIBRARY_PATH gst=$GST_HOOK gtk=$GTK_HOOK args=$*"';
+  const report = 'echo "libs=$LD_LIBRARY_PATH gst=$GST_HOOK gtk=$GTK_HOOK args=$*${GST_PLUGIN_PATH_1_0:+ plugins=$GST_PLUGIN_PATH_1_0}${XDG_DATA_DIRS:+ data=$XDG_DATA_DIRS}"';
   writeFileSync(join(appdir, "AppRun"), GENERATED_APPRUN);
   chmodSync(join(appdir, "AppRun"), 0o755);
   writeFileSync(join(appdir, "apprun-hooks/linuxdeploy-plugin-gstreamer.sh"), "export GST_HOOK=1\n");
@@ -111,4 +111,21 @@ test("a restart from inside the launcher does not add the system libraries twice
   app.systemHas();
   const inherited = { LD_LIBRARY_PATH: `${app.system}:/own`, NORISK_SYSTEM_LIBRARIES: app.system };
   assert.equal(app.start(inherited), `system libs=${app.system}:/own gst= gtk= args=norisk://a b`);
+});
+
+test("a restart after an update forgets the paths of the AppImage that is gone", linuxOnly, (t) => {
+  const app = fakeAppImage(t);
+  app.systemHas();
+  const inherited = {
+    LD_LIBRARY_PATH: "/tmp/.mount_oldAbc/usr/lib/:/tmp/.mount_oldAbc/usr/lib64/:/own",
+    GST_PLUGIN_PATH_1_0: "/tmp/.mount_oldAbc/usr/lib/gstreamer-1.0",
+    XDG_DATA_DIRS: "/tmp/.mount_oldAbc/usr/share:/usr/share",
+  };
+  assert.equal(app.start(inherited), `system libs=${app.system}:/own gst= gtk= args=norisk://a b data=/usr/share`);
+});
+
+test("a restart that switches to the bundled WebKit drops the system libraries", linuxOnly, (t) => {
+  const app = fakeAppImage(t);
+  const inherited = { LD_LIBRARY_PATH: app.system, NORISK_SYSTEM_LIBRARIES: app.system };
+  assert.equal(app.start(inherited), BUNDLED);
 });
