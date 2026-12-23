@@ -14,6 +14,7 @@ import { GroupTabs, type GroupTab } from "../ui/GroupTabs";
 import { ActionButtons, type ActionButton } from "../ui/ActionButtons";
 import { useNavigate } from "react-router-dom";
 import { useDeleteProfile } from "../../hooks/useDeleteProfile";
+import { usePlayLatestSnapshot } from "../../hooks/usePlayLatestSnapshot";
 import { useProfileWizardStore } from "../../store/profile-wizard-store";
 import { useThemeStore } from "../../store/useThemeStore";
 import { Icon } from "@iconify/react";
@@ -44,6 +45,7 @@ export function ProfilesTabV2() {
   const navigate = useNavigate();
   const { requestDelete, deleteDialog } = useDeleteProfile();
   const { openModal: openWizard } = useProfileWizardStore();
+  const { play: playLatestSnapshot, busy: snapshotBusy } = usePlayLatestSnapshot();
   const { isPinned, pinnedProfileIds } = usePinnedProfilesStore();
   
   // Persistent filters from theme store
@@ -72,6 +74,14 @@ export function ProfilesTabV2() {
 
   // Action buttons configuration
   const actionButtons: ActionButton[] = [
+    {
+      id: "latest-snapshot",
+      label: "",
+      icon: "solar:test-tube-bold",
+      tooltip: t('profiles.snapshot.tooltip'),
+      disabled: snapshotBusy,
+      onClick: playLatestSnapshot,
+    },
     {
       id: "create",
       label: t('profiles.create'),
@@ -330,8 +340,9 @@ export function ProfilesTabV2() {
       {/* Search & Filter Header */}
       <div className="mb-6 pb-4 border-b border-white/10">
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 flex-1">
+          <div className="flex items-center gap-2 flex-1 min-w-0">
             <SearchWithFilters
+              className="min-w-0"
               placeholder={t('profiles.searchProfiles')}
               searchValue={searchQuery}
               onSearchChange={setSearchQuery}
@@ -380,7 +391,7 @@ export function ProfilesTabV2() {
             </button>
           </div>
           
-          <ActionButtons actions={actionButtons} />
+          <ActionButtons actions={actionButtons} className="flex-shrink-0" />
         </div>
       </div>
 
