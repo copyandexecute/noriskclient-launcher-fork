@@ -8,9 +8,9 @@ import type { UnifiedVersion } from "../../../../../types/unified";
 import { formatFileSize } from "../../../../../utils/format-file-size";
 import { Tooltip } from "../../../../ui/Tooltip";
 import { ToggleSwitch } from "../../../../ui/ToggleSwitch";
-import { CheckboxV2 } from "../../../../ui/CheckboxV2";
 import { ThemedDropdown, ThemedDropdownItem, ThemedDropdownDivider } from "../../shared/ThemedDropdown";
 import { VersionSelectDropdown } from "../../shared/VersionSelectDropdown";
+import { TileSelectBox } from "./TileSelectBox";
 
 export interface ContentTileProps {
   item: LocalContentItem;
@@ -98,21 +98,12 @@ export function ContentTile({
   return (
     <div
       style={isSelected ? { backgroundColor: `${accentColor.value}1a`, borderColor: `${accentColor.value}66` } : undefined}
-      className={`group relative flex items-center gap-4 p-3 rounded-lg border transition-colors ${
+      className={`group relative flex items-center gap-3 p-3 rounded-lg border transition-colors ${
         isSelected
           ? ""
           : `bg-black/20 border-white/10 hover:border-white/20 hover:bg-black/30 ${!enabled ? "opacity-55" : ""}`
       }`}
     >
-      <div className={`flex-shrink-0 transition-opacity ${selectMode || isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
-        <CheckboxV2
-          size="sm"
-          checked={isSelected}
-          onChange={() => onToggleSelection()}
-          tooltip={isSelected ? t("profiles.v3.tile.deselect") : t("profiles.v3.tile.select")}
-        />
-      </div>
-
       <div className="relative w-14 h-14 flex-shrink-0">
         <div className="w-full h-full rounded-lg bg-white/5 ring-1 ring-white/10 flex items-center justify-center overflow-hidden">
           {iconUrl ? (
@@ -121,6 +112,7 @@ export function ContentTile({
             <Icon icon="solar:bolt-bold-duotone" className="w-6 h-6 text-white/50" />
           )}
         </div>
+        <TileSelectBox selectMode={selectMode} isSelected={isSelected} onToggle={onToggleSelection} />
         {noRiskStatus === "blocked" && (
           <div className="absolute top-0.5 left-0.5 z-10">
             <Tooltip content={t("profiles.v3.tile.noriskBlocked")}>
@@ -265,7 +257,7 @@ export function ContentTile({
         <button
           ref={menuButtonRef}
           onClick={(e) => { e.stopPropagation(); onMenuToggle(!menuOpen); }}
-          className="p-1.5 rounded text-white/40 hover:text-white hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"
+          className="p-1.5 rounded text-white/40 hover:text-white hover:bg-white/10 transition-colors"
         >
           <Icon icon="solar:menu-dots-bold" className="w-4 h-4" />
         </button>

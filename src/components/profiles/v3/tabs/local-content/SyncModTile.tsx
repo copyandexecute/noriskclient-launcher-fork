@@ -13,10 +13,10 @@ import {
 import type { UnifiedVersion } from "../../../../../types/unified";
 import { useThemeStore } from "../../../../../store/useThemeStore";
 import { Tooltip } from "../../../../ui/Tooltip";
-import { CheckboxV2 } from "../../../../ui/CheckboxV2";
 import { ToggleSwitch } from "../../../../ui/ToggleSwitch";
 import { VersionSelectDropdown } from "../../shared/VersionSelectDropdown";
 import { ThemedDropdown, ThemedDropdownDivider, ThemedDropdownItem } from "../../shared/ThemedDropdown";
+import { TileSelectBox } from "./TileSelectBox";
 import type { ProfileSyncMods } from "./useProfileSyncMods";
 
 export interface SyncModVersionPicker {
@@ -78,35 +78,29 @@ export function SyncModTile({
   return (
     <div
       style={isSelected ? { backgroundColor: `${accentColor.value}1a`, borderColor: `${accentColor.value}66` } : undefined}
-      className={`group relative flex items-center gap-4 p-3 rounded-lg border transition-colors ${
+      className={`group relative flex items-center gap-3 p-3 rounded-lg border transition-colors ${
         isSelected ? "" : "bg-black/20 border-white/10 hover:border-white/20 hover:bg-black/30"
       }`}
     >
-      <div className={`flex-shrink-0 transition-opacity ${selectMode || isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
-        <CheckboxV2
-          size="sm"
-          checked={isSelected}
-          onChange={() => sync.toggleSelected(entry)}
-          tooltip={isSelected ? t("profiles.v3.tile.deselect") : t("profiles.v3.tile.select")}
-        />
-      </div>
-
-      <div className={`w-14 h-14 flex-shrink-0 rounded-lg bg-white/5 ring-1 ring-white/10 flex items-center justify-center overflow-hidden ${dim}`}>
-        {iconUrl ? (
-          <img
-            src={iconUrl}
-            alt=""
-            className="w-full h-full object-cover"
-            onError={(e) => {
-              (e.currentTarget as HTMLImageElement).style.display = "none";
-            }}
-          />
-        ) : (
-          <Icon
-            icon={isJar ? "solar:box-minimalistic-bold" : "solar:bolt-bold-duotone"}
-            className="w-6 h-6 text-white/50"
-          />
-        )}
+      <div className="relative w-14 h-14 flex-shrink-0">
+        <div className={`w-full h-full rounded-lg bg-white/5 ring-1 ring-white/10 flex items-center justify-center overflow-hidden ${dim}`}>
+          {iconUrl ? (
+            <img
+              src={iconUrl}
+              alt=""
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).style.display = "none";
+              }}
+            />
+          ) : (
+            <Icon
+              icon={isJar ? "solar:box-minimalistic-bold" : "solar:bolt-bold-duotone"}
+              className="w-6 h-6 text-white/50"
+            />
+          )}
+        </div>
+        <TileSelectBox selectMode={selectMode} isSelected={isSelected} onToggle={() => sync.toggleSelected(entry)} />
       </div>
 
       <div className="flex-1 min-w-0">
@@ -218,9 +212,7 @@ export function SyncModTile({
             e.stopPropagation();
             onMenuToggle(!menuOpen);
           }}
-          className={`p-1.5 rounded text-white/40 hover:text-white hover:bg-white/10 transition-opacity ${
-            menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-          }`}
+          className="p-1.5 rounded text-white/40 hover:text-white hover:bg-white/10 transition-colors"
         >
           <Icon icon="solar:menu-dots-bold" className="w-4 h-4" />
         </button>

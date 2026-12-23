@@ -41,6 +41,7 @@ import { ownModulesLast, sortByPreviewRank } from "../../../../lib/pack-preview-
 import { CopyContentDialog } from "./local-content/CopyContentDialog";
 import { syncModKey, syncModPlatform, type ProfileSyncPackMod } from "../../../../types/syncPacks";
 import {
+  CONTENT_GRID_CLASS,
   filterSyncMods,
   gridEntryKey,
   groupGridEntries,
@@ -653,7 +654,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
         }
       />
       {!isNrcGroupCollapsed && nrcItems.length > 0 && (
-        <div className="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className={`mt-3 ${CONTENT_GRID_CLASS}`}>
           {nrcItems.map((item) => (
             <div key={localItemKey(item)}>{renderLocalTile(item, nrcManager)}</div>
           ))}
@@ -760,7 +761,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
                       tag={group.packId ? t("profiles.v3.groups.syncPackTag") : undefined}
                     />
                     {!isCollapsed && (
-                      <div className="mt-2 grid grid-cols-1 lg:grid-cols-2 gap-3">
+                      <div className={`mt-2 ${CONTENT_GRID_CLASS}`}>
                         {group.entries.map((gridEntry) => (
                           <div key={gridEntryKey(gridEntry)}>{renderGridEntry(gridEntry)}</div>
                         ))}
@@ -791,7 +792,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
           <VirtuosoGrid
             data={gridEntries}
             customScrollParent={scrollParent ?? undefined}
-            listClassName="grid grid-cols-1 lg:grid-cols-2 gap-3"
+            listClassName={CONTENT_GRID_CLASS}
             computeItemKey={(index, gridEntry) => `${index}:${gridEntryKey(gridEntry)}`}
             itemContent={(_, gridEntry) => renderGridEntry(gridEntry)}
           />

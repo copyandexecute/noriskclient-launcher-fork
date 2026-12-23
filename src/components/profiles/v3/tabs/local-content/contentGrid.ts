@@ -1,6 +1,9 @@
 import type { LocalContentItem } from "../../../../../hooks/useLocalContentManager";
 import { isSyncModLive, syncModKey, type ProfileSyncPackMod } from "../../../../../types/syncPacks";
 
+export const CONTENT_GRID_CLASS =
+  "grid grid-cols-[repeat(auto-fill,minmax(min(100%,max(21rem,calc(50%-0.375rem))),1fr))] gap-3";
+
 export type GridEntry<T> =
   | { kind: "local"; item: T }
   | { kind: "sync"; entry: ProfileSyncPackMod };
