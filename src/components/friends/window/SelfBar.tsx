@@ -12,10 +12,13 @@ import { PlayerAvatar } from "./PlayerAvatar";
 import { Popover } from "./Popover";
 import { SettingsModal } from "./SettingsModal";
 import { SELECTABLE_STATUSES, statusMeta } from "./status";
+import { useFriendActions } from "./useFriendActions";
+import { friendLink } from "../../../hooks/useFriendDeepLink";
 import { VoiceSelfButtons } from "../../voice/VoicePanel";
 
 export function SelfBar() {
   const { t } = useTranslation();
+  const { copy } = useFriendActions();
   const currentUser = useFriendsStore((s) => s.currentUser);
   const activeAccount = useMinecraftAuthStore((s) => s.activeAccount);
   const username = currentUser?.username ?? activeAccount?.username;
@@ -64,6 +67,19 @@ export function SelfBar() {
       <Popover open={menuOpen} onClose={() => setMenuOpen(false)} anchorRef={anchorRef} width={220} side="top">
         <div className="fw-label px-2.5 pb-1 pt-1.5">{t("friends.settings.status")}</div>
         {currentUser && <StatusOptions current={currentUser.state} onPicked={() => setMenuOpen(false)} />}
+        {username && (
+          <button
+            type="button"
+            className={cn(menuItemClasses(true), "fw-line-t mt-1 text-white/80 hover:bg-white/5 hover:text-white")}
+            onClick={() => {
+              setMenuOpen(false);
+              void copy(friendLink(username));
+            }}
+          >
+            <Icon icon="solar:link-bold" className="h-3.5 w-3.5" />
+            <span className="flex-1">{t("friends.menu.copy_friend_link")}</span>
+          </button>
+        )}
       </Popover>
       {settingsOpen &&
         createPortal(

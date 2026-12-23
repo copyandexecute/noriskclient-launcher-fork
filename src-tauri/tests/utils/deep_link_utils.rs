@@ -1,4 +1,4 @@
-use noriskclient_launcher_v3_lib::utils::deep_link_utils::{is_deep_link_launch, PendingDeepLinks};
+use noriskclient_launcher_v3_lib::utils::deep_link_utils::{friend_username, is_deep_link_launch, PendingDeepLinks};
 
 #[test]
 fn queues_until_first_take_then_stops_queueing() {
@@ -34,4 +34,22 @@ fn a_second_start_by_a_deep_link_is_recognised() {
     assert!(!is_deep_link_launch(&[exe.clone(), "launch".into(), "--profile".into(), "x".into()]));
     assert!(!is_deep_link_launch(&[exe.clone(), "https://norisk.gg".into()]));
     assert!(!is_deep_link_launch(&[exe]));
+}
+
+#[test]
+fn a_friend_link_only_passes_on_real_usernames() {
+    let username = |link: &str| friend_username(&link.parse().unwrap()).map(str::to_string);
+
+    assert_eq!(username("norisk://friend/NoRiskk").as_deref(), Some("NoRiskk"));
+    assert_eq!(username("norisk://friend/_j4nn1k/").as_deref(), Some("_j4nn1k"));
+    for invalid in [
+        "norisk://friend",
+        "norisk://friend/",
+        "norisk://friend/ab",
+        "norisk://friend/name/add",
+        "norisk://friend/Free%20Coins",
+        "norisk://friend/seventeen_letters",
+    ] {
+        assert_eq!(username(invalid), None, "{invalid}");
+    }
 }

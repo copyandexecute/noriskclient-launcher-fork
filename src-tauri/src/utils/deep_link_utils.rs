@@ -1,6 +1,7 @@
 use log::{error, info, warn};
 use serde::Serialize;
 use std::sync::Mutex;
+use crate::minecraft::auth::minecraft_auth::is_valid_username;
 use crate::utils::window_focus::bring_to_front;
 use tauri::{AppHandle, Emitter, Manager};
 use url::Url;
@@ -22,6 +23,13 @@ pub struct SupportDeepLinkRequest {
 }
 
 pub const SUPPORT_REQUEST_EVENT: &str = "deep-link-support-request";
+
+#[derive(Clone, Serialize)]
+pub struct FriendDeepLinkRequest {
+    pub username: String,
+}
+
+pub const FRIEND_REQUEST_EVENT: &str = "deep-link-friend-request";
 
 #[derive(Clone, Serialize, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -108,6 +116,7 @@ pub async fn handle_deep_link(app_handle: &AppHandle, urls: Vec<Url>) {
                 "/request" => handle_support_request(app_handle, &url),
                 path => warn!("[DeepLink] Unknown support path: {}", path),
             },
+            Some("friend") => handle_friend_request(app_handle, &url),
             Some(host) => {
                 warn!("[DeepLink] Unknown deep link host: {}", host);
             }
@@ -136,6 +145,27 @@ fn handle_support_request(app_handle: &AppHandle, url: &Url) {
     info!("[DeepLink] Support request received");
     focus_main_window(app_handle);
     deliver(app_handle, SUPPORT_REQUEST_EVENT, SupportDeepLinkRequest { code });
+}
+
+pub fn friend_username(url: &Url) -> Option<&str> {
+    let path = url.path().strip_prefix('/')?;
+    let username = path.strip_suffix('/').unwrap_or(path);
+    is_valid_username(username).then_some(username)
+}
+
+fn handle_friend_request(app_handle: &AppHandle, url: &Url) {
+    let Some(username) = friend_username(url) else {
+        warn!("[DeepLink] Friend link with missing or invalid username ignored");
+        return;
+    };
+
+    info!("[DeepLink] Friend request link received");
+    focus_main_window(app_handle);
+    deliver(
+        app_handle,
+        FRIEND_REQUEST_EVENT,
+        FriendDeepLinkRequest { username: username.to_string() },
+    );
 }
 
 async fn handle_twitch_deep_link(app_handle: &AppHandle, url: &Url) {

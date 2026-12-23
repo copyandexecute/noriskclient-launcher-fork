@@ -56,6 +56,7 @@ import { UsernameSetupModal } from "./components/account/UsernameSetupModal";
 import { WebsiteLoginModal } from "./components/account/WebsiteLoginModal";
 import { useWelcomeStore } from "./store/welcome-store";
 import { useTwitchDeepLinkRequests } from "./components/account/TwitchLinkCard";
+import { useFriendDeepLink } from "./hooks/useFriendDeepLink";
 import { useDeepLinkHandler } from "./hooks/useDeepLinkHandler";
 import { drainPendingDeepLinks } from "./services/deep-link-service";
 import { DEEP_LINK_SUPPORT_REQUEST_EVENT } from "./services/support-request-service";
@@ -274,6 +275,7 @@ export function App() {
   );
 
   useTwitchDeepLinkRequests();
+  const friendLinkDialog = useFriendDeepLink();
 
   const canShowDeepLinks = ready && !legalPrompt && !isMobile;
   useEffect(() => {
@@ -513,6 +515,7 @@ export function App() {
       <ClipNotifier />
       {showWelcome && <WelcomeScreen />}
       <GlobalModalPortal />
+      {friendLinkDialog}
       {!isMobile && <MacCapturePermissionMonitor />}
       <ChildProtectionModal />
       <NotificationModal />
