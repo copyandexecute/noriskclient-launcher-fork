@@ -27,7 +27,7 @@ use uuid::Uuid;
 const LOCAL_MOD_DIRS: [&str; 2] = ["mods", "custom_mods"];
 const MODS_PREFIX: &str = "mods/";
 const JARS_READ_AT_ONCE: usize = 4;
-const MODRINTH_TIMEOUT: Duration = Duration::from_secs(10);
+const MODRINTH_TIMEOUT: Duration = Duration::from_secs(6);
 const LIBRARY_CATEGORY: &str = "library";
 
 type ServerFiles = BTreeMap<String, PathBuf>;
@@ -208,22 +208,20 @@ async fn look_up_on_modrinth(
         }
     }
 
-    let hashes = files_by_hash.keys().cloned().collect();
-    let versions =
-        ask_modrinth(cache.get_modrinth_versions_by_hashes(hashes, CacheBehaviour::StaleWhileRevalidate)).await;
-    let mut is_reachable = versions.is_some();
-    for (hash, version) in versions.unwrap_or_default() {
+    let hashes: Vec<String> = files_by_hash.keys().cloned().collect();
+    let (versions, knows_versions) =
+        ask_modrinth(|behaviour| cache.get_modrinth_versions_by_hashes(hashes.clone(), behaviour)).await;
+    for (hash, version) in versions {
         if let Some(file_name) = files_by_hash.remove(&hash) {
             project_ids.insert(file_name, version.project_id);
         }
     }
 
     let ids: HashSet<String> = project_ids.values().cloned().collect();
-    let ids = ids.into_iter().collect();
-    let projects = ask_modrinth(cache.get_modrinth_projects(ids, CacheBehaviour::StaleWhileRevalidate)).await;
-    is_reachable &= projects.is_some();
+    let ids: Vec<String> = ids.into_iter().collect();
+    let (projects, knows_projects) =
+        ask_modrinth(|behaviour| cache.get_modrinth_projects(ids.clone(), behaviour)).await;
     let by_id: HashMap<String, ModrinthProject> = projects
-        .unwrap_or_default()
         .into_iter()
         .map(|project| (project.id.clone(), project))
         .collect();
@@ -231,19 +229,15 @@ async fn look_up_on_modrinth(
         .into_iter()
         .filter_map(|(file_name, id)| Some((file_name, by_id.get(&id)?.clone())))
         .collect();
-    (found, is_reachable)
+    (found, knows_versions && knows_projects)
 }
 
-async fn ask_modrinth<T>(request: impl Future<Output = Result<T>>) -> Option<T> {
-    match tokio::time::timeout(MODRINTH_TIMEOUT, request).await {
-        Ok(Ok(answer)) => Some(answer),
-        Ok(Err(e)) => {
-            warn!("Checking the server mods without Modrinth: {}", e);
-            None
-        }
-        Err(_) => {
-            warn!("Checking the server mods without Modrinth: no answer in time");
-            None
-        }
+async fn ask_modrinth<T: Default, F: Future<Output = Result<T>>>(request: impl Fn(CacheBehaviour) -> F) -> (T, bool) {
+    match tokio::time::timeout(MODRINTH_TIMEOUT, request(CacheBehaviour::MustRevalidate)).await {
+        Ok(Ok(answer)) => return (answer, true),
+        Ok(Err(e)) => warn!("Checking the server mods without Modrinth: {}", e),
+        Err(_) => warn!("Checking the server mods without Modrinth: no answer in time"),
     }
+    let remembered = tokio::time::timeout(MODRINTH_TIMEOUT, request(CacheBehaviour::StaleWhileRevalidate)).await;
+    (remembered.ok().and_then(Result::ok).unwrap_or_default(), false)
 }
