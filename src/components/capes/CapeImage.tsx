@@ -25,6 +25,7 @@ const FRONT_X = 1 * SVELTE_SCALE_FACTOR;  // 8
 const FRONT_Y = 1 * SVELTE_SCALE_FACTOR;  // 8
 const BACK_X = 12 * SVELTE_SCALE_FACTOR; // 96 (1 + 10 + 1 offset in Svelte example)
 const BACK_Y = 1 * SVELTE_SCALE_FACTOR;  // 8
+const FULL_TEXTURE_WIDTH = 64 * SVELTE_SCALE_FACTOR;
 
 
 export const CapeImage = React.memo(function CapeImage({
@@ -86,13 +87,15 @@ export const CapeImage = React.memo(function CapeImage({
       try {
         const sx = part === 'back' ? BACK_X : FRONT_X;
         const sy = part === 'back' ? BACK_Y : FRONT_Y;
+        const isFullTexture = img.naturalWidth === img.naturalHeight * 2;
+        const scale = isFullTexture ? img.naturalWidth / FULL_TEXTURE_WIDTH : 1;
         
         currentCtx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
         currentCtx.imageSmoothingEnabled = false; // Pixelated look
 
         currentCtx.drawImage(
           img,
-          sx, sy, CAPE_PART_SRC_WIDTH, CAPE_PART_SRC_HEIGHT, // Source rectangle
+          sx * scale, sy * scale, CAPE_PART_SRC_WIDTH * scale, CAPE_PART_SRC_HEIGHT * scale,
           0, 0, canvasRef.current.width, canvasRef.current.height  // Destination rectangle
         );
         // console.log(`[CapeImage] Drawn ${part} part.`);

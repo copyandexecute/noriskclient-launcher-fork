@@ -11,29 +11,6 @@ import { uploadCape } from "../../services/cape-service";
 import { humanizeTimestamps } from "../../utils/time-utils";
 import { toast } from "react-hot-toast";
 
-const padCapeToPreviewSize = (imageUrl: string): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      if (img.naturalWidth === 512 && img.naturalHeight === 256) {
-        resolve(imageUrl);
-        return;
-      }
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      if (!ctx) { reject(new Error('Could not get canvas context')); return; }
-      canvas.width = 512;
-      canvas.height = 256;
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, 0, 0);
-      resolve(canvas.toDataURL('image/png'));
-    };
-    img.onerror = () => reject(new Error('Failed to load image'));
-    img.src = imageUrl;
-  });
-};
-
 interface UploadCapeModalProps {
   previewImageUrl: string;
   previewImagePath: string;
@@ -50,17 +27,12 @@ export function UploadCapeModal({
   onCancelUpload
 }: UploadCapeModalProps) {
   const { t } = useTranslation();
-  const [paddedPreviewUrl, setPaddedPreviewUrl] = useState<string | null>(null);
-  const [isCapeOnly, setIsCapeOnly] = useState(false);
+  const [hasElytra, setHasElytra] = useState(false);
 
   useEffect(() => {
     const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => setIsCapeOnly(img.naturalWidth !== 512 || img.naturalHeight !== 256);
+    img.onload = () => setHasElytra(img.naturalWidth === img.naturalHeight * 2);
     img.src = previewImageUrl;
-    padCapeToPreviewSize(previewImageUrl)
-      .then(setPaddedPreviewUrl)
-      .catch(() => setPaddedPreviewUrl(previewImageUrl));
   }, [previewImageUrl]);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadWarning, setUploadWarning] = useState<string | null>(null);
@@ -128,7 +100,7 @@ export function UploadCapeModal({
             label="cape upload preview"
             fallback={
               <CapeImage
-                imageUrl={paddedPreviewUrl || previewImageUrl}
+                imageUrl={previewImageUrl}
                 part="back"
                 width={160}
               />
@@ -137,7 +109,7 @@ export function UploadCapeModal({
             <SkinRenderer
               textureUrl={null}
               cape={{
-                texture: paddedPreviewUrl || previewImageUrl,
+                texture: previewImageUrl,
                 elytra: showElytraPreview,
               }}
               rotation={Math.PI}
@@ -147,7 +119,7 @@ export function UploadCapeModal({
               className="w-full h-full"
             />
           </WebGLBoundary>
-          {!isCapeOnly && (
+          {hasElytra && (
             <IconButton
               onClick={() => setShowElytraPreview(!showElytraPreview)}
               variant="ghost"
