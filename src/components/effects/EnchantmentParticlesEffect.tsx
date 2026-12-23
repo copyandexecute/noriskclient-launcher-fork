@@ -329,7 +329,13 @@ export function EnchantmentParticlesEffect({
     };
 
     resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
+    const onResize = () => {
+      resizeCanvas();
+      if (shouldAnimate) return;
+      staticFrameRenderedRef.current = false;
+      animationFrameRef.current = requestAnimationFrame(animate);
+    };
+    window.addEventListener("resize", onResize);
     canvas.addEventListener("mousemove", handleMouseMove);
     canvas.addEventListener("mouseleave", handleMouseLeave);
 
@@ -338,7 +344,7 @@ export function EnchantmentParticlesEffect({
 
     return () => {
       observer.disconnect();
-      window.removeEventListener("resize", resizeCanvas);
+      window.removeEventListener("resize", onResize);
       canvas.removeEventListener("mousemove", handleMouseMove);
       canvas.removeEventListener("mouseleave", handleMouseLeave);
       if (animationFrameRef.current) {
