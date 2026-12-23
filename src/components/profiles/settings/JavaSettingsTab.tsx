@@ -11,21 +11,17 @@ import { gsap } from "gsap";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { toast } from "react-hot-toast";
-import { getGlobalMemorySettings, setGlobalMemorySettings, getGlobalJvmArgs, setGlobalJvmArgs } from "../../../services/launcher-config-service";
+import { getSharedMemorySettings, setGlobalMemorySettings, getGlobalJvmArgs, setGlobalJvmArgs } from "../../../services/launcher-config-service";
 import { getDefaultJvmArgs } from "../../../services/profile-service";
 import { useDebounce } from "../../../hooks/useDebounce";
 import { useDebouncedCallback } from "../../../hooks/useDebouncedCallback";
 import type { MemorySettings } from "../../../types/launcherConfig";
 import { useTranslation } from "react-i18next";
 import { parseErrorMessage } from "../../../utils/error-utils";
+import { formatGb } from "../../../lib/format-memory";
 
 const MEMORY_PRESETS_GB = [2, 4, 6, 8, 12, 16];
 const HIGH_MEMORY_SHARE = 0.75;
-
-function formatGb(mb: number): string {
-  const gb = mb / 1024;
-  return `${Number.isInteger(gb) ? gb : gb.toFixed(1)} GB`;
-}
 
 interface JavaSettingsTabProps {
   editedProfile: Profile;
@@ -59,7 +55,10 @@ export function JavaSettingsTab({
   const [useCustomArgs, setUseCustomArgs] = useState(editedProfile.settings?.use_custom_jvm_args ?? false);
   const [argsDraft, setArgsDraft] = useState(editedProfile.settings?.jvm_args ?? "");
   const [defaultJvmArgs, setDefaultJvmArgs] = useState("");
-  const previewRamMb = useDebounce(tempRamMb, SLIDER_SAVE_DELAY_MS);
+  const [sharedMemory, setSharedMemory] = useState<MemorySettings | null>(null);
+  const [isLoadingSharedMemory, setIsLoadingSharedMemory] = useState(true);
+  const ramMb = sharedMemory?.max ?? tempRamMb;
+  const previewRamMb = useDebounce(ramMb, SLIDER_SAVE_DELAY_MS);
   const accentColor = useThemeStore((state) => state.accentColor);
   const isBackgroundAnimationEnabled = useThemeStore(
     (state) => state.isBackgroundAnimationEnabled,
@@ -75,8 +74,6 @@ export function JavaSettingsTab({
   );
   const [isValidatingJavaPath, setIsValidatingJavaPath] = useState(false);
   
-  const [globalMemorySettings, setGlobalMemorySettingsState] = useState<MemorySettings | null>(null);
-  const [isLoadingGlobalMemory, setIsLoadingGlobalMemory] = useState(false);
   const [isSystemRamLoaded, setIsSystemRamLoaded] = useState(false);
 
   const [isLoadingGlobalJvmArgs, setIsLoadingGlobalJvmArgs] = useState(false);
@@ -153,24 +150,15 @@ export function JavaSettingsTab({
   }, [systemRam]);
 
   useEffect(() => {
-    if (editedProfile.is_standard_version) {
-      setIsLoadingGlobalMemory(true);
-      getGlobalMemorySettings()
-        .then((settings) => {
-          setGlobalMemorySettingsState(settings);
-          setTempRamMb(settings.max);
-        })
-        .catch((error) => {
-          console.error("Failed to load global memory settings:", error);
-          toast.error(t('java.load_memory_failed'));
-        })
-        .finally(() => {
-          setIsLoadingGlobalMemory(false);
-        });
-    } else {
-      setIsLoadingGlobalMemory(false);
-    }
-  }, [editedProfile.is_standard_version, setTempRamMb]);
+    setIsLoadingSharedMemory(true);
+    getSharedMemorySettings(editedProfile.is_standard_version)
+      .then(setSharedMemory)
+      .catch((error) => {
+        console.error("Failed to load global memory settings:", error);
+        toast.error(t('java.load_memory_failed'));
+      })
+      .finally(() => setIsLoadingSharedMemory(false));
+  }, [editedProfile.is_standard_version]);
 
   useEffect(() => {
     if (editedProfile.is_standard_version) {
@@ -242,15 +230,9 @@ export function JavaSettingsTab({
 
   const recommendedMaxRam = Math.min(recommendedRam, systemRam);
   
-  const memory = editedProfile.is_standard_version
-    ? (globalMemorySettings || { min: 1024, max: recommendedMaxRam })
-    : (editedProfile.settings?.memory || { min: 1024, max: recommendedMaxRam });
-
-  const saveGlobalMemory = useDebouncedCallback(async (value: number) => {
-    const newGlobalSettings: MemorySettings = { min: memory.min, max: value };
+  const saveSharedMemory = useDebouncedCallback(async (memory: MemorySettings) => {
     try {
-      await setGlobalMemorySettings(newGlobalSettings);
-      setGlobalMemorySettingsState(newGlobalSettings);
+      await setGlobalMemorySettings(memory);
     } catch (error) {
       console.error("Failed to save global memory settings:", error);
       toast.error(t('java.save_ram_failed'));
@@ -311,22 +293,25 @@ export function JavaSettingsTab({
   };
 
   const isStandard = editedProfile.is_standard_version;
-  const memoryLoading = (isStandard && (isLoadingGlobalMemory || !globalMemorySettings)) || !isSystemRamLoaded;
+  const memoryLoading = isLoadingSharedMemory || (isStandard && !sharedMemory) || !isSystemRamLoaded;
   const presets = MEMORY_PRESETS_GB.map((gb) => gb * 1024).filter((mb) => mb <= systemRam);
   const selectRam = (value: number) => {
-    setTempRamMb(value);
-    if (isStandard) {
-      saveGlobalMemory(value);
-    } else {
-      updateProfile({ settings: { memory: { min: memory.min, max: value } } }, SLIDER_SAVE_DELAY_MS);
+    if (sharedMemory) {
+      const memory = { ...sharedMemory, max: value };
+      setSharedMemory(memory);
+      saveSharedMemory(memory);
+      return;
     }
+    setTempRamMb(value);
+    const min = editedProfile.settings?.memory?.min ?? 1024;
+    updateProfile({ settings: { memory: { min, max: value } } }, SLIDER_SAVE_DELAY_MS);
   };
 
   return (
     <div ref={tabRef} className="space-y-4 select-none">
       <Section
-        title={isStandard ? t("profiles.settings.globalMemoryAllocated") : t("profiles.settings.memoryAllocated")}
-        aside={!memoryLoading && <span className="font-minecraft text-2xl text-white">{formatGb(tempRamMb)}</span>}
+        title={sharedMemory ? t("profiles.settings.globalMemoryAllocated") : t("profiles.settings.memoryAllocated")}
+        aside={!memoryLoading && <span className="font-minecraft text-2xl text-white">{formatGb(ramMb)}</span>}
       >
         {memoryLoading ? (
           <div className="flex items-center gap-2 py-2 font-smallcaps text-white/60">
@@ -339,7 +324,7 @@ export function JavaSettingsTab({
               {presets.map((mb) => (
                 <Chip
                   key={mb}
-                  active={mb === tempRamMb}
+                  active={mb === ramMb}
                   marked={mb === recommendedMaxRam}
                   accent={accentColor.value}
                   onClick={() => selectRam(mb)}
@@ -350,7 +335,7 @@ export function JavaSettingsTab({
               ))}
             </div>
             <RangeSlider
-              value={tempRamMb}
+              value={ramMb}
               onChange={selectRam}
               min={512}
               max={systemRam}
@@ -365,14 +350,16 @@ export function JavaSettingsTab({
               </span>
               <span>{formatGb(systemRam)}</span>
             </div>
-            {tempRamMb > systemRam * HIGH_MEMORY_SHARE && (
+            {ramMb > systemRam * HIGH_MEMORY_SHARE && (
               <p className="flex items-center gap-2 font-minecraft text-xs text-amber-300/90">
                 <Icon icon="solar:danger-triangle-bold" className="h-4 w-4 shrink-0" />
                 {t("profiles.settings.memoryTooHigh")}
               </p>
             )}
-            {isStandard && (
-              <p className="font-minecraft text-xs text-white/50">{t("profiles.settings.appliesToAllStandard")}</p>
+            {sharedMemory && (
+              <p className="font-minecraft text-xs text-white/50">
+                {t(isStandard ? "profiles.settings.appliesToAllStandard" : "profiles.settings.appliesToAllProfiles")}
+              </p>
             )}
           </div>
         )}

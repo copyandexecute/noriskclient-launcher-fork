@@ -15,6 +15,8 @@ import { IconPicker, type ChosenIcon } from "../IconPicker";
 import { handleIconImgLoad } from "../../../lib/texture-image";
 import { getRandomBlockIcon } from "../../../data/block-icons";
 import { getDefaultMemoryMaxMb, getSystemRamMb } from "../../../services/profile-service";
+import { getSharedMemorySettings } from "../../../services/launcher-config-service";
+import { formatGb } from "../../../lib/format-memory";
 import { logError } from "../../../utils/logging-utils";
 import { finalProfileName } from "../../../lib/profile-name";
 import { loaderLabel } from "../../../lib/loader-icons";
@@ -82,6 +84,7 @@ export function ProfileWizardV2Step3({
     const [profileGroup, setProfileGroup] = useState(defaultGroup || "");
     const [memoryDefaults, setMemoryDefaults] = useState<MemoryDefaults | null>(cachedMemoryDefaults);
     const [memoryMaxMb, setMemoryMaxMb] = useState<number>(0);
+    const [sharedMemoryMb, setSharedMemoryMb] = useState<number | null>(null);
     const [useSharedMinecraftFolder, setUseSharedMinecraftFolder] = useState(
         defaultGroup && defaultGroup.toLowerCase() !== "modpacks"
     ); // Default to true when group exists and is not "modpacks"
@@ -99,6 +102,12 @@ export function ProfileWizardV2Step3({
             cancelled = true;
         };
     }, [memoryDefaults]);
+
+    useEffect(() => {
+        getSharedMemorySettings()
+            .then((memory) => setSharedMemoryMb(memory?.max ?? null))
+            .catch((e) => logError(`[ProfileWizard] Failed to load the global memory: ${e}`));
+    }, []);
 
     // Update profile group when defaultGroup changes
     useEffect(() => {
@@ -260,24 +269,30 @@ export function ProfileWizardV2Step3({
                 </div>
 
                 {/* RAM Settings */}
-                <div className={`space-y-3 ${memoryDefaults ? "" : "invisible"}`}>
-                    <label className="block text-base font-minecraft text-white/50">
-                        {t('profiles.wizard.recommendedRam', { ram: recommendedRam })}
-                    </label>
-                    <RangeSlider
-                        value={effectiveMemoryMaxMb}
-                        onChange={handleMemoryChange}
-                        min={1024}
-                        max={systemRamMb}
-                        step={512}
-                        valueLabel={`${effectiveMemoryMaxMb} MB (${(effectiveMemoryMaxMb / 1024).toFixed(1)} GB)`}
-                        minLabel="1 GB"
-                        maxLabel={`${systemRamMb} MB`}
-                        variant="flat"
-                        recommendedRange={[4096, 8192]}
-                        unit="MB"
-                    />
-                </div>
+                {sharedMemoryMb !== null ? (
+                    <p className="font-minecraft text-base text-white/50">
+                        {t('profiles.settings.globalMemoryAllocated')}: {formatGb(sharedMemoryMb)}
+                    </p>
+                ) : (
+                    <div className={`space-y-3 ${memoryDefaults ? "" : "invisible"}`}>
+                        <label className="block text-base font-minecraft text-white/50">
+                            {t('profiles.wizard.recommendedRam', { ram: recommendedRam })}
+                        </label>
+                        <RangeSlider
+                            value={effectiveMemoryMaxMb}
+                            onChange={handleMemoryChange}
+                            min={1024}
+                            max={systemRamMb}
+                            step={512}
+                            valueLabel={`${effectiveMemoryMaxMb} MB (${(effectiveMemoryMaxMb / 1024).toFixed(1)} GB)`}
+                            minLabel="1 GB"
+                            maxLabel={`${systemRamMb} MB`}
+                            variant="flat"
+                            recommendedRange={[4096, 8192]}
+                            unit="MB"
+                        />
+                    </div>
+                )}
 
             </div>
         );
