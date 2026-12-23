@@ -92,6 +92,20 @@ async fn a_pack_i_made_is_still_there_after_a_restart() {
 }
 
 #[tokio::test]
+async fn loading_a_pack_that_is_already_here_leaves_the_local_one_alone() {
+    let store = Store::open().await;
+    let pack = store.manager.create_pack("Mine".to_string(), None, None).await.unwrap();
+    store.manager.upsert_target(pack.id, linked("saves")).await.unwrap();
+
+    let loaded = store.manager.create_pack_with_id(pack.id, "Online".to_string(), None, None).await;
+
+    assert!(loaded.is_err());
+    let again = store.manager.require_pack(pack.id).await.unwrap();
+    assert_eq!(again.name, "Mine");
+    assert_eq!(again.targets.len(), 1);
+}
+
+#[tokio::test]
 async fn renaming_a_pack_leaves_its_folders_and_mods_alone() {
     let store = Store::open().await;
     let pack = store.manager.create_pack("Old".to_string(), None, None).await.unwrap();

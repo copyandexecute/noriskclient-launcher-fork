@@ -10,6 +10,8 @@ import { RowAction, SyncPackRow, prettyPath, selectionKey, targetIcon } from "./
 import { SyncPackModRow } from "./SyncPackModRow";
 import { SyncPackDropZone } from "./SyncPackDropZone";
 import type { SyncPacksController } from "./useSyncPacks";
+import type { OnlineSyncPacksController } from "./useOnlineSyncPacks";
+import { formatRelativeTime } from "../../utils/format-relative-time";
 import { SyncPackIcon } from "./SyncPackIcon";
 import { IconPicker } from "../profiles/IconPicker";
 import { useGlobalModal } from "../../hooks/useGlobalModal";
@@ -22,6 +24,7 @@ import {
 export interface SyncPackCardProps {
   pack: SyncPack;
   controller: SyncPacksController;
+  onlineController: OnlineSyncPacksController;
   iconFor: (entry: SyncPackModEntry) => string | null;
   selection: Set<string>;
   onToggleSelect: (key: string) => void;
@@ -30,6 +33,7 @@ export interface SyncPackCardProps {
 export function SyncPackCard({
   pack,
   controller,
+  onlineController,
   iconFor,
   selection,
   onToggleSelect,
@@ -65,6 +69,7 @@ export function SyncPackCard({
     resolveMod,
   } = controller;
 
+  const onlineCopy = onlineController.byId.get(pack.id);
   const inUse = subscribedIds.has(pack.id);
   const isOpen = expandedPack === pack.id;
   const menuRef = useRef<HTMLButtonElement | null>(null);
@@ -171,6 +176,18 @@ export function SyncPackCard({
           </div>
         </div>
 
+        {onlineCopy && (
+          <Tooltip
+            content={t("syncPacks.online.savedAt", {
+              time: formatRelativeTime(new Date(onlineCopy.updated_at).toISOString()),
+            })}
+            position="top"
+            wrapperClassName="flex-shrink-0"
+          >
+            <Icon icon="solar:cloud-check-bold" className="h-5 w-5 text-white/50" />
+          </Tooltip>
+        )}
+
         {profile && (
           <Tooltip
             content={t("syncPacks.activeForProfile", { profile: profile.name })}
@@ -235,6 +252,30 @@ export function SyncPackCard({
             >
               {t("syncPacks.export")}
             </ThemedDropdownItem>
+            {onlineController.enabled && (
+              <ThemedDropdownItem
+                icon="solar:cloud-upload-linear"
+                disabled={onlineController.isBusy}
+                onClick={() => {
+                  setMenuOpen(false);
+                  void onlineController.save(pack);
+                }}
+              >
+                {t(onlineCopy ? "syncPacks.online.update" : "syncPacks.online.save")}
+              </ThemedDropdownItem>
+            )}
+            {onlineCopy && (
+              <ThemedDropdownItem
+                icon="solar:cloud-cross-linear"
+                disabled={onlineController.isBusy}
+                onClick={() => {
+                  setMenuOpen(false);
+                  void onlineController.remove(onlineCopy);
+                }}
+              >
+                {t("syncPacks.online.remove")}
+              </ThemedDropdownItem>
+            )}
             <ThemedDropdownDivider />
             <ThemedDropdownItem
               icon="solar:trash-bin-trash-linear"

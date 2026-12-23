@@ -1015,6 +1015,14 @@ pub fn run() {
             #[cfg(desktop)]
             commands::sync_pack_command::import_sync_pack,
             #[cfg(desktop)]
+            commands::online_sync_pack_command::list_online_sync_packs,
+            #[cfg(desktop)]
+            commands::online_sync_pack_command::save_sync_pack_online,
+            #[cfg(desktop)]
+            commands::online_sync_pack_command::load_online_sync_pack,
+            #[cfg(desktop)]
+            commands::online_sync_pack_command::delete_online_sync_pack,
+            #[cfg(desktop)]
             commands::sync_pack_command::create_sync_pack,
             #[cfg(desktop)]
             commands::sync_pack_command::update_sync_pack,

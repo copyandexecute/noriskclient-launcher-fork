@@ -41,6 +41,14 @@ impl SyncPackManifest {
     }
 }
 
+pub fn too_large_online() -> AppError {
+    AppError::ApiError {
+        status: 400,
+        translatable_key: "nrc.syncpack.error.too_large".to_string(),
+        args: Vec::new(),
+    }
+}
+
 fn zip_error(error: zip::result::ZipError) -> AppError {
     AppError::Other(format!("Sync pack file: {}", error))
 }
@@ -68,25 +76,46 @@ fn collect_files(source: &Path, name: String, files: &mut Vec<(PathBuf, String)>
     Ok(())
 }
 
+fn packed_files(
+    manifest: &SyncPackManifest,
+    master_dir: &Path,
+    jars: &[PathBuf],
+) -> Result<Vec<(PathBuf, String)>> {
+    let mut files = Vec::new();
+    for target in &manifest.targets {
+        for path in target.claimed_paths() {
+            let path = paths::normalize_target_path(&path)?;
+            let source = source_of(target, &path, master_dir)?;
+            collect_files(&source, format!("{}{}", MASTER_PREFIX, path), &mut files)?;
+        }
+    }
+    for jar in jars {
+        if let Some(name) = jar.file_name() {
+            collect_files(jar, format!("{}{}", MODS_PREFIX, name.to_string_lossy()), &mut files)?;
+        }
+    }
+    Ok(files)
+}
+
+pub fn unpacked_size(
+    manifest: &SyncPackManifest,
+    master_dir: &Path,
+    jars: &[PathBuf],
+) -> Result<u64> {
+    packed_files(manifest, master_dir, jars)?
+        .iter()
+        .try_fold(0, |total, (source, _)| Ok(total + std::fs::metadata(source)?.len()))
+}
+
 pub fn write_archive(
     mut manifest: SyncPackManifest,
     master_dir: &Path,
     jars: &[PathBuf],
     output: &Path,
 ) -> Result<()> {
-    let mut files = Vec::new();
+    let files = packed_files(&manifest, master_dir, jars)?;
     for target in &mut manifest.targets {
-        for path in target.claimed_paths() {
-            let path = paths::normalize_target_path(&path)?;
-            let source = source_of(target, &path, master_dir)?;
-            collect_files(&source, format!("{}{}", MASTER_PREFIX, path), &mut files)?;
-        }
         target.external_path = None;
-    }
-    for jar in jars {
-        if let Some(name) = jar.file_name() {
-            collect_files(jar, format!("{}{}", MODS_PREFIX, name.to_string_lossy()), &mut files)?;
-        }
     }
 
     if let Some(parent) = output.parent() {

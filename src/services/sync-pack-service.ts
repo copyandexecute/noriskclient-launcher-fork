@@ -4,11 +4,13 @@ import type {
   CreateSyncPackParams,
   DroppedSyncResult,
   DetachMode,
+  OnlineSyncPack,
   ProfileSyncPackMod,
   SeedCandidate,
   SyncPreviewEntry,
   SyncConflict,
   SyncPack,
+  SyncPackImport,
   SyncPackModMatrix,
   SyncPackModMatrixRow,
   SyncReport,
@@ -32,10 +34,24 @@ export async function exportSyncPack(packId: string): Promise<string> {
   return invoke<string>("export_sync_pack", { packId });
 }
 
-export async function importSyncPack(
-  path: string,
-): Promise<{ pack: SyncPack; rejected_mods: string[] }> {
+export async function importSyncPack(path: string): Promise<SyncPackImport> {
   return invoke("import_sync_pack", { path });
+}
+
+export async function listOnlineSyncPacks(): Promise<{ packs: OnlineSyncPack[] }> {
+  return invoke("list_online_sync_packs");
+}
+
+export async function saveSyncPackOnline(packId: string): Promise<OnlineSyncPack> {
+  return invoke("save_sync_pack_online", { packId });
+}
+
+export async function loadOnlineSyncPack(packId: string): Promise<SyncPackImport> {
+  return invoke("load_online_sync_pack", { packId });
+}
+
+export async function deleteOnlineSyncPack(packId: string): Promise<void> {
+  await invoke("delete_online_sync_pack", { packId });
 }
 
 export async function updateSyncPack(

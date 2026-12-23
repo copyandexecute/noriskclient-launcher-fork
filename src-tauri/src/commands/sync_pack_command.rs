@@ -511,8 +511,7 @@ pub async fn export_sync_pack(
     app_handle: tauri::AppHandle,
     pack_id: Uuid,
 ) -> Result<String, CommandError> {
-    let state = State::get().await?;
-    let pack = state.sync_pack_manager.require_pack(pack_id).await?;
+    let pack = State::get().await?.sync_pack_manager.require_pack(pack_id).await?;
 
     let file_name = match sanitize_filename::sanitize(&pack.name) {
         name if name.is_empty() => pack_id.to_string(),
@@ -520,18 +519,8 @@ pub async fn export_sync_pack(
     };
     let exports_dir = LAUNCHER_DIRECTORY.root_dir().join("exports");
     let output = exports_dir.join(format!("{}.{}", file_name, transfer::FILE_EXTENSION));
-
-    let manifest = SyncPackManifest::new(pack.name, pack.description, pack.targets, pack.mods);
-    let jars = paths::list_pack_local_jars(pack_id).await?;
-
-    let lock = state.sync_pack_manager.lock_for(pack_id);
-    let _guard = lock.lock().await;
     let path = output.to_string_lossy().to_string();
-    tokio::task::spawn_blocking(move || {
-        transfer::write_archive(manifest, &paths::pack_master_dir(pack_id), &jars, &output)
-    })
-    .await
-    .map_err(|e| AppError::Other(format!("Sync pack export stopped: {}", e)))??;
+    write_pack_file(pack, output, None).await?;
 
     info!("Exported sync pack {} to {}", pack_id, path);
     let exported = path.clone();
@@ -543,6 +532,30 @@ pub async fn export_sync_pack(
     Ok(path)
 }
 
+pub(crate) async fn write_pack_file(
+    pack: SyncPack,
+    output: PathBuf,
+    max_unpacked_bytes: Option<u64>,
+) -> crate::error::Result<()> {
+    let pack_id = pack.id;
+    let manifest = SyncPackManifest::new(pack.name, pack.description, pack.targets, pack.mods);
+    let jars = paths::list_pack_local_jars(pack_id).await?;
+
+    let lock = State::get().await?.sync_pack_manager.lock_for(pack_id);
+    let _guard = lock.lock().await;
+    tokio::task::spawn_blocking(move || {
+        let master_dir = paths::pack_master_dir(pack_id);
+        if let Some(max) = max_unpacked_bytes {
+            if transfer::unpacked_size(&manifest, &master_dir, &jars)? > max {
+                return Err(transfer::too_large_online());
+            }
+        }
+        transfer::write_archive(manifest, &master_dir, &jars, &output)
+    })
+    .await
+    .map_err(|e| AppError::Other(format!("Sync pack export stopped: {}", e)))?
+}
+
 #[derive(Debug, Serialize)]
 pub struct SyncPackImport {
     pub pack: SyncPack,
@@ -551,6 +564,13 @@ pub struct SyncPackImport {
 
 #[tauri::command]
 pub async fn import_sync_pack(path: PathBuf) -> Result<SyncPackImport, CommandError> {
+    import_pack_file(path, Uuid::new_v4()).await
+}
+
+pub(crate) async fn import_pack_file(
+    path: PathBuf,
+    pack_id: Uuid,
+) -> Result<SyncPackImport, CommandError> {
     let archive = tokio::task::spawn_blocking(move || transfer::open_archive(&path))
         .await
         .map_err(|e| AppError::Other(format!("Sync pack import stopped: {}", e)))??;
@@ -559,7 +579,12 @@ pub async fn import_sync_pack(path: PathBuf) -> Result<SyncPackImport, CommandEr
     let rejected_mods = archive.rejected_mods.clone();
     let pack = state
         .sync_pack_manager
-        .create_pack(archive.manifest.name.clone(), archive.manifest.description.clone(), None)
+        .create_pack_with_id(
+            pack_id,
+            archive.manifest.name.clone(),
+            archive.manifest.description.clone(),
+            None,
+        )
         .await?;
 
     if let Err(e) = fill_imported_pack(pack.id, archive).await {

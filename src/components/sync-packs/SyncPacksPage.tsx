@@ -20,6 +20,8 @@ import * as SyncPackService from "../../services/sync-pack-service";
 import type { SyncPackEntryRef } from "../../services/sync-pack-service";
 import { FloatingActionBar, useSelectAllUndo, type FABActionConfig } from "../profiles/v3/shared/FloatingActionBar";
 import { useSyncPacks } from "./useSyncPacks";
+import { useOnlineSyncPacks } from "./useOnlineSyncPacks";
+import { OnlineSyncPackList } from "./OnlineSyncPackList";
 import { RailPanel } from "../ads/AdRail";
 import { SyncPacksRail } from "./SyncPacksRail";
 
@@ -39,6 +41,7 @@ export function SyncPacksPage() {
   const navigate = useNavigate();
   const accentColor = useThemeStore((state) => state.accentColor);
   const controller = useSyncPacks();
+  const onlineController = useOnlineSyncPacks(controller);
 
   const {
     packs,
@@ -273,6 +276,7 @@ export function SyncPacksPage() {
               selection={selection}
               onToggleSelect={toggleSelect}
               controller={controller}
+              onlineController={onlineController}
               iconFor={iconFor}
             />
           ))}
@@ -310,6 +314,7 @@ export function SyncPacksPage() {
             </div>
           )}
         </div>
+        <OnlineSyncPackList localPacks={packs} controller={onlineController} />
       </div>
 
       {adoptPrompt && profile && (

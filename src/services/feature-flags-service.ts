@@ -227,5 +227,8 @@ export const getModNoRiskStatus = (
   return null;
 };
 
+export const onlineSyncPacksEnabled = (flags: FeatureFlags): boolean =>
+  isFlagOn(flags, "launcher.online-sync-packs");
+
 export const adventCalendarEnabled = (flags: FeatureFlags): boolean =>
   isFlagOn(flags, ADVENT_CALENDAR_FLAG);

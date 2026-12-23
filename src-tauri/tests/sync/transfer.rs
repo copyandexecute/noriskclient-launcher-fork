@@ -1,6 +1,6 @@
 use noriskclient_launcher_v3_lib::sync::model::{SyncPackModEntry, SyncTarget, SyncTargetKind};
 use noriskclient_launcher_v3_lib::sync::transfer::{
-    open_archive, write_archive, SyncPackManifest,
+    open_archive, unpacked_size, write_archive, SyncPackManifest,
 };
 use serde_json::json;
 use std::fs;
@@ -144,4 +144,17 @@ fn an_import_leaves_out_mods_from_a_wrong_address() {
     let archive = open_archive(&file).unwrap();
     assert_eq!(archive.manifest.mods.len(), 1);
     assert_eq!(archive.rejected_mods, ["Bad"]);
+}
+
+#[test]
+fn the_unpacked_size_counts_shared_files_and_own_jars() {
+    let dir = tempfile::tempdir().unwrap();
+    let (master, jar) = (dir.path().join("master"), dir.path().join("own.jar"));
+    fs::create_dir_all(master.join("config")).unwrap();
+    fs::write(master.join("config/a.json"), "12345").unwrap();
+    fs::write(master.join("leftover.txt"), "not shared").unwrap();
+    fs::write(&jar, "123").unwrap();
+
+    let sent = manifest(vec![target("config", None)], vec![]);
+    assert_eq!(unpacked_size(&sent, &master, &[jar]).unwrap(), 8);
 }

@@ -298,3 +298,15 @@ export function syncModPlatform(entry: ProfileSyncPackMod): ModPlatform | null {
   if (entry.platform === "curseforge") return ModPlatform.CurseForge;
   return null;
 }
+
+export interface SyncPackImport {
+  pack: SyncPack;
+  rejected_mods: string[];
+}
+
+export interface OnlineSyncPack {
+  id: string;
+  name: string;
+  size_bytes: number;
+  updated_at: number;
+}

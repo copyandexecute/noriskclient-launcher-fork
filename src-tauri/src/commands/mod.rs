@@ -60,6 +60,8 @@ pub mod skin_render_command;
 #[cfg(desktop)]
 pub mod support_profile_command;
 #[cfg(desktop)]
+pub mod online_sync_pack_command;
+#[cfg(desktop)]
 pub mod sync_pack_command;
 pub mod twitch_command;
 pub mod vanilla_cape_command;
