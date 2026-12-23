@@ -17,6 +17,7 @@ import { useLauncherAdsStore } from "../../store/launcher-ads-store";
 import { useMinecraftAuthStore } from "../../store/minecraft-auth-store";
 // TODO: Re-enable when WebSocket is stable
 import { useLiveConnection } from "../../hooks/useLiveConnection";
+import { useMcRealReminder } from "../../hooks/useMcRealReminder";
 import { useFriendsStore } from "../../store/friends-store";
 import { useClipsStore } from "../../store/clips-store";
 import { closeClipEditorThen } from "../../services/clip-service";
@@ -97,6 +98,7 @@ export function AppLayout({
     void refreshAds();
   }, [refreshAds, activeAccountId]);
 
+  useMcRealReminder();
   useLiveConnection(activeAccountId);
 
   useEffect(() => {

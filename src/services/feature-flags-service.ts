@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { log } from "../utils/logging-utils";
 import { ADVENT_CALENDAR_FLAG } from "../lib/advent-calendar";
+import { MCREAL_REMINDER_FLAG } from "../lib/mcreal-reminder";
 
 export interface FlagState {
   enabled: boolean;
@@ -229,3 +230,6 @@ export const getModNoRiskStatus = (
 
 export const adventCalendarEnabled = (flags: FeatureFlags): boolean =>
   isFlagOn(flags, ADVENT_CALENDAR_FLAG);
+
+export const mcRealReminderEnabled = (flags: FeatureFlags): boolean =>
+  isFlagOn(flags, MCREAL_REMINDER_FLAG);

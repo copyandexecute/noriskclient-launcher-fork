@@ -60,6 +60,7 @@ pub fn app_event(channel: &str, payload: Value) -> Option<(&'static str, Value)>
         "nrc_chat:read" => "chat:read",
         "nrc_chat:chat" | "messaging:chat_created" => "chat:created",
         "nrc_chat:removed" => "chat:removed",
+        "nrc_mcreal:mcreal_time" => "mcreal:time",
         _ => return None,
     };
     Some((event, payload))

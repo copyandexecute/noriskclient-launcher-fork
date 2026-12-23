@@ -67,6 +67,12 @@ fn friends_going_online_and_typing_and_device_changes_reach_the_app() {
 }
 
 #[test]
+fn the_mcreal_time_reaches_the_app_as_the_moment_it_closes() {
+    let (channel, payload) = parse_frame("nrc_mcreal:mcreal_time 13 1798050000000 ").unwrap();
+    assert_eq!(app_event(channel, payload), Some(("mcreal:time", json!(1798050000000_i64))));
+}
+
+#[test]
 fn unknown_channels_are_dropped() {
     assert!(app_event("nrc_cosmetics:whatever", json!({})).is_none());
 }

@@ -56,6 +56,12 @@ pub fn is_streaming_detected() -> Option<bool> {
     crate::utils::streaming_detect::streaming_detected()
 }
 
+#[cfg(desktop)]
+#[command]
+pub fn show_desktop_notification(app: AppHandle, title: String, message: String) -> Result<()> {
+    Ok(crate::utils::desktop_notifications::show_in_background(&app, &title, &message)?)
+}
+
 #[command]
 pub fn get_app_version(app_handle: AppHandle) -> Result<String> {
     Ok(app_handle.package_info().version.to_string())

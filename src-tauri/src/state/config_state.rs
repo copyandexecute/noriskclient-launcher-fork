@@ -360,6 +360,8 @@ pub struct LauncherConfig {
     #[serde(default)]
     pub close_to_tray: bool,
     #[serde(default)]
+    pub mcreal_reminder: bool,
+    #[serde(default)]
     pub sandbox: crate::minecraft::launch::sandbox::SandboxSettings,
     #[cfg(desktop)]
     #[serde(default = "default_global_memory_settings")]
@@ -601,6 +603,7 @@ impl Default for LauncherConfig {
             hooks: Hooks::default(),
             hide_on_process_start: default_hide_on_process_start(),
             close_to_tray: false,
+            mcreal_reminder: false,
             sandbox: Default::default(),
             #[cfg(desktop)]
             global_memory_settings: default_global_memory_settings(),
@@ -722,6 +725,9 @@ impl ConfigManager {
                             }
                             if let Some(tray) = obj.get("close_to_tray").and_then(|v| v.as_bool()) {
                                 migrated_config.close_to_tray = tray;
+                            }
+                            if let Some(reminder) = obj.get("mcreal_reminder").and_then(|v| v.as_bool()) {
+                                migrated_config.mcreal_reminder = reminder;
                             }
                             if let Some(analytics) = obj.get("enable_analytics").and_then(|v| v.as_bool()) {
                                 migrated_config.enable_analytics = analytics;
@@ -992,6 +998,7 @@ impl ConfigManager {
                     hooks: new_config.hooks,
                     hide_on_process_start: new_config.hide_on_process_start,
                     close_to_tray: new_config.close_to_tray,
+                    mcreal_reminder: new_config.mcreal_reminder,
                     sandbox: new_config.sandbox.clone(),
                     #[cfg(desktop)]
                     global_memory_settings: new_config.global_memory_settings,

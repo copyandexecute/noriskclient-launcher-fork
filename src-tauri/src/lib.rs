@@ -309,6 +309,7 @@ pub fn run() {
             }
         })
         .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_notification::init())
         .plugin(ads::plugin());
     #[cfg(mobile)]
     let builder = builder.plugin(tauri_plugin_haptics::init());
@@ -570,6 +571,8 @@ pub fn run() {
                 })
                 .build(app)?;
 
+            utils::desktop_notifications::open_launcher_on_click(app.handle());
+
             // --- Deep Link Setup ---
             // Register deep link schemes (needed for dev mode on Windows/Linux)
             if config::development_directory().is_some() {
@@ -813,6 +816,8 @@ pub fn run() {
             get_launcher_config,
             get_sandbox_unavailable_reason,
             is_streaming_detected,
+            #[cfg(desktop)]
+            commands::config_commands::show_desktop_notification,
             get_legal_status,
             acknowledge_legal_documents,
             acknowledge_legal_notice,

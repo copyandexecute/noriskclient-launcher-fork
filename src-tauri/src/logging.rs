@@ -27,7 +27,8 @@ pub async fn setup_logging() -> Result<(), Box<dyn std::error::Error>> {
         .quiet("sqlx::query", LevelFilter::Warn)
         .quiet("hyper", LevelFilter::Info)
         .quiet("hyper_util", LevelFilter::Info)
-        .quiet("reqwest", LevelFilter::Info);
+        .quiet("reqwest", LevelFilter::Info)
+        .quiet("zbus", LevelFilter::Warn);
 
     let log_path = norisk_logging::init(setup)?;
 

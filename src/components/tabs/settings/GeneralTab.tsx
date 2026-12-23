@@ -10,6 +10,8 @@ import { ColorPicker } from "../../ColorPicker";
 import { ColorPickerModal } from "../../modals/ColorPickerModal";
 import { SettingsSection } from "../../ui/settings/SettingsSection";
 import { SettingRow } from "../../ui/settings/SettingRow";
+import { useFeatureFlagsStore } from "../../../store/feature-flags-store";
+import { mcRealReminderEnabled } from "../../../services/feature-flags-service";
 import { useThemeStore } from "../../../store/useThemeStore";
 import { useGlobalModal } from "../../../hooks/useGlobalModal";
 import { useConfirmDialog } from "../../../hooks/useConfirmDialog";
@@ -25,6 +27,7 @@ import { useStreamerModeStore } from "../../../store/streamer-mode-store";
 import { STREAMER_MODE_SETTINGS, type StreamerModeSetting } from "../../../lib/streamer-mode";
 
 export function GeneralTab() {
+  const canRemindOfMcReal = useFeatureFlagsStore((state) => mcRealReminderEnabled(state.flags));
   const { t } = useTranslation();
   const kw = useSettingsKeywords();
   const { config, tempConfig, setTempConfig, saving } = useSettingsConfig();
@@ -307,6 +310,21 @@ export function GeneralTab() {
             <ToggleSwitch
               checked={tempConfig?.close_to_tray || false}
               onChange={(checked) => tempConfig && setTempConfig({ ...tempConfig, close_to_tray: checked })}
+              disabled={saving}
+              size="md"
+            />
+          </SettingRow>
+        )}
+        {canRemindOfMcReal && !isMobile && (
+          <SettingRow
+            label={t("settings.mcreal_reminder")}
+            description={t("settings.mcreal_reminder.tooltip")}
+            searchKeywords={kw("settings.mcreal_reminder", "mcreal", "notification", "benachrichtigung", "reminder", "erinnerung")}
+            disabled={saving}
+          >
+            <ToggleSwitch
+              checked={tempConfig?.mcreal_reminder || false}
+              onChange={(checked) => tempConfig && setTempConfig({ ...tempConfig, mcreal_reminder: checked })}
               disabled={saving}
               size="md"
             />

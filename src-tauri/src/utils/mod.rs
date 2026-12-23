@@ -41,6 +41,8 @@ pub mod clip_library;
 pub mod mp4_probe;
 #[cfg(desktop)]
 pub mod clip_overlay;
+#[cfg(desktop)]
+pub mod desktop_notifications;
 #[cfg(windows)]
 pub mod hotkey_hook;
 #[cfg(desktop)]
