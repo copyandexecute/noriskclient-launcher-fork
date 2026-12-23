@@ -7,6 +7,7 @@ use crate::utils::file_utils::read_file_content_lossy;
 use async_trait::async_trait;
 use log::{debug, error, info, trace, warn};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -372,6 +373,8 @@ pub struct LauncherConfig {
     #[serde(default)]
     pub global_jvm_args: String,
     #[serde(default)]
+    pub java_paths: BTreeMap<u32, PathBuf>,
+    #[serde(default)]
     pub custom_game_directory: Option<PathBuf>,
     #[serde(default = "default_enable_analytics")]
     pub enable_analytics: bool,
@@ -607,6 +610,7 @@ impl Default for LauncherConfig {
             global_custom_jvm_args: None,
             use_global_jvm_args: false,
             global_jvm_args: String::new(),
+            java_paths: BTreeMap::new(),
             custom_game_directory: None,
             enable_analytics: default_enable_analytics(),
             use_browser_based_login: default_use_browser_based_login(),
@@ -957,6 +961,9 @@ impl ConfigManager {
                         new_config.use_global_jvm_args, new_config.global_jvm_args
                     );
                 }
+                if current.java_paths != new_config.java_paths {
+                    info!("Changing Java paths: {:?} -> {:?}", current.java_paths, new_config.java_paths);
+                }
                 if current.custom_game_directory != new_config.custom_game_directory {
                     info!(
                         "Changing custom game directory: {:?} -> {:?}",
@@ -998,6 +1005,7 @@ impl ConfigManager {
                     global_custom_jvm_args: None,
                     use_global_jvm_args: new_config.use_global_jvm_args,
                     global_jvm_args: new_config.global_jvm_args.clone(),
+                    java_paths: new_config.java_paths.clone(),
                     custom_game_directory: new_config.custom_game_directory.clone(),
                     enable_analytics: new_config.enable_analytics,
                     use_browser_based_login: new_config.use_browser_based_login,

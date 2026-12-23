@@ -823,3 +823,29 @@ async fn detect_java_on_linux() -> Result<Vec<JavaInstallation>> {
 
     Ok(installations)
 }
+
+pub async fn find_custom_java(
+    profile_java: Option<&Path>,
+    launcher_java: Option<&Path>,
+    required: u32,
+    needs_x86_64: bool,
+) -> Option<JavaInstallation> {
+    let newest_allowed = [(profile_java, u32::MAX), (launcher_java, required)];
+    for (path, newest) in newest_allowed {
+        let Some(path) = path else { continue };
+        match get_java_info(path).await {
+            Ok(java) if !(required..=newest).contains(&java.major_version) => warn!(
+                "Custom Java {} is version {}, required is {}",
+                path.display(),
+                java.major_version,
+                required
+            ),
+            Ok(java) if needs_x86_64 && java.architecture == Architecture::AARCH64 => {
+                warn!("Custom Java {} is arm64, but this version needs x86_64", path.display())
+            }
+            Ok(java) => return Some(java),
+            Err(e) => warn!("Custom Java {} is not usable: {}", path.display(), e),
+        }
+    }
+    None
+}

@@ -30,6 +30,8 @@ mod hotkey_manager;
 #[cfg(target_os = "linux")]
 mod hotkey_manager_linux;
 mod import_safety;
+#[cfg(unix)]
+mod java_detector;
 mod log_view;
 #[cfg(target_os = "linux")]
 mod media_server;

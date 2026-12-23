@@ -24,14 +24,14 @@ use crate::state::event_state::{EventPayload, EventType};
 use crate::state::profile_state::{ModLoader, Profile};
 use crate::state::state_manager::State;
 use log::{error, info, trace, warn};
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use uuid::Uuid;
 
 use super::minecraft_auth::Credentials;
 use super::modloader::ModloaderFactory;
 use crate::minecraft::downloads::MinecraftLoggingDownloadService;
-use crate::utils::mc_utils;
-use crate::utils::system_info::Architecture;
+use crate::utils::{java_detector, mc_utils};
 use tokio::fs as async_fs;
 
 async fn emit_progress_event(
@@ -282,86 +282,24 @@ pub async fn install_minecraft_version(
     )
     .await?;
 
-    // Check if profile uses a custom Java path
     let step_start = Instant::now();
-    let mut custom_java_valid = false;
-    let mut java_major = java_version;
-    let java_path = if profile.settings.use_custom_java_path && profile.settings.java_path.is_some()
-    {
-        // Try to use the custom Java path
-        let custom_path = profile.settings.java_path.as_ref().unwrap();
-        info!("Using custom Java path from profile: {}", custom_path);
-
-        // Verify that the custom Java path exists and is valid
-        let path = std::path::PathBuf::from(custom_path);
-        if path.exists() {
-            // Check if it's a valid Java installation
-            use crate::utils::java_detector;
-            match java_detector::get_java_info(&path).await {
-                Ok(java_info) => {
-                    info!(
-                        "Verified custom Java: Version {}, Major version {}, 64-bit: {}, architecture: {:?}",
-                        java_info.version,
-                        java_info.major_version,
-                        java_info.is_64bit,
-                        java_info.architecture
-                    );
-
-                    let wrong_arch = java_info.architecture == Architecture::AARCH64
-                        && JavaDownloadService::new()
-                            .needs_x86_64_java(Some(&piston_meta.java_version.component));
-
-                    if wrong_arch {
-                        info!(
-                            "Custom Java at {} is arm64, but this version needs x86_64 Java. Downloading Java...",
-                            path.display()
-                        );
-                        custom_java_valid = false;
-                        std::path::PathBuf::new()
-                    } else if java_info.major_version >= java_version {
-                        info!(
-                            "Custom Java version {} meets the required version {}",
-                            java_info.major_version, java_version
-                        );
-                        custom_java_valid = true;
-                        java_major = java_info.major_version;
-                        path
-                    } else {
-                        info!(
-                            "Custom Java version {} is lower than required version {}. Downloading Java...",
-                            java_info.major_version, java_version
-                        );
-                        // The custom Java is too old, we need to download a newer version
-                        custom_java_valid = false;
-                        // Will be set by the download code below
-                        std::path::PathBuf::new()
-                    }
-                }
-                Err(e) => {
-                    info!(
-                        "Custom Java path exists but is not valid: {}. Downloading Java...",
-                        e
-                    );
-                    // Will be set by the download code below
-                    std::path::PathBuf::new()
-                }
-            }
-        } else {
-            info!(
-                "Custom Java path does not exist: {}. Downloading Java...",
-                custom_path
-            );
-            // Will be set by the download code below
-            std::path::PathBuf::new()
-        }
-    } else {
-        // No custom path or not enabled, initialize with empty path
-        std::path::PathBuf::new()
-    };
+    let custom_java = java_detector::find_custom_java(
+        profile
+            .settings
+            .java_path
+            .as_deref()
+            .filter(|_| profile.settings.use_custom_java_path)
+            .map(Path::new),
+        launcher_config.java_paths.get(&java_version).map(PathBuf::as_path),
+        java_version,
+        JavaDownloadService::new().needs_x86_64_java(Some(&piston_meta.java_version.component)),
+    )
+    .await;
+    let java_major = custom_java.as_ref().map_or(java_version, |java| java.major_version);
 
     // Download and setup Java if necessary
-    let java_path = if custom_java_valid {
-        info!("Using verified custom Java path: {:?}", java_path);
+    let java_path = if let Some(java) = custom_java {
+        info!("Using verified custom Java path: {:?}", java.path);
 
         // Update progress to 100% since we're using a custom path
         emit_progress_event(
@@ -374,7 +312,7 @@ pub async fn install_minecraft_version(
         )
         .await?;
 
-        java_path
+        java.path
     } else {
         // Download Java since custom path is not valid or not set
         info!("Downloading Java {}...", java_version);

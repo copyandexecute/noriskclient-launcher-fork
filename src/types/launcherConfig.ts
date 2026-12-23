@@ -187,6 +187,7 @@ export interface LauncherConfig {
   global_memory_settings: MemorySettings;
   use_global_jvm_args: boolean;
   global_jvm_args: string;
+  java_paths: Record<string, string>;
   custom_game_directory: string | null; // Option<PathBuf>
   enable_analytics: boolean;
   use_browser_based_login: boolean;

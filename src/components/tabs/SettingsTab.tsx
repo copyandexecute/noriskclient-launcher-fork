@@ -112,6 +112,7 @@ export function SettingsTab({ onClose }: SettingsTabProps) {
     advanced: [
       { id: "login_cache", label: t("settings.sections.login_cache") },
       { id: "gamedir", label: t("settings.game_data_dir.title") },
+      { id: "java", label: t("settings.java_paths.title") },
       { id: "hooks", label: t("settings.hooks.title") },
     ],
     legal: [{ id: "legal", label: t("legal.title") }],

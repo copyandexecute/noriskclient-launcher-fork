@@ -8,6 +8,7 @@ import { SettingsSection } from "../../ui/settings/SettingsSection";
 import { SettingRow } from "../../ui/settings/SettingRow";
 import { ToggleSwitch } from "../../ui/ToggleSwitch";
 import { useConfirmDialog } from "../../../hooks/useConfirmDialog";
+import { JavaPathsSection } from "./JavaPathsSection";
 import { useSettingsConfig, useSettingsKeywords } from "./settings-context";
 import { useStreamerMode } from "../../../store/streamer-mode-store";
 import { redactUserPath } from "../../../lib/streamer-mode";
@@ -114,6 +115,8 @@ export function AdvancedTab() {
           />
         </div>
       </SettingsSection>
+
+      <JavaPathsSection />
 
       <SettingsSection
         id="settings-section-hooks"
