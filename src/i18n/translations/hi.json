@@ -1257,7 +1257,6 @@
   "dragdrop.worlds_imported_success": "{{count}} वर्ल्ड सफलतापूर्वक आयात हुए।",
   "dragdrop.worlds_import_failed": "वर्ल्ड आयात करने में विफल: {{error}}",
   "dragdrop.world_drop_hint": "आयात करने के लिए Minecraft वर्ल्ड फ़ोल्डर छोड़ें। वर्ल्ड फ़ोल्डरों में level.dat फ़ाइल होनी चाहिए।",
-  "dragdrop.importing_content": "ड्रैग और ड्रॉप के माध्यम से {{count}} {{itemType}} आयात हो रहे हैं...",
   "dragdrop.content_import_success": "{{count}} {{itemType}} आयात शुरू हुआ। सूची रिफ़्रेश होगी।",
   "dragdrop.content_import_failed": "{{itemType}} आयात करने में विफल: {{error}}",
   "dragdrop.no_matching_files": "{{itemType}} के लिए अपेक्षित प्रकारों ({{extensions}}) से मेल खाती कोई फ़ाइलें नहीं छोड़ी गईं।",

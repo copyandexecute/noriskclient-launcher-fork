@@ -1449,7 +1449,6 @@
   "dragdrop.worlds_imported_success": "{{count}} mundo(s) importado(s) com sucesso.",
   "dragdrop.worlds_import_failed": "Falha ao importar mundos: {{error}}",
   "dragdrop.world_drop_hint": "Solte uma pasta de mundo do Minecraft para importá-la. Pastas de mundo devem conter um arquivo level.dat.",
-  "dragdrop.importing_content": "Importando {{count}} {{itemType}} via arrastar e soltar...",
   "dragdrop.content_import_success": "Importação de {{count}} {{itemType}} iniciada. A lista será atualizada.",
   "dragdrop.content_import_failed": "Falha ao importar {{itemType}}: {{error}}",
   "dragdrop.no_matching_files": "Nenhum arquivo correspondente aos tipos esperados ({{extensions}}) para {{itemType}} foi solto.",

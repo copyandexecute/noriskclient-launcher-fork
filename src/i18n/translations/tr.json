@@ -1253,7 +1253,6 @@
   "dragdrop.worlds_imported_success": "{{count}} dünya başarıyla içe aktarıldı.",
   "dragdrop.worlds_import_failed": "Dünyalar içe aktarılamadı: {{error}}",
   "dragdrop.world_drop_hint": "İçe aktarmak için Minecraft dünya klasörünü bırakın. Dünya klasörleri level.dat dosyası içermelidir.",
-  "dragdrop.importing_content": "Sürükle bırak ile {{count}} {{itemType}} içe aktarılıyor...",
   "dragdrop.content_import_success": "{{count}} {{itemType}} içe aktarımı başlatıldı. Liste yenilenecek.",
   "dragdrop.content_import_failed": "{{itemType}} içe aktarılamadı: {{error}}",
   "dragdrop.no_matching_files": "{{itemType}} için beklenen türlerle ({{extensions}}) eşleşen dosya bırakılmadı.",

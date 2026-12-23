@@ -4,6 +4,7 @@ import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
+import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import type { Profile } from "../../../../types/profile";
 import { ModPlatform, type UnifiedVersion } from "../../../../types/unified";
 import {
@@ -23,6 +24,7 @@ import { ModUpdateText } from "../../../ui/ModUpdateText";
 import { ConfirmDeleteDialog } from "../../../modals/ConfirmDeleteDialog";
 import { BrowseContentSideSheetV3 } from "../BrowseContentSideSheetV3";
 import { preloadIcons } from "../../../../lib/icon-utils";
+import { archiveExtension, importLocalContent } from "../../../../lib/local-content-import";
 import { EmptyStateV3 } from "../shared/EmptyStateV3";
 import { FloatingActionBar, useSelectAllUndo, type FABActionConfig } from "../shared/FloatingActionBar";
 import { SearchWithFilters } from "../../../ui/SearchWithFilters";
@@ -61,6 +63,7 @@ preloadIcons([
   "solar:box-bold", "solar:danger-triangle-bold", "solar:close-circle-bold",
   "solar:sort-from-top-to-bottom-bold", "solar:ruler-bold", "solar:list-bold",
   "solar:hand-stars-bold", "solar:link-round-bold", "solar:copy-bold", "solar:copy-bold-duotone",
+  "solar:folder-with-files-bold",
 ]);
 
 const NRC_GROUP_ID = "norisk-pack";
@@ -358,6 +361,16 @@ export function LocalContentTabV3<T extends LocalContentItem>({
   const handleAddClick = useCallback(() => {
     setBrowseSheetOpen(true);
   }, []);
+  const importExtension = archiveExtension(backendContentType);
+  const handleImportClick = useCallback(async () => {
+    if (!importExtension) return;
+    const files = await openDialog({
+      multiple: true,
+      title: t("content.dialog.select_to_import", { itemType: itemTypeNamePlural, profileName: profile.name }),
+      filters: [{ name: itemTypeNamePlural, extensions: [importExtension] }],
+    });
+    if (files?.length) await importLocalContent(profile.id, backendContentType, files, itemTypeNamePlural);
+  }, [backendContentType, importExtension, itemTypeNamePlural, profile.id, profile.name, t]);
   const handleBrowseSheetClose = useCallback(() => {
     setBrowseSheetOpen(false);
     manager.fetchData(true);
@@ -524,6 +537,13 @@ export function LocalContentTabV3<T extends LocalContentItem>({
         void sync.reload();
       },
     },
+    ...(importExtension ? [{
+      id: "import-files",
+      icon: "solar:folder-with-files-bold",
+      variant: "text" as const,
+      tooltip: t("profiles.v3.toolbar.importFiles", { type: itemTypeNamePlural }),
+      onClick: handleImportClick,
+    }] : []),
     ...(canBrowse ? [{
       id: "add",
       label: addContentButtonText,

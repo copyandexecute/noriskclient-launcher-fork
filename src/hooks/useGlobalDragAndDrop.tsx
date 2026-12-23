@@ -8,10 +8,9 @@ import { toast } from 'react-hot-toast';
 import { useAppDragDropStore, type DragHoverKind } from '../store/appStore'; // Use the real store
 import { useProfileStore } from '../store/profile-store'; // Import useProfileStore
 import { useImportConfirmStore } from '../store/import-confirm-store';
-import { parseErrorMessage } from '../utils/error-utils';
 import { logInfo } from '../utils/logging-utils';
 import i18n from '../i18n/i18n';
-import * as ContentService from '../services/content-service';
+import { acceptedContentExtensions, importLocalContent } from '../lib/local-content-import';
 import * as WorldService from '../services/world-service'; // Import WorldService
 import { ContentType as BackendContentType } from '../types/content';
 
@@ -28,25 +27,12 @@ const PROCESS_COOLDOWN_MS = 1500; // Cooldown period in milliseconds
 
 const MODPACK_EXTENSIONS = ['.noriskpack', '.mrpack', '.zip'];
 
-const CONTENT_EXTENSIONS: Partial<Record<BackendContentType, string[]>> = {
-  [BackendContentType.Mod]: ['.jar', '.jar.disabled'],
-  [BackendContentType.ResourcePack]: ['.zip', '.zip.disabled'],
-  [BackendContentType.ShaderPack]: ['.zip', '.zip.disabled'],
-  [BackendContentType.DataPack]: ['.zip', '.zip.disabled'],
-};
-
 const CONTENT_TYPE_LABELS: Partial<Record<BackendContentType, string>> = {
   [BackendContentType.Mod]: 'mods',
   [BackendContentType.ResourcePack]: 'resource packs',
   [BackendContentType.ShaderPack]: 'shader packs',
   [BackendContentType.DataPack]: 'data packs',
 };
-
-function acceptedContentExtensions(
-  contentType: BackendContentType | null,
-): string[] | undefined {
-  return contentType ? CONTENT_EXTENSIONS[contentType] : undefined;
-}
 
 function classifyDrop(paths: string[]): DragHoverKind {
   if (paths.length === 0) return 'unsupported';
@@ -239,32 +225,7 @@ export function useGlobalDragAndDrop() {
               );
 
               if (relevantFiles.length > 0) {
-                const operationId = `op-${Date.now()}`;
-                console.log(`[DragDrop Hook ${instanceId}] Initiating content import (OpID: ${operationId}) for ${relevantFiles.length} files at ${eventTimestamp}`);
-                
-                const loadingToastId = `loading-${operationId}`;
-                toast.loading(i18n.t('dragdrop.importing_content', { count: relevantFiles.length, itemType: itemTypeName }), { id: loadingToastId });
-
-                ContentService.installLocalContentToProfile({
-                  profile_id: currentProfileId,
-                  file_paths: relevantFiles,
-                  content_type: currentContentType,
-                })
-                .then(() => {
-                  console.log(`[DragDrop Hook ${instanceId}] Content import SUCCESS (OpID: ${operationId}) at ${new Date().toISOString()}`);
-                  toast.success(
-                    i18n.t('dragdrop.content_import_success', { count: relevantFiles.length, itemType: itemTypeName }),
-                    { id: loadingToastId }
-                  );
-                  useAppDragDropStore.getState().triggerRefresh(currentContentType);
-                })
-                .catch((err) => {
-                  console.error(`[DragDrop Hook ${instanceId}] Content import ERROR (OpID: ${operationId}) at ${new Date().toISOString()}:`, err);
-                  toast.error(
-                    i18n.t('dragdrop.content_import_failed', { itemType: itemTypeName, error: parseErrorMessage(err) }),
-                    { id: loadingToastId }
-                  );
-                });
+                void importLocalContent(currentProfileId, currentContentType, relevantFiles, itemTypeName);
               } else {
                 toast(i18n.t('dragdrop.no_matching_files', { extensions: expectedExtensions.join(', '), itemType: itemTypeName }));
               }

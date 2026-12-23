@@ -1457,7 +1457,6 @@
   "dragdrop.worlds_imported_success": "{{count}} мир(ов) успешно импортировано.",
   "dragdrop.worlds_import_failed": "Не удалось импортировать миры: {{error}}",
   "dragdrop.world_drop_hint": "Перетащите папку мира Minecraft для импорта. Папки миров должны содержать файл level.dat.",
-  "dragdrop.importing_content": "Импорт {{count}} {{itemType}} через перетаскивание...",
   "dragdrop.content_import_success": "Импорт {{count}} {{itemType}} запущен. Список обновится.",
   "dragdrop.content_import_failed": "Не удалось импортировать {{itemType}}: {{error}}",
   "dragdrop.no_matching_files": "Не было перетащено файлов, соответствующих ожидаемым типам ({{extensions}}) для {{itemType}}.",
