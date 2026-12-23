@@ -49,6 +49,7 @@ pub mod oauth_error_html;
 pub mod oauth_success_html;
 #[cfg(desktop)]
 pub mod modpack_command;
+pub mod own_shares_command;
 pub mod path_commands;
 #[cfg(desktop)]
 pub mod process_command;

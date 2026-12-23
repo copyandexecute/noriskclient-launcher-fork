@@ -1155,6 +1155,7 @@ pub fn run() {
             commands::deep_link_handler::confirm_auth_bridge,
             #[cfg(desktop)]
             commands::deep_link_handler::take_pending_deep_links,
+            commands::own_shares_command::get_own_shares,
             commands::mcreal_commands::mcreal_get_me,
             commands::mcreal_commands::mcreal_get_feed,
             commands::mcreal_commands::mcreal_get_post_image,
