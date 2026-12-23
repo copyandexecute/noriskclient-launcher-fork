@@ -27,13 +27,16 @@ launcher_loads() {
 }
 
 if [ -z "${NORISK_BUNDLED_WEBKIT:-}" ] && webkit_dir="$(system_webkit_dir)"; then
-    library_path="$webkit_dir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    own_path="${LD_LIBRARY_PATH:-}"
+    own_path="${own_path#"${NORISK_SYSTEM_LIBRARIES:-}"}"
+    own_path="${own_path#:}"
+    library_path="$webkit_dir${own_path:+:$own_path}"
     if ! plays_media "$webkit_dir"; then
         echo "Using the bundled WebKitGTK: the system has no GStreamer base and good plugins" >&2
     elif ! launcher_loads "$library_path"; then
         echo "Using the bundled WebKitGTK: the one in $webkit_dir does not load" >&2
     else
-        export LD_LIBRARY_PATH="$library_path"
+        export LD_LIBRARY_PATH="$library_path" NORISK_SYSTEM_LIBRARIES="$webkit_dir"
         exec "$launcher" "$@"
     fi
 fi

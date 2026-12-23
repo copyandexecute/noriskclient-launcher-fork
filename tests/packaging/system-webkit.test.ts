@@ -105,3 +105,10 @@ test("a system WebKit the launcher cannot load falls back to the bundled one", l
   writeFileSync(join(app.system, "libc.so.6"), "damaged");
   assert.equal(app.start(), BUNDLED);
 });
+
+test("a restart from inside the launcher does not add the system libraries twice", linuxOnly, (t) => {
+  const app = fakeAppImage(t);
+  app.systemHas();
+  const inherited = { LD_LIBRARY_PATH: `${app.system}:/own`, NORISK_SYSTEM_LIBRARIES: app.system };
+  assert.equal(app.start(inherited), `system libs=${app.system}:/own gst= gtk= args=norisk://a b`);
+});
