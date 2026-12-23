@@ -56,6 +56,7 @@ interface ProfileCardV2Props {
   onSettings?: (profile: Profile) => void;
   onMods?: (profile: Profile) => void;
   onDelete?: (profileId: string, profileName: string) => void;
+  onSelect?: (profile: Profile) => void;
   layoutMode?: "list" | "grid" | "compact";
   variant?: "default" | "3d";
 }
@@ -93,6 +94,7 @@ export function ProfileCardV2({
   onSettings,
   onMods,
   onDelete,
+  onSelect,
   layoutMode = "list",
   variant = "default",
 }: ProfileCardV2Props) {
@@ -131,6 +133,7 @@ export function ProfileCardV2({
 
   const contextMenuItems = useProfileMenuItems(profile, {
     onDelete: (p) => onDelete?.(p.id, p.name),
+    onSelect,
   });
 
   // Profile launch hook

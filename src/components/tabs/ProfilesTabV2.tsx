@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { RailPanel } from "../ads/AdRail";
 import { Virtuoso } from "react-virtuoso";
 import type { Profile } from "../../types/profile";
@@ -21,6 +21,8 @@ import { useTranslation } from "react-i18next";
 import { usePinnedProfilesStore } from "../../store/usePinnedProfilesStore";
 import { setDiscordState } from "../../utils/discordRpc";
 import { compareByLastPlayed } from "../../utils/profile-sort";
+import { EMPTY_SELECTION, extendSelection, toggleSelected } from "../../lib/range-selection";
+import { FloatingActionBar } from "../profiles/v3/shared/FloatingActionBar";
 
 // A vertical virtualizer row: a version-section divider header, or a row of up to N cards.
 type VirtualRow =
@@ -42,7 +44,7 @@ export function ProfilesTabV2() {
     fetchProfiles,
   } = useProfileStore();
   const navigate = useNavigate();
-  const { requestDelete, deleteDialog } = useDeleteProfile();
+  const { requestDelete, requestDeleteMany, deleteDialog } = useDeleteProfile();
   const { openModal: openWizard } = useProfileWizardStore();
   const { isPinned, pinnedProfileIds } = usePinnedProfilesStore();
   
@@ -63,6 +65,8 @@ export function ProfilesTabV2() {
 
   // Local non-persistent state
   const [searchQuery, setSearchQuery] = useState("");
+  const [selection, setSelection] = useState(EMPTY_SELECTION);
+  const accent = useThemeStore((state) => state.accentColor.value);
   
   // Use persistent values instead of local state
   const activeGroup = profilesTabActiveGroup;
@@ -279,6 +283,43 @@ export function ProfilesTabV2() {
     return out;
   }, [sortedProfiles, selectedVersions, columnCount]);
 
+  const selectableProfiles = useMemo(
+    () => virtualRows.flatMap((row) => (row.type === "cards" ? row.profiles : [])).filter((p) => !p.is_temporary),
+    [virtualRows],
+  );
+  const selectedProfiles = selectableProfiles.filter((p) => selection.ids.has(p.id));
+  const isSelecting = selectedProfiles.length > 0;
+  const selectAll = () => setSelection({ ids: new Set(selectableProfiles.map((p) => p.id)), anchor: null });
+
+  const handleCardClick = (event: MouseEvent<HTMLDivElement>, profile: Profile) => {
+    const target = event.target as Element;
+    const withModifier = event.ctrlKey || event.metaKey || event.shiftKey;
+    if (profile.is_temporary || !event.currentTarget.contains(target)) return;
+    if (!withModifier && (!isSelecting || target.closest("button"))) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setSelection((current) =>
+      event.shiftKey
+        ? extendSelection(current, selectableProfiles.map((p) => p.id), profile.id)
+        : toggleSelected(current, profile.id),
+    );
+  };
+
+  const handleDeleteSelected = async () => {
+    if (await requestDeleteMany(selectedProfiles)) setSelection(EMPTY_SELECTION);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "a") return;
+      if ((event.target as Element).closest?.("input, textarea, [contenteditable], [role=dialog]")) return;
+      event.preventDefault();
+      selectAll();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectableProfiles]);
+
   const gridColsClass = columnCount === 5 ? "grid-cols-5" : columnCount === 2 ? "grid-cols-2" : "grid-cols-1";
 
   if (loading) {
@@ -385,7 +426,7 @@ export function ProfilesTabV2() {
       </div>
 
       {/* Virtualized profile list. Version-divider headers appear only while a version filter is active. */}
-      <div className="flex-1 min-h-0 h-full">
+      <div className={`flex-1 min-h-0 h-full ${isSelecting ? "pb-16" : ""}`}>
         {virtualRows.length === 0 ? (
           <EmptyState icon="solar:widget-bold" message={t('profiles.noProfilesFound')} />
         ) : (
@@ -409,14 +450,26 @@ export function ProfilesTabV2() {
               return (
                 <div className={`grid ${gridColsClass} gap-3 mb-3`}>
                   {row.profiles.map((profile) => (
-                    <ProfileCardV2
+                    <div
                       key={profile.id}
-                      profile={profile}
-                      onSettings={handleSettings}
-                      onMods={handleMods}
-                      onDelete={handleDeleteProfile}
-                      layoutMode={layoutMode}
-                    />
+                      className="relative min-w-0 select-none"
+                      onClickCapture={(event) => handleCardClick(event, profile)}
+                    >
+                      <ProfileCardV2
+                        profile={profile}
+                        onSettings={handleSettings}
+                        onMods={handleMods}
+                        onDelete={handleDeleteProfile}
+                        onSelect={({ id }) => setSelection((current) => toggleSelected(current, id))}
+                        layoutMode={layoutMode}
+                      />
+                      {selection.ids.has(profile.id) && (
+                        <div
+                          className="absolute inset-0 z-30 rounded-lg border-2 pointer-events-none"
+                          style={{ borderColor: accent, backgroundColor: `${accent}26` }}
+                        />
+                      )}
+                    </div>
                   ))}
                 </div>
               );
@@ -424,6 +477,24 @@ export function ProfilesTabV2() {
           />
         )}
       </div>
+
+      <FloatingActionBar
+        visible={isSelecting}
+        count={selectedProfiles.length}
+        totalCount={selectableProfiles.length}
+        accent={accent}
+        allSelected={selectedProfiles.length === selectableProfiles.length}
+        onSelectAll={selectAll}
+        onClear={() => setSelection(EMPTY_SELECTION)}
+        actions={[
+          {
+            icon: "solar:trash-bin-trash-bold",
+            label: t("profiles.delete"),
+            tone: "danger",
+            onClick: handleDeleteSelected,
+          },
+        ]}
+      />
 
       {/* Modals from ProfilesTab.tsx */}
       {deleteDialog}

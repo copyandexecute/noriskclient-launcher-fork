@@ -42,5 +42,44 @@ export function useDeleteProfile() {
     return true;
   };
 
-  return { requestDelete, deleteDialog: confirmDialog };
+  const requestDeleteMany = async (profiles: Profile[]): Promise<boolean> => {
+    if (profiles.length === 1) return requestDelete(profiles[0]);
+    const count = profiles.length;
+    const confirmed = await confirm({
+      title: t("profiles.batchDeleteTitle"),
+      message: t("profiles.batchDeleteConfirm", { count, names: profiles.map(({ name }) => name).join(", ") }),
+      confirmText: t("profiles.deleteConfirm"),
+      cancelText: t("profiles.cancelAction"),
+      type: "danger",
+      fullscreen: true,
+    });
+    if (!confirmed) return false;
+
+    const store = useProfileStore.getState();
+    const deleteAll = async () => {
+      const failures: string[] = [];
+      for (const profile of profiles) {
+        try {
+          await store.deleteProfile(profile.id);
+        } catch (err) {
+          failures.push(`${profile.name}: ${parseErrorMessage(err)}`);
+        }
+      }
+      if (failures.length > 0) throw new Error(failures.join("; "));
+    };
+    try {
+      await toast.promise(deleteAll(), {
+        loading: t("profiles.deletingProfile"),
+        success: t("profiles.batchDeleteSuccess", { count }),
+        error: (err) => t("profiles.deleteError", { error: parseErrorMessage(err) }),
+      });
+    } catch {
+      return false;
+    } finally {
+      store.fetchProfiles();
+    }
+    return true;
+  };
+
+  return { requestDelete, requestDeleteMany, deleteDialog: confirmDialog };
 }
