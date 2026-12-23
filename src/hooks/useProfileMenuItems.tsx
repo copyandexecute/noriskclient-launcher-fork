@@ -10,6 +10,8 @@ import { usePinnedProfilesStore } from "../store/usePinnedProfilesStore";
 import { useProfileDuplicateStore } from "../store/profile-duplicate-store";
 import { useProfileSettingsStore } from "../store/profile-settings-store";
 import { useProfileStore } from "../store/profile-store";
+import { isMac, isMobile } from "../lib/platform";
+import { createProfileShortcut } from "../utils/create-profile-shortcut";
 import { openProfileFolder } from "../utils/open-profile-folder";
 import { logError } from "../utils/logging-utils";
 
@@ -100,6 +102,16 @@ export function useProfileMenuItems(profile: Profile, actions: ProfileMenuAction
       icon: "solar:folder-bold",
       onClick: () => openProfileFolder(profile.id),
     },
+    ...(isMac || isMobile
+      ? []
+      : [
+          {
+            id: "create-shortcut",
+            label: t("profiles.createShortcut"),
+            icon: "solar:monitor-bold",
+            onClick: () => createProfileShortcut(profile.id),
+          },
+        ]),
     {
       id: "delete",
       separator: true,

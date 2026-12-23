@@ -28,6 +28,8 @@ pub mod mod_icon;
 #[cfg(desktop)]
 pub mod norisk_dependencies;
 #[cfg(desktop)]
+pub mod desktop_shortcut;
+#[cfg(desktop)]
 pub mod export_utils;
 pub mod hash_utils;
 #[cfg(desktop)]

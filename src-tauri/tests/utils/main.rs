@@ -7,6 +7,7 @@ mod background_updater;
 mod capture_runtime;
 mod clip_library;
 mod content_copy;
+mod desktop_shortcut;
 mod mod_icon;
 mod norisk_dependencies;
 mod deep_link_utils;

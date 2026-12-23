@@ -94,6 +94,10 @@ export async function openProfileFolder(profileId: string): Promise<void> {
   return invoke<void>("open_profile_folder", { profileId });
 }
 
+export async function createProfileShortcut(profileId: string): Promise<void> {
+  return invoke<void>("create_profile_shortcut", { profileId });
+}
+
 export async function getProfileDirectoryStructure(
   profileId: string,
 ): Promise<FileNode> {

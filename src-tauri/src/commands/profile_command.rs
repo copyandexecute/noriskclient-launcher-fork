@@ -717,6 +717,19 @@ pub async fn get_default_jvm_args(profile: Profile, heap_mb: u32) -> Result<Stri
     )
 }
 
+#[tauri::command]
+pub async fn create_profile_shortcut(profile_id: Uuid) -> Result<(), CommandError> {
+    let profile = State::get().await?.profile_manager.get_profile(profile_id).await?;
+    let path = tokio::task::spawn_blocking(move || {
+        let icon_dir = crate::config::LAUNCHER_DIRECTORY.meta_dir();
+        crate::utils::desktop_shortcut::create(profile_id, &profile.name, &icon_dir)
+    })
+    .await
+    .map_err(|e| AppError::Other(format!("The shortcut task failed: {e}")))??;
+    log::info!("Created a desktop shortcut for profile {} at {:?}", profile_id, path);
+    Ok(())
+}
+
 // --- New Command to open Profile Folder ---
 #[tauri::command]
 pub async fn open_profile_folder(

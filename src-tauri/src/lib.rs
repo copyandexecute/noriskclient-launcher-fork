@@ -124,7 +124,7 @@ use commands::minecraft_command::{
 use commands::profile_command::{
     abort_profile_launch,
     batch_check_content_installed, check_for_group_migration_command, copy_profile, copy_world,
-    create_profile, delete_profile, delete_world,
+    create_profile, create_profile_shortcut, delete_profile, delete_world,
     export_profile, get_all_profiles_and_last_played, get_local_content,
     get_log_file_content,
     get_norisk_packs_resolved, get_profile, get_profile_directory_level,
@@ -774,6 +774,8 @@ pub fn run() {
             patch_profile,
             #[cfg(desktop)]
             open_profile_folder,
+            #[cfg(desktop)]
+            create_profile_shortcut,
             #[cfg(desktop)]
             import_profile,
             #[cfg(desktop)]
