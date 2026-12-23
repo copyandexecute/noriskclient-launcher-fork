@@ -1,12 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { Icon } from "@iconify/react";
 import { useNotificationStore, useUnreadCount } from "../../store/notification-store";
+import { useUnreadNoticeCount } from "../../store/followed-projects-store";
 import { NotificationBadge } from "../ui/NotificationBadge";
 
 export function NotificationBell() {
   const { t } = useTranslation();
   const { openModal } = useNotificationStore();
-  const unreadCount = useUnreadCount();
+  const unreadCount = useUnreadCount() + useUnreadNoticeCount();
 
   return (
     <button

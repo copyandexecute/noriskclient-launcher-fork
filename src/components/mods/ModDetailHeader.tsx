@@ -23,6 +23,10 @@ import { EventType, type EventPayload } from "../../types/events";
 import { useNavigate } from "react-router-dom";
 import { findBestVersionForProfile } from "../../utils/content-status";
 import { formatCompactNumber } from "../../utils/format-number";
+import { followKey } from "../../lib/followed-projects";
+import { isMobile } from "../../lib/platform";
+import { useFollowedProjectsStore } from "../../store/followed-projects-store";
+import { openFollowProjectModal } from "./FollowProjectModal";
 
 interface ModDetailHeaderProps {
   project: UnifiedProjectDetails;
@@ -71,6 +75,10 @@ export function ModDetailHeader({ project, accentColor, showVersions, onToggleVe
   const [isInstalling, setIsInstalling] = useState(false);
   const [installingProfiles, setInstallingProfiles] = useState<Record<string, boolean>>({});
   const [installModalVersions, setInstallModalVersions] = useState<UnifiedVersion[] | null>(null);
+
+  const isFollowed = useFollowedProjectsStore((state) =>
+    state.projects.some((entry) => followKey(entry) === followKey(project)),
+  );
 
   // Check if this is a modpack
   const isModpack = project.project_type.toLowerCase() === 'modpack';
@@ -426,6 +434,23 @@ export function ModDetailHeader({ project, accentColor, showVersions, onToggleVe
 
             {/* Install Button + Versions Toggle */}
             <div className="flex items-center gap-1">
+              {!isMobile && (
+                <ActionButton
+                  icon={isFollowed ? "solar:bell-bold" : "solar:bell-linear"}
+                  variant="icon-only"
+                  tooltip={isFollowed ? t("follow.edit") : t("follow.start")}
+                  onClick={() =>
+                    openFollowProjectModal({
+                      id: project.id,
+                      source: project.source,
+                      title: project.title,
+                      projectType: project.project_type,
+                      iconUrl: project.icon_url,
+                    })
+                  }
+                  size="sm"
+                />
+              )}
               <ActionButton
                 label={isInstalling ? t("modrinth.installing") : t("modrinth.install")}
                 icon={isInstalling ? "solar:refresh-bold" : "solar:download-minimalistic-bold"}

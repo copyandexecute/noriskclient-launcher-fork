@@ -51,6 +51,7 @@ import { LauncherNoticeBanner } from "./components/ui/LauncherNoticeBanner";
 import ChildProtectionModal from "./components/modals/ChildProtectionModal";
 import { NotificationModal } from "./components/modals/NotificationModal";
 import { useNotificationStore } from "./store/notification-store";
+import { useFollowedProjectsCheck } from "./hooks/useFollowedProjectsCheck";
 import { useMinecraftAuthStore } from "./store/minecraft-auth-store";
 import { UsernameSetupModal } from "./components/account/UsernameSetupModal";
 import { WebsiteLoginModal } from "./components/account/WebsiteLoginModal";
@@ -86,6 +87,7 @@ export function App() {
   const { showModal, hideModal } = useGlobalModal();
   const { activeAccount } = useMinecraftAuthStore();
   const { fetchNotifications } = useNotificationStore();
+  useFollowedProjectsCheck();
 
   const initializeAccounts = useMinecraftAuthStore((s) => s.initializeAccounts);
   const accountsLoaded = useMinecraftAuthStore((s) => s.accountsLoaded);
