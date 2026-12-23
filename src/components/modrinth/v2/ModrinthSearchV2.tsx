@@ -46,6 +46,7 @@ import * as ProfileService from '../../../services/profile-service';
 import { toast } from 'react-hot-toast';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { EventType, type EventPayload } from '../../../types/events';
+import { LoadMoreTrigger } from '../../ui/LoadMoreTrigger';
 import { ProgressToast } from '../../ui/ProgressToast';
 import { ModrinthQuickInstallModalV2 } from './ModrinthQuickInstallModalV2'; // Import the quick install modal
 // Removed ModrinthInstallModalV2 - now using the universal ModrinthQuickInstallProfilesModal
@@ -117,6 +118,8 @@ export interface ModrinthSearchV2Props {
   installTarget?: ContentInstallTarget;
   installedOverride?: { projectIds: string[]; versionIds: string[] } | null;
 }
+
+const RESULTS_PREFETCH_DISTANCE = 600;
 
 const ALL_MODRINTH_PROJECT_TYPES: ModrinthProjectType[] = ['modpack', 'mod', 'resourcepack', 'shader', 'datapack'];
 
@@ -445,7 +448,8 @@ export function ModrinthSearchV2({
       if (isStale()) return;
 
       setSearchResults(prevResults => newSearch ? response.results : [...prevResults, ...response.results]);
-      setTotalHits(response.pagination.total_count);
+      const reachedEnd = !newSearch && response.results.length === 0;
+      setTotalHits(reachedEnd ? offset : response.pagination.total_count);
       if (!newSearch) {
         setOffset(prevOffset => prevOffset + response.results.length);
       } else {
@@ -2865,8 +2869,15 @@ export function ModrinthSearchV2({
                   );
                 })}
 
-                {/* Load more button for non-virtualized mode */}
-                {!loading && searchResults.length > 0 && searchResults.length < totalHits && (
+                <LoadMoreTrigger
+                  hasMore={searchResults.length < totalHits && !error}
+                  fetching={loading}
+                  onLoadMore={loadMoreResults}
+                  prefetchDistance={RESULTS_PREFETCH_DISTANCE}
+                  scrollArea={searchResultsAreaRef.current}
+                />
+
+                {!loading && error && searchResults.length < totalHits && (
                   <div className="flex justify-center p-4">
                     <button
                       onClick={loadMoreResults}

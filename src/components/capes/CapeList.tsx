@@ -7,10 +7,10 @@ import React, {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { useInView } from "react-intersection-observer";
 import type { CosmeticCape } from "../../types/noriskCapes";
 import type { VanillaCape } from "../../types/vanillaCapes";
 import { EmptyState } from "../ui/EmptyState";
+import { LoadMoreTrigger } from "../ui/LoadMoreTrigger";
 import { SignedOutState } from "../account/SignedOutState";
 import { Icon } from "@iconify/react";
 import { CapeImage } from "./CapeImage";
@@ -321,16 +321,7 @@ export interface CapeListProps {
   onModeratorDeleteCape?: (cape: CosmeticCape) => void;
 }
 
-const PREFETCH_DISTANCE = "2000px 0px";
-
-function LoadMoreTrigger({ hasMore, fetching, onLoadMore }: { hasMore: boolean; fetching: boolean; onLoadMore?: () => void }) {
-  const { ref, inView } = useInView({ rootMargin: PREFETCH_DISTANCE });
-  useEffect(() => {
-    if (inView && hasMore && !fetching) onLoadMore?.();
-  }, [inView, hasMore, fetching, onLoadMore]);
-  if (!hasMore) return null;
-  return <div ref={ref} aria-hidden className="h-px w-full" />;
-}
+const PREFETCH_DISTANCE = 2000;
 
 export function CapeList({
   capes,
@@ -664,7 +655,7 @@ export function CapeList({
           })}
 
           {!showFavoritesOnly && (
-            <LoadMoreTrigger hasMore={hasMoreItems} fetching={isFetchingMore} onLoadMore={loadMoreItems} />
+            <LoadMoreTrigger hasMore={hasMoreItems} fetching={isFetchingMore} onLoadMore={loadMoreItems} prefetchDistance={PREFETCH_DISTANCE} />
           )}
           </div>
         </div>
