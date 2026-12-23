@@ -9,6 +9,8 @@ import type { AccentColor } from "../../store/useThemeStore";
 import type { Profile } from "../../types/profile";
 import { TagBadge } from "../ui/TagBadge";
 import { ActionButton } from "../ui/ActionButton";
+import { itemFromProject } from "../../lib/collections";
+import { openAddToCollectionModal } from "../collections/AddToCollectionModal";
 import { ProgressToast } from "../ui/ProgressToast";
 import { openExternalUrl } from "../../services/tauri-service";
 import { useProfileStore } from "../../store/profile-store";
@@ -23,8 +25,6 @@ import { EventType, type EventPayload } from "../../types/events";
 import { useNavigate } from "react-router-dom";
 import { findBestVersionForProfile } from "../../utils/content-status";
 import { formatCompactNumber } from "../../utils/format-number";
-import { itemFromProject } from "../../lib/collections";
-import { openAddToCollectionModal } from "../collections/AddToCollectionModal";
 
 interface ModDetailHeaderProps {
   project: UnifiedProjectDetails;
@@ -429,13 +429,6 @@ export function ModDetailHeader({ project, accentColor, showVersions, onToggleVe
             {/* Install Button + Versions Toggle */}
             <div className="flex items-center gap-1">
               <ActionButton
-                icon="solar:bookmark-bold"
-                variant="icon-only"
-                tooltip={t("collections.add")}
-                onClick={() => openAddToCollectionModal(itemFromProject(project))}
-                size="sm"
-              />
-              <ActionButton
                 label={isInstalling ? t("modrinth.installing") : t("modrinth.install")}
                 icon={isInstalling ? "solar:refresh-bold" : "solar:download-minimalistic-bold"}
                 iconClassName={isInstalling ? "animate-spin-slow" : ""}
@@ -449,6 +442,13 @@ export function ModDetailHeader({ project, accentColor, showVersions, onToggleVe
                 variant="icon-only"
                 tooltip={showVersions ? t("modrinth.hide_versions") : t("modrinth.show_versions")}
                 onClick={onToggleVersions}
+                size="sm"
+              />
+              <ActionButton
+                icon="solar:bookmark-bold"
+                variant="icon-only"
+                tooltip={t("collections.add")}
+                onClick={() => openAddToCollectionModal(itemFromProject(project))}
                 size="sm"
               />
             </div>
