@@ -1758,6 +1758,7 @@
   "profiles.v3.toolbar.checkFailed": "Verifica fallita",
   "profiles.v3.toolbar.refresh": "Aggiorna",
   "profiles.v3.toolbar.updateAll": "Aggiorna tutti",
+  "profiles.v3.toolbar.updateAllConfirm": "Le versioni installate vengono sostituite. Per tornare indietro devi scegliere di nuovo la vecchia versione di ognuno.",
   "profiles.v3.toolbar.updateAllTitle": "Aggiorna {{count}} mod",
   "profiles.v3.toolbar.updateAllTitle_plural": "Aggiorna {{count}} mod",
   "profiles.v3.content.loading": "Caricamento…",

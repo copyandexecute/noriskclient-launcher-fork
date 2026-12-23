@@ -1024,6 +1024,7 @@
   "profiles.v3.toolbar.checkFailed": "Проверка не удалась",
   "profiles.v3.toolbar.refresh": "Обновить",
   "profiles.v3.toolbar.updateAll": "Обновить все",
+  "profiles.v3.toolbar.updateAllConfirm": "Установленные версии будут заменены. Чтобы вернуться, придётся заново выбрать старую версию для каждого.",
   "profiles.v3.toolbar.updateAllTitle": "Обновить {{count}} мод",
   "profiles.v3.toolbar.updateAllTitle_plural": "Обновить {{count}} модов",
   "profiles.v3.content.loading": "Загрузка…",

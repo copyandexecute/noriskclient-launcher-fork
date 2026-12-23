@@ -1766,6 +1766,7 @@
   "profiles.v3.toolbar.checkFailed": "Sprawdzanie nieudane",
   "profiles.v3.toolbar.refresh": "Odśwież",
   "profiles.v3.toolbar.updateAll": "Zaktualizuj wszystkie",
+  "profiles.v3.toolbar.updateAllConfirm": "Zainstalowane wersje zostaną zastąpione. Aby wrócić, trzeba ponownie wybrać starą wersję dla każdego z osobna.",
   "profiles.v3.toolbar.updateAllTitle": "Zaktualizuj {{count}} mod",
   "profiles.v3.toolbar.updateAllTitle_plural": "Zaktualizuj {{count}} modów",
   "profiles.v3.content.loading": "Ładowanie…",

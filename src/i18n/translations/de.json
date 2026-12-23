@@ -1930,6 +1930,7 @@
   "profiles.v3.toolbar.checkFailed": "Check fehlgeschlagen",
   "profiles.v3.toolbar.refresh": "Aktualisieren",
   "profiles.v3.toolbar.updateAll": "Alle updaten",
+  "profiles.v3.toolbar.updateAllConfirm": "Die installierten Versionen werden ersetzt. Willst du zurück, musst du die alte Version bei jedem einzeln wieder auswählen.",
   "profiles.v3.toolbar.updateAllTitle": "{{count}} Mod updaten",
   "profiles.v3.toolbar.updateAllTitle_plural": "{{count}} Mods updaten",
   "profiles.v3.content.loading": "Lade…",

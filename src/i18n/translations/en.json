@@ -1872,6 +1872,7 @@
   "profiles.v3.toolbar.checkFailed": "Check failed",
   "profiles.v3.toolbar.refresh": "Refresh",
   "profiles.v3.toolbar.updateAll": "Update all",
+  "profiles.v3.toolbar.updateAllConfirm": "The installed versions are replaced. To go back you have to pick the old version for each one again.",
   "profiles.v3.toolbar.updateAllTitle": "Update {{count}} mod",
   "profiles.v3.toolbar.updateAllTitle_plural": "Update {{count}} mods",
   "profiles.v3.content.loading": "Loading…",

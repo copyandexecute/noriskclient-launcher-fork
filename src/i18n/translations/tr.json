@@ -1758,6 +1758,7 @@
   "profiles.v3.toolbar.checkFailed": "Kontrol başarısız",
   "profiles.v3.toolbar.refresh": "Yenile",
   "profiles.v3.toolbar.updateAll": "Tümünü güncelle",
+  "profiles.v3.toolbar.updateAllConfirm": "Yüklü sürümler değiştirilir. Geri dönmek için her birinin eski sürümünü yeniden seçmen gerekir.",
   "profiles.v3.toolbar.updateAllTitle": "{{count}} mod güncelle",
   "profiles.v3.toolbar.updateAllTitle_plural": "{{count}} mod güncelle",
   "profiles.v3.content.loading": "Yükleniyor…",

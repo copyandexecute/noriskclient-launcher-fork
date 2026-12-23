@@ -17,6 +17,7 @@ import { getUpdateIdentifier } from "../../../../utils/update-identifier-utils";
 import * as FeatureFlagsService from "../../../../services/feature-flags-service";
 import { useThemeStore } from "../../../../store/useThemeStore";
 import { useAppDragDropStore } from "../../../../store/appStore";
+import { useConfirmDialog } from "../../../../hooks/useConfirmDialog";
 import { ContentType as BackendContentType } from "../../../../types/content";
 import { Tooltip } from "../../../ui/Tooltip";
 import { ModUpdateText } from "../../../ui/ModUpdateText";
@@ -122,6 +123,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
   onRefreshRequired,
 }: LocalContentTabV3Props<T>) {
   const { t } = useTranslation();
+  const { confirm, confirmDialog } = useConfirmDialog();
 
   const manager = useLocalContentManager<T>({
     profile,
@@ -499,6 +501,17 @@ export function LocalContentTabV3<T extends LocalContentItem>({
     },
   ];
 
+  const confirmUpdateAll = async () => {
+    const confirmed = await confirm({
+      title: `${t("profiles.v3.toolbar.updateAll")} (${manager.updatableContentCount})`,
+      message: t("profiles.v3.toolbar.updateAllConfirm"),
+      confirmText: t("profiles.v3.toolbar.updateAll"),
+      cancelText: t("common.cancel"),
+      type: "warning",
+    });
+    if (confirmed) await manager.handleUpdateAllAvailableContent();
+  };
+
   const toolbarActions: ContentActionButton[] = [
     ...(manager.updatableContentCount > 0 ? [{
       id: "update-all",
@@ -510,7 +523,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
       disabled: manager.isUpdatingAll,
       loading: manager.isUpdatingAll || manager.isCheckingUpdates,
       tooltip: t("profiles.v3.toolbar.updateAllTitle", { count: manager.updatableContentCount }),
-      onClick: manager.handleUpdateAllAvailableContent,
+      onClick: () => void confirmUpdateAll(),
     }] : []),
     {
       id: "refresh",
@@ -821,6 +834,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
       />
 
       {sync.confirmDialog}
+      {confirmDialog}
 
       {isCopyDialogOpen && profile && (
         <CopyContentDialog

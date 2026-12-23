@@ -1762,6 +1762,7 @@
   "profiles.v3.toolbar.checkFailed": "जाँच विफल",
   "profiles.v3.toolbar.refresh": "रीफ्रेश",
   "profiles.v3.toolbar.updateAll": "सभी अपडेट करें",
+  "profiles.v3.toolbar.updateAllConfirm": "इंस्टॉल किए गए वर्शन बदल दिए जाएँगे। वापस जाने के लिए हर एक का पुराना वर्शन फिर से चुनना होगा।",
   "profiles.v3.toolbar.updateAllTitle": "{{count}} मॉड अपडेट करें",
   "profiles.v3.toolbar.updateAllTitle_plural": "{{count}} मॉड अपडेट करें",
   "profiles.v3.content.loading": "लोड हो रहा है…",

@@ -1018,6 +1018,7 @@
   "profiles.v3.toolbar.checkFailed": "Verificação falhou",
   "profiles.v3.toolbar.refresh": "Atualizar",
   "profiles.v3.toolbar.updateAll": "Atualizar tudo",
+  "profiles.v3.toolbar.updateAllConfirm": "As versões instaladas são substituídas. Para voltar, é preciso escolher de novo a versão antiga de cada um.",
   "profiles.v3.toolbar.updateAllTitle": "Atualizar {{count}} mod",
   "profiles.v3.toolbar.updateAllTitle_plural": "Atualizar {{count}} mods",
   "profiles.v3.content.loading": "Carregando…",
