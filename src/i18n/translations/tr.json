@@ -1699,6 +1699,7 @@
   "profiles.v3.syncPacks.noMatch": "\"{{query}}\" ile eşleşen sync pack yok",
   "profiles.v3.syncPacks.openDetail": "Sync pack aç",
   "profiles.v3.sort.name": "Ad",
+  "profiles.v3.sort.recentlyAdded": "Son eklenenler",
   "profiles.v3.sort.updatesFirst": "Önce güncellemeler",
   "profiles.v3.sort.size": "Boyut",
   "profiles.v3.sort.source": "Kaynak",

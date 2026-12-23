@@ -1093,6 +1093,9 @@ pub fn sanitize_profile_for_export(profile: &Profile) -> Profile {
     export_profile.settings.quick_play_path = None;
     export_profile.preferred_account_id = None;
     export_profile.playtime_seconds = 0;
+    for entry in &mut export_profile.mods {
+        entry.added_at = None;
+    }
     export_profile.sync_pack_ids = Vec::new();
     if !matches!(export_profile.background, Some(CardBackground::Image { .. })) {
         export_profile.background = None;
@@ -1945,6 +1948,8 @@ pub struct LocalContentItem {
     // Neue Felder für ModPack-Integration
     pub modpack_origin: Option<String>, // "modrinth:project_id" oder "curseforge:project_id:file_id"
     pub updates_enabled: Option<bool>,  // None = Standard (true), Some(true/false) = explizit gesetzt
+    #[serde(default)]
+    pub added_at_ms: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)] // Ensure Serialize and Deserialize are here
@@ -2106,6 +2111,7 @@ impl LocalContentLoader {
                                 associated_loader: None,
                                 modpack_origin: None, // NoRisk mods kommen nicht aus ModPacks
                                 updates_enabled: None, // Default behavior
+                                added_at_ms: None,
                             });
                         }
                     }
@@ -2264,6 +2270,7 @@ impl LocalContentLoader {
                     associated_loader: mod_item.primary_loader(),
                     modpack_origin: mod_item.modpack_origin.clone(), // Übernimm ModPack-Origin
                     updates_enabled: Some(mod_item.updates_enabled), // Übernimm Update-Einstellung
+                    added_at_ms: mod_item.added_at.map(|at| at.timestamp_millis()),
                 });
             }
         }
@@ -2388,6 +2395,7 @@ impl LocalContentLoader {
                     associated_loader: None,
                     modpack_origin: None, // Lokale Dateien kommen nicht aus ModPacks
                     updates_enabled: None, // Default behavior für lokale Dateien
+                    added_at_ms: created_ms(&metadata),
                 });
             }
         }
@@ -2790,6 +2798,14 @@ impl LocalContentLoader {
             }
         }
     }
+}
+
+fn created_ms(metadata: &std::fs::Metadata) -> Option<i64> {
+    metadata
+        .created()
+        .or_else(|_| metadata.modified())
+        .ok()
+        .map(|time| chrono::DateTime::<chrono::Utc>::from(time).timestamp_millis())
 }
 
 fn modified_ms(metadata: &std::fs::Metadata) -> u64 {

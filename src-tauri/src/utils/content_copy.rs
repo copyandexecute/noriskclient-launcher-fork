@@ -1,3 +1,4 @@
+use chrono::Utc;
 use crate::error::{AppError, Result};
 use crate::state::profile_state::{find_mod_by_project, Mod, ModLoader, Profile};
 use crate::state::state_manager::State;
@@ -41,6 +42,7 @@ pub fn copied_mod(entry: &Mod) -> Mod {
     let mut copy = entry.clone();
     copy.id = Uuid::new_v4();
     copy.modpack_origin = None;
+    copy.added_at = Some(Utc::now());
     copy
 }
 

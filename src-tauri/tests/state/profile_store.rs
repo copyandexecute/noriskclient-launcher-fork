@@ -785,6 +785,22 @@ async fn upserting_one_mod_leaves_its_neighbours_alone() {
 }
 
 #[tokio::test]
+async fn the_time_a_mod_was_added_survives_the_database() {
+    let store = store().await;
+    let mut profile = corpus()
+        .into_iter()
+        .find(|p| p.mods.len() >= 2)
+        .expect("a profile with mods");
+    let added_at = chrono::DateTime::from_timestamp_millis(1_797_000_000_000);
+    profile.mods[0].added_at = added_at;
+    store.upsert_many(&[profile.clone()]).await.unwrap();
+
+    let loaded = &store.load_all().await.unwrap()[&profile.id];
+    assert_eq!(loaded.mods[0].added_at, added_at);
+    assert_eq!(loaded.mods[1].added_at, None);
+}
+
+#[tokio::test]
 async fn upserting_an_unknown_mod_appends_it_without_touching_the_rest() {
     let store = store().await;
     let profile = corpus()

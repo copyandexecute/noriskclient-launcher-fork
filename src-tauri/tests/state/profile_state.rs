@@ -26,6 +26,7 @@ fn modrinth_mod(project_id: &str, version_id: &str, file_name: &str, enabled: bo
         modpack_origin: None,
         updates_enabled: true,
         force_include_versions: Vec::new(),
+        added_at: None,
         extra: Default::default(),
     }
 }
@@ -56,6 +57,7 @@ fn item_for(id: Option<String>, project_id: Option<&str>) -> LocalContentItem {
         associated_loader: None,
         modpack_origin: None,
         updates_enabled: None,
+        added_at_ms: None,
     }
 }
 
@@ -210,6 +212,7 @@ fn local_mods_never_match_a_platform_project() {
         modpack_origin: None,
         updates_enabled: true,
         force_include_versions: Vec::new(),
+        added_at: None,
         extra: Default::default(),
     }];
 
@@ -444,6 +447,7 @@ fn adding_a_field_to_mod_must_break_this_test() {
         modpack_origin: None,
         updates_enabled: true,
         force_include_versions: Vec::new(),
+        added_at: None,
         extra: Default::default(),
     };
 
@@ -460,6 +464,7 @@ fn adding_a_field_to_mod_must_break_this_test() {
         modpack_origin: _,
         updates_enabled: _,
         force_include_versions: _,
+        added_at: _,
         extra: _,
     } = entry;
 }

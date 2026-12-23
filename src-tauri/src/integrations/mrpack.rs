@@ -459,6 +459,7 @@ pub async fn resolve_manifest_files(manifest: &ModrinthIndex) -> Result<Vec<Mod>
                     modpack_origin: Some(format!("modrinth:{}", version_info.project_id)), // From modpack
                     updates_enabled: false, // Disable updates for modpack mods (updated with pack)
                     force_include_versions: Vec::new(),
+                    added_at: None,
                     extra: Default::default(),
                 };
                 new_mod.set_mod_loaders(vec![pack_loader]);
@@ -542,6 +543,7 @@ pub async fn resolve_manifest_files(manifest: &ModrinthIndex) -> Result<Vec<Mod>
             modpack_origin: Some("modrinth:manifest".to_string()),
             updates_enabled: false,
             force_include_versions: Vec::new(),
+            added_at: None,
             extra: Default::default(),
         };
         manifest_mod.set_mod_loaders(vec![pack_loader]);

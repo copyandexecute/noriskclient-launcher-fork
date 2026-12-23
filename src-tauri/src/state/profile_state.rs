@@ -86,6 +86,8 @@ pub struct Mod {
     /// (e.g. a mod tagged only for 26.1.1 installed into a 26.1.2 profile).
     #[serde(default)]
     pub force_include_versions: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub added_at: Option<DateTime<Utc>>,
     #[serde(flatten, default, skip_serializing_if = "serde_json::Map::is_empty")]
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
@@ -634,6 +636,7 @@ pub(crate) fn mod_from_payload(
         modpack_origin: None,
         updates_enabled: true,
         force_include_versions,
+        added_at: Some(Utc::now()),
     };
     entry.set_loader_names(payload.loaders.as_deref().unwrap_or_default());
     entry
@@ -1373,6 +1376,7 @@ impl ProfileManager {
                             modpack_origin: None, // Manually added mod
                             updates_enabled: true, // Updates enabled by default
                             force_include_versions,
+                            added_at: Some(Utc::now()),
                             extra: Default::default(),
                         };
                         new_mod.set_loader_names(loaders.as_deref().unwrap_or_default());

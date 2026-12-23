@@ -31,6 +31,7 @@ fn modrinth_mod(project_id: &str, enabled: bool) -> Mod {
         modpack_origin: None,
         updates_enabled: true,
         force_include_versions: Vec::new(),
+        added_at: None,
         extra: Default::default(),
     }
 }

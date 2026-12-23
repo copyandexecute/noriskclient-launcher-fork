@@ -66,6 +66,7 @@ fn a_mod(file_name: &str) -> Mod {
         modpack_origin: None,
         updates_enabled: true,
         force_include_versions: Vec::new(),
+        added_at: None,
         extra: Default::default(),
     }
 }

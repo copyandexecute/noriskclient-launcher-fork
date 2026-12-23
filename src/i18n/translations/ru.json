@@ -963,6 +963,7 @@
   "profiles.v3.syncPacks.noMatch": "Нет sync packs по запросу «{{query}}»",
   "profiles.v3.syncPacks.openDetail": "Открыть sync pack",
   "profiles.v3.sort.name": "Имя",
+  "profiles.v3.sort.recentlyAdded": "Недавно добавленные",
   "profiles.v3.sort.updatesFirst": "Сначала обновления",
   "profiles.v3.sort.size": "Размер",
   "profiles.v3.sort.source": "Источник",

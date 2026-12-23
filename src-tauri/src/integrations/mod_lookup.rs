@@ -1,6 +1,7 @@
 use crate::integrations::{curseforge, modrinth, unified_mod};
 use crate::state::profile_state::{mod_project_key, Mod, ModSource};
 use crate::utils::hash_utils;
+use chrono::Utc;
 use dashmap::DashMap;
 use log::{debug, info, warn};
 use once_cell::sync::Lazy;
@@ -20,6 +21,7 @@ static RESOLVED_BY_SHA1: Lazy<DashMap<String, Option<Mod>>> = Lazy::new(DashMap:
 fn fresh_copy(entry: &Mod) -> Mod {
     let mut copy = entry.clone();
     copy.id = Uuid::new_v4();
+    copy.added_at = Some(Utc::now());
     copy
 }
 
@@ -52,6 +54,7 @@ pub fn mod_from_modrinth_version(
         mod_loaders: Vec::new(),
         modpack_origin: None,
         updates_enabled: true,
+        added_at: Some(Utc::now()),
         extra: Default::default(),
         force_include_versions: Vec::new(),
     };
@@ -84,6 +87,7 @@ pub fn mod_from_curseforge_file(file: &curseforge::CurseForgeFile) -> Mod {
         mod_loaders: Vec::new(),
         modpack_origin: None,
         updates_enabled: true,
+        added_at: Some(Utc::now()),
         extra: Default::default(),
         force_include_versions: Vec::new(),
     };
@@ -470,6 +474,7 @@ pub fn mod_from_unified_version(
         mod_loaders: Vec::new(),
         modpack_origin: None,
         updates_enabled: true,
+        added_at: Some(Utc::now()),
         extra: Default::default(),
         force_include_versions: Vec::new(),
     };

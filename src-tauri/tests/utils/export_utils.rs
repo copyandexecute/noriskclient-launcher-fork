@@ -395,3 +395,24 @@ fn an_exported_pack_leaves_out_backgrounds_older_launchers_cannot_read() {
         assert_eq!(exported_background(background), serde_json::Value::Null);
     }
 }
+
+#[test]
+fn an_exported_profile_does_not_say_when_its_mods_were_added() {
+    let profile: noriskclient_launcher_v3_lib::state::profile_state::Profile = serde_json::from_value(serde_json::json!({
+        "name": "Pack",
+        "path": "pack",
+        "game_version": "1.21.11",
+        "loader": "fabric",
+        "mods": [{
+            "source": { "type": "local", "file_name": "a.jar" },
+            "enabled": true,
+            "added_at": "2026-12-23T05:00:00Z"
+        }]
+    }))
+    .unwrap();
+    assert!(profile.mods[0].added_at.is_some());
+
+    let exported = noriskclient_launcher_v3_lib::utils::profile_utils::sanitize_profile_for_export(&profile);
+
+    assert!(exported.mods[0].added_at.is_none());
+}

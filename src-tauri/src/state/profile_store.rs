@@ -173,6 +173,9 @@ pub fn row_to_mod(row: &sqlx::sqlite::SqliteRow) -> Result<(Uuid, Mod)> {
                 &row.get::<String, _>("force_include_versions"),
                 "forced mod versions",
             ),
+            added_at: row
+                .get::<Option<i64>, _>("added_at")
+                .and_then(DateTime::from_timestamp_millis),
             extra: json_into(&row.get::<String, _>("extra"), "extra mod keys"),
         },
     ))
@@ -560,8 +563,8 @@ async fn write_mod(
             profile_id, id, ordinal, source, source_type, project_id, version_id,
             file_name, enabled, display_name, version, game_versions,
             file_name_override, associated_loader, modpack_origin, updates_enabled,
-            force_include_versions, extra, mod_loaders
-        ) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19)
+            force_include_versions, extra, mod_loaders, added_at
+        ) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20)
         ON CONFLICT (profile_id, id) DO UPDATE SET
             ordinal = excluded.ordinal,
             source = excluded.source,
@@ -579,7 +582,8 @@ async fn write_mod(
             updates_enabled = excluded.updates_enabled,
             force_include_versions = excluded.force_include_versions,
             extra = excluded.extra,
-            mod_loaders = excluded.mod_loaders
+            mod_loaders = excluded.mod_loaders,
+            added_at = excluded.added_at
         "#,
     )
     .bind(profile_id)
@@ -601,6 +605,7 @@ async fn write_mod(
     .bind(json_of(&entry.force_include_versions)?)
     .bind(json_of(&entry.extra)?)
     .bind(json_of(&entry.mod_loaders)?)
+    .bind(entry.added_at.map(|at| at.timestamp_millis()))
     .execute(&mut **tx)
     .await?;
     Ok(())

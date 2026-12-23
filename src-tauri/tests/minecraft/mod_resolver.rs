@@ -41,6 +41,7 @@ fn dh_mod(associated_loader: Option<ModLoader>, mod_loaders: Vec<ModLoader>) -> 
         modpack_origin: None,
         updates_enabled: true,
         force_include_versions: Vec::new(),
+        added_at: None,
         extra: Default::default(),
     }
 }

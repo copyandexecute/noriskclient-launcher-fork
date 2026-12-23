@@ -1,0 +1,1 @@
+ALTER TABLE profile_mods ADD COLUMN added_at INTEGER NULL;

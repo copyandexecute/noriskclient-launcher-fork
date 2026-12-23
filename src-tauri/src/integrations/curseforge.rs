@@ -1561,6 +1561,7 @@ pub async fn resolve_curseforge_manifest_files(manifest: &CurseForgeManifest) ->
                 modpack_origin: Some(format!("curseforge:{}:{}", project_id, file_id)), // From modpack
                 updates_enabled: false, // Disable updates for modpack mods (updated with pack)
                 force_include_versions: Vec::new(),
+                added_at: None,
                 extra: Default::default(),
             };
             new_mod.set_mod_loaders(vec![pack_loader]);

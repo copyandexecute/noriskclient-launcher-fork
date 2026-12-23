@@ -480,6 +480,7 @@ export interface LocalContentItem {
   updates_enabled?: boolean | null; // null = Standard (true), true/false = explizit gesetzt
   // Frontend specific fields can be added here if needed, e.g., for UI state
   // local_icon_data_url?: string; // Example if we were to add this later
+  added_at_ms?: number | null;
 }
 
 // --- Params for get_local_content command ---

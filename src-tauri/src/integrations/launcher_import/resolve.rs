@@ -181,6 +181,7 @@ fn mod_from_declared(declared: &DeclaredMod) -> Option<Mod> {
         mod_loaders: Vec::new(),
         modpack_origin: None,
         updates_enabled: true,
+        added_at: None,
         extra: Default::default(),
         force_include_versions: Vec::new(),
     })
