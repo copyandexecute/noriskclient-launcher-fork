@@ -9,7 +9,7 @@ import { ThemeSelector } from "../../ThemeSelector";
 import { FontSelector } from "../../FontSelector";
 import EffectPreviewCard from "../../EffectPreviewCard";
 import { useThemeStore } from "../../../store/useThemeStore";
-import { BACKGROUND_EFFECTS, useBackgroundEffectStore } from "../../../store/background-effect-store";
+import { BACKGROUND_EFFECTS, hasAdjustableSpeed, useBackgroundEffectStore } from "../../../store/background-effect-store";
 import { useQualitySettingsStore } from "../../../store/quality-settings-store";
 import { isWebGLAvailable } from "@noriskclient/nrc-skin-renderer";
 import { useSettingsConfig, useSettingsKeywords } from "./settings-context";
@@ -26,7 +26,7 @@ export function AppearanceTab() {
   const { staticBackground, toggleStaticBackground, toggleBackgroundAnimation, showNavLabels, toggleNavLabels } =
     useThemeStore();
   const { 
-    currentEffect, setCurrentEffect, 
+    currentEffect, setCurrentEffect, animationSpeed, setAnimationSpeed,
     customMediaUrl, customMediaOpacity, customMediaBlur, customMediaQuality, customMediaOnlyOnPlay, customMediaHideEffects,
     setCustomMedia, setCustomMediaOpacity, setCustomMediaBlur, setCustomMediaQuality, setCustomMediaOnlyOnPlay, setCustomMediaHideEffects
   } = useBackgroundEffectStore();
@@ -93,6 +93,24 @@ export function AppearanceTab() {
             size="md"
           />
         </SettingRow>
+        {!staticBackground && hasAdjustableSpeed(currentEffect) && (
+          <SettingRow label={t("settings.background.speed")} searchKeywords={kw("settings.background.speed", "speed", "geschwindigkeit", "tempo", "animation")} disabled={saving}>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-white/60 font-minecraft">0.25x</span>
+              <input
+                type="range"
+                min="0.25"
+                max="2"
+                step="0.25"
+                value={animationSpeed}
+                onChange={(e) => setAnimationSpeed(parseFloat(e.target.value))}
+                className="w-24 h-2 bg-white/20 rounded-lg appearance-none cursor-pointer accent-white hover:accent-white/80 transition-colors"
+                disabled={saving}
+              />
+              <span className="text-xs text-white/60 font-minecraft">2x</span>
+            </div>
+          </SettingRow>
+        )}
         <SettingRow label={t("settings.background.skin_animation")} description={cpuPaintedHint ?? (canAnimateSkin ? undefined : t("webgl.unavailable"))} searchKeywords={kw("settings.background.skin_animation", "skin", "animation", "cape", "3d")} disabled={saving}>
           <ToggleSwitch
             checked={cosmeticRenderer3d && canAnimateSkin}

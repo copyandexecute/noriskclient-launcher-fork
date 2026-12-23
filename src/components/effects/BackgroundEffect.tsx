@@ -14,6 +14,7 @@ import PlainBackground from "./PlainBackground";
 
 export function BackgroundEffect() {
   const currentEffect = useBackgroundEffectStore((s) => s.currentEffect);
+  const animationSpeed = useBackgroundEffectStore((s) => s.animationSpeed);
   const qualityLevel = useQualitySettingsStore((s) => s.qualityLevel);
   const themeAccentColor = useThemeStore((s) => s.accentColor);
 
@@ -29,12 +30,13 @@ export function BackgroundEffect() {
   };
 
   const qualityParams = getQualityParams();
+  const speed = qualityParams.speed * animationSpeed;
 
   switch (currentEffect) {
     case BACKGROUND_EFFECTS.MATRIX_RAIN:
       return (
         <MatrixRainEffect
-          speed={qualityParams.speed}
+          speed={speed}
           opacity={qualityParams.opacity}
           forceEnable={false}
         />
@@ -44,7 +46,7 @@ export function BackgroundEffect() {
         <EnchantmentParticlesEffect
           opacity={qualityParams.opacity}
           particleCount={qualityParams.particleCount}
-          speed={qualityParams.speed}
+          speed={speed}
           forceEnable={false}
         />
       );
@@ -52,7 +54,7 @@ export function BackgroundEffect() {
       return (
         <NebulaWaves
           opacity={qualityParams.opacity}
-          speed={qualityParams.speed}
+          speed={speed}
         />
       );
     case BACKGROUND_EFFECTS.NEBULA_PARTICLES:
@@ -60,14 +62,14 @@ export function BackgroundEffect() {
         <NebulaParticles
           opacity={qualityParams.opacity}
           particleCount={qualityParams.particleCount}
-          speed={qualityParams.speed}
+          speed={speed}
         />
       );
     case BACKGROUND_EFFECTS.NEBULA_GRID:
       return (
         <NebulaGrid
           opacity={qualityParams.opacity}
-          speed={qualityParams.speed}
+          speed={speed}
           gridSize={30}
         />
       );
@@ -76,14 +78,14 @@ export function BackgroundEffect() {
         <NebulaVoxels
           opacity={qualityParams.opacity}
           cubeCount={qualityParams.particleCount}
-          speed={qualityParams.speed}
+          speed={speed}
         />
       );
     case BACKGROUND_EFFECTS.NEBULA_LIGHTNING:
       return (
         <NebulaLightning
           opacity={qualityParams.opacity * 2}
-          speed={qualityParams.speed}
+          speed={speed}
           intensity={qualityParams.speed * 1.2}
           size={1.5}
         />
@@ -92,7 +94,7 @@ export function BackgroundEffect() {
       return (
         <NebulaLiquidChrome
           opacity={qualityParams.opacity * 2}
-          speed={qualityParams.speed * 0.2}
+          speed={speed * 0.2}
           amplitude={0.5}
           frequencyX={3}
           frequencyY={2}

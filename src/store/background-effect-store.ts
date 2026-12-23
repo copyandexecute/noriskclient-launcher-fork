@@ -15,8 +15,13 @@ export enum BACKGROUND_EFFECTS {
   PLAIN_BACKGROUND = "plain-background",
 }
 
+const EFFECTS_WITHOUT_SPEED: string[] = [BACKGROUND_EFFECTS.RETRO_GRID, BACKGROUND_EFFECTS.PLAIN_BACKGROUND];
+
+export const hasAdjustableSpeed = (effect: string) => !EFFECTS_WITHOUT_SPEED.includes(effect);
+
 interface BackgroundEffectState {
   currentEffect: string;
+  animationSpeed: number;
   customMediaUrl: string | null;
   customMediaType: "image" | "video" | null;
   customMediaOpacity: number;
@@ -25,6 +30,7 @@ interface BackgroundEffectState {
   customMediaOnlyOnPlay: boolean;
   customMediaHideEffects: boolean;
   setCurrentEffect: (effect: string) => void;
+  setAnimationSpeed: (speed: number) => void;
   setCustomMedia: (url: string | null, type: "image" | "video" | null) => void;
   setCustomMediaOpacity: (opacity: number) => void;
   setCustomMediaBlur: (blur: number) => void;
@@ -37,6 +43,7 @@ export const useBackgroundEffectStore = create<BackgroundEffectState>()(
   persist(
     (set) => ({
       currentEffect: BACKGROUND_EFFECTS.RETRO_GRID,
+      animationSpeed: 1,
       customMediaUrl: null,
       customMediaType: null,
       customMediaOpacity: 0.25,
@@ -45,6 +52,7 @@ export const useBackgroundEffectStore = create<BackgroundEffectState>()(
       customMediaOnlyOnPlay: true,
       customMediaHideEffects: false,
       setCurrentEffect: (effect) => set({ currentEffect: effect }),
+      setAnimationSpeed: (speed) => set({ animationSpeed: speed }),
       setCustomMedia: (url, type) => set({ customMediaUrl: url, customMediaType: type }),
       setCustomMediaOpacity: (opacity) => set({ customMediaOpacity: opacity }),
       setCustomMediaBlur: (blur) => set({ customMediaBlur: blur }),
