@@ -310,6 +310,7 @@ export interface CapeListProps {
   loadMoreItems?: () => void;
   hasMoreItems?: boolean;
   isFetchingMore?: boolean;
+  loadMoreFailed?: boolean;
   onTriggerUpload?: () => void;
   onDownloadTemplate?: () => void;
   groupFavoritesInHeader?: boolean;
@@ -337,6 +338,7 @@ export function CapeList({
   loadMoreItems,
   hasMoreItems = false,
   isFetchingMore = false,
+  loadMoreFailed = false,
   onTriggerUpload,
   onDownloadTemplate,
   groupFavoritesInHeader = true,
@@ -655,7 +657,7 @@ export function CapeList({
           })}
 
           {!showFavoritesOnly && (
-            <LoadMoreTrigger hasMore={hasMoreItems} fetching={isFetchingMore} onLoadMore={loadMoreItems} prefetchDistance={PREFETCH_DISTANCE} />
+            <LoadMoreTrigger hasMore={hasMoreItems} fetching={isFetchingMore} failed={loadMoreFailed} onLoadMore={loadMoreItems} prefetchDistance={PREFETCH_DISTANCE} />
           )}
           </div>
         </div>
