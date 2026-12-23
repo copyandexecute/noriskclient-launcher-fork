@@ -150,7 +150,7 @@ use commands::modrinth_commands::{
     clear_content_cache_command, get_modrinth_tags_command,
     get_modrinth_mod_versions,
     get_modpack_versions_unified_command, get_modrinth_project_details, get_modrinth_project_members,
-    search_modrinth_projects, search_mods_unified_command, get_mod_versions_unified_command,
+    search_modrinth_projects, search_modrinth_servers, search_mods_unified_command, get_mod_versions_unified_command,
     switch_modpack_version_command
 };
 
@@ -735,6 +735,8 @@ pub fn run() {
             twitch_is_linked,
             #[cfg(desktop)]
             search_modrinth_projects,
+            #[cfg(desktop)]
+            search_modrinth_servers,
             #[cfg(desktop)]
             search_mods_unified_command,
             #[cfg(desktop)]

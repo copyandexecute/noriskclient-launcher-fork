@@ -7,6 +7,7 @@ import type {
   ModrinthTags,
   ModrinthTeamMember,
 } from "../types/modrinth";
+import type { ModrinthServerPage, ModrinthServerSort } from "../types/modrinth-servers";
 import type { CacheBehaviour } from "../types/profile";
 import { invoke } from "@tauri-apps/api/core";
 
@@ -37,6 +38,14 @@ export class ModrinthService {
       clientSideFilter,
       serverSideFilter,
     });
+  }
+
+  static async searchServers(
+    query: string,
+    sort: ModrinthServerSort,
+    offset: number,
+  ): Promise<ModrinthServerPage> {
+    return invoke<ModrinthServerPage>("search_modrinth_servers", { query, sort, offset });
   }
 
   static async getModVersions(
