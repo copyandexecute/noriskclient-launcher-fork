@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@iconify/react";
 import { Modal } from "../ui/Modal";
@@ -7,10 +7,8 @@ import { useStreamerMode } from "../../store/streamer-mode-store";
 import { FieldLabel } from "../ui/SegmentedControl";
 import { Button } from "../ui/buttons/Button";
 import { PLAIN_TEXT } from "../ui/typography";
-import { pingMinecraftServer } from "../../services/world-service";
-import { McServerRow, type ServerPingState } from "../profiles/v3/shared/McServerRow";
-
-const PREVIEW_DELAY_MS = 500;
+import { useServerPing } from "../../hooks/useServerPing";
+import { McServerRow } from "../profiles/v3/shared/McServerRow";
 
 interface ServerDialogProps {
   initialName?: string;
@@ -30,26 +28,8 @@ export function ServerDialog({
   const [name, setName] = useState(initialName);
   const [address, setAddress] = useState(initialAddress);
   const [saving, setSaving] = useState(false);
-  const [preview, setPreview] = useState<ServerPingState>(undefined);
-  const target = address.trim();
+  const preview = useServerPing(address.trim());
 
-  useEffect(() => {
-    if (!target) {
-      setPreview(undefined);
-      return;
-    }
-    let current = true;
-    setPreview("pending");
-    const timer = window.setTimeout(() => {
-      pingMinecraftServer(target)
-        .then((info) => current && setPreview(info))
-        .catch(() => current && setPreview("error"));
-    }, PREVIEW_DELAY_MS);
-    return () => {
-      current = false;
-      window.clearTimeout(timer);
-    };
-  }, [target]);
   const editing = initialAddress !== "";
   const canSave = address.trim() !== "" && !saving;
 

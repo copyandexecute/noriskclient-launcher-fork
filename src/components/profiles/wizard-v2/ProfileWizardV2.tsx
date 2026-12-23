@@ -26,6 +26,7 @@ import { logError } from "../../../utils/logging-utils";
 import { ProfileSourceChooser, type ProfileSource } from "../ProfileSourceChooser";
 import { ProfileWizardV2LauncherStep } from "./ProfileWizardV2LauncherStep";
 import { ProfileWizardV2ReviewStep } from "./ProfileWizardV2ReviewStep";
+import { ProfileWizardV2ServerStep } from "./ProfileWizardV2ServerStep";
 import {
   runLauncherImportQueue,
   runLauncherInstanceImport,
@@ -49,12 +50,13 @@ function NrcCompatibleTooltipContent() {
   );
 }
 
-type WizardStep = 0 | 1 | 2 | "norisk" | 3 | "launcher" | "launcher-review";
+type WizardStep = 0 | 1 | 2 | "norisk" | 3 | "launcher" | "launcher-review" | "server";
 
 interface ProfileWizardV2Props {
   onClose: () => void;
   onSave: (profile: any) => void;
-  onSource?: (source: Exclude<ProfileSource, "blank" | "launcher">) => void;
+  onSource?: (source: Exclude<ProfileSource, "blank" | "launcher" | "server">) => void;
+  onServer?: (address: string) => Promise<void>;
   onImported?: (profileIds: string[]) => void;
   startAtSource?: boolean;
   defaultGroup?: string | null;
@@ -64,6 +66,7 @@ export function ProfileWizardV2({
   onClose,
   onSave,
   onSource,
+  onServer,
   onImported,
   startAtSource = false,
   defaultGroup,
@@ -406,11 +409,21 @@ export function ProfileWizardV2({
         <ProfileSourceChooser
           onChoose={(source) => {
             if (source === "blank") setCurrentStep(1);
-            else if (source === "launcher") setCurrentStep("launcher");
+            else if (source === "launcher" || source === "server") setCurrentStep(source);
             else onSource(source);
           }}
         />
       </Modal>
+    );
+  }
+
+  if (currentStep === "server" && onServer) {
+    return (
+      <ProfileWizardV2ServerStep
+        onClose={onClose}
+        onBack={() => setCurrentStep(0)}
+        onChoose={onServer}
+      />
     );
   }
 

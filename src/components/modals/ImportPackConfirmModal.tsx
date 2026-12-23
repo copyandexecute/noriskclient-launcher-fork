@@ -18,11 +18,24 @@ import { ImportOriginPanel } from "../profiles/import/ImportOriginPanel";
 import { useImportConfirmStore } from "../../store/import-confirm-store";
 import { useKnownProfileGroups } from "../../hooks/useKnownProfileGroups";
 import { runPackImport } from "../../utils/pack-import";
+import { editServersForProfile, getServersForProfile } from "../../services/world-service";
+import { logError } from "../../utils/logging-utils";
+import { parseErrorMessage } from "../../utils/error-utils";
+
+async function rememberServer(profileId: string, address: string) {
+  try {
+    const servers = await getServersForProfile(profileId);
+    if (servers.some((server) => server.address === address)) return;
+    await editServersForProfile(profileId, { kind: "add", name: address, address });
+  } catch (err) {
+    logError(`[PackImport] Failed to add '${address}' to the server list: ${parseErrorMessage(err)}`);
+  }
+}
 
 export function ImportPackConfirmModal() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { isOpen, isLoading, preview, filePath, close } = useImportConfirmStore();
+  const { isOpen, isLoading, preview, filePath, serverAddress, close } = useImportConfirmStore();
   const [name, setName] = useState("");
   const [group, setGroup] = useState("");
   const [useNoriskPack, setUseNoriskPack] = useState(false);
@@ -58,6 +71,7 @@ export function ImportPackConfirmModal() {
       clearNoriskPack: !useNoriskPack,
     });
     if (newProfileId) {
+      if (serverAddress) await rememberServer(newProfileId, serverAddress);
       navigate(`/profilesv2/${newProfileId}`);
     }
   };

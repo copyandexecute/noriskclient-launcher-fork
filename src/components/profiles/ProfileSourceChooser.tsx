@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { useThemeStore } from "../../store/useThemeStore";
 
-export type ProfileSource = "blank" | "modpack" | "file" | "launcher";
+export type ProfileSource = "blank" | "modpack" | "file" | "launcher" | "server";
 
 interface ProfileSourceChooserProps {
   onChoose: (source: ProfileSource) => void;
@@ -14,6 +14,7 @@ const IMPORT_SOURCES: { id: Exclude<ProfileSource, "blank">; icon: string }[] = 
   { id: "modpack", icon: "solar:box-bold" },
   { id: "file", icon: "solar:file-bold" },
   { id: "launcher", icon: "solar:layers-bold" },
+  { id: "server", icon: "solar:server-bold" },
 ];
 
 export function ProfileSourceChooser({ onChoose, isBusy = false }: ProfileSourceChooserProps) {

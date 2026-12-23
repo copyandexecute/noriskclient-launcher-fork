@@ -782,6 +782,18 @@ pub async fn preview_import_pack(
     Ok(crate::integrations::pack_preview::preview_pack_at(PathBuf::from(file_path_str)).await?)
 }
 
+#[tauri::command]
+pub async fn find_server_pack(
+    address: String,
+) -> Result<Option<crate::utils::server_pack::ServerPackOffer>, CommandError> {
+    Ok(crate::utils::server_pack::find_offer(&address).await?)
+}
+
+#[tauri::command]
+pub async fn download_server_pack(address: String) -> Result<PathBuf, CommandError> {
+    Ok(crate::utils::server_pack::download(&address).await?)
+}
+
 async fn apply_import_overrides(
     state: &std::sync::Arc<State>,
     profile_id: Uuid,

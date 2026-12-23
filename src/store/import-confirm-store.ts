@@ -12,7 +12,8 @@ interface ImportConfirmState {
   isLoading: boolean;
   preview: ImportPackPreview | null;
   filePath: string | null;
-  requestImport: (filePath: string) => Promise<void>;
+  serverAddress: string | null;
+  requestImport: (filePath: string, serverAddress?: string) => Promise<void>;
   close: () => void;
 }
 
@@ -21,9 +22,10 @@ export const useImportConfirmStore = create<ImportConfirmState>((set, get) => ({
   isLoading: false,
   preview: null,
   filePath: null,
+  serverAddress: null,
 
-  requestImport: async (filePath) => {
-    set({ isOpen: true, isLoading: true, preview: null, filePath });
+  requestImport: async (filePath, serverAddress) => {
+    set({ isOpen: true, isLoading: true, preview: null, filePath, serverAddress: serverAddress ?? null });
     try {
       const preview = await ProfileService.previewImportPack(filePath);
       if (get().filePath !== filePath) return;
@@ -36,7 +38,7 @@ export const useImportConfirmStore = create<ImportConfirmState>((set, get) => ({
       const errorMessage = parseErrorMessage(err);
       logError(`[PackImport] Failed to preview '${filePath}': ${errorMessage}`);
       if (get().filePath !== filePath) return;
-      set({ isOpen: false, isLoading: false, preview: null, filePath: null });
+      set({ isOpen: false, isLoading: false, preview: null, filePath: null, serverAddress: null });
       const kind = (err as { kind?: string })?.kind;
       if (kind === "NotAModpack") {
         toast(i18n.t("dragdrop.not_a_modpack"));
@@ -50,5 +52,5 @@ export const useImportConfirmStore = create<ImportConfirmState>((set, get) => ({
     }
   },
 
-  close: () => set({ isOpen: false, isLoading: false, preview: null, filePath: null }),
+  close: () => set({ isOpen: false, isLoading: false, preview: null, filePath: null, serverAddress: null }),
 }));

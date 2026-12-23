@@ -9,6 +9,8 @@ import { useImportConfirmStore } from "../../store/import-confirm-store";
 import { useModSearchStore } from "../../store/useModSearchStore";
 import { ProfileWizardV2 } from "../profiles/wizard-v2/ProfileWizardV2";
 import type { ProfileSource } from "../profiles/ProfileSourceChooser";
+import { downloadServerPack } from "../../services/profile-service";
+import { parseErrorMessage } from "../../utils/error-utils";
 import { logInfo } from "../../utils/logging-utils";
 
 export function ProfileWizardV2Modal() {
@@ -55,7 +57,7 @@ export function ProfileWizardV2Modal() {
     await requestImport(selected);
   };
 
-  const handleSource = (source: Exclude<ProfileSource, "blank" | "launcher">) => {
+  const handleSource = (source: Exclude<ProfileSource, "blank" | "launcher" | "server">) => {
     switch (source) {
       case "file":
         void importFromFile().catch(() => toast.error(t("profiles.errors.file_path_failed")));
@@ -65,6 +67,17 @@ export function ProfileWizardV2Modal() {
         setProjectType("modpack");
         navigate("/mods");
         return;
+    }
+  };
+
+  const importFromServer = async (address: string) => {
+    try {
+      const packPath = await downloadServerPack(address);
+      if (!useProfileWizardStore.getState().isModalOpen) return;
+      closeModal();
+      await requestImport(packPath, address);
+    } catch (err) {
+      toast.error(t("profiles.server_pack.download_failed", { error: parseErrorMessage(err) }));
     }
   };
 
@@ -79,6 +92,7 @@ export function ProfileWizardV2Modal() {
       onClose={closeModal}
       onSave={handleSave}
       onSource={handleSource}
+      onServer={importFromServer}
       onImported={(ids) => void handleImported(ids)}
       startAtSource={entry === "source"}
       defaultGroup={defaultGroup}

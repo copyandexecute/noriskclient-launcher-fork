@@ -46,7 +46,7 @@ pub fn download_client(stall_timeout: Duration) -> Client {
         .unwrap_or_else(|_| Client::new())
 }
 
-fn client_builder() -> ClientBuilder {
+pub(crate) fn client_builder() -> ClientBuilder {
     ClientBuilder::new().user_agent(APP_USER_AGENT).connect_timeout(HTTP_CONNECT_TIMEOUT)
 }
 

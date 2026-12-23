@@ -16,7 +16,7 @@ import type {
   ImageSource,
   UploadProfileIconPayload,
 } from "../types/profile";
-import type { ImportPackPreview } from "../types/importPreview";
+import type { ImportPackPreview, ServerPackOffer } from "../types/importPreview";
 import { FileNode } from "../types/fileSystem";
 
 export async function searchProfiles(query: string): Promise<Profile[]> {
@@ -191,6 +191,14 @@ export async function importProfileByPath(
 
 export async function previewImportPack(filePathStr: string): Promise<ImportPackPreview> {
   return invoke<ImportPackPreview>("preview_import_pack", { filePathStr });
+}
+
+export async function findServerPack(address: string): Promise<ServerPackOffer | null> {
+  return invoke<ServerPackOffer | null>("find_server_pack", { address });
+}
+
+export async function downloadServerPack(address: string): Promise<string> {
+  return invoke<string>("download_server_pack", { address });
 }
 
 export async function resolveImagePath(

@@ -66,6 +66,10 @@ export interface ImportPackPreview {
   origin?: PackOrigin | null;
 }
 
+export interface ServerPackOffer {
+  downloadHost: string;
+}
+
 export interface PackOrigin {
   ticketNumber: number;
   owner: string;
