@@ -1,3 +1,4 @@
+mod account_skins;
 mod cape_browse;
 mod cosmetic_pack_api;
 mod forge_patched_jar;
@@ -15,6 +16,8 @@ mod pack_jvm_rules;
 mod review_account;
 mod sandbox_launch;
 mod player_skin;
+mod quilt_versions;
+mod pre_launch_hook;
 mod share_details;
 mod temp_profile;
 mod twitch_auth;
