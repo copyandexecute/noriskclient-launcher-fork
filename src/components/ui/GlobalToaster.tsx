@@ -2,8 +2,11 @@ import type React from "react";
 import { useEffect, useRef } from "react";
 import { toast as hotToast, Toaster as HotToaster, ToastBar, useToasterStore } from "react-hot-toast";
 import { gsap } from "gsap";
+import { invoke } from "@tauri-apps/api/core";
 import { useThemeStore } from "../../store/useThemeStore";
 import { isMobile } from "../../lib/platform";
+import { logError } from "../../utils/logging-utils";
+import { collectNewMessages } from "../../lib/desktop-notifications";
 import { usePlayerAvatar } from "../../hooks/usePlayerAvatar";
 import {
   getBorderRadiusClass,
@@ -12,6 +15,13 @@ import {
   getToastBaseStyles,
   TOAST_BASE_CLASSES
 } from "./design-system";
+
+function showDesktopNotification(message: string) {
+  if (isMobile) return;
+  invoke("show_desktop_notification", { message }).catch((error) =>
+    logError(`[GlobalToaster] Could not show the desktop notification: ${error}`),
+  );
+}
 
 function PlayerToastContent({ message, uuid }: { message: string; uuid: string }) {
   const avatarUrl = usePlayerAvatar({ uuid, size: 32 });
@@ -61,6 +71,7 @@ export const toast = {
       { duration: 3000 }
     );
     animateToast(id);
+    showDesktopNotification(message);
     return id;
   },
   custom: (message: string, icon?: React.ReactNode) => {
@@ -117,6 +128,14 @@ function useOneToastAtATime(enabled: boolean) {
   }, [enabled, toasts]);
 }
 
+function useDesktopNotifications() {
+  const { toasts } = useToasterStore();
+  const reported = useRef(new Set<string>());
+  useEffect(() => {
+    collectNewMessages(toasts, reported.current).forEach(showDesktopNotification);
+  }, [toasts]);
+}
+
 export function GlobalToaster() {
   const accentColor = useThemeStore((state) => state.accentColor);
   const borderRadius = useThemeStore((state) => state.borderRadius);
@@ -125,6 +144,7 @@ export function GlobalToaster() {
   );
   const toasterRef = useRef<HTMLDivElement>(null);
   useOneToastAtATime(isMobile);
+  useDesktopNotifications();
 
   const borderRadiusStyle = createRadiusStyle(borderRadius);
   const borderRadiusClass = getBorderRadiusClass(borderRadius);

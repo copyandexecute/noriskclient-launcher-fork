@@ -45,6 +45,8 @@
   "settings.hide_window.tooltip": "Automatically hide the launcher window when Minecraft starts. Reduces desktop clutter during gameplay.",
   "settings.close_to_tray": "Keep Running in the Background",
   "settings.close_to_tray.tooltip": "Closing the window does not quit the launcher: it keeps running as a small icon next to the clock in your taskbar (on Mac, in the menu bar at the top), so a game you start keeps loading. Right-click that icon and choose Quit to close it for real.",
+  "settings.desktop_notifications": "Desktop Notifications",
+  "settings.desktop_notifications.tooltip": "Launcher messages also appear as notifications of your system while no launcher window is in front. Click one to open the launcher. They stay off while streamer mode is active.",
   "settings.concurrent_downloads": "Concurrent Downloads",
   "settings.concurrent_downloads.tooltip": "Maximum number of files downloaded simultaneously. Lower values reduce bandwidth usage but slow downloads.",
   "settings.concurrent_io": "Concurrent I/O Operations",

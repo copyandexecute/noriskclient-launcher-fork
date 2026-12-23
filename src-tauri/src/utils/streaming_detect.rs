@@ -1,5 +1,7 @@
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 
+use crate::state::config_state::StreamerMode;
+
 pub const STREAMING_DETECTED_EVENT: &str = "streaming-detected";
 
 const STREAMING_APPS: &[&str] = &[
@@ -42,6 +44,14 @@ pub fn streaming_detected() -> Option<bool> {
     match DETECTED.load(Ordering::Relaxed) {
         UNKNOWN => None,
         value => Some(value == STREAMING),
+    }
+}
+
+pub fn streamer_mode_active(mode: StreamerMode, detected: Option<bool>) -> bool {
+    match mode {
+        StreamerMode::Off => false,
+        StreamerMode::Always => true,
+        StreamerMode::Auto => detected.unwrap_or(true),
     }
 }
 

@@ -360,6 +360,8 @@ pub struct LauncherConfig {
     #[serde(default)]
     pub close_to_tray: bool,
     #[serde(default)]
+    pub desktop_notifications: bool,
+    #[serde(default)]
     pub sandbox: crate::minecraft::launch::sandbox::SandboxSettings,
     #[cfg(desktop)]
     #[serde(default = "default_global_memory_settings")]
@@ -601,6 +603,7 @@ impl Default for LauncherConfig {
             hooks: Hooks::default(),
             hide_on_process_start: default_hide_on_process_start(),
             close_to_tray: false,
+            desktop_notifications: false,
             sandbox: Default::default(),
             #[cfg(desktop)]
             global_memory_settings: default_global_memory_settings(),
@@ -722,6 +725,9 @@ impl ConfigManager {
                             }
                             if let Some(tray) = obj.get("close_to_tray").and_then(|v| v.as_bool()) {
                                 migrated_config.close_to_tray = tray;
+                            }
+                            if let Some(notifications) = obj.get("desktop_notifications").and_then(|v| v.as_bool()) {
+                                migrated_config.desktop_notifications = notifications;
                             }
                             if let Some(analytics) = obj.get("enable_analytics").and_then(|v| v.as_bool()) {
                                 migrated_config.enable_analytics = analytics;
@@ -939,6 +945,12 @@ impl ConfigManager {
                         current.close_to_tray, new_config.close_to_tray
                     );
                 }
+                if current.desktop_notifications != new_config.desktop_notifications {
+                    info!(
+                        "Changing desktop notifications: {} -> {}",
+                        current.desktop_notifications, new_config.desktop_notifications
+                    );
+                }
                 #[cfg(desktop)]
                 if current.global_memory_settings.min != new_config.global_memory_settings.min
                     || current.global_memory_settings.max != new_config.global_memory_settings.max {
@@ -992,6 +1004,7 @@ impl ConfigManager {
                     hooks: new_config.hooks,
                     hide_on_process_start: new_config.hide_on_process_start,
                     close_to_tray: new_config.close_to_tray,
+                    desktop_notifications: new_config.desktop_notifications,
                     sandbox: new_config.sandbox.clone(),
                     #[cfg(desktop)]
                     global_memory_settings: new_config.global_memory_settings,

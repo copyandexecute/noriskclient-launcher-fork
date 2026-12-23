@@ -183,6 +183,7 @@ export interface LauncherConfig {
   hooks: Hooks;
   hide_on_process_start: boolean;
   close_to_tray: boolean;
+  desktop_notifications: boolean;
   sandbox: SandboxSettings;
   global_memory_settings: MemorySettings;
   use_global_jvm_args: boolean;

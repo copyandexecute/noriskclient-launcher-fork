@@ -312,6 +312,21 @@ export function GeneralTab() {
             />
           </SettingRow>
         )}
+        {!isMobile && (
+          <SettingRow
+            label={t("settings.desktop_notifications")}
+            description={t("settings.desktop_notifications.tooltip")}
+            searchKeywords={kw("settings.desktop_notifications", "notification", "benachrichtigung", "meldung", "windows", "background", "hintergrund")}
+            disabled={saving}
+          >
+            <ToggleSwitch
+              checked={tempConfig?.desktop_notifications || false}
+              onChange={(checked) => tempConfig && setTempConfig({ ...tempConfig, desktop_notifications: checked })}
+              disabled={saving}
+              size="md"
+            />
+          </SettingRow>
+        )}
         <SettingRow
           label={t("analytics.settings.label")}
           description={t("analytics.settings.tooltip")}

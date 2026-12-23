@@ -10,6 +10,7 @@ mod content_copy;
 mod mod_icon;
 mod norisk_dependencies;
 mod deep_link_utils;
+mod desktop_notifications;
 mod disk_space_utils;
 mod download_utils;
 mod export_utils;

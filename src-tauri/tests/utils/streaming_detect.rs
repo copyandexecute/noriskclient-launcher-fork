@@ -1,4 +1,5 @@
-use noriskclient_launcher_v3_lib::utils::streaming_detect::{any_streaming_app, is_streaming_app, streaming_detected};
+use noriskclient_launcher_v3_lib::state::config_state::StreamerMode;
+use noriskclient_launcher_v3_lib::utils::streaming_detect::{any_streaming_app, is_streaming_app, streamer_mode_active, streaming_detected};
 
 #[test]
 fn common_streaming_apps_are_recognised() {
@@ -36,4 +37,13 @@ fn one_streaming_app_among_many_is_enough() {
 #[test]
 fn nothing_is_known_before_the_first_scan() {
     assert_eq!(streaming_detected(), None);
+}
+
+#[test]
+fn streamer_mode_follows_the_setting_and_hides_until_the_first_scan() {
+    assert!(streamer_mode_active(StreamerMode::Always, Some(false)));
+    assert!(!streamer_mode_active(StreamerMode::Off, Some(true)));
+    assert!(streamer_mode_active(StreamerMode::Auto, Some(true)));
+    assert!(streamer_mode_active(StreamerMode::Auto, None));
+    assert!(!streamer_mode_active(StreamerMode::Auto, Some(false)));
 }
