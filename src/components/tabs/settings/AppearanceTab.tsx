@@ -5,6 +5,7 @@ import { ToggleSwitch } from "../../ui/ToggleSwitch";
 import { SnowEffectToggle } from "../../ui/SnowEffectToggle";
 import { SettingsSection } from "../../ui/settings/SettingsSection";
 import { SettingRow } from "../../ui/settings/SettingRow";
+import { DesignPresetSelector } from "../../DesignPresetSelector";
 import { ThemeSelector } from "../../ThemeSelector";
 import { FontSelector } from "../../FontSelector";
 import EffectPreviewCard from "../../EffectPreviewCard";
@@ -51,6 +52,18 @@ export function AppearanceTab() {
 
   return (
     <div className="space-y-6">
+      <SettingsSection
+        id="settings-section-design-presets"
+        title={t("settings.design_presets.title")}
+        icon="solar:magic-stick-3-bold"
+        keywords={kw("settings.design_presets.title", "preset", "vorlage", "design", "color", "farbe", "corners", "ecken", "rounded", "rund")}
+        description={t("settings.design_presets.description")}
+      >
+        <div className="py-3">
+          <DesignPresetSelector disabled={saving} />
+        </div>
+      </SettingsSection>
+
       <SettingsSection
         id="settings-section-theme"
         title={t("settings.theme.title")}
