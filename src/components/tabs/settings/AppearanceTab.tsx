@@ -13,6 +13,7 @@ import { BACKGROUND_EFFECTS, useBackgroundEffectStore } from "../../../store/bac
 import { useQualitySettingsStore } from "../../../store/quality-settings-store";
 import { isWebGLAvailable } from "@noriskclient/nrc-skin-renderer";
 import { useSettingsConfig, useSettingsKeywords } from "./settings-context";
+import { DesignCodeSection } from "./DesignCodeSection";
 import { open } from "@tauri-apps/plugin-dialog";
 import { toast } from "../../ui/GlobalToaster";
 import { backgroundMediaType, keepBackgroundMedia } from "../../../services/background-media-service";
@@ -62,6 +63,8 @@ export function AppearanceTab() {
           <ThemeSelector />
         </div>
       </SettingsSection>
+
+      <DesignCodeSection />
 
       <SettingsSection
         id="settings-section-font"

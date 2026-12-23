@@ -92,6 +92,7 @@ export function SettingsTab({ onClose }: SettingsTabProps) {
     ],
     appearance: [
       { id: "theme", label: t("settings.theme.title") },
+      { id: "design-code", label: t("settings.design_code.title") },
       { id: "font", label: t("settings.font.title") },
       { id: "background", label: t("settings.background.title") },
       { id: "custom-background", label: t("settings.custom_background.title") },
