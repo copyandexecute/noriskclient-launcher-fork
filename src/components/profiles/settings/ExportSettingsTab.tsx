@@ -66,6 +66,7 @@ export function ExportSettingsTab({
 }: ExportSettingsTabProps) {
   const { t } = useTranslation();
   const [exportFilename, setExportFilename] = useState(profile.name);
+  const [exportVersion, setExportVersion] = useState("");
   const [exportFormat, setExportFormat] =
     useState<ExportPackFormat>("noriskpack");
   const [selectedExportPaths, setSelectedExportPaths] = useState<Set<string>>(
@@ -110,6 +111,9 @@ export function ExportSettingsTab({
     isExporting,
   );
 
+  const packVersion = exportVersion.trim();
+  const packName = (name: string) => (packVersion ? `${name} (${packVersion})` : name);
+
   const handleExport = async () => {
     if (!exportFilename.trim()) {
       toast.error(t('export.enter_filename'));
@@ -125,13 +129,14 @@ export function ExportSettingsTab({
 
     const exportPromise = ProfileService.exportProfile({
       profile_id: profile.id,
-      file_name: exportFilename,
+      file_name: packName(exportFilename.trim()),
       include_files:
         currentPathsForExport.size > 0 // Use the value from the ref
           ? Array.from(currentPathsForExport) // Use the value from the ref
           : undefined,
       open_folder: exportOpenFolder,
       format: exportFormat,
+      version: packVersion || undefined,
     });
 
     // Store the toast ID so we can update it with progress
@@ -185,6 +190,7 @@ export function ExportSettingsTab({
     onExportActionAvailable,
     isExporting,
     exportFilename,
+    exportVersion,
     exportFormat,
     isLoadingDirectory,
     exportOpenFolder,
@@ -221,6 +227,16 @@ export function ExportSettingsTab({
                 onChange={(e) => setExportFilename(e.target.value)}
                 placeholder={t('placeholders.enter_filename')}
                 icon="solar:document-text-bold"
+                disabled={isExporting}
+              />
+            </div>
+            <div className="w-48 flex-shrink-0">
+              <SearchStyleInput
+                value={exportVersion}
+                onChange={(e) => setExportVersion(e.target.value)}
+                placeholder={t('export.version_placeholder')}
+                aria-label={t('export.version_placeholder')}
+                maxLength={32}
                 disabled={isExporting}
               />
             </div>
@@ -281,7 +297,7 @@ export function ExportSettingsTab({
           </div>
           <p className="mt-1 text-xs text-white/50 font-minecraft tracking-wide truncate">
             {t('export.saved_as', {
-              filename: `${exportFilename.trim() || profile.name}.${
+              filename: `${packName(exportFilename.trim() || profile.name)}.${
                 EXPORT_FORMATS.find((format) => format.value === exportFormat)
                   ?.extension ?? exportFormat
               }`,

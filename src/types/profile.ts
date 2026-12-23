@@ -313,6 +313,7 @@ export interface ExportProfileParams {
   include_files?: string[];
   open_folder: boolean;
   format?: ExportPackFormat;
+  version?: string;
 }
 
 // --- Payload for upload_profile_icon command ---

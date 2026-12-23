@@ -85,6 +85,8 @@ pub struct ExportProfileParams {
     open_folder: bool, // Whether to open the exports folder after export
     #[serde(default)]
     format: ExportFormat,
+    #[serde(default)]
+    version: Option<String>,
 }
 
 // DTO for the new command
@@ -1231,7 +1233,7 @@ pub async fn export_profile(
                 params.profile_id,
                 export_path.clone(),
                 params.include_files,
-                None,
+                params.version,
             )
             .await?
         }
@@ -1240,7 +1242,7 @@ pub async fn export_profile(
                 params.profile_id,
                 export_path.clone(),
                 params.include_files,
-                None,
+                params.version,
             )
             .await?
         }

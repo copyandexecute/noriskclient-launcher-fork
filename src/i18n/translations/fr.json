@@ -1883,6 +1883,7 @@
   "export.exporting_profile": "Exportation du profil '{{name}}'...",
   "export.export_success": "Profil exporté avec succès vers: {{path}}",
   "export.filename_label": "Nom du Fichier d'Exportation",
+  "export.version_placeholder": "Version",
   "export.format_noriskpack": "NoRisk Client (.noriskpack)",
   "export.format_mrpack": "Modrinth (.mrpack)",
   "export.format_curseforge": "CurseForge (.zip)",

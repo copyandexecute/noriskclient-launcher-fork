@@ -2027,6 +2027,7 @@
   "export.exporting_profile": "Exporting profile '{{name}}'...",
   "export.export_success": "Profile successfully exported to: {{path}}",
   "export.filename_label": "Export Filename",
+  "export.version_placeholder": "Version",
   "export.saved_as": "Saved as {{filename}}",
   "export.format_noriskpack": "NoRisk Client (.noriskpack)",
   "export.format_mrpack": "Modrinth (.mrpack)",
