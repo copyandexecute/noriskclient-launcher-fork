@@ -512,6 +512,16 @@ export function LocalContentTabV3<T extends LocalContentItem>({
       tooltip: t("profiles.v3.toolbar.updateAllTitle", { count: manager.updatableContentCount }),
       onClick: manager.handleUpdateAllAvailableContent,
     }] : []),
+    ...(manager.undoableUpdateCount > 0 ? [{
+      id: "undo-update",
+      label: t("profiles.v3.toolbar.undoUpdate"),
+      icon: manager.isUndoingUpdate ? "solar:refresh-bold" : "solar:undo-left-round-bold",
+      variant: "text" as const,
+      disabled: manager.isUndoingUpdate || manager.isUpdatingAll,
+      loading: manager.isUndoingUpdate,
+      tooltip: t("profiles.v3.toolbar.undoUpdateTitle"),
+      onClick: manager.handleUndoLastUpdate,
+    }] : []),
     {
       id: "refresh",
       icon: "solar:refresh-bold",
