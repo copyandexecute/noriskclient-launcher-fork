@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use noriskclient_launcher_v3_lib::utils::game_sessions::{remove_stale_in, server_in};
+use noriskclient_launcher_v3_lib::utils::game_sessions::{remove_stale_in, server_in, visit_in};
 
 fn scratch(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("nrc-game-sessions-{name}-{}", std::process::id()));
@@ -25,6 +25,9 @@ fn the_server_comes_from_the_games_own_file() {
     std::fs::write(dir.join("9292.json"), r#"{"pid":9292,"server":"  ","since":1}"#).unwrap();
 
     assert_eq!(server_in(&dir, 4242, None), Some("hypixel.net".into()), "valid");
+    let visit = visit_in(&dir, 4242, None).unwrap();
+    assert_eq!((visit.server.as_str(), visit.joined_at), ("hypixel.net", 1_763_000_000_000));
+    assert_eq!(visit_in(&dir, 5151, None), None, "no visit outside of servers");
     assert_eq!(server_in(&dir, 4242, Some(1_763_000_001_000)), Some("hypixel.net".into()));
     assert_eq!(server_in(&dir, 5151, None), None, "singleplayer or LAN");
     assert_eq!(server_in(&dir, 6161, None), None, "written for another pid");

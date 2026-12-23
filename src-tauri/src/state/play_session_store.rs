@@ -1,79 +1,114 @@
-use crate::error::Result;
-use chrono::{DateTime, Utc};
-use serde::Serialize;
-use sqlx::SqlitePool;
 use std::collections::HashMap;
+
+use serde::Serialize;
+use sqlx::{Row, SqlitePool};
 use uuid::Uuid;
 
-const TOP_SERVERS: i64 = 3;
+use crate::error::Result;
 
-pub struct PlaySession {
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayedSession {
     pub id: Uuid,
-    pub started_at: DateTime<Utc>,
-    pub seconds: i64,
-    pub servers: HashMap<String, i64>,
+    pub profile_id: Uuid,
+    pub profile_name: Option<String>,
+    pub minecraft_version: Option<String>,
+    pub started_at: i64,
 }
 
-#[derive(Debug, PartialEq, Eq, Serialize, sqlx::FromRow)]
-pub struct ServerPlaytime {
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ServerVisit {
     pub server: String,
-    pub seconds: i64,
+    pub joined_at: i64,
 }
 
-#[derive(Debug, PartialEq, Eq, Serialize)]
-pub struct PlayRecap {
-    pub seconds: i64,
-    pub starts: i64,
-    pub servers: Vec<ServerPlaytime>,
-    pub first_session_at: Option<i64>,
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlaySessionRecord {
+    pub profile_id: String,
+    pub profile_name: Option<String>,
+    pub minecraft_version: Option<String>,
+    pub started_at: i64,
+    pub ended_at: i64,
+    pub servers: Vec<ServerStay>,
 }
 
-pub async fn record(pool: &SqlitePool, session: &PlaySession) -> Result<()> {
-    let mut tx = pool.begin().await?;
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ServerStay {
+    pub server: String,
+    pub joined_at: i64,
+    pub left_at: i64,
+}
+
+pub async fn record(
+    pool: &SqlitePool,
+    session: &PlayedSession,
+    visit: Option<&ServerVisit>,
+    now: i64,
+) -> Result<()> {
     let id = session.id.to_string();
-    let inserted = sqlx::query("INSERT OR IGNORE INTO play_sessions (id, started_at, seconds) VALUES (?1, ?2, ?3)")
+    let mut tx = pool.begin().await?;
+    sqlx::query(
+        "INSERT INTO play_sessions (id, profile_id, profile_name, minecraft_version, started_at, ended_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+         ON CONFLICT (id) DO UPDATE SET ended_at = MAX(ended_at, excluded.ended_at)",
+    )
+    .bind(&id)
+    .bind(session.profile_id.to_string())
+    .bind(&session.profile_name)
+    .bind(&session.minecraft_version)
+    .bind(session.started_at)
+    .bind(now.max(session.started_at))
+    .execute(&mut *tx)
+    .await?;
+
+    if let Some(visit) = visit {
+        sqlx::query(
+            "INSERT INTO play_server_stays (session_id, server, joined_at, left_at)
+             VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT (session_id, joined_at) DO UPDATE SET left_at = MAX(left_at, excluded.left_at)",
+        )
         .bind(&id)
-        .bind(session.started_at.timestamp_millis())
-        .bind(session.seconds)
+        .bind(&visit.server)
+        .bind(visit.joined_at)
+        .bind(now.max(visit.joined_at))
         .execute(&mut *tx)
         .await?;
-    if inserted.rows_affected() == 0 {
-        return Ok(());
-    }
-    for (server, seconds) in &session.servers {
-        sqlx::query("INSERT INTO play_session_servers (session_id, server, seconds) VALUES (?1, ?2, ?3)")
-            .bind(&id)
-            .bind(server)
-            .bind(seconds)
-            .execute(&mut *tx)
-            .await?;
     }
     tx.commit().await?;
     Ok(())
 }
 
-pub async fn recap(pool: &SqlitePool, from_ms: i64, to_ms: i64) -> Result<PlayRecap> {
-    let (seconds, starts): (i64, i64) = sqlx::query_as(
-        "SELECT COALESCE(SUM(seconds), 0), COUNT(*) FROM play_sessions
-         WHERE started_at >= ?1 AND started_at < ?2",
+pub async fn list(pool: &SqlitePool) -> Result<Vec<PlaySessionRecord>> {
+    let mut stays: HashMap<String, Vec<ServerStay>> = HashMap::new();
+    for row in sqlx::query(
+        "SELECT session_id, server, joined_at, left_at FROM play_server_stays ORDER BY joined_at",
     )
-    .bind(from_ms)
-    .bind(to_ms)
-    .fetch_one(pool)
-    .await?;
-    let servers = sqlx::query_as(
-        "SELECT visits.server AS server, SUM(visits.seconds) AS seconds
-         FROM play_session_servers visits JOIN play_sessions sessions ON sessions.id = visits.session_id
-         WHERE sessions.started_at >= ?1 AND sessions.started_at < ?2
-         GROUP BY visits.server ORDER BY SUM(visits.seconds) DESC, visits.server LIMIT ?3",
+    .fetch_all(pool)
+    .await?
+    {
+        stays.entry(row.get("session_id")).or_default().push(ServerStay {
+            server: row.get("server"),
+            joined_at: row.get("joined_at"),
+            left_at: row.get("left_at"),
+        });
+    }
+
+    let sessions = sqlx::query(
+        "SELECT id, profile_id, profile_name, minecraft_version, started_at, ended_at
+         FROM play_sessions ORDER BY started_at",
     )
-    .bind(from_ms)
-    .bind(to_ms)
-    .bind(TOP_SERVERS)
     .fetch_all(pool)
     .await?;
-    let first_session_at = sqlx::query_scalar("SELECT MIN(started_at) FROM play_sessions")
-        .fetch_one(pool)
-        .await?;
-    Ok(PlayRecap { seconds, starts, servers, first_session_at })
+    Ok(sessions
+        .into_iter()
+        .map(|row| PlaySessionRecord {
+            servers: stays.remove(&row.get::<String, _>("id")).unwrap_or_default(),
+            profile_id: row.get("profile_id"),
+            profile_name: row.get("profile_name"),
+            minecraft_version: row.get("minecraft_version"),
+            started_at: row.get("started_at"),
+            ended_at: row.get("ended_at"),
+        })
+        .collect())
 }

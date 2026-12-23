@@ -1,55 +1,57 @@
-use chrono::DateTime;
 use noriskclient_launcher_v3_lib::state::play_session_store::*;
 use uuid::Uuid;
 
-fn session(started_at_ms: i64, seconds: i64, servers: &[(&str, i64)]) -> PlaySession {
-    PlaySession {
+fn session() -> PlayedSession {
+    PlayedSession {
         id: Uuid::new_v4(),
-        started_at: DateTime::from_timestamp_millis(started_at_ms).unwrap(),
-        seconds,
-        servers: servers.iter().map(|(server, seconds)| (server.to_string(), *seconds)).collect(),
+        profile_id: Uuid::new_v4(),
+        profile_name: Some("Survival".into()),
+        minecraft_version: Some("1.21.11".into()),
+        started_at: 1_000,
     }
 }
 
-fn server(name: &str, seconds: i64) -> ServerPlaytime {
-    ServerPlaytime { server: name.to_string(), seconds }
+fn visit(server: &str, joined_at: i64) -> ServerVisit {
+    ServerVisit { server: server.into(), joined_at }
 }
 
 #[tokio::test]
-async fn a_month_without_games_is_empty() {
+async fn a_session_grows_while_the_game_runs() {
     let pool = crate::harness::test_pool().await;
-    let empty = PlayRecap { seconds: 0, starts: 0, servers: vec![], first_session_at: None };
-    assert_eq!(recap(&pool, 0, 1_000).await.unwrap(), empty);
+    let session = session();
+    record(&pool, &session, None, 5_000).await.unwrap();
+    record(&pool, &session, None, 9_000).await.unwrap();
+
+    let sessions = list(&pool).await.unwrap();
+    assert_eq!(sessions.len(), 1);
+    assert_eq!((sessions[0].started_at, sessions[0].ended_at), (1_000, 9_000));
+    assert_eq!(sessions[0].profile_name.as_deref(), Some("Survival"));
 }
 
 #[tokio::test]
-async fn the_recap_adds_up_the_sessions_that_started_in_the_month() {
+async fn every_server_visit_keeps_its_own_time() {
     let pool = crate::harness::test_pool().await;
-    for played in [
-        session(999, 50, &[("before.net", 50)]),
-        session(1_000, 100, &[("a.net", 60), ("b.net", 30)]),
-        session(1_999, 200, &[("b.net", 90), ("c.net", 10), ("d.net", 5)]),
-        session(2_000, 400, &[("after.net", 400)]),
+    let session = session();
+    for (visit, now) in [
+        (Some(visit("hypixel.net", 2_000)), 3_000),
+        (Some(visit("hypixel.net", 2_000)), 4_000),
+        (None, 5_000),
+        (Some(visit("gommehd.net", 6_000)), 8_000),
+        (Some(visit("hypixel.net", 9_000)), 10_000),
     ] {
-        record(&pool, &played).await.unwrap();
+        record(&pool, &session, visit.as_ref(), now).await.unwrap();
     }
 
-    let recap = recap(&pool, 1_000, 2_000).await.unwrap();
-
-    assert_eq!((recap.seconds, recap.starts), (300, 2));
-    assert_eq!(recap.servers, vec![server("b.net", 120), server("a.net", 60), server("c.net", 10)]);
-    assert_eq!(recap.first_session_at, Some(999));
+    let stays: Vec<_> = list(&pool).await.unwrap().remove(0).servers;
+    let seen: Vec<_> = stays.iter().map(|stay| (stay.server.as_str(), stay.joined_at, stay.left_at)).collect();
+    assert_eq!(seen, [("hypixel.net", 2_000, 4_000), ("gommehd.net", 6_000, 8_000), ("hypixel.net", 9_000, 10_000)]);
 }
 
 #[tokio::test]
-async fn a_session_reported_twice_counts_once() {
+async fn a_clock_set_back_never_shortens_a_session() {
     let pool = crate::harness::test_pool().await;
-    let played = session(1_000, 100, &[("a.net", 60)]);
-    record(&pool, &played).await.unwrap();
-    record(&pool, &played).await.unwrap();
-
-    let recap = recap(&pool, 0, 2_000).await.unwrap();
-
-    assert_eq!((recap.seconds, recap.starts), (100, 1));
-    assert_eq!(recap.servers, vec![server("a.net", 60)]);
+    let session = session();
+    record(&pool, &session, None, 9_000).await.unwrap();
+    record(&pool, &session, None, 500).await.unwrap();
+    assert_eq!(list(&pool).await.unwrap()[0].ended_at, 9_000);
 }

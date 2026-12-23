@@ -6,6 +6,7 @@ mod content_cache_state;
 mod db;
 mod event_state;
 mod launch_once;
+mod play_recap;
 mod launcher_news_cache;
 mod play_session_store;
 mod player_names;

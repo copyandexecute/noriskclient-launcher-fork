@@ -12,6 +12,8 @@ pub mod event_state;
 #[cfg(desktop)]
 pub mod norisk_packs_state;
 #[cfg(desktop)]
+pub mod play_recap;
+#[cfg(desktop)]
 pub mod norisk_versions_state;
 #[cfg(desktop)]
 pub mod play_session_store;
