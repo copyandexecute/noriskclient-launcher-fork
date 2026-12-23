@@ -3307,6 +3307,8 @@
   "rail_widgets.notes.placeholder": "Coordinates, seeds, to-dos...",
   "rail_widgets.calculator.title": "Calculator",
   "rail_widgets.calculator.stacks": "{{stacks}} stacks + {{rest}} · {{shulkers}} shulker boxes",
+  "rail_widgets.whats_new.title": "What's new",
+  "rail_widgets.whats_new.empty": "No notes for this version",
   "mobile.tabs.home": "Home",
   "mobile.tabs.friends": "Friends",
   "mobile.tabs.me": "Me",
