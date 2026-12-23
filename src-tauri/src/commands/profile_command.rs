@@ -1945,6 +1945,7 @@ pub async fn launch_profile_with_overrides(
     local_mods: Vec<String>,
     account: Option<String>,
     jvm_args: Option<Vec<String>>,
+    stop_running: Option<bool>,
 ) -> Result<(), CommandError> {
     let state = State::get().await?;
     let mut profile = resolve_profile_ref(&state, &profile_ref).await?;
@@ -1993,6 +1994,10 @@ pub async fn launch_profile_with_overrides(
     let modloader = profile.loader.clone();
     let profile_id = profile.id;
     let profile_clone = profile.clone();
+
+    if stop_running.unwrap_or(false) {
+        state.process_manager.stop_all_and_wait().await?;
+    }
 
     state.process_manager.launch_once(profile_id, async move {
         let install_result = installer::install_minecraft_version(

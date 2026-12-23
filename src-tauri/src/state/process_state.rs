@@ -28,6 +28,7 @@ use tokio::time::{interval, Duration};
 use uuid::Uuid;
 
 const PROCESSES_FILENAME: &str = "processes.json";
+const STOP_TIMEOUT: Duration = Duration::from_secs(30);
 
 pub struct ProcessManager {
     app_handle: Arc<tauri::AppHandle>,
@@ -961,6 +962,31 @@ impl ProcessManager {
         } else {
             Err(AppError::ProcessKillFailed(pid_for_error))
         }
+    }
+
+    pub async fn stop_all_and_wait(&self) -> Result<()> {
+        self.ensure_loaded().await?;
+        let running: Vec<Uuid> = self.processes.read().await.keys().copied().collect();
+        for process_id in &running {
+            match self.stop_process(*process_id).await {
+                Err(AppError::ProcessNotFound(_)) => {}
+                result => result?,
+            }
+        }
+
+        let all_gone = async {
+            while self.is_any_running(&running).await {
+                tokio::time::sleep(Duration::from_millis(100)).await;
+            }
+        };
+        tokio::time::timeout(STOP_TIMEOUT, all_gone)
+            .await
+            .map_err(|_| AppError::Other("The running game did not close in time".to_string()))
+    }
+
+    async fn is_any_running(&self, process_ids: &[Uuid]) -> bool {
+        let processes = self.processes.read().await;
+        process_ids.iter().any(|id| processes.contains_key(id))
     }
 
     pub async fn get_process_metadata(&self, process_id: Uuid) -> Option<ProcessMetadata> {

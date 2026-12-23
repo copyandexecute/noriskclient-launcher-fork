@@ -88,6 +88,10 @@
               "short": "a",
               "takesValue": true,
               "description": "Launch with this Minecraft account (username or UUID); defaults to the active account"
+            },
+            {
+              "name": "stop-running",
+              "description": "Close every running game of the launcher first and launch once it is gone"
             }
           ]
         },

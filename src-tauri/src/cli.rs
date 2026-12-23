@@ -47,6 +47,7 @@ struct LaunchArgs {
     local_mods: Vec<String>,
     account: Option<String>,
     jvm_args: Vec<String>,
+    stop_running: bool,
 }
 
 impl LaunchArgs {
@@ -65,6 +66,7 @@ impl LaunchArgs {
             local_mods: arg_list(sub, "mods"),
             account: arg_str(sub, "account"),
             jvm_args: arg_words(sub, "jvm-args"),
+            stop_running: arg_flag(sub, "stop-running"),
         })
     }
 }
@@ -291,6 +293,7 @@ async fn run_action(action: DispatchAction, tag: &'static str) {
                 a.local_mods,
                 a.account,
                 Some(a.jvm_args),
+                Some(a.stop_running),
             )
             .await
             {
