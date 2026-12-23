@@ -1,7 +1,7 @@
 use noriskclient_launcher_v3_lib::minecraft::dto::mcreal::{
     McRealId, McRealImage, McRealImageSlot,
 };
-use noriskclient_launcher_v3_lib::utils::mcreal_image_cache::McRealImageCache;
+use noriskclient_launcher_v3_lib::utils::mcreal_image_cache::{McRealImageCache, MAX_CACHED_VIDEOS};
 use uuid::Uuid;
 
 fn post() -> McRealId {
@@ -126,4 +126,58 @@ async fn the_two_images_of_a_post_are_kept_apart() {
         .clear_image(&post(), McRealImageSlot::Secondary)
         .await
         .is_none());
+}
+
+fn numbered_post(number: usize) -> McRealId {
+    McRealId::parse(&format!("{number:024x}")).unwrap()
+}
+
+#[tokio::test]
+async fn a_video_is_served_from_disk_and_kept_apart_from_the_still() {
+    let root = tempfile::tempdir().unwrap();
+    let cache = McRealImageCache::new(root.path(), Uuid::new_v4(), false);
+
+    assert!(cache.video(&post()).await.is_none());
+    cache
+        .store(&post(), McRealImageSlot::Primary, &image(false))
+        .await
+        .unwrap();
+    cache.store_video(&post(), b"video".to_vec()).await.unwrap();
+
+    let video = cache.video(&post()).await.unwrap();
+    let still = cache
+        .clear_image(&post(), McRealImageSlot::Primary)
+        .await
+        .unwrap();
+    assert_eq!(std::fs::read(video).unwrap(), b"video");
+    assert_eq!(std::fs::read(still).unwrap(), b"clear");
+}
+
+#[tokio::test]
+async fn only_the_newest_videos_stay_on_disk() {
+    let root = tempfile::tempdir().unwrap();
+    let cache = McRealImageCache::new(root.path(), Uuid::new_v4(), false);
+    cache
+        .store(&post(), McRealImageSlot::Primary, &image(false))
+        .await
+        .unwrap();
+
+    for number in 0..=MAX_CACHED_VIDEOS {
+        cache
+            .store_video(&numbered_post(number), b"video".to_vec())
+            .await
+            .unwrap();
+        tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+    }
+
+    assert!(cache.video(&numbered_post(0)).await.is_none());
+    assert!(cache.video(&numbered_post(1)).await.is_some());
+    assert!(cache
+        .video(&numbered_post(MAX_CACHED_VIDEOS))
+        .await
+        .is_some());
+    assert!(cache
+        .clear_image(&post(), McRealImageSlot::Primary)
+        .await
+        .is_some());
 }

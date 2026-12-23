@@ -6,7 +6,8 @@ import { useTranslation } from "react-i18next";
 import { PlayerAvatar } from "../../friends/window/PlayerAvatar";
 import { formatLateness, minutesLate, uploadClock } from "../../../lib/mcreal";
 import type { McRealPost } from "../../../types/mcreal";
-import { McRealLockOverlay, McRealPicture } from "../McRealMedia";
+import { McRealLockOverlay, McRealPicture, McRealVideo } from "../McRealMedia";
+import { useMcRealVideo } from "../useMcRealVideo";
 import { McRealVotePill } from "../McRealVotePill";
 import { McRealRollingNumber } from "./McRealRollingNumber";
 
@@ -23,6 +24,7 @@ interface McRealSlideProps extends McRealSlideActions {
   locked: boolean;
   near: boolean;
   active: boolean;
+  paused: boolean;
   bottomSpace: string;
   onSwap: (postId: string, shown: McRealImageSlot) => void;
 }
@@ -37,6 +39,7 @@ export const McRealSlide = memo(function McRealSlide({
   locked,
   near,
   active,
+  paused,
   bottomSpace,
   onSwap,
   onVote,
@@ -46,6 +49,7 @@ export const McRealSlide = memo(function McRealSlide({
 }: McRealSlideProps) {
   const { t } = useTranslation();
   const [swapped, setSwapped] = useState(false);
+  const video = useMcRealVideo(post.id, post.hasVideo && active && !paused && !locked);
   const late = minutesLate(post);
   const name = isOwn ? t("mcreal.you") : post.authorName ?? post.author.slice(0, 8);
   const main: McRealImageSlot = swapped ? "secondary" : "primary";
@@ -59,6 +63,7 @@ export const McRealSlide = memo(function McRealSlide({
         </div>
         <div className="mcreal-stage absolute inset-x-0 top-1/2 -translate-y-1/2">
           <McRealPicture post={post} slot={main} locked={locked} enabled={near} className={cn("object-center", active && "mcreal-settle")} />
+          <McRealVideo video={video} />
         </div>
         <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/60 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
@@ -80,7 +85,7 @@ export const McRealSlide = memo(function McRealSlide({
         </button>
       )}
 
-      {post.hasVideo && !locked && (
+      {post.hasVideo && !locked && !video.running && (
         <span
           className="themed-radius absolute right-3 flex h-8 w-8 items-center justify-center bg-black/50"
           style={{ top: BELOW_HEADER }}
