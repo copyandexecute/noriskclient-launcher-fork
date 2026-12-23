@@ -8,6 +8,13 @@
 
 !include "WordFunc.nsh"
 
+!define MRPACK_PROGID "NoRiskLauncher.mrpack"
+!define MRPACK_OPEN_WITH "Software\Classes\.mrpack\OpenWithProgids"
+
+!macro NOTIFY_FILE_ASSOCIATIONS
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
+!macroend
+
 !macro NSIS_HOOK_POSTINSTALL
   ; Get the full path of the installer executable
   ; $EXEPATH contains the full path, we need just the filename
@@ -45,6 +52,12 @@
   Pop $R0
   Pop $1
   Pop $0
+
+  WriteRegStr SHCTX "Software\Classes\${MRPACK_PROGID}" "" "Modrinth Modpack"
+  WriteRegStr SHCTX "Software\Classes\${MRPACK_PROGID}\DefaultIcon" "" "$INSTDIR\${MAINBINARYNAME}.exe,0"
+  WriteRegStr SHCTX "Software\Classes\${MRPACK_PROGID}\shell\open\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" "%1"'
+  WriteRegStr SHCTX "${MRPACK_OPEN_WITH}" "${MRPACK_PROGID}" ""
+  !insertmacro NOTIFY_FILE_ASSOCIATIONS
 !macroend
 
 !macro NSIS_HOOK_PREINSTALL
@@ -54,6 +67,10 @@
 !macro NSIS_HOOK_POSTUNINSTALL
   ; Clean up referral code file on uninstall
   Delete "$INSTDIR\referral_code.txt"
+
+  DeleteRegValue SHCTX "${MRPACK_OPEN_WITH}" "${MRPACK_PROGID}"
+  DeleteRegKey SHCTX "Software\Classes\${MRPACK_PROGID}"
+  !insertmacro NOTIFY_FILE_ASSOCIATIONS
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL

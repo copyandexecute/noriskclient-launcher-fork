@@ -1,6 +1,7 @@
 use crate::state::state_manager::State;
 use log::{error, info, warn};
 use serde::Serialize;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use crate::utils::window_focus::bring_to_front;
 use tauri::{AppHandle, Emitter, Manager};
@@ -30,6 +31,9 @@ pub struct SupportDeepLinkRequest {
 }
 
 pub const SUPPORT_REQUEST_EVENT: &str = "deep-link-support-request";
+pub const OPEN_PACK_EVENT: &str = "open-pack-file";
+
+const PACK_EXTENSIONS: [&str; 2] = ["mrpack", "noriskpack"];
 
 #[derive(Clone, Serialize, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -98,6 +102,12 @@ pub async fn handle_deep_link(app_handle: &AppHandle, urls: Vec<Url>) {
             url.path()
         );
 
+        if let Some(pack) = pack_file_from_url(&url) {
+            focus_main_window(app_handle);
+            open_pack_file(app_handle, &pack);
+            continue;
+        }
+
         if url.scheme() != "norisk" {
             warn!("[DeepLink] Ignoring URL with unknown scheme: {}", url.scheme());
             continue;
@@ -165,6 +175,32 @@ async fn handle_twitch_deep_link(app_handle: &AppHandle, url: &Url) {
             action: action.to_string(),
         },
     );
+}
+
+pub fn pack_file_from_args(args: &[String], cwd: &Path) -> Option<PathBuf> {
+    let arg = args.get(1)?;
+    match Url::parse(arg) {
+        Ok(url) if url.scheme() == "file" => pack_file_from_url(&url),
+        _ => existing_pack_file(cwd.join(arg)),
+    }
+}
+
+fn pack_file_from_url(url: &Url) -> Option<PathBuf> {
+    if url.scheme() != "file" {
+        return None;
+    }
+    existing_pack_file(url.to_file_path().ok()?)
+}
+
+fn existing_pack_file(path: PathBuf) -> Option<PathBuf> {
+    let extension = path.extension()?.to_str()?;
+    let is_pack = PACK_EXTENSIONS.iter().any(|known| extension.eq_ignore_ascii_case(known));
+    (is_pack && path.is_file()).then_some(path)
+}
+
+pub fn open_pack_file(app_handle: &AppHandle, path: &Path) {
+    info!("[OpenFile] Opening modpack file {}", path.display());
+    deliver(app_handle, OPEN_PACK_EVENT, path.to_string_lossy());
 }
 
 pub fn is_deep_link_launch(argv: &[String]) -> bool {
