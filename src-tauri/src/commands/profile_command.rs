@@ -90,6 +90,8 @@ pub struct ExportProfileParams {
     format: ExportFormat,
     #[serde(default)]
     pub allow_missing_mods: bool,
+    #[serde(default)]
+    pub left_out_mods: Option<Vec<String>>,
 }
 
 // DTO for the new command
@@ -1268,6 +1270,8 @@ pub async fn export_profile(
                 params.profile_id,
                 export_path.clone(),
                 params.include_files,
+                params.allow_missing_mods,
+                params.left_out_mods,
             )
             .await?
         }

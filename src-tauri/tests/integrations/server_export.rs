@@ -28,3 +28,13 @@ async fn own_jars_are_found_without_selecting_them() {
     let jars = local_mod_jars(instance.path()).await.unwrap();
     assert_eq!(jars.keys().collect::<Vec<_>>(), ["mods/old.jar", "mods/own.jar"]);
 }
+
+#[test]
+fn left_out_mods_are_gone_wherever_they_came_from() {
+    let path = std::path::PathBuf::from("x");
+    let mut files = ["config/zoom.jar", "mods/content.jar", "mods/zoom.jar"]
+        .map(|name| (name.to_string(), path.clone()))
+        .into();
+    leave_out(&mut files, &["zoom.jar".to_string(), "unknown.jar".to_string()]);
+    assert_eq!(files.keys().collect::<Vec<_>>(), ["config/zoom.jar", "mods/content.jar"]);
+}

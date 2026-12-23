@@ -20,6 +20,8 @@ pub mod mrpack_export;
 #[cfg(desktop)]
 pub mod server_export;
 #[cfg(desktop)]
+pub mod server_mods;
+#[cfg(desktop)]
 pub mod norisk_packs;
 #[cfg(desktop)]
 pub mod norisk_versions;

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { ExportPackFormat, ExportProfileParams, MissingMod, Profile } from "../../../types/profile";
+import type { ExportPackFormat, ExportProfileParams, MissingMod, Profile, ServerModReview } from "../../../types/profile";
 import { SearchStyleInput } from "../../ui/Input";
 import { Checkbox } from "../../ui/Checkbox";
 import { Tooltip } from "../../ui/Tooltip";
@@ -16,6 +16,7 @@ import { exportStepText, useExportProgress } from "../../../hooks/useExportProgr
 import { parseErrorMessage } from "../../../utils/error-utils";
 import { useGlobalModal } from "../../../hooks/useGlobalModal";
 import { ExportMissingModsModal } from "../../modals/ExportMissingModsModal";
+import { ExportServerModsModal } from "../../modals/ExportServerModsModal";
 
 const EXPORT_FORMATS: {
   value: ExportPackFormat;
@@ -148,6 +149,9 @@ export function ExportSettingsTab({
       if (outcome.status === "missing_mods") {
         toast.dismiss(toastId);
         askAboutMissingMods(params, outcome.missing_mods);
+      } else if (outcome.status === "review_server_mods") {
+        toast.dismiss(toastId);
+        reviewServerMods(params, outcome);
       } else if (outcome.missing_mods.length > 0) {
         toast.success(
           t('export.export_success_missing', { path: outcome.path, count: outcome.missing_mods.length }),
@@ -178,6 +182,24 @@ export function ExportSettingsTab({
         missingMods={missingMods}
         onExportAnyway={() => exportAgain(true)}
         onRetry={() => exportAgain(false)}
+        onClose={() => hideModal(modalId)}
+      />
+    ));
+  };
+
+  const reviewServerMods = (params: ExportProfileParams, review: ServerModReview) => {
+    const modalId = `export-server-mods-${params.profile_id}`;
+    showModal(modalId, (
+      <ExportServerModsModal
+        review={review}
+        onExport={(leftOutMods) => {
+          hideModal(modalId);
+          void runExport({ ...params, left_out_mods: leftOutMods, allow_missing_mods: true });
+        }}
+        onRetry={() => {
+          hideModal(modalId);
+          void runExport(params);
+        }}
         onClose={() => hideModal(modalId)}
       />
     ));

@@ -1,5 +1,6 @@
 use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
 use crate::error::{AppError, Result};
+use crate::integrations::server_mods::ServerModChoice;
 use crate::minecraft::downloads::mod_downloader::ModDownloadService;
 use crate::state::profile_state::{self, Mod, ModSource, Profile};
 use crate::state::state_manager::State;
@@ -93,6 +94,11 @@ pub enum PackExportOutcome {
     },
     MissingMods {
         missing_mods: Vec<MissingMod>,
+    },
+    ReviewServerMods {
+        missing_mods: Vec<MissingMod>,
+        mods: Vec<ServerModChoice>,
+        modrinth_reachable: bool,
     },
 }
 

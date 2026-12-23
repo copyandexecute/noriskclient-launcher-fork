@@ -1,53 +1,110 @@
 use crate::error::{AppError, Result};
-use crate::minecraft::downloads::mod_downloader::ModDownloadService;
-use crate::state::profile_state::Profile;
+use crate::integrations::modrinth::ModrinthProject;
+use crate::integrations::server_mods::{
+    choose_server_mods, read_jar_facts, ServerCandidate, ServerModChoice, ServerSupport,
+};
+use crate::state::content_cache_state::{CacheBehaviour, ContentCacheManager};
+use crate::state::profile_state::{Mod, ModSource, Profile};
 use crate::state::state_manager::State;
 use crate::utils::export_utils::{
-    is_in_managed_mod_dir, locate_mod_jar, mod_file_name, override_zip_path, relative_zip_path,
-    select_export_files, write_export_archive, ExportEntry, ExportMode, OVERRIDES_DIR_NAME,
+    download_missing_jars, emit_export_progress, is_in_managed_mod_dir, locate_mod_jar, missing_mods,
+    mod_file_name, override_zip_path, relative_zip_path, select_export_files, write_export_archive,
+    write_pack_unless_missing, ExportEntry, ExportMode, ExportStep, MissingMod, PackExportOutcome,
+    OVERRIDES_DIR_NAME,
 };
-use log::info;
-use std::collections::BTreeMap;
+use crate::utils::hash_utils::calculate_sha1_from_file;
+use crate::utils::import_safety::mod_label;
+use futures::stream::{self, StreamExt};
+use log::{info, warn};
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::future::Future;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 use tokio::fs;
 use uuid::Uuid;
 
 const LOCAL_MOD_DIRS: [&str; 2] = ["mods", "custom_mods"];
+const MODS_PREFIX: &str = "mods/";
+const JARS_READ_AT_ONCE: usize = 4;
+const MODRINTH_TIMEOUT: Duration = Duration::from_secs(10);
+const LIBRARY_CATEGORY: &str = "library";
+
+type ServerFiles = BTreeMap<String, PathBuf>;
 
 pub async fn export_profile_to_server_zip(
     profile_id: Uuid,
     output_path: PathBuf,
     include_files: Option<Vec<PathBuf>>,
-) -> Result<PathBuf> {
+    allow_missing_mods: bool,
+    left_out_mods: Option<Vec<String>>,
+) -> Result<PackExportOutcome> {
     info!("Exporting profile {} as a server zip", profile_id);
 
     let state = State::get().await?;
-    let profile = state.profile_manager.get_profile(profile_id).await?;
+    let mut profile = state.profile_manager.get_profile(profile_id).await?;
+    profile.mods.retain(|entry| entry.enabled);
     let instance_path = state
         .profile_manager
         .get_profile_instance_path(profile_id)
         .await?;
 
-    let concurrency = state.config_manager.get_config().await.concurrent_downloads;
-    ModDownloadService::with_concurrency(concurrency)
-        .download_mods_to_cache(&profile)
-        .await?;
-
-    let mut files = local_mod_jars(&instance_path).await?;
-    add_profile_mods(&state, &profile, &instance_path, &mut files).await?;
-    for path in select_export_files(&instance_path, include_files.as_ref(), ExportMode::Normal).await? {
-        if let Some(zip_path) = relative_zip_path(&instance_path, &path).and_then(|rel| server_zip_path(&rel)) {
-            files.entry(zip_path).or_insert(path);
+    let (mut files, missing_mods) = collect_server_files(&state, &profile, &instance_path, include_files).await?;
+    let has_open_question = left_out_mods.is_none() || (!missing_mods.is_empty() && !allow_missing_mods);
+    if has_open_question {
+        emit_export_progress(&state, Uuid::new_v4(), profile_id, ExportStep::checking()).await?;
+        let (mods, modrinth_reachable) = check_server_mods(&state.content_cache, &profile, &files).await;
+        if !mods.is_empty() || !missing_mods.is_empty() || !modrinth_reachable {
+            return Ok(PackExportOutcome::ReviewServerMods {
+                missing_mods,
+                mods,
+                modrinth_reachable,
+            });
         }
     }
 
+    leave_out(&mut files, &left_out_mods.unwrap_or_default());
     let entries = files
         .into_iter()
         .map(|(zip_path, source_path)| ExportEntry { source_path, zip_path })
         .collect();
-    write_export_archive(&state, profile_id, &output_path, entries, Vec::new()).await?;
-    Ok(output_path)
+    let write_pack = write_export_archive(&state, profile_id, &output_path, entries, Vec::new());
+    write_pack_unless_missing(output_path.clone(), missing_mods, allow_missing_mods, write_pack).await
+}
+
+pub fn leave_out(files: &mut ServerFiles, left_out_mods: &[String]) {
+    for name in left_out_mods {
+        files.remove(&format!("{MODS_PREFIX}{name}"));
+    }
+}
+
+async fn collect_server_files(
+    state: &State,
+    profile: &Profile,
+    instance_path: &Path,
+    include_files: Option<Vec<PathBuf>>,
+) -> Result<(ServerFiles, Vec<MissingMod>)> {
+    let file_names: Vec<String> = profile.mods.iter().filter_map(mod_file_name).collect();
+    download_missing_jars(state, profile, instance_path, &file_names).await;
+
+    let mut files = local_mod_jars(instance_path).await?;
+    let mut unavailable = HashSet::new();
+    for file_name in file_names {
+        match locate_mod_jar(state, profile, instance_path, &file_name).await {
+            Some(path) => {
+                files.insert(format!("{MODS_PREFIX}{file_name}"), path);
+            }
+            None => {
+                unavailable.insert(file_name);
+            }
+        }
+    }
+    for path in select_export_files(instance_path, include_files.as_ref(), ExportMode::Normal).await? {
+        if let Some(zip_path) = relative_zip_path(instance_path, &path).and_then(|rel| server_zip_path(&rel)) {
+            files.entry(zip_path).or_insert(path);
+        }
+    }
+    Ok((files, missing_mods(&profile.mods, &unavailable)))
 }
 
 pub fn server_zip_path(rel_path: &str) -> Option<String> {
@@ -60,7 +117,7 @@ pub fn server_zip_path(rel_path: &str) -> Option<String> {
         .map(str::to_string)
 }
 
-pub async fn local_mod_jars(instance_path: &Path) -> Result<BTreeMap<String, PathBuf>> {
+pub async fn local_mod_jars(instance_path: &Path) -> Result<ServerFiles> {
     let mut jars = BTreeMap::new();
     for dir in LOCAL_MOD_DIRS {
         let mut entries = match fs::read_dir(instance_path.join(dir)).await {
@@ -71,35 +128,122 @@ pub async fn local_mod_jars(instance_path: &Path) -> Result<BTreeMap<String, Pat
         while let Some(entry) = entries.next_entry().await? {
             let name = entry.file_name().to_string_lossy().into_owned();
             if name.ends_with(".jar") && entry.path().is_file() {
-                jars.insert(format!("mods/{}", name), entry.path());
+                jars.insert(format!("{MODS_PREFIX}{name}"), entry.path());
             }
         }
     }
     Ok(jars)
 }
 
-async fn add_profile_mods(
-    state: &State,
+async fn check_server_mods(
+    cache: &ContentCacheManager,
     profile: &Profile,
-    instance_path: &Path,
-    files: &mut BTreeMap<String, PathBuf>,
-) -> Result<()> {
-    let mut missing = Vec::new();
-    for mod_info in profile.mods.iter().filter(|m| m.enabled) {
-        let Some(filename) = mod_file_name(mod_info) else {
-            missing.push(mod_info.display_name.clone().unwrap_or_else(|| mod_info.id.to_string()));
-            continue;
-        };
-        match locate_mod_jar(state, profile, instance_path, &filename).await {
-            Some(path) => {
-                files.insert(format!("mods/{}", filename), path);
+    files: &ServerFiles,
+) -> (Vec<ServerModChoice>, bool) {
+    let profile_mods: HashMap<String, &Mod> = profile
+        .mods
+        .iter()
+        .filter_map(|entry| Some((mod_file_name(entry)?, entry)))
+        .collect();
+    let jars: Vec<(String, PathBuf)> = files
+        .iter()
+        .filter_map(|(zip_path, path)| Some((zip_path.strip_prefix(MODS_PREFIX)?.to_string(), path.clone())))
+        .filter(|(name, _)| name.ends_with(".jar") && !name.contains('/'))
+        .collect();
+
+    let (mut candidates, (projects, is_reachable)) = tokio::join!(
+        read_candidates(jars.clone(), profile, &profile_mods),
+        look_up_on_modrinth(cache, &jars, &profile_mods),
+    );
+    for candidate in &mut candidates {
+        if let Some(project) = projects.get(&candidate.file_name) {
+            candidate.modrinth = ServerSupport::from_modrinth(&project.server_side);
+            candidate.is_library = project.categories.iter().any(|category| category == LIBRARY_CATEGORY);
+        }
+    }
+    (choose_server_mods(&candidates), is_reachable)
+}
+
+async fn read_candidates(
+    jars: Vec<(String, PathBuf)>,
+    profile: &Profile,
+    profile_mods: &HashMap<String, &Mod>,
+) -> Vec<ServerCandidate> {
+    let loader = profile.loader;
+    stream::iter(jars)
+        .map(|(file_name, path)| async move {
+            let facts = tokio::task::spawn_blocking(move || read_jar_facts(&path, loader))
+                .await
+                .unwrap_or_default();
+            let name = profile_mods
+                .get(&file_name)
+                .map(|entry| mod_label(entry))
+                .or_else(|| facts.name.clone())
+                .unwrap_or_else(|| file_name.clone());
+            ServerCandidate {
+                file_name,
+                name,
+                facts,
+                modrinth: ServerSupport::Unknown,
+                is_library: false,
             }
-            None => missing.push(filename),
+        })
+        .buffered(JARS_READ_AT_ONCE)
+        .collect()
+        .await
+}
+
+async fn look_up_on_modrinth(
+    cache: &ContentCacheManager,
+    jars: &[(String, PathBuf)],
+    profile_mods: &HashMap<String, &Mod>,
+) -> (HashMap<String, ModrinthProject>, bool) {
+    let mut project_ids: HashMap<String, String> = HashMap::new();
+    let mut files_by_hash: HashMap<String, String> = HashMap::new();
+    for (file_name, path) in jars {
+        if let Some(ModSource::Modrinth { project_id, .. }) = profile_mods.get(file_name).map(|entry| &entry.source) {
+            project_ids.insert(file_name.clone(), project_id.clone());
+        } else if let Ok(hash) = calculate_sha1_from_file(path).await {
+            files_by_hash.insert(hash, file_name.clone());
         }
     }
 
-    if missing.is_empty() {
-        return Ok(());
+    let hashes = files_by_hash.keys().cloned().collect();
+    let versions =
+        ask_modrinth(cache.get_modrinth_versions_by_hashes(hashes, CacheBehaviour::StaleWhileRevalidate)).await;
+    let mut is_reachable = versions.is_some();
+    for (hash, version) in versions.unwrap_or_default() {
+        if let Some(file_name) = files_by_hash.remove(&hash) {
+            project_ids.insert(file_name, version.project_id);
+        }
     }
-    Err(AppError::Other(format!("The files of these mods are missing: {}", missing.join(", "))))
+
+    let ids: HashSet<String> = project_ids.values().cloned().collect();
+    let ids = ids.into_iter().collect();
+    let projects = ask_modrinth(cache.get_modrinth_projects(ids, CacheBehaviour::StaleWhileRevalidate)).await;
+    is_reachable &= projects.is_some();
+    let by_id: HashMap<String, ModrinthProject> = projects
+        .unwrap_or_default()
+        .into_iter()
+        .map(|project| (project.id.clone(), project))
+        .collect();
+    let found = project_ids
+        .into_iter()
+        .filter_map(|(file_name, id)| Some((file_name, by_id.get(&id)?.clone())))
+        .collect();
+    (found, is_reachable)
+}
+
+async fn ask_modrinth<T>(request: impl Future<Output = Result<T>>) -> Option<T> {
+    match tokio::time::timeout(MODRINTH_TIMEOUT, request).await {
+        Ok(Ok(answer)) => Some(answer),
+        Ok(Err(e)) => {
+            warn!("Checking the server mods without Modrinth: {}", e);
+            None
+        }
+        Err(_) => {
+            warn!("Checking the server mods without Modrinth: no answer in time");
+            None
+        }
+    }
 }
