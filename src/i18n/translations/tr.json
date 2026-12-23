@@ -75,6 +75,8 @@
   "settings.accent_color.custom": "Özel",
   "settings.accent_color.custom_tooltip_disabled": "Tema etkinken devre dışı",
   "settings.accent_color.custom_tooltip": "Gelişmiş renk seçiciyi açmak için tıklayın",
+  "settings.accent_color.per_account": "Her hesap için ayrı renk",
+  "settings.accent_color.per_account.description": "Vurgu rengi etkin hesapla birlikte değişir",
   "settings.auto_updates": "Otomatik Güncellemeler",
   "settings.auto_updates.tooltip": "Başlatıcı güncellemelerini otomatik olarak kontrol edin ve indirin.",
   "settings.auto_updates.disable_title": "Otomatik güncellemeler kapatılsın mı?",

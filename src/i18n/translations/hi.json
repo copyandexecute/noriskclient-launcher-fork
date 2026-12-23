@@ -75,6 +75,8 @@
   "settings.accent_color.custom": "कस्टम",
   "settings.accent_color.custom_tooltip_disabled": "थीम सक्रिय रहने पर अक्षम",
   "settings.accent_color.custom_tooltip": "उन्नत रंग चयनकर्ता खोलने के लिए क्लिक करें",
+  "settings.accent_color.per_account": "हर अकाउंट का अपना रंग",
+  "settings.accent_color.per_account.description": "एक्सेंट रंग सक्रिय अकाउंट के साथ बदलता है",
   "settings.auto_updates": "स्वचालित अपडेट",
   "settings.auto_updates.tooltip": "उपलब्ध होने पर लॉन्चर अपडेट की जांच और डाउनलोड स्वचालित रूप से करें।",
   "settings.auto_updates.disable_title": "ऑटो अपडेट बंद करें?",

@@ -26,6 +26,8 @@
   "settings.accent_color.custom": "Custom",
   "settings.accent_color.custom_tooltip_disabled": "Disabled while a theme is active",
   "settings.accent_color.custom_tooltip": "Click to open advanced color picker",
+  "settings.accent_color.per_account": "Own color for each account",
+  "settings.accent_color.per_account.description": "The accent color changes with the active account",
   "settings.auto_updates": "Auto Updates",
   "settings.auto_updates.tooltip": "Automatically check for and download launcher updates when available.",
   "settings.auto_updates.disable_title": "Turn off auto updates?",
