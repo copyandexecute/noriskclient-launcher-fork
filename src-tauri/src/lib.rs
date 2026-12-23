@@ -693,6 +693,7 @@ pub fn run() {
             get_minecraft_versions,
             #[cfg(desktop)]
             launch_profile,
+            #[cfg(desktop)]
             install_profile,
             #[cfg(desktop)]
             abort_profile_launch,
