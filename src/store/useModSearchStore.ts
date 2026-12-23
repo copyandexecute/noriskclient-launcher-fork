@@ -13,6 +13,7 @@ interface ModSearchState {
   selectedGameVersions: string[];
   filterClientRequired: boolean;
   filterServerRequired: boolean;
+  showFavorites: boolean;
   scrollPosition: number;
   offset: number;
   searchResults: UnifiedModSearchResult[];
@@ -36,6 +37,7 @@ interface ModSearchState {
   ) => void;
   setFilterClientRequired: (value: boolean) => void;
   setFilterServerRequired: (value: boolean) => void;
+  setShowFavorites: (value: boolean) => void;
   setScrollPosition: (pos: number) => void;
   setOffset: (updater: number | ((prev: number) => number)) => void;
   setSearchResults: (
@@ -65,6 +67,7 @@ export const useModSearchStore = create<ModSearchState>()(
       selectedGameVersions: [],
       filterClientRequired: false,
       filterServerRequired: false,
+      showFavorites: false,
       scrollPosition: 0,
       offset: 0,
       searchResults: [],
@@ -96,6 +99,7 @@ export const useModSearchStore = create<ModSearchState>()(
         })),
       setFilterClientRequired: (value) => set({ filterClientRequired: value }),
       setFilterServerRequired: (value) => set({ filterServerRequired: value }),
+      setShowFavorites: (value) => set({ showFavorites: value }),
       setScrollPosition: (pos) => set({ scrollPosition: pos }),
       setOffset: (updater) =>
         set((state) => ({

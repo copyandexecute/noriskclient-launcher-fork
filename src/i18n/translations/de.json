@@ -1059,6 +1059,7 @@
   "content.search_curseforge": "CurseForge durchsuchen",
   "content.search.error": "Fehler: {{error}}",
   "content.search.no_results": "Keine Ergebnisse gefunden. Versuche die Filter oder den Suchbegriff anzupassen.",
+  "content.favorites.empty": "Keine passenden Favoriten. Klicke bei einem Eintrag auf den Stern, um ihn hier zu speichern.",
   "content.search.load_more": "Mehr laden ({{remaining}} weitere)",
   "content.search.loading_more": "Lade weitere Einträge...",
   "content.search.no_more_results": "Keine weiteren Ergebnisse.",

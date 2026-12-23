@@ -29,6 +29,7 @@ interface Snapshot {
   selectedCategoriesByProjectType: Record<ModrinthProjectType, string[]>;
   filterClientRequired: boolean;
   filterServerRequired: boolean;
+  showFavorites: boolean;
 }
 
 export function useModSearchStoreSnapshot(active: boolean) {
@@ -48,6 +49,7 @@ export function useModSearchStoreSnapshot(active: boolean) {
       selectedCategoriesByProjectType: { ...s.selectedCategoriesByProjectType },
       filterClientRequired: s.filterClientRequired,
       filterServerRequired: s.filterServerRequired,
+      showFavorites: s.showFavorites,
     };
     return () => {
       const snap = snapshotRef.current;
@@ -61,6 +63,7 @@ export function useModSearchStoreSnapshot(active: boolean) {
       store.setSelectedCategoriesByProjectType(snap.selectedCategoriesByProjectType);
       store.setFilterClientRequired(snap.filterClientRequired);
       store.setFilterServerRequired(snap.filterServerRequired);
+      store.setShowFavorites(snap.showFavorites);
       snapshotRef.current = null;
     };
   }, [active]);

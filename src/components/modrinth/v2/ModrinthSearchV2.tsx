@@ -77,6 +77,7 @@ import type { ContentInstallStatus, ContentCheckRequest } from '../../../types/p
 
 import { useProfileStore } from '../../../store/profile-store'; // Hinzufügen des ProfileStore Imports
 import { useModSearchStore } from '../../../store/useModSearchStore';
+import { findFavoriteProjects, useFavoriteProjectsStore } from '../../../store/useFavoriteProjectsStore';
 import { Virtuoso } from 'react-virtuoso'; // Import Virtuoso
 import { useNavigate } from 'react-router-dom';
 import { useGlobalModal } from '../../../hooks/useGlobalModal';
@@ -160,6 +161,7 @@ export function ModrinthSearchV2({
     selectedGameVersions, setSelectedGameVersions,
     filterClientRequired, setFilterClientRequired,
     filterServerRequired, setFilterServerRequired,
+    showFavorites, setShowFavorites,
     scrollPosition, setScrollPosition,
     offset, setOffset,
     searchResults, setSearchResults,
@@ -483,6 +485,15 @@ export function ModrinthSearchV2({
   const isInitialMount = useRef(true);
   const restoredScrollTop = useRef(searchResults.length > 0 ? scrollPosition : 0);
 
+  const favorites = useFavoriteProjectsStore((state) => state.favorites);
+  const visibleResults = useMemo(
+    () => showFavorites
+      ? findFavoriteProjects(favorites, modSource, projectType, searchTerm)
+      : searchResults,
+    [showFavorites, favorites, modSource, projectType, searchTerm, searchResults],
+  );
+  const visibleTotal = showFavorites ? visibleResults.length : totalHits;
+
   const paintedRef = useRef(false);
   useEffect(() => {
     if (!paintedRef.current && searchResults.length > 0) {
@@ -637,7 +648,7 @@ export function ModrinthSearchV2({
   };
   
   const loadMoreResults = () => {
-    if (!loading && searchResults.length < totalHits) {
+    if (!showFavorites && !loading && searchResults.length < totalHits) {
       performSearch(false);
     }
   };
@@ -1848,7 +1859,7 @@ export function ModrinthSearchV2({
   useEffect(() => {
     const checkInstallationStatus = async () => {
       if (installedOverride) return;
-      if (!selectedProfile || !searchResults.length) {
+      if (!selectedProfile || !visibleResults.length) {
         setInstalledProjects({});
         return;
       }
@@ -1858,7 +1869,7 @@ export function ModrinthSearchV2({
       }
 
       // Create batch request for all projects
-      const requests: ContentCheckRequest[] = searchResults.map(project => ({
+      const requests: ContentCheckRequest[] = visibleResults.map(project => ({
         project_id: project.project_id,
         project_type: project.project_type,
         request_id: project.project_id // Use project_id as request_id for mapping
@@ -1888,7 +1899,7 @@ export function ModrinthSearchV2({
         
         // Fallback to individual checks if batch fails
         const newInstalledState: Record<string, ContentInstallStatus | null> = {};
-        for (const project of searchResults) {
+        for (const project of visibleResults) {
           try {
             const status = await ProfileService.isContentInstalled({
               profile_id: selectedProfile.id,
@@ -1906,13 +1917,13 @@ export function ModrinthSearchV2({
     };
 
     checkInstallationStatus();
-  }, [selectedProfile, searchResults]);
+  }, [selectedProfile, visibleResults]);
 
   // Check installation status when loading more results
   useEffect(() => {
     const checkNewResultsInstallation = async () => {
       if (installedOverride) return;
-      if (!selectedProfile || !searchResults.length) return;
+      if (!selectedProfile || !visibleResults.length) return;
 
       if (justInstalledOrToggledRef.current) { // Check flag
         justInstalledOrToggledRef.current = false; // Reset flag
@@ -1920,7 +1931,7 @@ export function ModrinthSearchV2({
       }
 
       // Find projects that haven't been checked yet
-      const uncheckedProjects = searchResults.filter(project => 
+      const uncheckedProjects = visibleResults.filter(project => 
         !installedProjects[project.project_id]
       );
 
@@ -1975,7 +1986,7 @@ export function ModrinthSearchV2({
     };
 
     checkNewResultsInstallation();
-  }, [searchResults.length, selectedProfile, installedProjects]);
+  }, [visibleResults.length, selectedProfile, installedProjects]);
 
   // Reset project-level installation status when no profile is selected.
   // Version statuses in `installedVersions` are kept as a cache.
@@ -2781,6 +2792,8 @@ export function ModrinthSearchV2({
           sortOrder={sortOrder}
           onSortOrderChange={setSortOrder}
           sortOptions={sortOptions}
+          showFavorites={showFavorites}
+          onToggleFavorites={() => setShowFavorites(!showFavorites)}
           isSidebarVisible={isSidebarVisible}
           onToggleSidebar={() => setIsSidebarVisible(!isSidebarVisible)}
           selectedGameVersions={selectedGameVersions}
@@ -2802,18 +2815,21 @@ export function ModrinthSearchV2({
         {/* Search Results Area (scrollable within the left content area) */}
         <div ref={searchResultsAreaRef} onScroll={handleScrollSave} className="search-results-area flex-1 overflow-y-auto"> {/* Removed p-4 */}
           {/* {loading && searchResults.length === 0 && <p className="p-4 text-center">Loading initial results...</p>} REMOVED */}
-          {searchResults.length === 0 && !loading && error && (
+          {!showFavorites && visibleResults.length === 0 && !loading && error && (
             <p className="p-4 text-red-500 text-center">{t('content.search.error', { error })}</p>
           )}
-          {searchResults.length === 0 && !loading && !error && showNoResultsMessage && (
+          {!showFavorites && visibleResults.length === 0 && !loading && !error && showNoResultsMessage && (
             <p className="p-4 text-center text-sm text-gray-400">{t('content.search.no_results')}</p>
           )}
+          {showFavorites && visibleResults.length === 0 && (
+            <p className="p-4 text-center text-sm text-gray-400">{t('content.favorites.empty')}</p>
+          )}
 
-          {searchResults.length > 0 && (
+          {visibleResults.length > 0 && (
             disableVirtualization ? (
               // Non-virtualized scrollable div
               <div className="space-y-1">
-                {searchResults.map((hit, index) => {
+                {visibleResults.map((hit, index) => {
                   const projectVersions = expandedVersions[hit.project_id];
                   const displayedCount = numDisplayedVersions[hit.project_id] || initialDisplayCount;
                   const currentProjectInstallStatus = selectedProfile ? installedProjects[hit.project_id] : null;
@@ -2826,6 +2842,7 @@ export function ModrinthSearchV2({
                       key={hit.project_id}
                       itemIndex={index}
                       hit={hit}
+                      projectType={projectType}
                       accentColor={accentColor}
                       installStatus={currentProjectInstallStatus}
                       isQuickInstalling={quickInstallingProjects[hit.project_id] || false}
@@ -2866,26 +2883,26 @@ export function ModrinthSearchV2({
                 })}
 
                 {/* Load more button for non-virtualized mode */}
-                {!loading && searchResults.length > 0 && searchResults.length < totalHits && (
+                {!loading && visibleResults.length > 0 && visibleResults.length < visibleTotal && (
                   <div className="flex justify-center p-4">
                     <button
                       onClick={loadMoreResults}
                       className="px-4 py-2 bg-black/30 hover:bg-black/40 text-white/70 hover:text-white border border-white/10 hover:border-white/20 rounded-lg font-smallcaps text-base transition-all duration-200"
                     >
-                      {t('content.search.load_more', { remaining: totalHits - searchResults.length })}
+                      {t('content.search.load_more', { remaining: visibleTotal - visibleResults.length })}
                     </button>
                   </div>
                 )}
 
                 {/* Loading indicator */}
-                {loading && searchResults.length > 0 && (
+                {!showFavorites && loading && visibleResults.length > 0 && (
                   <div className="p-4 text-center">
                     {t('content.search.loading_more')}
                   </div>
                 )}
 
                 {/* End of results */}
-                {!loading && searchResults.length > 0 && searchResults.length >= totalHits && (
+                {!loading && visibleResults.length > 0 && visibleResults.length >= visibleTotal && (
                   <div className="p-4 text-center text-sm text-gray-400">
                     {t('content.search.no_more_results')}
                   </div>
@@ -2896,7 +2913,7 @@ export function ModrinthSearchV2({
               <Virtuoso
                 style={{ height: '100%' }}
                 initialScrollTop={restoredScrollTop.current}
-                data={searchResults}
+                data={visibleResults}
                 endReached={loadMoreResults}
                 onScroll={(e) => {
                   if (scrollSaveTimer.current) clearTimeout(scrollSaveTimer.current);
@@ -2917,6 +2934,7 @@ export function ModrinthSearchV2({
                       key={hit.project_id}
                       itemIndex={index}
                       hit={hit}
+                      projectType={projectType}
                       accentColor={accentColor}
                       installStatus={currentProjectInstallStatus}
                       isQuickInstalling={quickInstallingProjects[hit.project_id] || false}
@@ -2957,14 +2975,14 @@ export function ModrinthSearchV2({
                 }}
                 components={{
                   Footer: () => {
-                    if (loading && searchResults.length > 0) {
+                    if (!showFavorites && loading && visibleResults.length > 0) {
                       return (
                         <div className="p-4 text-center">
                           {t('content.search.loading_more')}
                         </div>
                       );
                     }
-                    if (!loading && searchResults.length > 0 && searchResults.length >= totalHits) {
+                    if (!loading && visibleResults.length > 0 && visibleResults.length >= visibleTotal) {
                        return (
                         <div className="p-4 text-center text-sm text-gray-400">
                           {t('content.search.no_more_results')}
@@ -2982,7 +3000,7 @@ export function ModrinthSearchV2({
       </div>
 
       {/* Filters Sidebar (Right, full height, scrollable) - Now with conditional rendering */} 
-      {isSidebarVisible && (
+      {isSidebarVisible && !showFavorites && (
         <MaybeRail inRail={filtersInRail}>
         <ModrinthFilterSidebarV2
           inRail={filtersInRail}

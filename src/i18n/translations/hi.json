@@ -1093,6 +1093,7 @@
   "content.search_curseforge": "CurseForge खोजें",
   "content.search.error": "त्रुटि: {{error}}",
   "content.search.no_results": "कोई परिणाम नहीं मिला। फ़िल्टर या खोज शब्द समायोजित करके देखें।",
+  "content.favorites.empty": "कोई मेल खाता पसंदीदा नहीं। किसी आइटम को यहाँ सहेजने के लिए उसके स्टार पर क्लिक करें।",
   "content.search.load_more": "और लोड करें ({{remaining}} शेष)",
   "content.search.loading_more": "और आइटम लोड हो रहे हैं...",
   "content.search.no_more_results": "और कोई परिणाम नहीं।",

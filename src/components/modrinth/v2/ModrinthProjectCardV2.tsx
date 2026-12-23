@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import type {
   ModrinthGameVersion,
+  ModrinthProjectType,
 } from "../../../types/modrinth";
 import type { UnifiedModSearchResult, UnifiedVersion } from "../../../types/unified";
 
@@ -16,6 +17,7 @@ import { preloadIcons } from "../../../lib/icon-utils";
 import { useTranslation } from "react-i18next";
 import { Tooltip } from "../../ui/Tooltip";
 import { useNavigate } from "react-router-dom";
+import { isFavoriteProject, useFavoriteProjectsStore } from "../../../store/useFavoriteProjectsStore";
 
 type Profile = any;
 
@@ -70,6 +72,7 @@ interface VersionListPassthroughProps {
 export interface ModrinthProjectCardV2Props
   extends VersionListPassthroughProps {
   hit: UnifiedModSearchResult | any; // Temporary for compatibility
+  projectType: ModrinthProjectType;
   accentColor: AccentColor;
   installStatus: ContentInstallStatus | null;
   isQuickInstalling?: boolean;
@@ -142,6 +145,7 @@ export interface ModrinthProjectCardV2Props
 export const ModrinthProjectCardV2 = React.memo<ModrinthProjectCardV2Props>(
   ({
     hit,
+    projectType,
     accentColor,
     installStatus,
     isQuickInstalling,
@@ -177,6 +181,8 @@ export const ModrinthProjectCardV2 = React.memo<ModrinthProjectCardV2Props>(
   }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const isFavorite = useFavoriteProjectsStore((state) => isFavoriteProject(state.favorites, hit));
+    const toggleFavorite = useFavoriteProjectsStore((state) => state.toggleFavorite);
 
     useEffect(() => {
       preloadIcons([
@@ -368,6 +374,14 @@ export const ModrinthProjectCardV2 = React.memo<ModrinthProjectCardV2Props>(
 
         {/* Action Buttons */}
         <div className="flex items-center space-x-1">
+          <ActionButton
+            icon="solar:star-bold"
+            iconClassName={isFavorite ? "text-yellow-400" : ""}
+            variant="icon-only"
+            tooltip={isFavorite ? t("capes.unfavorite") : t("capes.favorite")}
+            onClick={() => toggleFavorite(hit, projectType)}
+            size="sm"
+          />
           {hit.project_type === "modpack" ? (
             <ActionButton
               label={isInstallingModpackAsProfile ? t("modrinth.installing") : t("modrinth.install")}

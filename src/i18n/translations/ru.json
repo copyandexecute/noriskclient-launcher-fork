@@ -1280,6 +1280,7 @@
   "content.search_curseforge": "Искать на CurseForge",
   "content.search.error": "Ошибка: {{error}}",
   "content.search.no_results": "Результаты не найдены. Попробуйте изменить фильтры или поисковый запрос.",
+  "content.favorites.empty": "Нет подходящих избранных. Нажмите на звёздочку у элемента, чтобы сохранить его здесь.",
   "content.search.load_more": "Загрузить ещё (осталось {{remaining}})",
   "content.search.loading_more": "Загрузка дополнительных элементов...",
   "content.search.no_more_results": "Больше результатов нет.",

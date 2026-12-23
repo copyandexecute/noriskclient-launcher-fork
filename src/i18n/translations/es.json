@@ -1089,6 +1089,7 @@
   "content.search_curseforge": "Buscar en CurseForge",
   "content.search.error": "Error: {{error}}",
   "content.search.no_results": "No se encontraron resultados. Intenta ajustar filtros o término de búsqueda.",
+  "content.favorites.empty": "No hay favoritos que coincidan. Haz clic en la estrella de un elemento para guardarlo aquí.",
   "content.search.load_more": "Cargar Más ({{remaining}} restantes)",
   "content.search.loading_more": "Cargando más elementos...",
   "content.search.no_more_results": "No hay más resultados.",
