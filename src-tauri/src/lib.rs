@@ -132,7 +132,7 @@ use commands::profile_command::{
     get_servers_for_profile, edit_servers_for_profile,
     get_default_jvm_args, get_default_memory_max_mb, patch_profile, get_system_ram_mb, get_worlds_for_profile,
     import_profile, import_world, is_content_installed, is_profile_launching,
-    launch_profile, list_profile_backups, list_profile_screenshots, rename_profile_screenshot, open_profile_folder,
+    launch_profile, list_all_screenshots, list_profile_backups, list_profile_screenshots, rename_profile_screenshot, open_profile_folder,
     preview_import_pack, refresh_norisk_packs, refresh_standard_versions,
     repair_profile,
     get_profile_store_status, reimport_profiles_from_legacy_json,
@@ -875,6 +875,8 @@ pub fn run() {
             get_log_file_content,
             #[cfg(desktop)]
             list_profile_screenshots,
+            #[cfg(desktop)]
+            list_all_screenshots,
             #[cfg(desktop)]
             rename_profile_screenshot,
             list_launcher_logs,

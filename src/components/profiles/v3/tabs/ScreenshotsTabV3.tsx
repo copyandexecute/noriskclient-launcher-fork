@@ -14,7 +14,8 @@ import { useInView } from "react-intersection-observer";
 
 import type { Profile } from "../../../../types/profile";
 import type { ScreenshotInfo } from "../../../../types/profile";
-import { getImageThumbnail, listProfileScreenshots } from "../../../../services/tauri-service";
+import { screenshotProfiles, withProfiles, type OwnedScreenshot } from "../../../../utils/profile-screenshots";
+import { getImageThumbnail, listAllScreenshots, listProfileScreenshots } from "../../../../services/tauri-service";
 import { useThemeStore } from "../../../../store/useThemeStore";
 import { useDelayedTrue } from "../../../../hooks/useDelayedTrue";
 import { formatRelativeTime } from "../../../../utils/format-relative-time";
@@ -22,6 +23,7 @@ import { ProfileScreenshotModal } from "../../ProfileScreenshotModal";
 import { ConfirmDeleteDialog } from "../../../modals/ConfirmDeleteDialog";
 import { useGlobalModal } from "../../../../hooks/useGlobalModal";
 import { isEditableTarget, isGlobalModalOpen } from "../../../../utils/keyboard-guards";
+import { ALL_FILTER_VALUE, FilterDropdown } from "../../../ui/FilterDropdown";
 import { SearchWithFilters } from "../../../ui/SearchWithFilters";
 import { ContentActionButtons } from "../../../ui/ContentActionButtons";
 import { CheckboxV2 } from "../../../ui/CheckboxV2";
@@ -33,8 +35,9 @@ import { copyScreenshotImage, revealScreenshot } from "../../../../utils/screens
 import { SettingsContextMenu, type ContextMenuItem } from "../../../ui/SettingsContextMenu";
 
 interface ScreenshotsTabV3Props {
-  profile: Profile;
+  profile?: Profile;
   isActive?: boolean;
+  toolbarStart?: React.ReactNode;
 }
 
 type SortKey = "newest" | "oldest";
@@ -46,22 +49,23 @@ const SORT_OPTIONS: { value: SortKey; labelKey: string; icon: string }[] = [
 
 const THUMBNAIL_SIZE = 512;
 
-export function ScreenshotsTabV3({ profile, isActive = true }: ScreenshotsTabV3Props) {
+export function ScreenshotsTabV3({ profile, isActive = true, toolbarStart }: ScreenshotsTabV3Props) {
   const { t } = useTranslation();
   const accentColor = useThemeStore((s) => s.accentColor);
   const { showModal, hideModal } = useGlobalModal();
   const { openShare, shareDialog, isSharing } = useShareDialog();
 
   // ── Data ──────────────────────────────────────────────────────────────────
-  const [screenshots, setScreenshots] = useState<ScreenshotInfo[]>([]);
+  const [screenshots, setScreenshots] = useState<OwnedScreenshot[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // ── UI state ──────────────────────────────────────────────────────────────
   const [sortBy, setSortBy] = useState<SortKey>("newest");
   const [searchQuery, setSearchQuery] = useState("");
+  const [chosenProfile, setChosenProfile] = useState(ALL_FILTER_VALUE);
   const [selectedPaths, setSelectedPaths] = useState<Set<string>>(new Set());
-  const [modalScreenshot, setModalScreenshot] = useState<ScreenshotInfo | null>(null);
+  const [modalScreenshot, setModalScreenshot] = useState<OwnedScreenshot | null>(null);
   const [isBatchDeleting, setIsBatchDeleting] = useState(false);
 
   const mountedRef = useRef(true);
@@ -71,11 +75,14 @@ export function ScreenshotsTabV3({ profile, isActive = true }: ScreenshotsTabV3P
   }, []);
 
   const loadData = useCallback(async () => {
-    if (!profile?.id) return;
     setLoading(true);
     setError(null);
     try {
-      const list = await listProfileScreenshots(profile.id);
+      const list = withProfiles(
+        profile
+          ? [{ profiles: [profile], screenshots: await listProfileScreenshots(profile.id) }]
+          : await listAllScreenshots(),
+      );
       if (!mountedRef.current) return;
       setScreenshots(list);
       // Stale Selektions-Eintraege dropen — wenn Files extern geloescht
@@ -93,21 +100,41 @@ export function ScreenshotsTabV3({ profile, isActive = true }: ScreenshotsTabV3P
     } finally {
       if (mountedRef.current) setLoading(false);
     }
-  }, [profile.id]);
+  }, [profile?.id]);
 
   useEffect(() => {
     if (isActive) void loadData();
   }, [isActive, loadData]);
 
+  const owners = useMemo(() => (profile ? [] : screenshotProfiles(screenshots)), [profile, screenshots]);
+  const profileFilter = owners.some((owner) => owner.id === chosenProfile) ? chosenProfile : ALL_FILTER_VALUE;
+  const profileOptions = useMemo(
+    () =>
+      owners.length > 1
+        ? [
+            { value: ALL_FILTER_VALUE, label: t("screenshots.all_profiles") },
+            ...owners.map((owner) => ({ value: owner.id, label: owner.name })),
+          ]
+        : [],
+    [owners, t],
+  );
+  const shownScreenshots = useMemo(
+    () =>
+      profileFilter === ALL_FILTER_VALUE
+        ? screenshots
+        : screenshots.filter((s) => s.profiles.some((owner) => owner.id === profileFilter)),
+    [screenshots, profileFilter],
+  );
+
   // ── Sort ──────────────────────────────────────────────────────────────────
   const visibleScreenshots = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const sorted = q ? screenshots.filter(s => s.filename.toLowerCase().includes(q)) : [...screenshots];
+    const sorted = q ? shownScreenshots.filter(s => s.filename.toLowerCase().includes(q)) : [...shownScreenshots];
     const toTs = (s: ScreenshotInfo) => s.modified ? new Date(s.modified).getTime() : 0;
     if (sortBy === "newest")  sorted.sort((a, b) => toTs(b) - toTs(a));
     else                      sorted.sort((a, b) => toTs(a) - toTs(b));
     return sorted;
-  }, [screenshots, sortBy, searchQuery]);
+  }, [shownScreenshots, sortBy, searchQuery]);
 
   // ── Actions ───────────────────────────────────────────────────────────────
   const toggleSelection = (path: string) => {
@@ -173,7 +200,7 @@ export function ScreenshotsTabV3({ profile, isActive = true }: ScreenshotsTabV3P
   const renameScreenshot = useCallback(async (name: string) => {
     if (!modalScreenshot) return;
     const oldPath = modalScreenshot.path;
-    const newPath = await invoke<string>("rename_profile_screenshot", { profileId: profile.id, path: oldPath, name });
+    const newPath = await invoke<string>("rename_profile_screenshot", { profileId: modalScreenshot.profiles[0].id, path: oldPath, name });
     const filename = newPath.split(/[\\/]/).pop() ?? newPath;
     const renamed = { ...modalScreenshot, path: newPath, filename };
     setScreenshots(prev => prev.map(s => (s.path === oldPath ? renamed : s)));
@@ -185,16 +212,16 @@ export function ScreenshotsTabV3({ profile, isActive = true }: ScreenshotsTabV3P
       return next;
     });
     setModalScreenshot(renamed);
-  }, [modalScreenshot, profile.id]);
+  }, [modalScreenshot]);
 
   const handleBatchDelete = useCallback(() => confirmDelete(Array.from(selectedPaths)), [confirmDelete, selectedPaths]);
 
-  const shareScreenshot = useCallback((s: ScreenshotInfo) => {
+  const shareScreenshot = useCallback((s: OwnedScreenshot) => {
     void openShare(
-      { kind: "screenshot", path: s.path, profileId: profile.id },
+      { kind: "screenshot", path: s.path, profileId: s.profiles[0].id },
       { kind: "screenshot", name: s.filename, preview: convertFileSrc(s.path) },
     );
-  }, [openShare, profile.id]);
+  }, [openShare]);
 
   const screenshotModalOpen = modalScreenshot !== null;
   useEffect(() => {
@@ -230,7 +257,8 @@ export function ScreenshotsTabV3({ profile, isActive = true }: ScreenshotsTabV3P
   return (
     <div className="flex flex-col min-h-0 flex-1 relative">
       {/* ── Sticky Toolbar ─────────────────────────────────────────────── */}
-      <div className="flex items-center gap-3 px-5 py-2.5 border-b border-white/10 flex-shrink-0 bg-black/20 sticky top-0 z-10">
+      <div className="flex flex-wrap items-center gap-3 px-5 py-2.5 border-b border-white/10 flex-shrink-0 bg-black/20 sticky top-0 z-10">
+        {toolbarStart}
         <SearchWithFilters
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
@@ -241,10 +269,22 @@ export function ScreenshotsTabV3({ profile, isActive = true }: ScreenshotsTabV3P
           showFilter={false}
           dropdownSize="sm"
           compact
-          className="flex-1 min-w-0"
+          className="flex-1 min-w-[12rem]"
         />
+        {profileOptions.length > 0 && (
+          <FilterDropdown
+            icon="solar:user-id-bold"
+            value={profileFilter}
+            onChange={(value) => {
+              setChosenProfile(value);
+              setSelectedPaths(new Set());
+            }}
+            options={profileOptions}
+            className="w-44"
+          />
+        )}
         <span className="text-xs text-white/40 font-minecraft tabular-nums whitespace-nowrap">
-          {t("profiles.v3.screenshots.count", { count: screenshots.length })}
+          {t("profiles.v3.screenshots.count", { count: shownScreenshots.length })}
         </span>
         <ContentActionButtons
           size="sm"
@@ -297,6 +337,7 @@ export function ScreenshotsTabV3({ profile, isActive = true }: ScreenshotsTabV3P
               <ScreenshotTile
                 key={s.path}
                 screenshot={s}
+                source={profile ? undefined : s.profiles.map((owner) => owner.name).join(", ")}
                 accentColor={accentColor.value}
                 isSelected={selectedPaths.has(s.path)}
                 selectMode={selectedPaths.size > 0}
@@ -343,6 +384,7 @@ export function ScreenshotsTabV3({ profile, isActive = true }: ScreenshotsTabV3P
 // ─── Screenshot Tile ────────────────────────────────────────────────────────
 interface ScreenshotTileProps {
   screenshot: ScreenshotInfo;
+  source?: string;
   accentColor: string;
   isSelected: boolean;
   selectMode: boolean;
@@ -353,7 +395,7 @@ interface ScreenshotTileProps {
 }
 
 const ScreenshotTile: React.FC<ScreenshotTileProps> = ({
-  screenshot, accentColor, isSelected, selectMode, onToggleSelection, onOpen, onShare, onDelete,
+  screenshot, source, accentColor, isSelected, selectMode, onToggleSelection, onOpen, onShare, onDelete,
 }) => {
   const { t } = useTranslation();
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
@@ -442,9 +484,9 @@ const ScreenshotTile: React.FC<ScreenshotTileProps> = ({
         />
       </div>
 
-      <div className="absolute bottom-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity">
-        <span className="text-[10px] text-white font-minecraft bg-black/60 backdrop-blur-sm px-1.5 py-0.5 rounded">
-          {formatRelativeTime(screenshot.modified)}
+      <div className="absolute bottom-2 left-2 right-2 flex opacity-0 group-hover:opacity-100 transition-opacity">
+        <span className="truncate text-[10px] text-white font-minecraft bg-black/60 backdrop-blur-sm px-1.5 py-0.5 rounded">
+          {[formatRelativeTime(screenshot.modified), source].filter(Boolean).join(" · ")}
         </span>
       </div>
       {menuAt && createPortal(

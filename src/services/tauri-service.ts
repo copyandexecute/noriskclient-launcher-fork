@@ -1,6 +1,6 @@
 import { openUrl, openPath } from '@tauri-apps/plugin-opener';
 import { invoke } from '@tauri-apps/api/core';
-import type { ScreenshotInfo } from '../types/profile';
+import type { ProfileScreenshots, ScreenshotInfo } from '../types/profile';
 
 /**
  * Opens a given URL in the default external application (usually the web browser).
@@ -27,6 +27,9 @@ export const getImageThumbnail = (path: string, size: number): Promise<string> =
 
 export const listProfileScreenshots = (profileId: string): Promise<ScreenshotInfo[]> =>
   invoke<ScreenshotInfo[]>('list_profile_screenshots', { profileId });
+
+export const listAllScreenshots = (): Promise<ProfileScreenshots[]> =>
+  invoke<ProfileScreenshots[]>('list_all_screenshots');
 
 /**
  * Gets the launcher directory path from the backend.

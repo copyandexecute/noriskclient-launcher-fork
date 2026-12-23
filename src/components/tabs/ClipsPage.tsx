@@ -10,6 +10,7 @@ import { SearchWithFilters } from "../ui/SearchWithFilters";
 import { Tooltip } from "../ui/Tooltip";
 import { formatShortcut } from "../ui/HotkeyInput";
 import { useWindowFocus } from "../../hooks/useWindowFocus";
+import { MediaSwitch } from "../clips/MediaSwitch";
 import { ClipGallery, type ClipSort } from "../clips/ClipGallery";
 import { errorKey, getCaptureStatus, openClipFolder, runtimeDownloadPercent } from "../../services/clip-service";
 import { getLauncherConfig } from "../../services/launcher-config-service";
@@ -310,6 +311,7 @@ export function ClipsPage() {
       </RailPanel>
       <div className="mb-6 pb-4 border-b border-white/10">
         <div className="flex items-center gap-4">
+          <MediaSwitch active="clips" />
           <div className="flex-1">
             <SearchWithFilters
               placeholder={t("clips.page.search")}

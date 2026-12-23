@@ -18,7 +18,8 @@ use crate::utils::mc_utils::{self, WorldInfo};
 use crate::utils::path_utils::{find_unique_profile_segment, copy_dir_recursively, count_files_recursively};
 use crate::utils::profile_utils::{
     CheckContentParams, ContentInstallStatus, LoadItemsParams as ProfileUtilLoadItemsParams, LocalContentItem,
-    LocalContentLoader as ProfileUtilLocalContentLoader, MigrationInfo, ScreenshotInfo,
+    LocalContentLoader as ProfileUtilLocalContentLoader, MigrationInfo, ProfileScreenshots,
+    ScreenshotInfo,
 };
 use crate::utils::world_utils;
 use crate::utils::{
@@ -1561,6 +1562,11 @@ pub async fn list_profile_screenshots(
     );
     // Call the utility function from profile_utils, passing only the ID
     Ok(profile_utils::get_screenshots_for_profile(profile_id).await?)
+}
+
+#[tauri::command]
+pub async fn list_all_screenshots() -> Result<Vec<ProfileScreenshots>, CommandError> {
+    Ok(profile_utils::get_screenshots_by_folder().await?)
 }
 
 #[tauri::command]

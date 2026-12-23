@@ -1200,6 +1200,51 @@ pub async fn get_screenshots_for_profile(profile_id: Uuid) -> Result<Vec<Screens
     Ok(screenshots)
 }
 
+#[derive(Serialize, Clone, Debug)]
+pub struct ScreenshotProfile {
+    pub id: Uuid,
+    pub name: String,
+}
+
+#[derive(Serialize, Clone, Debug)]
+pub struct ProfileScreenshots {
+    pub profiles: Vec<ScreenshotProfile>,
+    pub screenshots: Vec<ScreenshotInfo>,
+}
+
+pub async fn get_screenshots_by_folder() -> Result<Vec<ProfileScreenshots>> {
+    let state = State::get().await?;
+    let mut folders: HashMap<PathBuf, (PathBuf, Vec<ScreenshotProfile>)> = HashMap::new();
+    for (profile, _) in state.profile_manager.list_profiles_without_mods().await? {
+        let Ok(instance) = state.profile_manager.calculate_instance_path_for_profile(&profile) else {
+            continue;
+        };
+        let folder = instance.join("screenshots");
+        let Ok(real_folder) = fs::canonicalize(&folder).await else {
+            continue;
+        };
+        let (_, profiles) = folders
+            .entry(real_folder)
+            .or_insert_with(|| (folder, Vec::new()));
+        profiles.push(ScreenshotProfile {
+            id: profile.id,
+            name: profile.name,
+        });
+    }
+
+    let mut found = Vec::new();
+    for (folder, profiles) in folders.into_values() {
+        let mut screenshots = Vec::new();
+        if let Err(e) = find_screenshots_recursive(&folder, &mut screenshots).await {
+            warn!("Skipping unreadable screenshot folder {:?}: {}", folder, e);
+        }
+        if !screenshots.is_empty() {
+            found.push(ProfileScreenshots { profiles, screenshots });
+        }
+    }
+    Ok(found)
+}
+
 // --- Batch Content Check Types ---
 #[derive(Deserialize, Debug, Clone, Serialize)]
 pub struct BatchCheckContentParams {

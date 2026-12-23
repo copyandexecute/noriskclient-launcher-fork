@@ -80,9 +80,9 @@ export function AppLayout({
     { id: "mods", icon: "solar:widget-bold", label: t("nav.mods") },
     { id: "skins", icon: "solar:emoji-funny-circle-bold", label: t("nav.skins") },
     { id: "capes", icon: "solar:shop-bold", label: t("nav.capes") },
-    ...(clipsEnabled
-      ? [{ id: "clips", icon: "solar:videocamera-record-bold", label: t("nav.clips") }]
-      : []),
+    clipsEnabled
+      ? { id: "clips", icon: "solar:videocamera-record-bold", label: t("nav.clips") }
+      : { id: "screenshots", icon: "solar:gallery-bold", label: t("nav.screenshots") },
     // DISABLED: Advent Calendar (seasonal feature)
     // { id: "advent-calendar", icon: "solar:gift-bold", label: t("nav.advent") },
     { id: "settings", icon: "solar:settings-bold", label: t("nav.settings"), isAction: true },
@@ -160,7 +160,7 @@ export function AppLayout({
 
       <VerticalNavbar
         items={navItems}
-        activeItem={activeTab}
+        activeItem={clipsEnabled && activeTab === "screenshots" ? "clips" : activeTab}
         onItemClick={onNavChange}
         className="h-full border-r-2 z-10"
         version={appConfig.version}

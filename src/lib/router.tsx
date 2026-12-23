@@ -73,6 +73,12 @@ export const router = createHashRouter([
           Component: (await import("../components/tabs/ClipsPage")).ClipsPage,
         }),
       },
+      {
+        path: "screenshots",
+        lazy: async () => ({
+          Component: (await import("../components/tabs/ScreenshotsPage")).ScreenshotsPage,
+        }),
+      },
       // DISABLED: Advent Calendar (seasonal feature)
       // {
       //   path: "advent-calendar",

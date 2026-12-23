@@ -428,6 +428,16 @@ export interface ScreenshotInfo {
   modified: string | null; // DateTime<Utc> -> string (ISO 8601) | null
 }
 
+export interface ScreenshotProfile {
+  id: string;
+  name: string;
+}
+
+export interface ProfileScreenshots {
+  profiles: ScreenshotProfile[];
+  screenshots: ScreenshotInfo[];
+}
+
 // --- New Type for All Profiles and Last Played ---
 export interface AllProfilesAndLastPlayed {
   all_profiles: Profile[];

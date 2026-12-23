@@ -136,11 +136,11 @@ export function VerticalNavbar({
           borderLeft: `2px solid ${accentColor.value}60`,
           boxShadow: `0 0 10px ${accentColor.value}30 inset`,
         }}
-      >        <div className="mb-12">
+      >        <div className="mb-12 [@media(max-height:740px)]:mb-6">
           <Logo size="sm" onClick={() => setShowCreditsModal(true)} />
         </div>
 
-        <div className="flex-1 flex flex-col items-center space-y-4 min-h-[400px]">
+        <div className="flex-1 flex flex-col items-center space-y-4 [@media(max-height:740px)]:space-y-1 min-h-[400px]">
           {items.filter((item) => !item.isAction).map(renderItem)}
         </div>
 
