@@ -14,6 +14,7 @@ interface ProfilePickerGridProps {
   selectedIds?: ReadonlySet<string>;
   onSelect?: (profile: Profile) => void;
   renderAction?: (profile: Profile) => ReactNode;
+  renderBadge?: (profile: Profile) => ReactNode;
   disabled?: boolean;
   listClassName?: string;
 }
@@ -26,6 +27,7 @@ export function ProfilePickerGrid({
   selectedIds,
   onSelect,
   renderAction,
+  renderBadge,
   disabled = false,
   listClassName,
 }: ProfilePickerGridProps) {
@@ -85,6 +87,7 @@ export function ProfilePickerGrid({
                     {t("profiles.picker.last_played")}
                   </span>
                 )}
+                {renderBadge?.(profile)}
               </div>
               {renderAction && (
                 <div onClick={(e) => e.stopPropagation()}>
