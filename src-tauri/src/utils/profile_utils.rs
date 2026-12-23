@@ -2269,6 +2269,8 @@ impl LocalContentLoader {
         }
 
         // Process files directly from content directories for all content types
+        let first_scanned = preliminary_items.len();
+        let mut added_times: HashMap<String, u64> = HashMap::new();
         for content_dir in &content_dirs {
             if !content_dir.exists() {
                 debug!(
@@ -2342,6 +2344,7 @@ impl LocalContentLoader {
                 let file_size = metadata.len();
                 let mtime_ms = modified_ms(&metadata);
                 file_mtimes.insert(path.to_string_lossy().into_owned(), mtime_ms);
+                added_times.insert(path.to_string_lossy().into_owned(), added_ms(&metadata));
                 let is_disabled = file_name_str.ends_with(".disabled");
                 let base_filename = if is_disabled {
                     file_name_str
@@ -2391,6 +2394,9 @@ impl LocalContentLoader {
                 });
             }
         }
+
+        preliminary_items[first_scanned..]
+            .sort_by_key(|item| added_times.get(&item.path_str).copied());
 
         let mut final_items = {
             let before = preliminary_items.len();
@@ -2793,9 +2799,15 @@ impl LocalContentLoader {
 }
 
 fn modified_ms(metadata: &std::fs::Metadata) -> u64 {
-    metadata
-        .modified()
-        .ok()
+    unix_ms(metadata.modified())
+}
+
+fn added_ms(metadata: &std::fs::Metadata) -> u64 {
+    modified_ms(metadata).max(unix_ms(metadata.created()))
+}
+
+fn unix_ms(time: std::io::Result<std::time::SystemTime>) -> u64 {
+    time.ok()
         .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
         .map(|d| d.as_millis() as u64)
         .unwrap_or(0)

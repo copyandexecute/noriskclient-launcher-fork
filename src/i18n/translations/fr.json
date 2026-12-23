@@ -1699,6 +1699,7 @@
   "profiles.v3.syncPacks.noMatch": "Aucun sync pack ne correspond à « {{query}} »",
   "profiles.v3.syncPacks.openDetail": "Ouvrir le sync pack",
   "profiles.v3.sort.name": "Nom",
+  "profiles.v3.sort.recentlyAdded": "Ajoutés récemment",
   "profiles.v3.sort.updatesFirst": "Mises à jour d'abord",
   "profiles.v3.sort.size": "Taille",
   "profiles.v3.sort.source": "Source",

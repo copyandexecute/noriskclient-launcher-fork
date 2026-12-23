@@ -1813,6 +1813,7 @@
   "profiles.v3.syncPacks.noMatch": "No sync packs match \"{{query}}\"",
   "profiles.v3.syncPacks.openDetail": "Open sync pack",
   "profiles.v3.sort.name": "Name",
+  "profiles.v3.sort.recentlyAdded": "Recently added",
   "profiles.v3.sort.updatesFirst": "Updates first",
   "profiles.v3.sort.size": "Size",
   "profiles.v3.sort.source": "Source",

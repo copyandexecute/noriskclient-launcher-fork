@@ -59,7 +59,7 @@ preloadIcons([
   "solar:play-bold", "solar:pause-bold", "solar:volume-cross-bold",
   "solar:volume-cross-linear", "solar:volume-loud-linear", "solar:volume-loud-bold",
   "solar:box-bold", "solar:danger-triangle-bold", "solar:close-circle-bold",
-  "solar:sort-from-top-to-bottom-bold", "solar:ruler-bold", "solar:list-bold",
+  "solar:sort-from-top-to-bottom-bold", "solar:clock-circle-bold", "solar:ruler-bold", "solar:list-bold",
   "solar:hand-stars-bold", "solar:link-round-bold", "solar:copy-bold", "solar:copy-bold-duotone",
 ]);
 
@@ -67,7 +67,7 @@ const NRC_GROUP_ID = "norisk-pack";
 
 type ContentManager<T extends LocalContentItem> = ReturnType<typeof useLocalContentManager<T>>;
 
-type SortKey = "name" | "size" | "type" | "updates";
+type SortKey = "name" | "recent" | "size" | "type" | "updates";
 type FilterKey =
   | "all" | "enabled" | "disabled"
   | "hasUpdate" | "fromModpack" | "manuallyAdded" | "fromSyncPack" | "updatesPaused" | "noriskIssues";
@@ -85,6 +85,7 @@ interface LocalContentTabV3Props<T extends LocalContentItem> {
 
 const SORT_OPTIONS: { value: SortKey; labelKey: string; icon: string }[] = [
   { value: "name",    labelKey: "profiles.v3.sort.name",          icon: "solar:sort-from-top-to-bottom-bold" },
+  { value: "recent",  labelKey: "profiles.v3.sort.recentlyAdded", icon: "solar:clock-circle-bold" },
   { value: "updates", labelKey: "profiles.v3.sort.updatesFirst",  icon: "solar:arrow-up-bold" },
   { value: "size",    labelKey: "profiles.v3.sort.size",          icon: "solar:ruler-bold" },
   { value: "type",    labelKey: "profiles.v3.sort.source",        icon: "solar:box-bold" },
@@ -326,6 +327,9 @@ export function LocalContentTabV3<T extends LocalContentItem>({
       case "name":
         sorted.sort((a, b) => getDisplayFileName(a).localeCompare(getDisplayFileName(b)));
         break;
+      case "recent":
+        if (!sorted[0]?.norisk_info) sorted.reverse();
+        break;
       case "size":
         sorted.sort((a, b) => (b.file_size ?? 0) - (a.file_size ?? 0));
         break;
@@ -409,8 +413,8 @@ export function LocalContentTabV3<T extends LocalContentItem>({
   };
 
   const sortDropdownOptions: DropdownOption[] = useMemo(
-    () => SORT_OPTIONS.map(o => ({ value: o.value, label: t(o.labelKey), icon: o.icon })),
-    [t],
+    () => SORT_OPTIONS.filter(o => !isNrc || o.value !== "recent").map(o => ({ value: o.value, label: t(o.labelKey), icon: o.icon })),
+    [isNrc, t],
   );
   const filterDropdownOptions: DropdownOption[] = useMemo(
     () => FILTER_OPTIONS

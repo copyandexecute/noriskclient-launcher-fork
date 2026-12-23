@@ -1703,6 +1703,7 @@
   "profiles.v3.syncPacks.noMatch": "\"{{query}}\" से मेल खाने वाला कोई सिंक पैक नहीं",
   "profiles.v3.syncPacks.openDetail": "सिंक पैक खोलें",
   "profiles.v3.sort.name": "नाम",
+  "profiles.v3.sort.recentlyAdded": "हाल ही में जोड़े गए",
   "profiles.v3.sort.updatesFirst": "पहले अपडेट",
   "profiles.v3.sort.size": "आकार",
   "profiles.v3.sort.source": "स्रोत",
