@@ -989,6 +989,8 @@ pub fn run() {
             commands::sync_pack_command::preview_profile_sync,
             #[cfg(desktop)]
             commands::sync_pack_command::get_sync_packs,
+            commands::sync_pack_command::export_sync_pack,
+            commands::sync_pack_command::import_sync_pack,
             #[cfg(desktop)]
             commands::sync_pack_command::create_sync_pack,
             #[cfg(desktop)]
