@@ -11,6 +11,7 @@ import {
   type LocalContentType,
   useLocalContentManager,
 } from "../../../../hooks/useLocalContentManager";
+import { useModSides } from "../../../../hooks/useModSides";
 import { useVersionOptions } from "../../../../hooks/useVersionOptions";
 import { versionLoadersForContent } from "../../../../utils/mod-install";
 import { getUpdateIdentifier } from "../../../../utils/update-identifier-utils";
@@ -23,6 +24,9 @@ import { ModUpdateText } from "../../../ui/ModUpdateText";
 import { ConfirmDeleteDialog } from "../../../modals/ConfirmDeleteDialog";
 import { BrowseContentSideSheetV3 } from "../BrowseContentSideSheetV3";
 import { preloadIcons } from "../../../../lib/icon-utils";
+import { isSideFilter, matchesSideFilter, type SideFilterKey } from "../../../../lib/mod-sides";
+import { parseErrorMessage } from "../../../../utils/error-utils";
+import { logError } from "../../../../utils/logging-utils";
 import { EmptyStateV3 } from "../shared/EmptyStateV3";
 import { FloatingActionBar, useSelectAllUndo, type FABActionConfig } from "../shared/FloatingActionBar";
 import { SearchWithFilters } from "../../../ui/SearchWithFilters";
@@ -70,7 +74,8 @@ type ContentManager<T extends LocalContentItem> = ReturnType<typeof useLocalCont
 type SortKey = "name" | "size" | "type" | "updates";
 type FilterKey =
   | "all" | "enabled" | "disabled"
-  | "hasUpdate" | "fromModpack" | "manuallyAdded" | "fromSyncPack" | "updatesPaused" | "noriskIssues";
+  | "hasUpdate" | "fromModpack" | "manuallyAdded" | "fromSyncPack" | "updatesPaused" | "noriskIssues"
+  | SideFilterKey;
 
 interface LocalContentTabV3Props<T extends LocalContentItem> {
   profile: Profile;
@@ -97,6 +102,7 @@ interface FilterOption {
   separator?: boolean;
   nrcOnly?: boolean;
   syncOnly?: boolean;
+  modsOnly?: boolean;
 }
 
 const FILTER_OPTIONS: FilterOption[] = [
@@ -109,6 +115,10 @@ const FILTER_OPTIONS: FilterOption[] = [
   { value: "manuallyAdded", labelKey: "profiles.v3.filter.manuallyAdded",  icon: "solar:hand-stars-bold" },
   { value: "fromSyncPack",  labelKey: "profiles.v3.filter.fromSyncPack",   icon: "solar:link-round-bold",      syncOnly: true },
   { value: "noriskIssues",  labelKey: "profiles.v3.filter.noriskIssues",   icon: "solar:danger-triangle-bold", separator: true, nrcOnly: true },
+  { value: "clientOnly",      labelKey: "profiles.v3.filter.clientOnly",      icon: "solar:monitor-bold",      separator: true, modsOnly: true },
+  { value: "serverOnly",      labelKey: "profiles.v3.filter.serverOnly",      icon: "solar:server-bold",       modsOnly: true },
+  { value: "clientAndServer", labelKey: "profiles.v3.filter.clientAndServer", icon: "solar:global-bold",       modsOnly: true },
+  { value: "forServer",       labelKey: "profiles.v3.filter.forServer",       icon: "solar:server-square-bold", modsOnly: true },
 ];
 
 export function LocalContentTabV3<T extends LocalContentItem>({
@@ -295,12 +305,31 @@ export function LocalContentTabV3<T extends LocalContentItem>({
     }
   }, [profile?.selected_norisk_pack_id]);
 
+  const sideFilter = isSideFilter(filter) ? filter : null;
+  const { sides, loading: sidesLoading } = useModSides(
+    sideFilter
+      ? [
+          ...[...manager.items, ...nrcManager.items].map((item) => item.modrinth_info?.project_id),
+          ...sync.mods.filter((entry) => entry.platform === "modrinth").map((entry) => entry.project_id),
+        ].filter((id): id is string => !!id)
+      : [],
+    (error) => {
+      logError(`[V3] Could not load the sides of the mods: ${parseErrorMessage(error)}`);
+      toast.error(t("profiles.v3.filter.sidesFailed"));
+      setFilter("all");
+    },
+  );
+
   const filterAndSort = useCallback((owner: ContentManager<T>): T[] => {
     const hasUpdate = (item: LocalContentItem) => {
       const key = getUpdateIdentifier(item);
       return !!(key && owner.contentUpdates[key]);
     };
     let list = owner.filteredItems;
+
+    if (sideFilter) {
+      list = list.filter(i => matchesSideFilter(sideFilter, sides[i.modrinth_info?.project_id ?? ""]));
+    }
 
     switch (filter) {
       case "enabled":       list = list.filter(i => !i.is_disabled); break;
@@ -342,7 +371,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
         break;
     }
     return sorted;
-  }, [filter, sortBy, getDisplayFileName, isBlockedConfigLoaded]);
+  }, [filter, sideFilter, sides, sortBy, getDisplayFileName, isBlockedConfigLoaded]);
 
   const visibleItems = useMemo(
     () => filterAndSort(manager),
@@ -364,8 +393,11 @@ export function LocalContentTabV3<T extends LocalContentItem>({
   }, [manager]);
 
   const visibleSyncMods = useMemo(
-    () => filterSyncMods(sync.mods, filter, manager.searchQuery),
-    [filter, manager.searchQuery, sync.mods],
+    () => sideFilter
+      ? filterSyncMods(sync.mods, "all", manager.searchQuery)
+          .filter((entry) => matchesSideFilter(sideFilter, sides[entry.project_id ?? ""]))
+      : filterSyncMods(sync.mods, filter, manager.searchQuery),
+    [filter, sideFilter, sides, manager.searchQuery, sync.mods],
   );
 
   const gridEntries = useMemo(
@@ -416,11 +448,12 @@ export function LocalContentTabV3<T extends LocalContentItem>({
     () => FILTER_OPTIONS
       .filter(opt => !opt.nrcOnly || isBlockedConfigLoaded)
       .filter(opt => !opt.syncOnly || sync.mods.length > 0)
+      .filter(opt => !opt.modsOnly || contentType === "Mod" || isNrc)
       .map(o => ({ value: o.value, label: t(o.labelKey), icon: o.icon, separator: o.separator })),
-    [t, isBlockedConfigLoaded, sync.mods.length],
+    [t, isBlockedConfigLoaded, sync.mods.length, contentType, isNrc],
   );
 
-  const isWaitingForContent = !sync.ready || (manager.isLoading && gridEntries.length === 0);
+  const isWaitingForContent = !sync.ready || sidesLoading || (manager.isLoading && gridEntries.length === 0);
 
   const clearSelectionRef = useRef(() => {});
   clearSelectionRef.current = () => {
