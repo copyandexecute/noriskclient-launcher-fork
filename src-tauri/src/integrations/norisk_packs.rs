@@ -16,7 +16,6 @@ use tokio::fs;
 use tokio::fs::File;
 use tokio::io::BufReader;
 use tokio_util::compat::FuturesAsyncReadCompatExt;
-use url;
 use uuid::Uuid; // Added for env! macro // Added for URL parsing
 
 /// Represents the overall structure of the norisk_modpacks.json file.
