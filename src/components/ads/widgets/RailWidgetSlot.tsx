@@ -8,6 +8,7 @@ import { QuickJoinWidget } from "./QuickJoinWidget";
 import { FriendsWidget } from "./FriendsWidget";
 import { ClipsWidget, ScreenshotsWidget } from "./MediaWidgets";
 import { CalculatorWidget, ClockWidget, NotesWidget } from "./ToolWidgets";
+import { TicTacToeWidget } from "./TicTacToeWidget";
 
 const ACTIVE_KEY = "nrc.railWidgets.active";
 
@@ -27,6 +28,7 @@ const WIDGETS: RailWidget[] = [
   { id: "clock", titleKey: "rail_widgets.clock.title", icon: "solar:clock-square-bold", Component: ClockWidget },
   { id: "notes", titleKey: "rail_widgets.notes.title", icon: "solar:notes-bold", Component: NotesWidget },
   { id: "calculator", titleKey: "rail_widgets.calculator.title", icon: "solar:calculator-bold", Component: CalculatorWidget },
+  { id: "tic-tac-toe", titleKey: "rail_widgets.tic_tac_toe.title", icon: "solar:gamepad-bold", Component: TicTacToeWidget },
 ];
 
 const readActiveIndex = () =>
