@@ -305,7 +305,7 @@ export interface CopyProfileParams {
   copy_all_files?: boolean;
 }
 
-export type ExportPackFormat = "noriskpack" | "mrpack" | "curseforge";
+export type ExportPackFormat = "noriskpack" | "mrpack" | "curseforge" | "server";
 
 export interface ExportProfileParams {
   profile_id: string;

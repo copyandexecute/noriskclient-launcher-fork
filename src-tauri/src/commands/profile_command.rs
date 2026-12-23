@@ -64,6 +64,7 @@ pub enum ExportFormat {
     Noriskpack,
     Mrpack,
     Curseforge,
+    Server,
 }
 
 impl ExportFormat {
@@ -72,6 +73,7 @@ impl ExportFormat {
             Self::Noriskpack => "noriskpack",
             Self::Mrpack => "mrpack",
             Self::Curseforge => "zip",
+            Self::Server => "server.zip",
         }
     }
 }
@@ -1241,6 +1243,14 @@ pub async fn export_profile(
                 export_path.clone(),
                 params.include_files,
                 None,
+            )
+            .await?
+        }
+        ExportFormat::Server => {
+            crate::integrations::server_export::export_profile_to_server_zip(
+                params.profile_id,
+                export_path.clone(),
+                params.include_files,
             )
             .await?
         }

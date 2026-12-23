@@ -1854,6 +1854,8 @@
   "export.format_noriskpack": "NoRisk Client (.noriskpack)",
   "export.format_mrpack": "Modrinth (.mrpack)",
   "export.format_curseforge": "CurseForge (.zip)",
+  "export.format_server": "सर्वर (.zip)",
+  "export.server_description": "प्रोफ़ाइल के सभी चालू मॉड .jar फ़ाइलों के रूप में शामिल होते हैं, NoRisk मॉड के बिना। अगर सर्वर को चाहिए तो और फ़ोल्डर चुनें, जैसे config।",
   "export.format_coming_soon": "{{format}} जल्द आ रहा है",
   "export.saved_as": "{{filename}} के रूप में सहेजा जाएगा",
   "export.select_files_title": "फ़ाइलें और फ़ोल्डर चुनें (वैकल्पिक)",

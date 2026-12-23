@@ -1850,6 +1850,8 @@
   "export.format_noriskpack": "NoRisk Client (.noriskpack)",
   "export.format_mrpack": "Modrinth (.mrpack)",
   "export.format_curseforge": "CurseForge (.zip)",
+  "export.format_server": "Sunucu (.zip)",
+  "export.server_description": "Profilin tüm etkin modları .jar olarak eklenir, NoRisk modları hariç. Sunucunun ihtiyacı varsa config gibi başka klasörler de seçin.",
   "export.format_coming_soon": "{{format}} yakında geliyor",
   "export.saved_as": "{{filename}} olarak kaydedilecek",
   "export.select_files_title": "Dosya ve Klasörleri Seç (İsteğe Bağlı)",

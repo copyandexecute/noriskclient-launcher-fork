@@ -19,7 +19,8 @@ const EXPORT_FORMATS: {
   value: ExportPackFormat;
   labelKey: string;
   extension: string;
-  image: string;
+  image?: string;
+  icon?: string;
   disabled?: boolean;
 }[] = [
   {
@@ -39,6 +40,12 @@ const EXPORT_FORMATS: {
     labelKey: "export.format_curseforge",
     extension: "zip",
     image: "https://cdn.norisk.gg/misc/curseforge.webp",
+  },
+  {
+    value: "server",
+    labelKey: "export.format_server",
+    extension: "server.zip",
+    icon: "solar:server-bold",
   },
 ];
 
@@ -235,6 +242,10 @@ export function ExportSettingsTab({
                   : t(format.labelKey);
 
                 const isBlocked = isLocked || isExporting;
+                const imageClass = cn(
+                  "w-full h-full object-contain",
+                  !isSelected && !isLocked && "opacity-70",
+                );
 
                 return (
                   <Tooltip key={format.value} content={label} position="top">
@@ -265,14 +276,11 @@ export function ExportSettingsTab({
                           : undefined
                       }
                     >
-                      <img
-                        src={format.image}
-                        alt=""
-                        className={cn(
-                          "w-full h-full object-contain",
-                          !isSelected && !isLocked && "opacity-70",
-                        )}
-                      />
+                      {format.icon ? (
+                        <Icon icon={format.icon} className={cn("text-white", imageClass)} />
+                      ) : (
+                        <img src={format.image} alt="" className={imageClass} />
+                      )}
                     </button>
                   </Tooltip>
                 );
@@ -294,7 +302,7 @@ export function ExportSettingsTab({
             {t('export.select_files_title')}
           </h4>
           <p className="text-xs text-white/70 mb-3 font-minecraft tracking-wide">
-            {t('export.select_files_description')}
+            {t(exportFormat === "server" ? 'export.server_description' : 'export.select_files_description')}
           </p>
           <ExportFileSelector
             profileId={profile.id}

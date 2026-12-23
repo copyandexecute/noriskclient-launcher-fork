@@ -96,7 +96,7 @@ impl ExportMode {
     }
 }
 
-fn is_in_managed_mod_dir(rel_path: &str) -> bool {
+pub(crate) fn is_in_managed_mod_dir(rel_path: &str) -> bool {
     rel_path
         .strip_prefix("mods/nrc-")
         .is_some_and(|rest| rest.contains('/'))

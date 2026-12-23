@@ -1850,6 +1850,8 @@
   "export.format_noriskpack": "NoRisk Client (.noriskpack)",
   "export.format_mrpack": "Modrinth (.mrpack)",
   "export.format_curseforge": "CurseForge (.zip)",
+  "export.format_server": "Server (.zip)",
+  "export.server_description": "Tutte le mod attive del profilo sono incluse come .jar, senza le mod NoRisk. Seleziona altre cartelle, per esempio config, se servono al server.",
   "export.format_coming_soon": "{{format}} arriverà presto",
   "export.saved_as": "Salvato come {{filename}}",
   "export.select_files_title": "Seleziona file e cartelle (opzionale)",
