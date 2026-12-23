@@ -16,7 +16,7 @@ The host is put together from `"-staging"`, so a search for `api-staging` does n
 `src-tauri/src/minecraft/auth/minecraft_auth.rs:122`, `friends_command.rs:24`, `referral_utils.rs:125`, `launcher.rs:427`
 The refresh notices that the domain differs. If signing in to the new server then fails, the old token is used anyway. This affects staging and dev server tokens only, not the production token.
 *See it:* switch from staging to a dev server whose sign-in answers 503, then open Social Accounts (GIF 1).
-*Fix:* one `current_token()` that only returns a token issued by the selected server. [ff61fecd](https://github.com/copyandexecute/noriskclient-launcher-fork/commit/ff61fecd1143ca0120b44aa760fc75d89edb7956)
+*Fix:* one `current_token()` that only returns a token issued by the selected server. [ff61fecd](https://github.com/copyandexecute/noriskclient-launcher-fork/commit/ff61fecd1143ca0120b44aa760fc75d89edb7956), together with [b7ab8ce1](https://github.com/copyandexecute/noriskclient-launcher-fork/commit/b7ab8ce1a5fe85137d12e16908be3d123ee57b6e), so that staging tokens saved before the move are not lost when signing in fails
 
 **3. Half-typed addresses are saved and contacted**
 `src/components/tabs/settings/GeneralTab.tsx:290`
@@ -35,7 +35,7 @@ It only reconnects when experimental mode is switched, not when the dev server c
 
 **5. A leftover `NORISK_DOMAIN` reaches the game**
 `src-tauri/src/minecraft/launch/launcher.rs:457`
-The variable is set for a dev server but never removed. If the launcher itself was started with it, a production launch passes it on and the client prefers it. This mostly affects developers. I checked the normal launch, not the sandboxed one.
+This was already so before your PR. The variable is never removed. If the launcher itself was started with it, a production launch passes it on and the client prefers it. This mostly affects developers. I checked the normal launch, not the sandboxed one.
 *Fix:* remove it unless a dev server is active. [09275f75](https://github.com/copyandexecute/noriskclient-launcher-fork/commit/09275f758db9afc5fe839691b315cef749ec41cc)
 
 **6. Pictures from staging are blocked**
@@ -56,7 +56,7 @@ My suggestion: only `*.noriskclient.dev` in release builds, any host in debug bu
 
 ## Please check or keep in mind
 
-- **Beta updates:** betas that are already installed only know `api-staging.norisk.gg`. That host has to keep answering, or they will not get another update. I could not check this from outside.
+- **Beta updates:** betas that are already installed only know `api-staging.norisk.gg`. That host has to keep answering, or they will not get another update. When I tried, `api.noriskclient.dev` answered but `api-staging.norisk.gg` could not be reached from my test machine. Please check it.
 - **`build.yml:653`:** `curl` runs without `--fail`, so the step stays green even if the address is wrong. Please check that `/launcher/releases/update` still exists on the backend; the launcher itself reads `releases-v2`.
 - **Packs after a switch:** staging and all dev servers share `norisk_modpacks_exp.json` (`norisk_packs_state.rs:20`). Packs are not reloaded on a switch, and if an update fails the launcher carries on with the cached ones (`installer.rs:115`, `:138`). One file per server would solve it. Until then a hint to restart would help.
 - **Active server:** nothing outside the settings shows which server is in use.
