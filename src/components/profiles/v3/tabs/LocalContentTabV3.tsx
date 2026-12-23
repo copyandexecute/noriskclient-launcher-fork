@@ -39,6 +39,7 @@ import { ContentGridSkeleton } from "./local-content/ContentGridSkeleton";
 import { NoriskPackBar } from "./local-content/NoriskPackBar";
 import { ownModulesLast, sortByPreviewRank } from "../../../../lib/pack-preview-order";
 import { CopyContentDialog } from "./local-content/CopyContentDialog";
+import { ContentListDialog } from "./local-content/ContentListDialog";
 import { syncModKey, syncModPlatform, type ProfileSyncPackMod } from "../../../../types/syncPacks";
 import {
   filterSyncMods,
@@ -168,6 +169,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
   const [switchingVersionFor, setSwitchingVersionFor] = useState<string | null>(null);
   const [batchProgress, setBatchProgress] = useState<{ current: number; total: number } | null>(null);
   const [isCopyDialogOpen, setIsCopyDialogOpen] = useState(false);
+  const [isListDialogOpen, setIsListDialogOpen] = useState(false);
 
   const getItemPlatformAndProjectId = useCallback((item: LocalContentItem): { platform: ModPlatform | null; projectId: string | null } => {
     const plat = item.platform;
@@ -268,6 +270,18 @@ export function LocalContentTabV3<T extends LocalContentItem>({
           iconUrl: manager.getItemIcon(item),
           disabled: item.is_disabled,
         }))
+    : [];
+
+  const listEntries = isListDialogOpen
+    ? manager.items
+        .filter((item) => manager.selectedItemIds.size === 0 || manager.selectedItemIds.has(item.filename))
+        .map((item) => ({
+          name: getDisplayFileName(item as T),
+          file: item.filename,
+          modrinthId: item.modrinth_info?.project_id,
+          curseforgeId: item.curseforge_info?.project_id,
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name))
     : [];
 
   const handleBatchToggleUpdateChecks = useCallback(async () => {
@@ -524,6 +538,13 @@ export function LocalContentTabV3<T extends LocalContentItem>({
         void sync.reload();
       },
     },
+    ...(manager.items.length > 0 ? [{
+      id: "list",
+      icon: "solar:clipboard-text-bold-duotone",
+      variant: "text" as const,
+      tooltip: t("profiles.v3.list.title"),
+      onClick: () => setIsListDialogOpen(true),
+    }] : []),
     ...(canBrowse ? [{
       id: "add",
       label: addContentButtonText,
@@ -822,6 +843,9 @@ export function LocalContentTabV3<T extends LocalContentItem>({
 
       {sync.confirmDialog}
 
+      {isListDialogOpen && (
+        <ContentListDialog entries={listEntries} onClose={() => setIsListDialogOpen(false)} />
+      )}
       {isCopyDialogOpen && profile && (
         <CopyContentDialog
           sourceProfile={profile}
