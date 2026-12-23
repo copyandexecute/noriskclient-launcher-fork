@@ -22,6 +22,8 @@ pub mod norisk_versions;
 #[cfg(desktop)]
 pub mod pack_preview;
 #[cfg(desktop)]
+pub mod platform_switch;
+#[cfg(desktop)]
 pub mod provenance;
 #[cfg(desktop)]
 pub mod unified_mod;

@@ -202,7 +202,7 @@ use commands::nrc_commands::{check_update_available_command, download_and_instal
 #[cfg(desktop)]
 use commands::content_command::{
     bulk_toggle_mod_updates, copy_contents_to_profile, install_content_to_profile, install_local_content_to_profile,
-    switch_content_version, toggle_content_from_profile, toggle_contents_from_profile,
+    switch_content_version, switch_mods_platform, toggle_content_from_profile, toggle_contents_from_profile,
     update_contents_from_profile,
     uninstall_contents_from_profile,
     toggle_mod_updates,
@@ -908,6 +908,8 @@ pub fn run() {
             update_contents_from_profile,
             #[cfg(desktop)]
             uninstall_contents_from_profile,
+            #[cfg(desktop)]
+            switch_mods_platform,
             #[cfg(desktop)]
             toggle_mod_updates,
             #[cfg(desktop)]

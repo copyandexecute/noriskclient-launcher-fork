@@ -579,6 +579,34 @@ pub(crate) fn mod_platform_ids(
     }
 }
 
+pub fn mod_source_sha1(source: &ModSource) -> Option<&str> {
+    match source {
+        ModSource::Modrinth { file_hash_sha1, .. }
+        | ModSource::CurseForge { file_hash_sha1, .. } => file_hash_sha1.as_deref(),
+        _ => None,
+    }
+}
+
+pub fn replace_mod_source(
+    mods: &mut [Mod],
+    id: Uuid,
+    expected: &ModSource,
+    replacement: ModSource,
+) -> bool {
+    if find_mod_by_project(mods, &replacement).is_some() {
+        return false;
+    }
+    let Some(entry) = mods
+        .iter_mut()
+        .find(|entry| entry.id == id && entry.source == *expected)
+    else {
+        return false;
+    };
+    entry.source = replacement;
+    entry.file_name_override = None;
+    true
+}
+
 pub fn find_mod_by_project(mods: &[Mod], source: &ModSource) -> Option<usize> {
     let key = mod_project_key(source)?;
     mods.iter()
@@ -1949,6 +1977,27 @@ impl ProfileManager {
             );
         }
         Ok(())
+    }
+
+    pub async fn replace_mod_sources(
+        &self,
+        profile_id: Uuid,
+        replacements: HashMap<Uuid, (ModSource, ModSource)>,
+    ) -> Result<Vec<Uuid>> {
+        let (touched, _) = self
+            .edit_mods(profile_id, |profile| {
+                replacements
+                    .into_iter()
+                    .filter(|(id, (expected, replacement))| {
+                        replace_mod_source(&mut profile.mods, *id, expected, replacement.clone())
+                    })
+                    .map(|(id, _)| id)
+                    .collect::<Vec<Uuid>>()
+            })
+            .await?;
+
+        self.save_mods(profile_id, &touched).await?;
+        Ok(touched)
     }
 
     pub async fn set_mods_updates_enabled(

@@ -1,7 +1,8 @@
 use crate::commands::file_command; // Added import for file_command
 use crate::error::{AppError, CommandError};
+use crate::integrations::platform_switch::{self, PlatformSwitchResult};
 use crate::integrations::unified_mod::UnifiedVersion; // Added for unified version support
-use crate::state::profile_state::{ModLoader, ModSource};
+use crate::state::profile_state::{mod_source_sha1, ModLoader, ModSource};
 use crate::integrations::unified_mod::ModPlatform; // Import unified ModPlatform
 use crate::state::state_manager::State as AppStateManager;
 use crate::utils::datapack_utils::DataPackInfo;
@@ -360,7 +361,7 @@ pub async fn toggle_contents_from_profile(
                 .map_err(CommandError::from)?;
             let mut lookup = HashMap::new();
             for entry in &profile.mods {
-                if let Some(sha1) = mod_sha1(&entry.source) {
+                if let Some(sha1) = mod_source_sha1(&entry.source) {
                     lookup.insert(sha1.to_string(), entry.id);
                 }
             }
@@ -442,15 +443,6 @@ pub async fn toggle_contents_from_profile(
         result.failed
     );
     Ok(result)
-}
-
-fn mod_sha1(source: &crate::state::profile_state::ModSource) -> Option<&str> {
-    use crate::state::profile_state::ModSource;
-    match source {
-        ModSource::Modrinth { file_hash_sha1, .. }
-        | ModSource::CurseForge { file_hash_sha1, .. } => file_hash_sha1.as_deref(),
-        _ => None,
-    }
 }
 
 #[tauri::command]
@@ -1461,6 +1453,13 @@ pub struct SwitchContentVersionPayload {
     pub new_version_details: UnifiedVersion, // Unified version details for any platform
 }
 
+#[derive(Deserialize, Debug)]
+pub struct SwitchModsPlatformPayload {
+    pub profile_id: Uuid,
+    pub mod_ids: Vec<Uuid>,
+    pub target: ModPlatform,
+}
+
 #[derive(Serialize, Deserialize, Debug)]
 pub struct ToggleModUpdatesPayload {
     pub profile_id: Uuid,
@@ -1723,6 +1722,15 @@ pub async fn switch_content_version(
             )))
         }
     }
+}
+
+#[tauri::command]
+pub async fn switch_mods_platform(
+    payload: SwitchModsPlatformPayload,
+) -> Result<PlatformSwitchResult, CommandError> {
+    platform_switch::switch_mods_platform(payload.profile_id, &payload.mod_ids, payload.target)
+        .await
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]

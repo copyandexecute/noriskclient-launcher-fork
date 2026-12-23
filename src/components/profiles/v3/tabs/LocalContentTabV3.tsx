@@ -14,7 +14,9 @@ import {
 import { useVersionOptions } from "../../../../hooks/useVersionOptions";
 import { versionLoadersForContent } from "../../../../utils/mod-install";
 import { getUpdateIdentifier } from "../../../../utils/update-identifier-utils";
+import { parseErrorMessage } from "../../../../utils/error-utils";
 import * as FeatureFlagsService from "../../../../services/feature-flags-service";
+import { switchModsPlatform } from "../../../../services/content-service";
 import { useThemeStore } from "../../../../store/useThemeStore";
 import { useAppDragDropStore } from "../../../../store/appStore";
 import { ContentType as BackendContentType } from "../../../../types/content";
@@ -61,9 +63,12 @@ preloadIcons([
   "solar:box-bold", "solar:danger-triangle-bold", "solar:close-circle-bold",
   "solar:sort-from-top-to-bottom-bold", "solar:ruler-bold", "solar:list-bold",
   "solar:hand-stars-bold", "solar:link-round-bold", "solar:copy-bold", "solar:copy-bold-duotone",
+  "solar:transfer-horizontal-bold",
 ]);
 
 const NRC_GROUP_ID = "norisk-pack";
+const MAX_LISTED_NAMES = 5;
+const UNAVAILABLE_TOAST_MS = 8000;
 
 type ContentManager<T extends LocalContentItem> = ReturnType<typeof useLocalContentManager<T>>;
 
@@ -152,14 +157,6 @@ export function LocalContentTabV3<T extends LocalContentItem>({
     };
   }, [profile?.id, backendContentType, setActiveDropContext, registerRefreshCallback, unregisterRefreshCallback]);
 
-  const navigateToModDetail = useCallback((item: LocalContentItem) => {
-    if (item.modrinth_info?.project_id) {
-      navigate(`/mods/modrinth/${item.modrinth_info.project_id}`);
-    } else if (item.curseforge_info?.project_id) {
-      navigate(`/mods/curseforge/${item.curseforge_info.project_id}`);
-    }
-  }, [navigate]);
-
   const [sortBy, setSortBy] = useState<SortKey>("name");
   const [filter, setFilter] = useState<FilterKey>("all");
   const [scrollParent, setScrollParent] = useState<HTMLElement | null>(null);
@@ -167,6 +164,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
 
   const versionOptions = useVersionOptions();
   const [switchingVersionFor, setSwitchingVersionFor] = useState<string | null>(null);
+  const [isSwitchingPlatform, setIsSwitchingPlatform] = useState(false);
   const [batchProgress, setBatchProgress] = useState<{ current: number; total: number } | null>(null);
   const [isCopyDialogOpen, setIsCopyDialogOpen] = useState(false);
 
@@ -178,6 +176,11 @@ export function LocalContentTabV3<T extends LocalContentItem>({
     if (item.curseforge_info?.project_id) return { platform: ModPlatform.CurseForge, projectId: item.curseforge_info.project_id };
     return { platform: null, projectId: null };
   }, []);
+
+  const navigateToModDetail = useCallback((item: LocalContentItem) => {
+    const { platform, projectId } = getItemPlatformAndProjectId(item);
+    if (platform && projectId) navigate(`/mods/${platform.toLowerCase()}/${projectId}`);
+  }, [getItemPlatformAndProjectId, navigate]);
 
   const handleOpenVersionDropdown = useCallback(async (item: LocalContentItem) => {
     const { platform, projectId } = getItemPlatformAndProjectId(item);
@@ -258,6 +261,49 @@ export function LocalContentTabV3<T extends LocalContentItem>({
     const shouldEnable = pausedCount >= activeCount;
     return { shouldEnable, count: selectedItems.length };
   }, [manager.selectedItemIds, manager.items]);
+
+  const platformSwitch = useMemo(() => {
+    if (contentType !== "Mod") return null;
+    const selected = manager.items.filter((item) => manager.selectedItemIds.has(item.filename) && item.id && item.platform);
+    if (selected.length === 0) return null;
+    const fromModrinth = selected.filter((item) => item.platform === ModPlatform.Modrinth).length;
+    const target = fromModrinth * 2 >= selected.length ? ModPlatform.CurseForge : ModPlatform.Modrinth;
+    return { target, items: selected.filter((item) => item.platform !== target) };
+  }, [contentType, manager.selectedItemIds, manager.items]);
+
+  const handleSwitchPlatform = useCallback(async () => {
+    if (!profile || !platformSwitch) return;
+    const { target: platform, items } = platformSwitch;
+    setIsSwitchingPlatform(true);
+    const toastId = toast.loading(t("profiles.v3.platform_switch.searching", { platform }));
+    try {
+      const { switched, unavailable } = await switchModsPlatform({
+        profile_id: profile.id,
+        mod_ids: items.map((item) => item.id!),
+        target: platform,
+      });
+      if (switched.length > 0) {
+        toast.success(t("profiles.v3.platform_switch.switched", { platform, count: switched.length }), { id: toastId });
+      } else {
+        toast.dismiss(toastId);
+      }
+      if (unavailable.length > 0) {
+        const names = items.filter((item) => unavailable.includes(item.id!)).map((item) => getDisplayFileName(item));
+        const listed = names.slice(0, MAX_LISTED_NAMES).join(", ");
+        const rest = names.length - MAX_LISTED_NAMES;
+        toast(
+          t("profiles.v3.platform_switch.unavailable", { platform, names: rest > 0 ? `${listed} +${rest}` : listed }),
+          { duration: UNAVAILABLE_TOAST_MS },
+        );
+      }
+      manager.handleSelectAllToggle(false);
+      await manager.fetchData(true);
+    } catch (error) {
+      toast.error(t("profiles.v3.platform_switch.failed", { platform, error: parseErrorMessage(error) }), { id: toastId });
+    } finally {
+      setIsSwitchingPlatform(false);
+    }
+  }, [profile, platformSwitch, manager, getDisplayFileName, t]);
 
   const copyEntries = isCopyDialogOpen
     ? manager.items
@@ -490,6 +536,12 @@ export function LocalContentTabV3<T extends LocalContentItem>({
       label: t("profiles.v3.fab.copy"),
       onClick: () => setIsCopyDialogOpen(true),
       disabled: manager.selectedItemIds.size === 0 || sync.selection.size > 0,
+    } as FABActionConfig] : []),
+    ...(platformSwitch ? [{
+      icon: "solar:transfer-horizontal-bold",
+      label: t("profiles.v3.fab.switchPlatform", { platform: platformSwitch.target }),
+      onClick: handleSwitchPlatform,
+      disabled: isSwitchingPlatform,
     } as FABActionConfig] : []),
     {
       icon: "solar:trash-bin-trash-bold",

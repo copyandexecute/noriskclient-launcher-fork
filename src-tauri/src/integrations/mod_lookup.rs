@@ -1,3 +1,4 @@
+use crate::error::{AppError, Result};
 use crate::integrations::{curseforge, modrinth, unified_mod};
 use crate::state::profile_state::{mod_project_key, Mod, ModSource};
 use crate::utils::hash_utils;
@@ -31,7 +32,8 @@ pub fn mod_from_modrinth_version(
     let file = version
         .files
         .iter()
-        .find(|entry| entry.primary)
+        .find(|entry| sha1.is_some() && entry.hashes.sha1 == sha1)
+        .or_else(|| version.files.iter().find(|entry| entry.primary))
         .or_else(|| version.files.first())?;
 
     let mut entry = Mod {
@@ -102,6 +104,15 @@ pub struct JarIdentity {
 }
 
 impl JarIdentity {
+    pub fn new(path: PathBuf, sha1: Option<String>) -> Self {
+        Self {
+            path,
+            sha1,
+            fingerprint: None,
+            resolved: None,
+        }
+    }
+
     fn label(&self) -> String {
         self.path
             .file_name()
@@ -131,12 +142,7 @@ async fn hash_jars(paths: &[PathBuf]) -> Vec<JarIdentity> {
         async move {
             let _permit = semaphore.acquire_owned().await.ok();
             let sha1 = hash_utils::calculate_sha1_from_file(&path).await.ok();
-            JarIdentity {
-                path,
-                sha1,
-                fingerprint: None,
-                resolved: None,
-            }
+            JarIdentity::new(path, sha1)
         }
     });
 
@@ -377,12 +383,7 @@ pub async fn identify_with_sha1(entries: Vec<(PathBuf, String)>) -> Vec<JarIdent
     let paths: Vec<PathBuf> = entries.iter().map(|(path, _)| path.clone()).collect();
     let items = entries
         .into_iter()
-        .map(|(path, sha1)| JarIdentity {
-            path,
-            sha1: Some(sha1.to_lowercase()),
-            fingerprint: None,
-            resolved: None,
-        })
+        .map(|(path, sha1)| JarIdentity::new(path, Some(sha1.to_lowercase())))
         .collect();
 
     identify(items, &paths).await
@@ -419,6 +420,32 @@ async fn identify(mut items: Vec<JarIdentity>, paths: &[PathBuf]) -> Vec<JarIden
         .iter()
         .filter_map(|path| by_path.remove(path))
         .collect()
+}
+
+pub async fn find_on_platform(
+    mut items: Vec<JarIdentity>,
+    platform: &unified_mod::ModPlatform,
+) -> Result<Vec<JarIdentity>> {
+    let complete = match platform {
+        unified_mod::ModPlatform::Modrinth => {
+            hash_missing(&mut items).await;
+            resolve_with_modrinth(&mut items).await
+        }
+        unified_mod::ModPlatform::CurseForge => {
+            fingerprint_unresolved(&mut items).await;
+            resolve_with_curseforge(&mut items).await
+        }
+    };
+    if !complete {
+        return Err(AppError::Other(format!("{platform:?} did not answer")));
+    }
+    Ok(items)
+}
+
+async fn hash_missing(items: &mut [JarIdentity]) {
+    for item in items.iter_mut().filter(|item| item.sha1.is_none()) {
+        item.sha1 = hash_utils::calculate_sha1_from_file(&item.path).await.ok();
+    }
 }
 
 pub async fn identify_jar(path: &Path) -> Option<Mod> {

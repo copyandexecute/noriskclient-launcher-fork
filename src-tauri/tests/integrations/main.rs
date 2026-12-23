@@ -8,4 +8,5 @@ mod modrinth;
 mod mrpack;
 mod norisk_packs;
 mod pack_preview;
+mod platform_switch;
 mod provenance;

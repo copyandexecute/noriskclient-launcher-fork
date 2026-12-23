@@ -2,7 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'react-hot-toast';
 import i18n from '../i18n/i18n';
 import { ContentType } from '../types/content';
-import type { ContentInstallTarget, UninstallContentPayload, ToggleContentPayload, InstallContentPayload, InstallLocalContentPayload, SwitchContentVersionPayload, ToggleModUpdatesPayload, BulkToggleModUpdatesPayload, CopyContentsRequest, CopyContentsResult } from '../types/content';
+import type { ContentInstallTarget, UninstallContentPayload, ToggleContentPayload, InstallContentPayload, InstallLocalContentPayload, SwitchContentVersionPayload, ToggleModUpdatesPayload, BulkToggleModUpdatesPayload, CopyContentsRequest, CopyContentsResult, SwitchModsPlatformPayload, PlatformSwitchResult } from '../types/content';
 import { addContentToSyncPack, removeContentFromSyncPack } from './sync-pack-service';
 
 /**
@@ -242,4 +242,8 @@ export async function bulkToggleModUpdates(
 
 export function copyContentsToProfile(request: CopyContentsRequest): Promise<CopyContentsResult> {
   return invoke<CopyContentsResult>('copy_contents_to_profile', { request });
+}
+
+export async function switchModsPlatform(payload: SwitchModsPlatformPayload): Promise<PlatformSwitchResult> {
+  return invoke<PlatformSwitchResult>('switch_mods_platform', { payload });
 }

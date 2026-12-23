@@ -137,3 +137,14 @@ export interface CopyContentsResult {
 }
 
 // Represents a NoriskMod item as expected by the backend for add/remove operations
+
+export interface SwitchModsPlatformPayload {
+  profile_id: string;
+  mod_ids: string[];
+  target: ModPlatform;
+}
+
+export interface PlatformSwitchResult {
+  switched: string[];
+  unavailable: string[];
+}

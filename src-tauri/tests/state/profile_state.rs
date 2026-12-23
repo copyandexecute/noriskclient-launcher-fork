@@ -629,3 +629,48 @@ fn an_existing_copy_keeps_getting_updates() {
         StandardProfileSync::Update(copy)
     );
 }
+
+fn curseforge_source(project_id: &str) -> ModSource {
+    ModSource::CurseForge {
+        project_id: project_id.to_string(),
+        file_id: "1".to_string(),
+        file_name: "other-name.jar".to_string(),
+        download_url: "https://example.invalid/other-name.jar".to_string(),
+        file_hash_sha1: None,
+        file_fingerprint: Some(1),
+    }
+}
+
+#[test]
+fn switching_the_platform_keeps_the_settings_of_the_mod() {
+    let mut mods = vec![modrinth_mod("AANobbMI", "v1", "sodium.jar", false)];
+    mods[0].updates_enabled = false;
+    let (id, current) = (mods[0].id, mods[0].source.clone());
+
+    assert!(replace_mod_source(&mut mods, id, &current, curseforge_source("394468")));
+
+    assert_eq!(mods[0].source, curseforge_source("394468"));
+    assert_eq!(mods[0].id, id);
+    assert!(!mods[0].enabled && !mods[0].updates_enabled);
+}
+
+#[test]
+fn switching_the_platform_leaves_a_mod_alone_that_changed_meanwhile() {
+    let mut mods = vec![modrinth_mod("AANobbMI", "v2", "sodium-2.jar", true)];
+    let id = mods[0].id;
+    let before = modrinth_mod("AANobbMI", "v1", "sodium-1.jar", true).source;
+
+    assert!(!replace_mod_source(&mut mods, id, &before, curseforge_source("394468")));
+}
+
+#[test]
+fn switching_the_platform_never_adds_the_same_project_twice() {
+    let mut mods = vec![
+        modrinth_mod("AANobbMI", "v1", "sodium.jar", true),
+        modrinth_mod("P7dR8mSH", "v1", "fabric-api.jar", true),
+    ];
+    mods[1].source = curseforge_source("394468");
+    let (id, current) = (mods[0].id, mods[0].source.clone());
+
+    assert!(!replace_mod_source(&mut mods, id, &current, curseforge_source("394468")));
+}
