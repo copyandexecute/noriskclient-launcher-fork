@@ -64,6 +64,7 @@ export function LetterFontList({ fonts, disabled }: LetterFontListProps) {
       })}
 
       <AccentButton
+        className="w-auto self-start"
         icon="solar:add-circle-bold"
         disabled={disabled}
         onClick={() => setLetterFonts([...letterFonts, { letters: "", family: "" }])}
