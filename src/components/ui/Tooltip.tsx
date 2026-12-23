@@ -117,9 +117,6 @@ export function Tooltip({
       }
       setIsVisible(true);
     } else {
-      // Coalesce mousemove events into one transform update per frame. The tooltip
-      // node is moved imperatively so hover motion causes no React re-render and no
-      // offsetWidth/offsetHeight layout read per event.
       scheduleCursorPosition();
     }
   };
@@ -148,8 +145,6 @@ export function Tooltip({
     };
   }, []);
 
-  // Cursor mode: measure the mounted tooltip once per content change and position it
-  // from the last pointer location. Subsequent mouse moves only update the transform.
   useLayoutEffect(() => {
     if (!isVisible || isStatic) return;
     const tooltip = tooltipRef.current;
