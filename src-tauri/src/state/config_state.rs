@@ -360,6 +360,8 @@ pub struct LauncherConfig {
     #[serde(default)]
     pub close_to_tray: bool,
     #[serde(default)]
+    pub prefer_high_performance_gpu: bool,
+    #[serde(default)]
     pub sandbox: crate::minecraft::launch::sandbox::SandboxSettings,
     #[cfg(desktop)]
     #[serde(default = "default_global_memory_settings")]
@@ -601,6 +603,7 @@ impl Default for LauncherConfig {
             hooks: Hooks::default(),
             hide_on_process_start: default_hide_on_process_start(),
             close_to_tray: false,
+            prefer_high_performance_gpu: false,
             sandbox: Default::default(),
             #[cfg(desktop)]
             global_memory_settings: default_global_memory_settings(),
@@ -933,6 +936,12 @@ impl ConfigManager {
                         current.hide_on_process_start, new_config.hide_on_process_start
                     );
                 }
+                if current.prefer_high_performance_gpu != new_config.prefer_high_performance_gpu {
+                    info!(
+                        "Changing high-performance graphics card: {} -> {}",
+                        current.prefer_high_performance_gpu, new_config.prefer_high_performance_gpu
+                    );
+                }
                 if current.close_to_tray != new_config.close_to_tray {
                     info!(
                         "Changing close to tray: {} -> {}",
@@ -992,6 +1001,7 @@ impl ConfigManager {
                     hooks: new_config.hooks,
                     hide_on_process_start: new_config.hide_on_process_start,
                     close_to_tray: new_config.close_to_tray,
+                    prefer_high_performance_gpu: new_config.prefer_high_performance_gpu,
                     sandbox: new_config.sandbox.clone(),
                     #[cfg(desktop)]
                     global_memory_settings: new_config.global_memory_settings,

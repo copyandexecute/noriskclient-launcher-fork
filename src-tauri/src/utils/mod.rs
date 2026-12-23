@@ -69,6 +69,8 @@ pub mod hotkey_manager;
 pub mod clip_trigger;
 #[cfg(target_os = "linux")]
 pub mod media_server;
+#[cfg(desktop)]
+pub mod gpu_preference;
 #[cfg(target_os = "linux")]
 pub mod webkit_gpu_linux;
 #[cfg(target_os = "linux")]
