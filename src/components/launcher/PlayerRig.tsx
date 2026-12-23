@@ -162,6 +162,7 @@ export function PlayerRig({ playerName, playerId, outline, scale = 1 }: PlayerRi
       {animated ? (
         <WebGLBoundary label="player rig" fallback={stillRig}>
         <SkinRenderer
+          key={idleEmote.key}
           textureUrl={rigTextureUrl}
           variant={rigVariant}
           cosmetics={rigCosmetics}

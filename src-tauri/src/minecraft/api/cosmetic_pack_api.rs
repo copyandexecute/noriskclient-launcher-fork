@@ -4,7 +4,7 @@ use crate::utils::http_client::nrc_get;
 use crate::minecraft::dto::cosmetic_outfit::{CosmeticFeature, CosmeticSettings, CosmeticTransform};
 use serde::Serialize;
 use serde_json::{json, Value};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::PathBuf;
 
 fn cdn_base(pack: &str) -> String {
@@ -315,25 +315,26 @@ fn is_local_object(pack: &str, parsed: &ParsedPack, path: &str) -> bool {
         .unwrap_or(false)
 }
 
-/// Slugs of emotes whose animation object is downloaded locally. Emote anims
-/// live at `.../emotes/<slug>.animation.json` or the nested
+/// Emote anims live at `.../emotes/<slug>.animation.json` or the nested
 /// `.../emotes/<slug>/<slug>.animation.json`.
+fn emote_slug(path: &str) -> Option<&str> {
+    let (_, name) = path.strip_suffix(".animation.json")?.split_once("/emotes/")?;
+    name.split('/').next()
+}
+
+pub fn emote_slugs(parsed: &ParsedPack) -> BTreeSet<&str> {
+    parsed.paths.iter().filter_map(|p| emote_slug(p)).collect()
+}
+
+/// Slugs of emotes whose animation object is downloaded locally.
 pub fn local_emote_slugs(pack: &str, parsed: &ParsedPack) -> Vec<String> {
-    let mut slugs = HashSet::new();
-    for p in &parsed.paths {
-        let Some(idx) = p.find("/emotes/") else {
-            continue;
-        };
-        let after = &p[idx + "/emotes/".len()..];
-        let Some(name) = after.strip_suffix(".animation.json") else {
-            continue;
-        };
-        if is_local_object(pack, parsed, p) {
-            let slug = name.split('/').next().unwrap_or(name);
-            slugs.insert(slug.to_string());
-        }
-    }
-    slugs.into_iter().collect()
+    let slugs: HashSet<&str> = parsed
+        .paths
+        .iter()
+        .filter(|p| is_local_object(pack, parsed, p))
+        .filter_map(|p| emote_slug(p))
+        .collect();
+    slugs.into_iter().map(str::to_string).collect()
 }
 
 pub fn resolve_pack_emote(pack: &str, parsed: &ParsedPack, slug: &str) -> Option<EmoteAssetUrlsDto> {

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import { convertFileSrc, invoke, type InvokeArgs } from "@tauri-apps/api/core";
 import type { EmoteAssetUrls } from "@noriskclient/nrc-skin-renderer/core";
 
+import { useQualitySettingsStore } from "../store/quality-settings-store";
 import type { EmoteAssetUrlsDto } from "../types/cosmetic";
 
 type EmoteKind = "randomLocal" | "special" | "calm";
@@ -62,9 +63,9 @@ function assetUrl(u?: string | null): string | undefined {
   return /^https?:\/\//.test(u) ? u : convertFileSrc(u);
 }
 
-async function pickRandomLocalEmote(): Promise<EmoteAssetUrls | null> {
+async function fetchEmote(command: string, args?: InvokeArgs): Promise<EmoteAssetUrls | null> {
   try {
-    const dto = await invoke<EmoteAssetUrlsDto | null>("get_random_local_emote");
+    const dto = await invoke<EmoteAssetUrlsDto | null>(command, args);
     if (!dto) return null;
     return {
       animation: assetUrl(dto.animation)!,
@@ -78,6 +79,7 @@ async function pickRandomLocalEmote(): Promise<EmoteAssetUrls | null> {
 }
 
 export interface IdleEmote {
+  key: string;
   urls: EmoteAssetUrls | null;
   // false = play once, then `onEnd` should swap to a calm idle.
   loop: boolean;
@@ -96,7 +98,7 @@ const calmPlan = (): EmotePlan => ({ first: { animation: pickCalm() }, rest: nul
 async function buildPlan(): Promise<EmotePlan> {
   const kind = rollKind();
   let first: EmoteAssetUrls | null = null;
-  if (kind === "randomLocal") first = await pickRandomLocalEmote();
+  if (kind === "randomLocal") first = await fetchEmote("get_random_local_emote");
   else if (kind === "special") first = { animation: SPECIAL_IDLE };
 
   if (!first) return calmPlan();
@@ -107,7 +109,31 @@ let planPromise: Promise<EmotePlan> | null = null;
 // Set once the one-shot has played out; later mounts skip straight to calm.
 let restingEmote: EmoteAssetUrls | null = null;
 
+interface ChosenEmote {
+  slug: string;
+  urls: EmoteAssetUrls | null;
+}
+
+function useChosenEmote(): ChosenEmote | null {
+  const slug = useQualitySettingsStore((state) => state.playerEmote);
+  const [chosen, setChosen] = useState<ChosenEmote | null>(null);
+
+  useEffect(() => {
+    if (!slug) return;
+    let alive = true;
+    fetchEmote("get_emote", { slug }).then((urls) => {
+      if (alive) setChosen({ slug, urls });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [slug]);
+
+  return slug ? chosen : null;
+}
+
 export function useIdleEmote(): IdleEmote {
+  const chosen = useChosenEmote();
   const [emote, setEmote] = useState<{ urls: EmoteAssetUrls | null; loop: boolean }>(
     restingEmote ? { urls: restingEmote, loop: true } : { urls: null, loop: true },
   );
@@ -142,5 +168,6 @@ export function useIdleEmote(): IdleEmote {
     setEmote({ urls: rest, loop: true });
   }, []);
 
-  return { urls: emote.urls, loop: emote.loop, onEnd };
+  if (chosen?.urls) return { key: chosen.slug, urls: chosen.urls, loop: true, onEnd };
+  return { key: "automatic", urls: emote.urls, loop: emote.loop, onEnd };
 }

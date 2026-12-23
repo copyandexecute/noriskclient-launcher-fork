@@ -7,6 +7,7 @@ import { SettingsSection } from "../../ui/settings/SettingsSection";
 import { SettingRow } from "../../ui/settings/SettingRow";
 import { ThemeSelector } from "../../ThemeSelector";
 import { FontSelector } from "../../FontSelector";
+import { PlayerEmotePicker } from "./PlayerEmotePicker";
 import EffectPreviewCard from "../../EffectPreviewCard";
 import { useThemeStore } from "../../../store/useThemeStore";
 import { BACKGROUND_EFFECTS, useBackgroundEffectStore } from "../../../store/background-effect-store";
@@ -100,6 +101,9 @@ export function AppearanceTab() {
             disabled={saving || !canAnimateSkin}
             size="md"
           />
+        </SettingRow>
+        <SettingRow label={t("settings.background.player_emote")} description={t("settings.background.player_emote.tooltip")} searchKeywords={kw("settings.background.player_emote", "emote", "skin", "animation", "3d")} disabled={saving || !canAnimateSkin || !cosmeticRenderer3d}>
+          <PlayerEmotePicker disabled={saving || !canAnimateSkin || !cosmeticRenderer3d} />
         </SettingRow>
         {!isMobile && (
           <SettingRow label={t("settings.nav_labels")} description={t("settings.nav_labels.tooltip")} searchKeywords={kw("settings.nav_labels", "sidebar", "labels", "text", "beschriftung", "navigation", "nav", "icons")}>

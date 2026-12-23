@@ -48,7 +48,7 @@ export function PlayerPreview3D({ skinUrl, variant, capeUrl = null, height = "fi
           fallback={capeUrl ? <CapeImage imageUrl={capeUrl} part="back" width={140} /> : null}
         >
           <SkinRenderer
-            key={variant ?? "auto"}
+            key={`${variant ?? "auto"}-${idleEmote.key}`}
             textureUrl={skinUrl}
             variant={variant ?? "auto"}
             cosmetics={NO_COSMETICS}

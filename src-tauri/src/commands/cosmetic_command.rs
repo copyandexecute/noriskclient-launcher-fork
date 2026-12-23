@@ -2,7 +2,7 @@ use crate::commands::request_context::account_ctx;
 use crate::error::CommandError;
 use crate::minecraft::api::cosmetic_api::{CosmeticApi, WishlistCard};
 use crate::minecraft::api::cosmetic_pack_api::{
-    local_emote_slugs, resolve_pack_cosmetic as api_resolve_pack_cosmetic,
+    emote_slugs, local_emote_slugs, resolve_pack_cosmetic as api_resolve_pack_cosmetic,
     resolve_pack_emote as api_resolve_pack_emote, CosmeticAssetUrlsDto, EmoteAssetUrlsDto,
     ResolvedCosmeticDto,
 };
@@ -33,6 +33,20 @@ pub async fn get_random_local_emote() -> Result<Option<EmoteAssetUrlsDto>, Comma
         Some(s) => s.clone(),
         None => return Ok(None),
     };
+    Ok(api_resolve_pack_emote(PACK_ID, &pack, &slug))
+}
+
+#[tauri::command]
+pub async fn get_emote_slugs() -> Result<Vec<String>, CommandError> {
+    let state = State::get().await?;
+    let pack = state.cosmetic_pack_manager.get_or_load(PACK_ID).await?;
+    Ok(emote_slugs(&pack).into_iter().map(str::to_string).collect())
+}
+
+#[tauri::command]
+pub async fn get_emote(slug: String) -> Result<Option<EmoteAssetUrlsDto>, CommandError> {
+    let state = State::get().await?;
+    let pack = state.cosmetic_pack_manager.get_or_load(PACK_ID).await?;
     Ok(api_resolve_pack_emote(PACK_ID, &pack, &slug))
 }
 

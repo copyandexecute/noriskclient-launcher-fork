@@ -1,4 +1,4 @@
-use noriskclient_launcher_v3_lib::minecraft::api::cosmetic_pack_api::{merge_settings, particle_entries_for, ParsedPack};
+use noriskclient_launcher_v3_lib::minecraft::api::cosmetic_pack_api::{emote_slugs, merge_settings, particle_entries_for, ParsedPack};
 use noriskclient_launcher_v3_lib::minecraft::dto::cosmetic_outfit::{CosmeticSettings, Vector3f};
 use serde_json::{json, Value};
 
@@ -108,4 +108,17 @@ fn a_cosmetic_only_gets_the_particles_of_its_own_folder() {
 
     assert_eq!(entries.len(), 1);
     assert!(entries[0].json_url.contains("sleeve/sleeve.particle.json"));
+}
+
+#[test]
+fn emotes_are_listed_once_in_alphabetical_order() {
+    let parsed = pack(&[
+        "cosmetics/emotes/waving.animation.json",
+        "cosmetics/emotes/clap/clap.animation.json",
+        "cosmetics/emotes/clap/other/other.animation.json",
+        "cosmetics/emotes/clap/clap.png",
+        "cosmetics/hats/crown/crown.animation.json",
+    ]);
+
+    assert_eq!(emote_slugs(&parsed).into_iter().collect::<Vec<_>>(), ["clap", "waving"]);
 }

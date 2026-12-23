@@ -179,7 +179,7 @@ use commands::cape_command::{
 };
 
 use commands::cosmetic_command::{
-    get_equipped_cosmetics, get_equipped_cosmetics_cached, get_random_local_emote,
+    get_equipped_cosmetics, get_equipped_cosmetics_cached, get_emote, get_emote_slugs, get_random_local_emote,
 };
 use commands::icon_command::{
     get_selected_player_icon, get_selected_player_icon_cached,
@@ -826,6 +826,8 @@ pub fn run() {
             get_equipped_cosmetics,
             commands::cosmetic_command::get_wishlist,
             get_equipped_cosmetics_cached,
+            get_emote,
+            get_emote_slugs,
             get_random_local_emote,
             get_owned_capes_list,
             equip_cape,

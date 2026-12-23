@@ -351,6 +351,7 @@ export const AddSkinModal = memo(
               fallback={<FlatSkin textureUrl={hasPreview ? previewBase64Url : DEFAULT_SKIN} variant={variant} />}
             >
               <SkinRenderer
+                key={idleEmote.key}
                 textureUrl={hasPreview ? previewBase64Url : DEFAULT_SKIN}
                 variant={hasPreview ? variant : "classic"}
                 emote={idleEmote.urls}
