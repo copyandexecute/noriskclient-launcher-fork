@@ -28,6 +28,16 @@ export async function createSyncPack(
   return invoke<SyncPack>("create_sync_pack", { params });
 }
 
+export async function exportSyncPack(packId: string): Promise<string> {
+  return invoke<string>("export_sync_pack", { packId });
+}
+
+export async function importSyncPack(
+  path: string,
+): Promise<{ pack: SyncPack; rejected_mods: string[] }> {
+  return invoke("import_sync_pack", { path });
+}
+
 export async function updateSyncPack(
   params: UpdateSyncPackParams,
 ): Promise<SyncPack> {

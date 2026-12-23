@@ -1,6 +1,7 @@
 use serde::Serialize;
 use std::collections::HashMap;
 use crate::commands::content_command::InstallContentPayload;
+use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
 use crate::error::{AppError, CommandError};
 use crate::state::profile_state::{find_mod_by_project_id, ModLoader};
 use crate::state::state_manager::State;
@@ -12,6 +13,7 @@ use crate::sync::model::{
 use crate::sync::report::{SyncConflict, SyncPreviewEntry, SyncReport};
 use crate::sync::profile_mods::{self, ProfileSyncPackMod};
 use crate::sync::resolution::{self, SyncPackModMatrix, SyncPackModMatrixRow};
+use crate::sync::transfer::{self, SyncPackArchive, SyncPackManifest};
 use crate::sync::{paths, shortcuts, subscribers};
 use crate::utils::{import_safety, trash_utils};
 use chrono::Utc;
@@ -501,6 +503,101 @@ pub async fn delete_sync_pack(params: DeleteSyncPackParams) -> Result<(), Comman
 
     state.sync_pack_manager.delete_pack(params.pack_id).await?;
     info!("Deleted sync pack {}", params.pack_id);
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn export_sync_pack(
+    app_handle: tauri::AppHandle,
+    pack_id: Uuid,
+) -> Result<String, CommandError> {
+    let state = State::get().await?;
+    let pack = state.sync_pack_manager.require_pack(pack_id).await?;
+
+    let file_name = match sanitize_filename::sanitize(&pack.name) {
+        name if name.is_empty() => pack_id.to_string(),
+        name => name,
+    };
+    let exports_dir = LAUNCHER_DIRECTORY.root_dir().join("exports");
+    let output = exports_dir.join(format!("{}.{}", file_name, transfer::FILE_EXTENSION));
+
+    let manifest = SyncPackManifest::new(pack.name, pack.description, pack.targets, pack.mods);
+    let jars = paths::list_pack_local_jars(pack_id).await?;
+
+    let lock = state.sync_pack_manager.lock_for(pack_id);
+    let _guard = lock.lock().await;
+    let path = output.to_string_lossy().to_string();
+    tokio::task::spawn_blocking(move || {
+        transfer::write_archive(manifest, &paths::pack_master_dir(pack_id), &jars, &output)
+    })
+    .await
+    .map_err(|e| AppError::Other(format!("Sync pack export stopped: {}", e)))??;
+
+    info!("Exported sync pack {} to {}", pack_id, path);
+    let exported = path.clone();
+    tokio::task::spawn_blocking(move || {
+        if let Err(e) = app_handle.opener().reveal_item_in_dir(exported) {
+            warn!("Could not show the exported sync pack: {}", e);
+        }
+    });
+    Ok(path)
+}
+
+#[derive(Debug, Serialize)]
+pub struct SyncPackImport {
+    pub pack: SyncPack,
+    pub rejected_mods: Vec<String>,
+}
+
+#[tauri::command]
+pub async fn import_sync_pack(path: PathBuf) -> Result<SyncPackImport, CommandError> {
+    let archive = tokio::task::spawn_blocking(move || transfer::open_archive(&path))
+        .await
+        .map_err(|e| AppError::Other(format!("Sync pack import stopped: {}", e)))??;
+
+    let state = State::get().await?;
+    let rejected_mods = archive.rejected_mods.clone();
+    let pack = state
+        .sync_pack_manager
+        .create_pack(archive.manifest.name.clone(), archive.manifest.description.clone(), None)
+        .await?;
+
+    if let Err(e) = fill_imported_pack(pack.id, archive).await {
+        if let Err(cleanup) = state.sync_pack_manager.delete_pack(pack.id).await {
+            warn!("Could not remove the incomplete sync pack {}: {}", pack.id, cleanup);
+        }
+        return Err(e.into());
+    }
+
+    info!("Imported sync pack {}", pack.id);
+    Ok(SyncPackImport {
+        pack: state.sync_pack_manager.require_pack(pack.id).await?,
+        rejected_mods,
+    })
+}
+
+async fn fill_imported_pack(pack_id: Uuid, mut archive: SyncPackArchive) -> crate::error::Result<()> {
+    let manager = &State::get().await?.sync_pack_manager;
+    let manifest = archive.manifest.clone();
+
+    tokio::task::spawn_blocking(move || {
+        archive.extract(&paths::pack_master_dir(pack_id), &paths::pack_mods_dir(pack_id))
+    })
+    .await
+    .map_err(|e| AppError::Other(format!("Sync pack import stopped: {}", e)))??;
+
+    for target in manifest.targets {
+        ingest::store_target(pack_id, target).await?;
+    }
+    let mods: Vec<_> = manifest.mods.iter().map(|entry| entry.info.clone()).collect();
+    manager.add_mods(pack_id, &mods).await?;
+    for entry in manifest.mods {
+        for (version, value) in entry.version_overrides {
+            manager
+                .set_mod_version_override(pack_id, entry.info.id, &version, Some(value))
+                .await?;
+        }
+    }
     Ok(())
 }
 

@@ -1011,6 +1011,10 @@ pub fn run() {
             #[cfg(desktop)]
             commands::sync_pack_command::get_sync_packs,
             #[cfg(desktop)]
+            commands::sync_pack_command::export_sync_pack,
+            #[cfg(desktop)]
+            commands::sync_pack_command::import_sync_pack,
+            #[cfg(desktop)]
             commands::sync_pack_command::create_sync_pack,
             #[cfg(desktop)]
             commands::sync_pack_command::update_sync_pack,
