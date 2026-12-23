@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFriendsStore, type FriendsFriendUser } from "../../../store/friends-store";
+import { useFavoriteFriendsStore } from "../../../store/favorite-friends-store";
 import { toast } from "../../ui/GlobalToaster";
 import { translateApiError } from "../../../utils/nrc-error-translations";
 import { useConfirmDialog } from "../../../hooks/useConfirmDialog";
@@ -10,6 +11,7 @@ export function useFriendActions() {
   const { t } = useTranslation();
   const togglePingAction = useFriendsStore((s) => s.togglePing);
   const removeFriendAction = useFriendsStore((s) => s.removeFriend);
+  const removeFavorite = useFavoriteFriendsStore((s) => s.removeFavoriteFriend);
   const [busy, setBusy] = useState(false);
   const { confirm, confirmDialog } = useConfirmDialog();
 
@@ -42,6 +44,7 @@ export function useFriendActions() {
     if (!confirmed) return;
     await run(async () => {
       await removeFriendAction(friend.uuid);
+      removeFavorite(friend.uuid);
       toast.success(t("friends.removed", { name: friend.username }));
     });
   };

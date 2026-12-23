@@ -7,6 +7,7 @@ import { prefetchOnHover } from "./chat/useChatMessages";
 import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
 import { useFriendsStore, type FriendsFriendUser } from "../../../store/friends-store";
+import { useFavoriteFriendsStore } from "../../../store/favorite-friends-store";
 import { messageTime, useChatStore, type ComputedChat } from "../../../store/chat-store";
 import { PlayerAvatar } from "./PlayerAvatar";
 import { useFriendActions } from "./useFriendActions";
@@ -73,6 +74,7 @@ export const FriendsListPane = forwardRef<HTMLInputElement, FriendsListPaneProps
 });
 
 const SECTION_META: Record<SectionKey, { labelKey: string; icon: string }> = {
+  favorites: { labelKey: "friends.section_favorites", icon: "solar:star-bold" },
   recent: { labelKey: "friends.section_recent", icon: "solar:chat-line-bold" },
   friends: { labelKey: "friends.section_friends", icon: "solar:users-group-rounded-bold" },
 };
@@ -88,12 +90,13 @@ function PeopleList({ query, scroller }: { query: string; scroller: HTMLElement 
   const currentUserUuid = useFriendsStore((s) => s.currentUser?.uuid);
   const chats = useChatStore((s) => s.chats);
   const readUpTo = useChatStore((s) => s.readUpTo);
+  const favorites = useFavoriteFriendsStore((s) => s.favoriteFriends);
   const [collapsed, setCollapsed] = useState<Partial<Record<SectionKey, boolean>>>({});
   const menu = useFriendMenu();
 
   const sections = useMemo(
-    () => buildPeopleSections({ friends, chats, readUpTo, me: currentUserUuid, query }),
-    [friends, chats, readUpTo, currentUserUuid, query],
+    () => buildPeopleSections({ friends, chats, readUpTo, me: currentUserUuid, query, favorites }),
+    [friends, chats, readUpTo, currentUserUuid, query, favorites],
   );
 
   const items = useMemo<ListItem[]>(
@@ -163,13 +166,21 @@ function useFriendMenu() {
   const openChat = useFriendsStore((s) => s.openChat);
   const { busy, togglePing, remove, copy, popOut, confirmDialog } = useFriendActions();
   const { menu, open, close } = useCardContextMenu<FriendsFriendUser>();
-
+  const favorites = useFavoriteFriendsStore((s) => s.favoriteFriends);
+  const toggleFavorite = useFavoriteFriendsStore((s) => s.toggleFavoriteFriend);
 
   const friend = menu?.target;
+  const isFavorite = !!friend && favorites.includes(friend.uuid.toLowerCase());
   const server = friend && isOnlineState(friend.state) ? friend.server : null;
   const items: ContextMenuItem<FriendsFriendUser>[] = friend
     ? [
         { id: "chat", label: t("friends.menu.open_chat"), icon: "solar:chat-line-bold", onClick: openChat },
+        {
+          id: "favorite",
+          label: t(isFavorite ? "friends.menu.unfavorite" : "friends.menu.favorite"),
+          icon: isFavorite ? "solar:star-linear" : "solar:star-bold",
+          onClick: (f) => toggleFavorite(f.uuid),
+        },
         {
           id: "popout",
           label: t("friends.menu.pop_out"),
@@ -229,7 +240,7 @@ function SectionHeader({
       <Icon icon={SECTION_META[section.key].icon} className="fw-faint h-3 w-3" />
       <span className="fw-label">{t(SECTION_META[section.key].labelKey)}</span>
       <span className="fw-label fw-num">{section.rows.length}</span>
-      {section.key === "friends" && section.online > 0 && (
+      {section.key !== "recent" && section.online > 0 && (
         <span className="fw-label fw-num ml-auto flex items-center gap-1.5">
           <span className="fw-dot" style={{ backgroundColor: "var(--fw-online)" }} />
           {t("friends.online_count", { count: section.online })}
