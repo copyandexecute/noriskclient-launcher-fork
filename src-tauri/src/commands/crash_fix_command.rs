@@ -1,11 +1,12 @@
 use crate::error::{AppError, CommandError};
+use crate::integrations::curseforge;
 use crate::integrations::modrinth::{self, ModrinthVersion};
 use crate::integrations::unified_mod::{self, ModPlatform, UnifiedModVersionsParams, UnifiedVersion};
 use crate::state::profile_state::{mod_platform_ids, Mod, ModSource, NoriskModIdentifier, Profile};
 use crate::state::state_manager::State;
 use crate::sync::model::VersionOverride;
 use crate::sync::profile_mods::{self, ProfileSyncModStatus, ProfileSyncPackMod};
-use log::info;
+use log::{info, warn};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -155,13 +156,16 @@ async fn find_target<'a>(state: &State, profile: &'a Profile, target: &str) -> R
     })
 }
 
+fn sync_platform(entry: &ProfileSyncPackMod) -> Option<ModPlatform> {
+    match entry.platform.as_deref() {
+        Some("modrinth") => Some(ModPlatform::Modrinth),
+        Some("curseforge") => Some(ModPlatform::CurseForge),
+        _ => None,
+    }
+}
+
 async fn sync_mod_versions(entry: &ProfileSyncPackMod, loader: &str) -> Result<Option<(Uuid, Vec<UnifiedVersion>)>, CommandError> {
-    let platform = match entry.platform.as_deref() {
-        Some("modrinth") => ModPlatform::Modrinth,
-        Some("curseforge") => ModPlatform::CurseForge,
-        _ => return Ok(None),
-    };
-    let (Some(mod_id), Some(project_id)) = (entry.mod_id, entry.project_id.as_deref()) else {
+    let (Some(platform), Some(mod_id), Some(project_id)) = (sync_platform(entry), entry.mod_id, entry.project_id.as_deref()) else {
         return Ok(None);
     };
     Ok(Some((mod_id, unified_versions(platform, project_id, loader).await?)))
@@ -537,4 +541,54 @@ pub async fn revert_crash_fix(applied: AppliedFix) -> Result<(), CommandError> {
         }
     }
     Ok(())
+}
+
+const MAX_SUPPORT_MODS: usize = 5;
+
+#[derive(Serialize)]
+pub struct ModSupport {
+    pub name: String,
+    pub url: String,
+}
+
+pub fn support_link(discord: Option<String>, issues: Option<String>) -> Option<String> {
+    [discord, issues].into_iter().flatten().find(|url| url.starts_with("https://"))
+}
+
+async fn support_of(platform: ModPlatform, project_id: &str) -> Result<Option<ModSupport>, CommandError> {
+    let (name, url) = match platform {
+        ModPlatform::Modrinth => {
+            let projects = modrinth::get_multiple_projects(vec![project_id.to_string()]).await?;
+            let Some(project) = projects.into_iter().next() else { return Ok(None) };
+            (project.title, support_link(project.discord_url, project.issues_url))
+        }
+        ModPlatform::CurseForge => {
+            let Ok(id) = project_id.parse() else { return Ok(None) };
+            let mods = curseforge::get_mods_by_ids(vec![id], None).await?.data;
+            let Some(project) = mods.into_iter().next() else { return Ok(None) };
+            (project.name, support_link(None, project.links.issues_url))
+        }
+    };
+    Ok(url.map(|url| ModSupport { name, url }))
+}
+
+#[tauri::command]
+pub async fn get_crash_mod_support(profile_id: Uuid, mods: Vec<String>) -> Result<Vec<ModSupport>, CommandError> {
+    let state = State::get().await?;
+    let profile = state.profile_manager.get_profile(profile_id).await?;
+    let mut found: Vec<ModSupport> = Vec::new();
+    for target in mods.iter().take(MAX_SUPPORT_MODS) {
+        let project = match find_target(&state, &profile, target).await? {
+            Some(Installed::Profile(m)) => mod_platform_ids(&m.source).map(|(platform, project_id, _)| (platform, project_id)),
+            Some(Installed::Sync(entry)) => sync_platform(&entry).zip(entry.project_id),
+            None => None,
+        };
+        let Some((platform, project_id)) = project else { continue };
+        match support_of(platform, &project_id).await {
+            Ok(Some(support)) if found.iter().all(|known| known.url != support.url) => found.push(support),
+            Ok(_) => {}
+            Err(e) => warn!("Could not load the support link of {target}: {}", e.message),
+        }
+    }
+    Ok(found)
 }

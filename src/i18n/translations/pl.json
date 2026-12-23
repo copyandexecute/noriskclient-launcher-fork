@@ -2152,6 +2152,7 @@
   "crash_analysis.toast.link_copied": "Link do logu skopiowany!",
   "crash_analysis.toast.copy_failed": "Nie udało się skopiować linku.",
   "crash_analysis.view_issue": "Śledź postęp",
+  "crash_analysis.mod_support": "Pomoc od twórców moda",
   "crash_analysis.applies_note": "Dotyczy tylko tego profilu · odwracalne",
   "crash_analysis.apply": "Zastosuj",
   "crash_analysis.upgrade": "Aktualizuj",

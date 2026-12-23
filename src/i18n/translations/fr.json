@@ -2144,6 +2144,7 @@
   "crash_analysis.toast.link_copied": "Lien du log copié !",
   "crash_analysis.toast.copy_failed": "Impossible de copier le lien.",
   "crash_analysis.view_issue": "Suivre la progression",
+  "crash_analysis.mod_support": "Aide de l'équipe du mod",
   "crash_analysis.applies_note": "S'applique uniquement à ce profil · réversible",
   "crash_analysis.apply": "Appliquer",
   "crash_analysis.upgrade": "Mettre à jour",

@@ -19,3 +19,12 @@ export function applyCrashFix(profileId: string, action: CrashAction): Promise<A
 export function revertCrashFix(applied: AppliedFix): Promise<void> {
   return invoke<void>("revert_crash_fix", { applied });
 }
+
+export interface ModSupport {
+  name: string;
+  url: string;
+}
+
+export function getCrashModSupport(profileId: string, mods: string[]): Promise<ModSupport[]> {
+  return invoke<ModSupport[]>("get_crash_mod_support", { profileId, mods });
+}

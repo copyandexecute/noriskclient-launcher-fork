@@ -2240,6 +2240,7 @@
   "crash_analysis.toast.link_copied": "Log link copied!",
   "crash_analysis.toast.copy_failed": "Could not copy the link.",
   "crash_analysis.view_issue": "Track progress",
+  "crash_analysis.mod_support": "Get help from the mod's team",
   "crash_analysis.applies_note": "Applies to this profile only · reversible",
   "crash_analysis.apply": "Apply",
   "crash_analysis.upgrade": "Upgrade",

@@ -8,7 +8,8 @@ import { useProfileLaunch } from "../../hooks/useProfileLaunch";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/buttons/Button";
 import type { CrashAction, CrashCheckResult } from "../../types/crash-analysis";
-import { applyCrashFix, revertCrashFix, type AppliedFix } from "../../services/crash-fix-service";
+import { applyCrashFix, getCrashModSupport, revertCrashFix, type AppliedFix } from "../../services/crash-fix-service";
+import { useAsyncResource } from "../../hooks/useAsyncResource";
 import { useAppDragDropStore } from "../../store/appStore";
 import { ContentType } from "../../types/content";
 import { logError } from "../../utils/logging-utils";
@@ -28,6 +29,12 @@ export function CrashAnalysisModal({ result, logUrl, profileId, onClose }: Props
   const [applied, setApplied] = useState<Map<number, AppliedFix | null>>(new Map());
   const [busy, setBusy] = useState<Set<number>>(new Set());
   const l = look(result);
+  const asksModAuthors = !!profileId && result.classification !== "nrc-own" && result.culpritMods.length > 0;
+  const { data: modSupport } = useAsyncResource(
+    asksModAuthors ? () => getCrashModSupport(profileId, result.culpritMods) : null,
+    [profileId, result],
+    [],
+  );
 
   const setBusyFlag = (i: number, on: boolean) =>
     setBusy((p) => {
@@ -257,6 +264,22 @@ export function CrashAnalysisModal({ result, logUrl, profileId, onClose }: Props
         {!hasActions && (
           <div className="flex flex-wrap gap-3">
             <LogLinks url={logUrl} openTextKey="crash_analysis.open_crash_log" />
+          </div>
+        )}
+
+        {modSupport.length > 0 && (
+          <div>
+            <p className="px-1 pb-1.5 text-sm font-minecraft text-white/40">{t("crash_analysis.mod_support")}</p>
+            <div className="flex flex-wrap gap-2">
+              {modSupport.map(({ name, url }) => (
+                <LinkRow
+                  key={url}
+                  icon="solar:chat-round-dots-bold"
+                  text={name}
+                  onClick={() => openExternalUrl(url).catch(() => {})}
+                />
+              ))}
+            </div>
           </div>
         )}
 

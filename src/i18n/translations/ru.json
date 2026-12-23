@@ -2152,6 +2152,7 @@
   "crash_analysis.toast.link_copied": "Ссылка на лог скопирована!",
   "crash_analysis.toast.copy_failed": "Не удалось скопировать ссылку.",
   "crash_analysis.view_issue": "Следить за прогрессом",
+  "crash_analysis.mod_support": "Помощь от авторов мода",
   "crash_analysis.applies_note": "Применяется только к этому профилю · обратимо",
   "crash_analysis.apply": "Применить",
   "crash_analysis.upgrade": "Обновить",

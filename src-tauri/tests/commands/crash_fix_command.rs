@@ -1,4 +1,4 @@
-use noriskclient_launcher_v3_lib::commands::crash_fix_command::pick_update_target;
+use noriskclient_launcher_v3_lib::commands::crash_fix_command::{pick_update_target, support_link};
 use noriskclient_launcher_v3_lib::integrations::unified_mod::{ModPlatform, UnifiedVersion, UnifiedVersionType};
 
 fn version(number: &str, mc: &str, date: &str) -> UnifiedVersion {
@@ -37,4 +37,14 @@ fn update_only_installs_builds_for_the_profiles_minecraft() {
     assert_eq!(picked(&versions, Some("2.0"), "26.3").as_deref(), Some("2.0@26.3"));
     assert_eq!(picked(&versions, Some("9.9"), "26.3").as_deref(), Some("1.12.3+26.3-fabric@26.3"));
     assert_eq!(picked(&versions, None, "26.2"), None);
+}
+
+#[test]
+fn support_prefers_discord_and_opens_only_https() {
+    let discord = || Some("https://discord.gg/example".to_string());
+    let issues = || Some("https://github.com/example/mod/issues".to_string());
+    assert_eq!(support_link(discord(), issues()), discord());
+    assert_eq!(support_link(None, issues()), issues());
+    assert_eq!(support_link(Some("file:///etc/passwd".to_string()), issues()), issues());
+    assert_eq!(support_link(Some(String::new()), None), None);
 }

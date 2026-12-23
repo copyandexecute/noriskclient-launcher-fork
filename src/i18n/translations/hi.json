@@ -2148,6 +2148,7 @@
   "crash_analysis.toast.link_copied": "लॉग लिंक कॉपी किया गया!",
   "crash_analysis.toast.copy_failed": "लिंक कॉपी नहीं किया जा सका।",
   "crash_analysis.view_issue": "प्रगति ट्रैक करें",
+  "crash_analysis.mod_support": "मॉड टीम से मदद लें",
   "crash_analysis.applies_note": "केवल इस प्रोफ़ाइल पर लागू · प्रतिवर्ती",
   "crash_analysis.apply": "लागू करें",
   "crash_analysis.upgrade": "अपग्रेड करें",

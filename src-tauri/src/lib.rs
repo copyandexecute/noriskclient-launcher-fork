@@ -943,6 +943,8 @@ pub fn run() {
             commands::crash_fix_command::apply_crash_fix,
             #[cfg(desktop)]
             commands::crash_fix_command::revert_crash_fix,
+            #[cfg(desktop)]
+            commands::crash_fix_command::get_crash_mod_support,
             commands::nrc_commands::log_message_command,
             #[cfg(desktop)]
             commands::blocked_mods_commands::set_blocked_mods_config,

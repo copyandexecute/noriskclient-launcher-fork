@@ -2144,6 +2144,7 @@
   "crash_analysis.toast.link_copied": "Log bağlantısı kopyalandı!",
   "crash_analysis.toast.copy_failed": "Bağlantı kopyalanamadı.",
   "crash_analysis.view_issue": "İlerlemeyi takip et",
+  "crash_analysis.mod_support": "Mod ekibinden yardım al",
   "crash_analysis.applies_note": "Yalnızca bu profile uygulanır · geri alınabilir",
   "crash_analysis.apply": "Uygula",
   "crash_analysis.upgrade": "Yükselt",
