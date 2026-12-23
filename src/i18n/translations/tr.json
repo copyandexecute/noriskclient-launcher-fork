@@ -90,6 +90,8 @@
   "settings.experimental_mode.tooltip": "Deneysel özellikleri ve kararsız işlevleri etkinleştirin. Çökmelere veya beklenmeyen davranışlara neden olabilir.",
   "settings.open_logs": "Başlatmadan Sonra Günlükleri Aç",
   "settings.open_logs.tooltip": "Minecraft başlatılırken oyun günlükleri penceresini otomatik olarak açın. Sorunları ayıklamak için kullanışlıdır.",
+  "settings.crash_windows": "Çökmeden Sonra Pencereleri Göster",
+  "settings.crash_windows.tooltip": "Minecraft çöktüğünde launcher'ı ve oyun günlüğünü öne getirir. Kapalıyken çökme raporu launcher'da bekler.",
   "settings.hide_window": "Başlatmada Pencereyi Gizle",
   "settings.hide_window.tooltip": "Minecraft başladığında başlatıcı penceresini otomatik olarak gizleyin. Oyun sırasında masaüstü karmaşasını azaltır.",
   "settings.close_to_tray": "Arka planda çalışmaya devam et",

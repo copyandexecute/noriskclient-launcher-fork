@@ -284,6 +284,21 @@ export function GeneralTab() {
         )}
         {!isMobile && (
           <SettingRow
+            label={t("settings.crash_windows")}
+            description={t("settings.crash_windows.tooltip")}
+            searchKeywords={kw("settings.crash_windows", "crash", "absturz", "logs", "log", "window", "fenster")}
+            disabled={saving}
+          >
+            <ToggleSwitch
+              checked={tempConfig?.show_windows_after_crash ?? true}
+              onChange={(checked) => tempConfig && setTempConfig({ ...tempConfig, show_windows_after_crash: checked })}
+              disabled={saving}
+              size="md"
+            />
+          </SettingRow>
+        )}
+        {!isMobile && (
+          <SettingRow
             label={t("settings.hide_window")}
             description={t("settings.hide_window.tooltip")}
             searchKeywords={kw("settings.hide_window", "window", "fenster", "hide", "verstecken", "minimize")}

@@ -349,6 +349,8 @@ pub struct LauncherConfig {
     pub profile_grouping_criterion: Option<String>,
     #[serde(default = "default_open_logs_after_starting")]
     pub open_logs_after_starting: bool,
+    #[serde(default = "default_show_windows_after_crash")]
+    pub show_windows_after_crash: bool,
     #[serde(default = "default_concurrent_io_limit")]
     pub concurrent_io_limit: usize,
     #[serde(default)]
@@ -525,6 +527,10 @@ fn default_open_logs_after_starting() -> bool {
     true
 }
 
+fn default_show_windows_after_crash() -> bool {
+    true
+}
+
 fn default_concurrent_io_limit() -> usize {
     10 // Default based on CONCURRENT_IO_LIMIT in state_manager.rs
 }
@@ -596,6 +602,7 @@ impl Default for LauncherConfig {
             check_beta_channel: false,
             profile_grouping_criterion: default_profile_grouping_criterion(),
             open_logs_after_starting: default_open_logs_after_starting(),
+            show_windows_after_crash: default_show_windows_after_crash(),
             concurrent_io_limit: default_concurrent_io_limit(),
             last_played_profile: None,
             hooks: Hooks::default(),
@@ -716,6 +723,9 @@ impl ConfigManager {
                             }
                             if let Some(logs) = obj.get("open_logs_after_starting").and_then(|v| v.as_bool()) {
                                 migrated_config.open_logs_after_starting = logs;
+                            }
+                            if let Some(show) = obj.get("show_windows_after_crash").and_then(|v| v.as_bool()) {
+                                migrated_config.show_windows_after_crash = show;
                             }
                             if let Some(hide) = obj.get("hide_on_process_start").and_then(|v| v.as_bool()) {
                                 migrated_config.hide_on_process_start = hide;
@@ -909,6 +919,12 @@ impl ConfigManager {
                         current.open_logs_after_starting, new_config.open_logs_after_starting
                     );
                 }
+                if current.show_windows_after_crash != new_config.show_windows_after_crash {
+                    info!(
+                        "Changing show windows after crash: {} -> {}",
+                        current.show_windows_after_crash, new_config.show_windows_after_crash
+                    );
+                }
                 if current.concurrent_io_limit != new_config.concurrent_io_limit {
                     info!(
                         "Changing concurrent IO limit: {} -> {}",
@@ -987,6 +1003,7 @@ impl ConfigManager {
                     check_beta_channel: new_config.check_beta_channel,
                     profile_grouping_criterion: new_config.profile_grouping_criterion.clone(),
                     open_logs_after_starting: new_config.open_logs_after_starting,
+                    show_windows_after_crash: new_config.show_windows_after_crash,
                     concurrent_io_limit: new_config.concurrent_io_limit,
                     last_played_profile: new_config.last_played_profile,
                     hooks: new_config.hooks,
