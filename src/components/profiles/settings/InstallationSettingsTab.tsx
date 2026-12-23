@@ -9,6 +9,7 @@ import type { MinecraftVersion } from "../../../types/minecraft";
 import { useResolvedLoaderVersion } from "../../../hooks/useResolvedLoaderVersion";
 import { useThemeStore } from "../../../store/useThemeStore";
 import { StatusMessage } from "../../ui/StatusMessage";
+import { ModVersionCheckSection } from "./ModVersionCheckSection";
 import { Chip, Section } from "./SettingsSection";
 import { Combobox } from "../../ui/Combobox";
 import { ToggleSwitch } from "../../ui/ToggleSwitch";
@@ -159,6 +160,13 @@ export function InstallationSettingsTab({
     };
   }, [gameVersion, loader]);
 
+  const otherReleases = useMemo(
+    () =>
+      minecraftVersions
+        .filter((version) => version.type === "release" && version.id !== gameVersion && isLoaderCompatible(loader, version.id))
+        .map((version) => version.id),
+    [minecraftVersions, gameVersion, loader],
+  );
   const versionsOfType = useMemo(
     () => minecraftVersions.filter((version) => version.type === versionType).map((version) => version.id),
     [minecraftVersions, versionType],
@@ -331,6 +339,10 @@ export function InstallationSettingsTab({
           />
         )}
       </Section>
+
+      {loader !== "vanilla" && (
+        <ModVersionCheckSection profileId={profile.id} loader={loader} versions={otherReleases} />
+      )}
 
       <Section title={t("profiles.settings.platform")}>
         <div className="grid grid-cols-5 overflow-hidden rounded-lg border border-white/10">
