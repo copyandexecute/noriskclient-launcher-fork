@@ -1110,6 +1110,8 @@ pub struct ScreenshotInfo {
     pub modified: Option<chrono::DateTime<chrono::Utc>>, // Use chrono for timestamps
 }
 
+const DEBUG_TEXTURES_DIR: &str = "screenshots/debug";
+
 /// Recursively finds screenshot files in a directory and its subdirectories.
 pub fn find_screenshots_recursive<'a>(
     dir_path: &'a Path,
@@ -1133,6 +1135,9 @@ pub fn find_screenshots_recursive<'a>(
             AppError::Io(e)
         })? {
             let path = entry_result.path();
+            if path.ends_with(DEBUG_TEXTURES_DIR) {
+                continue;
+            }
             if path.is_dir() {
                 // If it's a directory, recurse into it
                 find_screenshots_recursive(&path, screenshots).await?;

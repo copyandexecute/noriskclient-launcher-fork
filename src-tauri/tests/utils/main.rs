@@ -37,6 +37,7 @@ mod mod_cache_cleanup;
 mod mp4_probe;
 mod path_utils;
 mod preview_cache;
+mod profile_utils;
 mod screen_time;
 mod security_utils;
 mod server_list;
