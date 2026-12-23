@@ -22,6 +22,7 @@ import { useSettingsConfig, useSettingsKeywords } from "./settings-context";
 import { supportsClips } from "../../../utils/platform";
 import { useCapturePermissionsReady } from "../../../store/capture-permissions-store";
 import { useStreamerModeStore } from "../../../store/streamer-mode-store";
+import { useProfileDefaultsStore } from "../../../store/profile-defaults-store";
 import { STREAMER_MODE_SETTINGS, type StreamerModeSetting } from "../../../lib/streamer-mode";
 
 export function GeneralTab() {
@@ -36,6 +37,7 @@ export function GeneralTab() {
   const { isThemeActive } = useLauncherTheme();
   const isAccentColorDisabled = isThemeActive;
   const streamingDetected = useStreamerModeStore((s) => s.detected);
+  const { preselectNoriskPack, setPreselectNoriskPack } = useProfileDefaultsStore();
 
   const handleStreamerModeChange = (value: StreamerModeSetting) => {
     if (!tempConfig) return;
@@ -312,6 +314,13 @@ export function GeneralTab() {
             />
           </SettingRow>
         )}
+        <SettingRow
+          label={t("settings.preselect_norisk_pack")}
+          description={t("settings.preselect_norisk_pack.tooltip")}
+          searchKeywords={kw("settings.preselect_norisk_pack", "norisk", "nrc", "pack", "profile", "profil", "default", "standard")}
+        >
+          <ToggleSwitch checked={preselectNoriskPack} onChange={setPreselectNoriskPack} size="md" />
+        </SettingRow>
         <SettingRow
           label={t("analytics.settings.label")}
           description={t("analytics.settings.tooltip")}

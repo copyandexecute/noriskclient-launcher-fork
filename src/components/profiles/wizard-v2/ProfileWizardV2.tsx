@@ -12,6 +12,7 @@ import { ProfileWizardV2Step2 } from "./ProfileWizardV2Step2";
 import { ProfileWizardV2Step3, loadMemoryDefaults } from "./ProfileWizardV2Step3";
 import { ProfileWizardV2NoriskStep } from "./ProfileWizardV2NoriskStep";
 import { useProfileStore } from "../../../store/profile-store";
+import { useProfileDefaultsStore } from "../../../store/profile-defaults-store";
 import type { CreateProfileParams } from "../../../types/profile";
 import type { ChosenIcon } from "../IconPicker";
 import { uploadProfileImages } from "../../../services/profile-service";
@@ -172,7 +173,8 @@ export function ProfileWizardV2({
       setSelectedNoriskPackId(null);
       setCurrentStep(3);
     } else {
-      setWantsNorisk(nrcCompatibility?.compatibleLoadersByVersion.get(selectedVersion)?.has(loader) ?? false);
+      const compatible = nrcCompatibility?.compatibleLoadersByVersion.get(selectedVersion)?.has(loader) ?? false;
+      setWantsNorisk(compatible && useProfileDefaultsStore.getState().preselectNoriskPack);
       setCurrentStep("norisk");
     }
   };

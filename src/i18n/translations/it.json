@@ -94,6 +94,8 @@
   "settings.hide_window.tooltip": "Nascondi automaticamente la finestra del launcher quando Minecraft si avvia. Riduce il disordine sul desktop durante il gioco.",
   "settings.close_to_tray": "Continua in background",
   "settings.close_to_tray.tooltip": "Chiudere la finestra non chiude il launcher: resta attivo come piccola icona accanto all'orologio nella barra delle applicazioni (su Mac, nella barra dei menu in alto), così un gioco avviato continua a caricarsi. Per chiuderlo davvero: clic destro sull'icona e «Quit».",
+  "settings.preselect_norisk_pack": "Preseleziona NoRisk Client per i nuovi profili",
+  "settings.preselect_norisk_pack.tooltip": "Quando crei un profilo, NoRisk Client è già selezionato se è compatibile con la versione. Puoi cambiare la scelta per ogni profilo.",
   "settings.concurrent_downloads": "Download simultanei",
   "settings.concurrent_downloads.tooltip": "Numero massimo di file scaricati contemporaneamente. Valori più bassi riducono l'uso della banda ma rallentano i download.",
   "settings.concurrent_io": "Operazioni I/O simultanee",
