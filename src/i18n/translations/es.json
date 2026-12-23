@@ -739,6 +739,8 @@
   "profiles.picker.show_all": "Mostrar los {{count}}",
   "profiles.picker.show_recent": "Mostrar solo los recientes",
   "profiles.v3.chips.account.active": "Cuenta activa",
+  "profiles.installOnly": "Instalar sin iniciar",
+  "profiles.installOnly.done": "{{name}} está instalado y listo para jugar.",
   "profiles.pin": "Fijar arriba",
   "profiles.unpin": "Desfijar",
   "profiles.groups_title": "Grupos",

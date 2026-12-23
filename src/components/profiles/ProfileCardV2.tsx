@@ -129,12 +129,8 @@ export function ProfileCardV2({
     overlay: true,
   });
 
-  const contextMenuItems = useProfileMenuItems(profile, {
-    onDelete: (p) => onDelete?.(p.id, p.name),
-  });
-
   // Profile launch hook
-  const { isLaunching, statusMessage, handleLaunch } = useProfileLaunch({
+  const { isLaunching, statusMessage, handleLaunch, handleInstall } = useProfileLaunch({
     profileId: profile.id,
     onLaunchSuccess: () => {
       console.log("Profile launched successfully:", profile.name);
@@ -143,6 +139,12 @@ export function ProfileCardV2({
       console.error("Profile launch error:", error);
     },
     skipLastPlayedUpdate: variant === "3d", // Skip for featured profiles in 3D mode
+  });
+
+  const contextMenuItems = useProfileMenuItems(profile, {
+    onDelete: (p) => onDelete?.(p.id, p.name),
+    onInstall: handleInstall,
+    isLaunching,
   });
 
 

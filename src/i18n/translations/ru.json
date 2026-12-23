@@ -741,6 +741,8 @@
   "profiles.picker.show_all": "Показать все {{count}}",
   "profiles.picker.show_recent": "Только недавние",
   "profiles.v3.chips.account.active": "Активный аккаунт",
+  "profiles.installOnly": "Установить без запуска",
+  "profiles.installOnly.done": "{{name}} установлен и готов к игре.",
   "profiles.pin": "Закрепить",
   "profiles.unpin": "Открепить",
   "profiles.groups_title": "Группы",

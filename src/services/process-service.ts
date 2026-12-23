@@ -70,6 +70,13 @@ export async function launch(
   });
 }
 
+export async function install(id: string): Promise<boolean> {
+  if (!(await assertExperimentalLaunchAllowed())) {
+    return false;
+  }
+  return invoke<boolean>("install_profile", { id });
+}
+
 export async function abort(profileId: string): Promise<void> {
   return invoke<void>("abort_profile_launch", { profileId });
 }

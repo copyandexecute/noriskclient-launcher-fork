@@ -154,6 +154,7 @@ pub async fn install_minecraft_version(
     extra_jvm_args: Vec<String>,
     // Use the passed-in profile as-is instead of reloading by id (override launches).
     skip_profile_reload: bool,
+    install_only: bool,
 ) -> Result<()> {
     // Convert string modloader to ModLoader enum
     let modloader_enum = match modloader_str {
@@ -1017,6 +1018,11 @@ pub async fn install_minecraft_version(
             .chain(launch_params.additional_jvm_args.clone())
             .collect();
         launch_params = launch_params.with_additional_jvm_args(jvm_args);
+    }
+
+    if install_only {
+        summary.log(&profile.name, version_id, modloader_str, total_start.elapsed().as_millis());
+        return Ok(());
     }
 
     // --- Execute pre-launch hooks ---

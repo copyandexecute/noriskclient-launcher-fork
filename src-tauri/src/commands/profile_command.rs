@@ -339,6 +339,7 @@ pub async fn launch_profile(
             Vec::new(),
             Vec::new(),
             false,
+            false,
         )
             .await;
 
@@ -418,6 +419,51 @@ pub async fn launch_profile(
     });
 
     Ok(())
+}
+
+#[tauri::command]
+pub async fn install_profile(id: Uuid) -> Result<bool, CommandError> {
+    info!("[Command] install_profile called for ID: {}", id);
+
+    let state = State::get().await?;
+    let profile = state.profile_manager.get_profile(id).await?;
+    let is_experimental = state.config_manager.is_experimental_mode().await;
+    let credentials = resolve_credentials_for_profile(&state, &profile, is_experimental).await?;
+
+    let (finished, outcome) = tokio::sync::oneshot::channel();
+    state.process_manager.launch_once(id, async move {
+        let result = installer::install_minecraft_version(
+            &profile.game_version,
+            profile.loader.as_str(),
+            &profile,
+            credentials,
+            None,
+            None,
+            None,
+            Vec::new(),
+            Vec::new(),
+            false,
+            true,
+        )
+        .await;
+
+        if let Ok(state) = State::get().await {
+            state.process_manager.remove_launching_process(id);
+        }
+        let _ = finished.send(result);
+    });
+
+    match outcome.await {
+        Ok(result) => {
+            result?;
+            info!("Installed profile {} without starting it", id);
+            Ok(true)
+        }
+        Err(_) => {
+            info!("Installation of profile {} was stopped or another start is running", id);
+            Ok(false)
+        }
+    }
 }
 
 /// Aborts an ongoing launch process for a profile.
@@ -2006,6 +2052,7 @@ pub async fn launch_profile_with_overrides(
             local_mod_paths,
             jvm_args,
             true,
+            false,
         )
         .await;
 

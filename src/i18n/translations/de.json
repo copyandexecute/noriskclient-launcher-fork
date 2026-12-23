@@ -709,6 +709,8 @@
   "profiles.picker.show_all": "Alle {{count}} zeigen",
   "profiles.picker.show_recent": "Nur die letzten zeigen",
   "profiles.v3.chips.account.active": "Aktiver Account",
+  "profiles.installOnly": "Installieren ohne zu starten",
+  "profiles.installOnly.done": "{{name}} ist installiert und startklar.",
   "profiles.pin": "Oben anheften",
   "profiles.unpin": "Lösen",
   "profiles.groups_title": "Gruppen",

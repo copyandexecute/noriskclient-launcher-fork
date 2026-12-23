@@ -743,6 +743,8 @@
   "profiles.picker.show_all": "सभी {{count}} दिखाएँ",
   "profiles.picker.show_recent": "सिर्फ़ हाल की दिखाएँ",
   "profiles.v3.chips.account.active": "सक्रिय खाता",
+  "profiles.installOnly": "बिना शुरू किए इंस्टॉल करें",
+  "profiles.installOnly.done": "{{name}} इंस्टॉल हो गया है और खेलने के लिए तैयार है।",
   "profiles.pin": "ऊपर पिन करें",
   "profiles.unpin": "अनपिन करें",
   "profiles.groups_title": "समूह",

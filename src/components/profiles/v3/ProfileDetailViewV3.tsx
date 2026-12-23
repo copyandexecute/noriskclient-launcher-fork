@@ -137,7 +137,7 @@ export function ProfileDetailViewV3({
     ? accounts.find(acc => acc.id === currentProfile.preferred_account_id)
     : null;
 
-  const { isLaunching, statusMessage, handleLaunch, handleQuickPlayLaunch } = useProfileLaunch({
+  const { isLaunching, statusMessage, handleLaunch, handleInstall, handleQuickPlayLaunch } = useProfileLaunch({
     profileId: profile.id,
     onLaunchSuccess: () => {},
     onLaunchError: (error) => console.error("[V3] Profile launch error:", error),
@@ -226,6 +226,8 @@ export function ProfileDetailViewV3({
   // ── Context menu items ────────────────────────────────────────────────────
   const contextMenuItems = useProfileMenuItems(currentProfile, {
     onDelete: () => handleDeleteProfile(),
+    onInstall: handleInstall,
+    isLaunching,
     onEdit: () => onEdit(),
     modpackVersions,
     onModpackSwitched: () => {

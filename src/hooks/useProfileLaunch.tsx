@@ -301,6 +301,23 @@ export function useProfileLaunch(options: UseProfileLaunchOptions) {
     }
   };
 
+  const handleInstall = async () => {
+    if (getProfileState(profileId).isButtonLaunching) return;
+    const retry = () => handleInstall();
+    if (!hasAccountOrPrompt(retry)) return;
+    if (!(await ensureSyncConfirmed())) return;
+
+    initiateButtonLaunch(profileId);
+    try {
+      const installed = await ProcessService.install(profileId);
+      if (!installed) return;
+      finalizeButtonLaunch(profileId);
+      toast.success(i18n.t('profiles.installOnly.done', { name: getProfileName() }));
+    } catch (err) {
+      handleLaunchFailure(err, retry);
+    }
+  };
+
   const handleQuickPlayLaunch = async (
       singleplayer?: string,
       multiplayer?: string,
@@ -409,6 +426,7 @@ export function useProfileLaunch(options: UseProfileLaunchOptions) {
     statusMessage: buttonStatusMessage,
     launchState,
     handleLaunch,
+    handleInstall,
     handleQuickPlayLaunch,
   };
 }

@@ -739,6 +739,8 @@
   "profiles.picker.show_all": "{{count}} profilin hepsini göster",
   "profiles.picker.show_recent": "Sadece son kullanılanları göster",
   "profiles.v3.chips.account.active": "Aktif hesap",
+  "profiles.installOnly": "Başlatmadan yükle",
+  "profiles.installOnly.done": "{{name}} yüklendi ve oynamaya hazır.",
   "profiles.pin": "Üste sabitle",
   "profiles.unpin": "Sabitlemeyi kaldır",
   "profiles.groups_title": "Gruplar",

@@ -132,7 +132,7 @@ use commands::profile_command::{
     get_servers_for_profile, edit_servers_for_profile,
     get_default_jvm_args, get_default_memory_max_mb, patch_profile, get_system_ram_mb, get_worlds_for_profile,
     import_profile, import_world, is_content_installed, is_profile_launching,
-    launch_profile, list_profile_backups, list_profile_screenshots, rename_profile_screenshot, open_profile_folder,
+    install_profile, launch_profile, list_profile_backups, list_profile_screenshots, rename_profile_screenshot, open_profile_folder,
     preview_import_pack, refresh_norisk_packs, refresh_standard_versions,
     repair_profile,
     get_profile_store_status, reimport_profiles_from_legacy_json,
@@ -693,6 +693,7 @@ pub fn run() {
             get_minecraft_versions,
             #[cfg(desktop)]
             launch_profile,
+            install_profile,
             #[cfg(desktop)]
             abort_profile_launch,
             #[cfg(desktop)]

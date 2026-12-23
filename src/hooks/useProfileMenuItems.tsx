@@ -15,6 +15,8 @@ import { logError } from "../utils/logging-utils";
 
 interface ProfileMenuActions {
   onDelete: (profile: Profile) => void;
+  onInstall: () => void;
+  isLaunching: boolean;
   onEdit?: (profile: Profile) => void;
   modpackVersions?: UnifiedModpackVersionsResponse | null;
   onModpackSwitched?: () => void;
@@ -45,6 +47,13 @@ export function useProfileMenuItems(profile: Profile, actions: ProfileMenuAction
       label: t("profiles.editProfile"),
       icon: "solar:settings-bold",
       onClick: () => (actions.onEdit ?? openSettings)(profile),
+    },
+    {
+      id: "install-only",
+      label: t("profiles.installOnly"),
+      icon: "solar:download-minimalistic-bold",
+      disabled: actions.isLaunching,
+      onClick: actions.onInstall,
     },
     {
       id: "card-background",
