@@ -19,6 +19,12 @@ pub(crate) async fn minimal_user(target: &Uuid) -> Result<NoRiskUserMinimal, Com
         .map_err(CommandError::from)
 }
 
+#[tauri::command]
+pub async fn get_nrc_plus_expiry(account_id: Uuid) -> Result<Option<i64>, CommandError> {
+    let user = minimal_user(&account_id).await?;
+    Ok(user.no_risk_plus_expiration_date.filter(|_| user.is_norisk_plus()))
+}
+
 #[derive(Serialize, Deserialize, Clone)]
 pub struct SelectedIconDto {
     pub url: Option<String>,

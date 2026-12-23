@@ -182,7 +182,7 @@ use commands::cosmetic_command::{
     get_equipped_cosmetics, get_equipped_cosmetics_cached, get_random_local_emote,
 };
 use commands::icon_command::{
-    get_selected_player_icon, get_selected_player_icon_cached,
+    get_nrc_plus_expiry, get_selected_player_icon, get_selected_player_icon_cached,
 };
 
 // Import vanilla cape commands
@@ -823,6 +823,7 @@ pub fn run() {
             get_player_capes,
             get_selected_player_icon,
             get_selected_player_icon_cached,
+            get_nrc_plus_expiry,
             get_equipped_cosmetics,
             commands::cosmetic_command::get_wishlist,
             get_equipped_cosmetics_cached,

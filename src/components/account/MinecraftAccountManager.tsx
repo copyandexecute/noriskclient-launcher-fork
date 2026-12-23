@@ -13,6 +13,7 @@ import { Reorder } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { gsap } from "gsap";
 import { PlayerHead } from "../common/PlayerHead";
+import { NrcPlusExpiry } from "./NrcPlusExpiry";
 import { useAddMinecraftAccount } from "../../hooks/useAddMinecraftAccount";
 
 interface MinecraftAccountManagerProps {
@@ -327,19 +328,22 @@ function AccountItem({
               className={isDropdownItem ? "text-xs" : ""}
             />
           </div>
-          <div className="min-w-0 flex items-center">
-            <h4
-              className={`${isDropdownItem ? "text-lg" : "text-base"} text-white font-smallcaps truncate`}
-              title={account.minecraft_username || account.username}
-            >
-              {account.minecraft_username || account.username}
-            </h4>
-            {isActivating && (
-              <Icon
-                icon="svg-spinners:ring-resize"
-                className={`${isDropdownItem ? "w-4 h-4" : "w-5 h-5"} text-white/80 ml-2`}
-              />
-            )}
+          <div className="min-w-0">
+            <div className="flex items-center">
+              <h4
+                className={`${isDropdownItem ? "text-lg" : "text-base"} text-white font-smallcaps truncate`}
+                title={account.minecraft_username || account.username}
+              >
+                {account.minecraft_username || account.username}
+              </h4>
+              {isActivating && (
+                <Icon
+                  icon="svg-spinners:ring-resize"
+                  className={`${isDropdownItem ? "w-4 h-4" : "w-5 h-5"} text-white/80 ml-2`}
+                />
+              )}
+            </div>
+            {account.active && <NrcPlusExpiry accountId={account.id} />}
           </div>
         </div>
         <div className="flex items-center gap-1 flex-shrink-0 p-1">

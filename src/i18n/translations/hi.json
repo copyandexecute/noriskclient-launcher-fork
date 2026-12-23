@@ -473,6 +473,7 @@
   "auth.yourAccounts": "आपके खाते",
   "auth.addMinecraftAccount": "Minecraft खाता जोड़ें",
   "auth.removeAccount": "खाता हटाएं",
+  "auth.nrcPlusUntil": "NRC+ {{date}} तक",
   "auth.removing": "हटाया जा रहा है...",
   "auth.remove": "हटाएं",
   "auth.startingLoginProcess": "लॉगिन प्रक्रिया शुरू हो रही है...",

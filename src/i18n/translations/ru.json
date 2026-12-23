@@ -475,6 +475,7 @@
   "auth.yourAccounts": "Ваши аккаунты",
   "auth.addMinecraftAccount": "Добавить аккаунт Minecraft",
   "auth.removeAccount": "Удалить аккаунт",
+  "auth.nrcPlusUntil": "NRC+ до {{date}}",
   "auth.removing": "Удаление...",
   "auth.remove": "Удалить",
   "auth.startingLoginProcess": "Запуск процесса входа...",

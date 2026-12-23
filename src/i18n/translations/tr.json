@@ -473,6 +473,7 @@
   "auth.yourAccounts": "Hesaplarınız",
   "auth.addMinecraftAccount": "Minecraft Hesabı Ekle",
   "auth.removeAccount": "Hesabı Kaldır",
+  "auth.nrcPlusUntil": "NRC+ bitişi: {{date}}",
   "auth.removing": "Kaldırılıyor...",
   "auth.remove": "Kaldır",
   "auth.startingLoginProcess": "Giriş işlemi başlatılıyor...",

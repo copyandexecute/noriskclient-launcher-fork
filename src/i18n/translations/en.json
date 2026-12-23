@@ -439,6 +439,7 @@
   "auth.yourAccounts": "Your Accounts",
   "auth.addMinecraftAccount": "Add Minecraft Account",
   "auth.removeAccount": "Remove Account",
+  "auth.nrcPlusUntil": "NRC+ until {{date}}",
   "auth.removing": "Removing...",
   "auth.remove": "Remove",
   "auth.startingLoginProcess": "Starting login process...",

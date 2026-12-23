@@ -439,6 +439,7 @@
   "auth.yourAccounts": "Deine Konten",
   "auth.addMinecraftAccount": "Minecraft-Konto hinzufügen",
   "auth.removeAccount": "Konto entfernen",
+  "auth.nrcPlusUntil": "NRC+ bis {{date}}",
   "auth.removing": "Wird entfernt...",
   "auth.remove": "Entfernen",
   "auth.startingLoginProcess": "Anmeldevorgang wird gestartet...",
