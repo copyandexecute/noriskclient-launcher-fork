@@ -1,5 +1,7 @@
 use crate::error::{AppError, Result};
 use crate::state::State;
+use crate::utils::disk_space_utils::DiskSpaceUtils;
+use crate::utils::world_archive::WorldArchive;
 use fastnbt::{from_bytes, to_bytes, Value};
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
@@ -321,12 +323,12 @@ pub async fn copy_world_directory(
     Ok(final_target_folder_name) // Return the generated folder name
 }
 
-/// Imports a Minecraft world directory from an external path into a profile's saves directory.
+/// Imports a Minecraft world directory or a ZIP file with a world from an external path into a profile's saves directory.
 ///
 /// # Arguments
 ///
 /// * `profile_id` - UUID of the profile where the world should be imported to.
-/// * `source_world_path` - The absolute path to the external world directory.
+/// * `source_world_path` - The absolute path to the external world directory or ZIP file.
 /// * `target_world_name` - The desired display name for the world. A unique folder name will be generated.
 ///
 /// # Returns
@@ -352,30 +354,12 @@ pub async fn import_world_from_external_path(
         ));
     }
 
-    // Validate source path
-    if !source_world_path.is_dir() {
-        error!(
-            "Source world directory not found: {}",
-            source_world_path.display()
-        );
-        return Err(AppError::InvalidInput(format!(
-            "Source path is not a directory: {}",
-            source_world_path.display()
-        )));
-    }
-
-    // Check for level.dat to validate it's a Minecraft world
-    let level_dat_path = source_world_path.join("level.dat");
-    if !level_dat_path.is_file() {
-        error!(
-            "Source world level.dat not found: {}",
-            level_dat_path.display()
-        );
-        return Err(AppError::InvalidInput(format!(
-            "Source path does not contain a valid Minecraft world (missing level.dat): {}",
-            source_world_path.display()
-        )));
-    }
+    let archive = if WorldArchive::is_archive(&source_world_path) {
+        Some(open_world_archive(&source_world_path).await?)
+    } else {
+        validate_world_folder(&source_world_path)?;
+        None
+    };
 
     let state = State::get().await?;
     let profile_manager = &state.profile_manager;
@@ -396,6 +380,10 @@ pub async fn import_world_from_external_path(
         AppError::Io(e)
     })?;
 
+    if let Some((_, unpacked_size)) = &archive {
+        DiskSpaceUtils::ensure_space_for_download(&target_saves_path, *unpacked_size, 0.1).await?;
+    }
+
     // Find a unique folder name in the target saves directory
     let final_target_folder_name =
         find_unique_world_folder_name(&target_saves_path, target_world_name).await?;
@@ -409,18 +397,6 @@ pub async fn import_world_from_external_path(
 
     // Note: We skip session lock checking for external imports since the world
     // is not part of any profile's saves directory yet
-
-    // --- Copy Directory ---
-    info!(
-        "Starting directory copy for target folder '{}'...",
-        final_target_folder_name
-    );
-    let options = CopyOptions {
-        overwrite: false,
-        skip_exist: false, // We explicitly want an error if the target exists, checked by find_unique
-        content_only: true, // Copy the *content* of source_world_path into target_world_path
-        ..Default::default()
-    };
 
     // Create the empty target directory before copying content into it
     fs::create_dir(&target_world_path).await.map_err(|e| {
@@ -439,25 +415,19 @@ pub async fn import_world_from_external_path(
         }
     })?;
 
-    match copy_dir(&source_world_path, &target_world_path, &options) {
-        Ok(bytes_copied) => {
-            info!(
-                "Successfully copied world directory content ({} bytes) from {} to {}",
-                bytes_copied,
-                source_world_path.display(),
-                target_world_path.display()
-            );
-        }
-        Err(e) => {
-            error!(
-                "Failed to copy world directory from {} to {}: {}",
-                source_world_path.display(),
-                target_world_path.display(),
-                e
-            );
-            let _ = fs::remove_dir_all(&target_world_path).await; // Cleanup
-            return Err(AppError::FsExtra(e));
-        }
+    let transferred = match archive {
+        Some((archive, _)) => extract_world_archive(archive, target_world_path.clone()).await,
+        None => copy_world_folder(&source_world_path, &target_world_path),
+    };
+    if let Err(e) = transferred {
+        error!(
+            "Failed to import world from {} to {}: {}",
+            source_world_path.display(),
+            target_world_path.display(),
+            e
+        );
+        let _ = fs::remove_dir_all(&target_world_path).await;
+        return Err(e);
     }
 
     // --- Modify level.dat in Target Directory ---
@@ -482,6 +452,55 @@ pub async fn import_world_from_external_path(
         final_target_folder_name
     );
     Ok(final_target_folder_name) // Return the generated folder name
+}
+
+async fn open_world_archive(path: &Path) -> Result<(WorldArchive, u64)> {
+    let path = path.to_path_buf();
+    tokio::task::spawn_blocking(move || {
+        let mut archive = WorldArchive::open(&path)?;
+        let unpacked_size = archive.unpacked_size()?;
+        Ok((archive, unpacked_size))
+    })
+    .await?
+}
+
+async fn extract_world_archive(mut archive: WorldArchive, target: PathBuf) -> Result<()> {
+    tokio::task::spawn_blocking(move || archive.extract_into(&target)).await?
+}
+
+fn validate_world_folder(source_world_path: &Path) -> Result<()> {
+    if !source_world_path.is_dir() {
+        error!(
+            "Source world directory not found: {}",
+            source_world_path.display()
+        );
+        return Err(AppError::InvalidInput(format!(
+            "Source path is not a directory: {}",
+            source_world_path.display()
+        )));
+    }
+
+    let level_dat_path = source_world_path.join("level.dat");
+    if !level_dat_path.is_file() {
+        error!(
+            "Source world level.dat not found: {}",
+            level_dat_path.display()
+        );
+        return Err(AppError::InvalidInput(format!(
+            "Source path does not contain a valid Minecraft world (missing level.dat): {}",
+            source_world_path.display()
+        )));
+    }
+    Ok(())
+}
+
+fn copy_world_folder(source_world_path: &Path, target_world_path: &Path) -> Result<()> {
+    let options = CopyOptions {
+        content_only: true,
+        ..Default::default()
+    };
+    copy_dir(source_world_path, target_world_path, &options)?;
+    Ok(())
 }
 
 /// Reads, modifies the LevelName tag, and writes back a level.dat file.

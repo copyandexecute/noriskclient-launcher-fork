@@ -76,6 +76,7 @@ export function WorldsTabV3({ profile, isActive = true, onRefresh, onLaunchReque
 
   // ── Data ──────────────────────────────────────────────────────────────────
   const [worlds, setWorlds] = useState<WorldInfo[]>([]);
+  const [importMenuOpen, setImportMenuOpen] = useState(false);
   const [servers, setServers] = useState<ServerInfo[]>([]);
   const [serverPings, setServerPings] = useState<Record<string, ServerPingInfo | "pending" | "error">>({});
   const [loading, setLoading] = useState(false);
@@ -350,18 +351,21 @@ export function WorldsTabV3({ profile, isActive = true, onRefresh, onLaunchReque
     ));
   }, [profile.id, showModal, hideModal, loadData, t]);
 
-  const handleImport = useCallback(async () => {
+  const handleImport = useCallback(async (source: "folder" | "zip") => {
+    setImportMenuOpen(false);
     try {
       const selectedPath = await openDialog({
-        directory: true,
+        directory: source === "folder",
         multiple: false,
-        title: t("worlds.import_title"),
+        title: t(source === "zip" ? "worlds.import_zip_title" : "worlds.import_title"),
+        filters: source === "zip" ? [{ name: "ZIP", extensions: ["zip"] }] : undefined,
       });
       if (!selectedPath) return;
       const worldPath = typeof selectedPath === "string" ? selectedPath : selectedPath[0];
       if (!worldPath) return;
 
-      const folderName = worldPath.split(/[/\\]/).pop() || t("worlds.imported_world");
+      const fileName = worldPath.split(/[/\\]/).pop() ?? "";
+      const folderName = (source === "zip" ? fileName.replace(/\.zip$/i, "") : fileName) || t("worlds.imported_world");
       await toast.promise(
         WorldService.importWorld(profile.id, worldPath, folderName),
         {
@@ -489,33 +493,43 @@ export function WorldsTabV3({ profile, isActive = true, onRefresh, onLaunchReque
             compact
             className="flex-1 min-w-0"
           />
-          <ContentActionButtons
-            size="sm"
-            actions={[
-              {
-                id: "refresh",
-                icon: "solar:refresh-bold",
-                variant: "text",
-                tooltip: t("profiles.v3.toolbar.refresh"),
-                loading,
-                onClick: handleManualRefresh,
-              },
-              {
-                id: "add-server",
-                label: t("profiles.v3.servers.add"),
-                icon: "solar:add-circle-bold",
-                variant: "text",
-                onClick: () => openServerDialog(),
-              },
-              {
-                id: "import-world",
-                label: t("worlds.import_world"),
-                icon: "solar:import-bold",
-                variant: "text",
-                onClick: handleImport,
-              },
-            ]}
-          />
+          <div className="relative">
+            <ContentActionButtons
+              size="sm"
+              actions={[
+                {
+                  id: "refresh",
+                  icon: "solar:refresh-bold",
+                  variant: "text",
+                  tooltip: t("profiles.v3.toolbar.refresh"),
+                  loading,
+                  onClick: handleManualRefresh,
+                },
+                {
+                  id: "add-server",
+                  label: t("profiles.v3.servers.add"),
+                  icon: "solar:add-circle-bold",
+                  variant: "text",
+                  onClick: () => openServerDialog(),
+                },
+                {
+                  id: "import-world",
+                  label: t("worlds.import_world"),
+                  icon: "solar:import-bold",
+                  variant: "text",
+                  onClick: () => setImportMenuOpen(true),
+                },
+              ]}
+            />
+            <ThemedDropdown open={importMenuOpen} onClose={() => setImportMenuOpen(false)}>
+              <ThemedDropdownItem icon="solar:folder-linear" onClick={() => void handleImport("folder")}>
+                {t("worlds.import_from_folder")}
+              </ThemedDropdownItem>
+              <ThemedDropdownItem icon="solar:zip-file-linear" onClick={() => void handleImport("zip")}>
+                {t("worlds.import_from_zip")}
+              </ThemedDropdownItem>
+            </ThemedDropdown>
+          </div>
         </div>
         <div className="flex items-center gap-1.5">
           <Chip active={kindFilter === "all"} accent={accentColor.value} className={FILTER_CHIP_CLASS} onClick={() => setKindFilter("all")}>
