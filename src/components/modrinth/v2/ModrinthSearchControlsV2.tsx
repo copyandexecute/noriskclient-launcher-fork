@@ -14,6 +14,8 @@ import { cn } from "../../../lib/utils";
 // Define Profile type locally, similar to ModrinthSearchV2.tsx
 type Profile = any;
 
+const ADDONS_TAB: GroupTab = { id: "norisk-addons", name: "NoRisk Addons", count: 0, icon: "solar:bolt-bold" };
+
 export // Define SelectOption type locally
 interface SelectOption {
   value: UnifiedSortType;
@@ -26,6 +28,9 @@ interface ModrinthSearchControlsV2Props {
   onSearchTermChange: (term: string) => void;
   projectType: ModrinthProjectType;
   onProjectTypeChange: (type: ModrinthProjectType) => void;
+  hasAddons: boolean;
+  showsAddons: boolean;
+  onAddonsSelect: () => void;
   allProjectTypes: ModrinthProjectType[]; // This will be ALL_MODRINTH_PROJECT_TYPES from parent
   profiles: Profile[];
   selectedProfile: Profile | null;
@@ -58,6 +63,9 @@ export const ModrinthSearchControlsV2: React.FC<
   onSearchTermChange,
   projectType,
   onProjectTypeChange,
+  hasAddons,
+  showsAddons,
+  onAddonsSelect,
   allProjectTypes,
   profiles,
   selectedProfile,
@@ -103,9 +111,9 @@ export const ModrinthSearchControlsV2: React.FC<
     <>
       {/* Group Tabs for Project Types */}
       <GroupTabs
-        groups={groups}
-        activeGroup={projectType}
-        onGroupChange={onProjectTypeChange}
+        groups={hasAddons ? [...groups, ADDONS_TAB] : groups}
+        activeGroup={showsAddons ? ADDONS_TAB.id : projectType}
+        onGroupChange={(id) => id === ADDONS_TAB.id ? onAddonsSelect() : onProjectTypeChange(id as ModrinthProjectType)}
         showAddButton={false}
       />
 
@@ -114,7 +122,7 @@ export const ModrinthSearchControlsV2: React.FC<
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2 flex-1 min-w-[420px]">
             <SearchWithFilters
-              placeholder={t('content.search_placeholder', { type: projectType })}
+              placeholder={t('content.search_placeholder', { type: showsAddons ? 'addon' : projectType })}
               searchValue={searchTerm}
               onSearchChange={onSearchTermChange}
               sortOptions={sortOptions}
@@ -136,7 +144,7 @@ export const ModrinthSearchControlsV2: React.FC<
           </div>
 
           {/* Platform Selection Buttons - ganz rechts */}
-          <div className="flex items-center gap-1 border border-white/10 rounded-lg p-0.5">
+          {!showsAddons && <div className="flex items-center gap-1 border border-white/10 rounded-lg p-0.5">
             <button
               onClick={() => onModSourceChange(ModPlatform.Modrinth)}
               className={cn(
@@ -172,7 +180,7 @@ export const ModrinthSearchControlsV2: React.FC<
               />
               <span className="hidden sm:inline">CurseForge</span>
             </button>
-          </div>
+          </div>}
         </div>
 
         {/* Filter Tags - Under Search */}

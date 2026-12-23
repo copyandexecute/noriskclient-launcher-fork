@@ -161,6 +161,7 @@ pub struct UnifiedModSearchParams {
     pub sort: Option<UnifiedSortType>,
     pub client_side_filter: Option<String>,
     pub server_side_filter: Option<String>,
+    pub project_ids: Option<Vec<String>>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -614,6 +615,7 @@ pub async fn search_mods_unified(
                 params.categories.as_ref().map(|cats| cats.into_iter().map(|c| c.to_lowercase()).collect()),
                 params.client_side_filter,
                 params.server_side_filter,
+                params.project_ids,
             ).await {
                 Ok(response) => {
                     log::info!("Modrinth search successful: {} mods", response.hits.len());

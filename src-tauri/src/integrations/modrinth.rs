@@ -350,6 +350,7 @@ pub async fn search_projects(
     categories_filter: Option<Vec<String>>,
     client_side_filter: Option<String>,
     server_side_filter: Option<String>,
+    project_ids: Option<Vec<String>>,
 ) -> Result<ModrinthSearchResponse> {
     let client = &*crate::config::HTTP_CLIENT;
     let base_url = format!("{}/search", MODRINTH_API_BASE_URL);
@@ -440,10 +441,14 @@ pub async fn search_projects(
 
     // Modrinth expects facets like: [["versions:1.20.1"],["categories:fabric"]]
     // So we need to wrap each facet string in ["..."] and then join them within an outer [
-    let facet_list: Vec<String> = facets
+    let mut facet_list: Vec<String> = facets
         .iter()
         .map(|f| format!("[\"{}\"]", f)) // Wrap each item like ["key:value"]
         .collect();
+    if let Some(ids) = project_ids {
+        let any_project: Vec<String> = ids.iter().map(|id| format!("project_id:{}", id)).collect();
+        facet_list.push(serde_json::to_string(&any_project)?);
+    }
 
     let facets_str = format!("[{}]", facet_list.join(","));
     log::debug!("Modrinth search - Final facets string: {}", facets_str);

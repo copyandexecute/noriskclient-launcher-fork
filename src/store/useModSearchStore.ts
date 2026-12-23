@@ -7,6 +7,7 @@ import type { UnifiedModSearchResult } from "../types/unified";
 interface ModSearchState {
   searchTerm: string;
   projectType: ModrinthProjectType;
+  addonsOnly: boolean;
   sortOrder: UnifiedSortType;
   selectedCategoriesByProjectType: Record<ModrinthProjectType, string[]>;
   selectedLoadersByProjectType: Record<ModrinthProjectType, string[]>;
@@ -20,6 +21,7 @@ interface ModSearchState {
 
   setSearchTerm: (term: string) => void;
   setProjectType: (type: ModrinthProjectType) => void;
+  setAddonsOnly: (value: boolean) => void;
   setSortOrder: (sort: UnifiedSortType) => void;
   setSelectedCategoriesByProjectType: (
     updater:
@@ -59,6 +61,7 @@ export const useModSearchStore = create<ModSearchState>()(
     (set) => ({
       searchTerm: "",
       projectType: "mod",
+      addonsOnly: false,
       sortOrder: UnifiedSortType.Relevance,
       selectedCategoriesByProjectType: { ...DEFAULT_CATEGORIES_STATE },
       selectedLoadersByProjectType: { ...DEFAULT_CATEGORIES_STATE },
@@ -72,6 +75,7 @@ export const useModSearchStore = create<ModSearchState>()(
 
       setSearchTerm: (term) => set({ searchTerm: term }),
       setProjectType: (type) => set({ projectType: type }),
+      setAddonsOnly: (value) => set({ addonsOnly: value }),
       setSortOrder: (sort) => set({ sortOrder: sort }),
       setSelectedCategoriesByProjectType: (updater) =>
         set((state) => ({

@@ -22,6 +22,7 @@ import { useModSearchStore } from "../../../store/useModSearchStore";
 
 interface Snapshot {
   projectType: ModrinthProjectType;
+  addonsOnly: boolean;
   searchTerm: string;
   sortOrder: UnifiedSortType;
   selectedGameVersions: string[];
@@ -39,6 +40,7 @@ export function useModSearchStoreSnapshot(active: boolean) {
     const s = useModSearchStore.getState();
     snapshotRef.current = {
       projectType: s.projectType,
+      addonsOnly: s.addonsOnly,
       searchTerm: s.searchTerm,
       sortOrder: s.sortOrder,
       // Clone collection fields — the store mutates via spread in its setters
@@ -54,6 +56,8 @@ export function useModSearchStoreSnapshot(active: boolean) {
       if (!snap) return;
       const store = useModSearchStore.getState();
       store.setProjectType(snap.projectType);
+      store.setAddonsOnly(snap.addonsOnly);
+      store.setSearchResults([]);
       store.setSearchTerm(snap.searchTerm);
       store.setSortOrder(snap.sortOrder);
       store.setSelectedGameVersions(snap.selectedGameVersions);

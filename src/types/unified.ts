@@ -75,6 +75,7 @@ export interface UnifiedModSearchParams {
   sort?: UnifiedSortType;
   client_side_filter?: string;
   server_side_filter?: string;
+  project_ids?: string[];
 }
 
 export interface UnifiedVersion {

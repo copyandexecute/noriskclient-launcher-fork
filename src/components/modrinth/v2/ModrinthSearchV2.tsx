@@ -21,7 +21,7 @@ import type {
   UnifiedVersion
 } from '../../../types/unified';
 import { ModPlatform, UnifiedSortType, UnifiedProjectType } from '../../../types/unified';
-import { getBlockedModsConfig, getModNoRiskStatus } from '../../../services/feature-flags-service';
+import { getBlockedModsConfig, getModNoRiskStatus, noriskAddonIds } from '../../../services/feature-flags-service';
 import type {
   ModrinthProjectType,
   ModrinthCategory,
@@ -79,6 +79,7 @@ import type { ContentInstallStatus, ContentCheckRequest } from '../../../types/p
 
 import { useProfileStore } from '../../../store/profile-store'; // Hinzufügen des ProfileStore Imports
 import { useModSearchStore } from '../../../store/useModSearchStore';
+import { useFeatureFlagsStore } from '../../../store/feature-flags-store';
 import { Virtuoso } from 'react-virtuoso'; // Import Virtuoso
 import { useNavigate } from 'react-router-dom';
 import { useGlobalModal } from '../../../hooks/useGlobalModal';
@@ -156,6 +157,7 @@ export function ModrinthSearchV2({
   const {
     searchTerm, setSearchTerm,
     projectType, setProjectType,
+    addonsOnly, setAddonsOnly,
     sortOrder, setSortOrder,
     selectedCategoriesByProjectType, setSelectedCategoriesByProjectType,
     selectedLoadersByProjectType, setSelectedLoadersByProjectType,
@@ -168,6 +170,10 @@ export function ModrinthSearchV2({
     totalHits, setTotalHits,
   } = useModSearchStore();
 
+  const featureFlags = useFeatureFlagsStore((state) => state.flags);
+  const addonIds = useMemo(() => noriskAddonIds(featureFlags), [featureFlags]);
+  const showsAddons = addonsOnly && addonIds.length > 0;
+
   const hasInitializedProjectType = useRef(false);
   useEffect(() => {
     if (!hasInitializedProjectType.current) {
@@ -177,6 +183,7 @@ export function ModrinthSearchV2({
         if (projectType !== initialProjectType) {
           setProjectType(initialProjectType);
         }
+        setAddonsOnly(false);
       }
     }
   }, []);
@@ -243,7 +250,8 @@ export function ModrinthSearchV2({
   const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null);
 
   // Get mod source from theme store (persistent)
-  const { modSource, setModSource } = useThemeStore();
+  const { modSource: chosenModSource, setModSource } = useThemeStore();
+  const modSource = showsAddons ? ModPlatform.Modrinth : chosenModSource;
 
   // New state for tracking which projects are installed in the selected profile
   const [installedProjects, setInstalledProjects] = useState<Record<string, ContentInstallStatus | null>>({}); // Updated type
@@ -441,7 +449,8 @@ export function ModrinthSearchV2({
         sort: sortOrder as UnifiedSortType,
         categories: currentSelectedCategories.length > 0 ? currentSelectedCategories : undefined,
         client_side_filter: filterClientRequired ? "required" : undefined,
-        server_side_filter: filterServerRequired ? "required" : undefined
+        server_side_filter: filterServerRequired ? "required" : undefined,
+        project_ids: showsAddons ? addonIds : undefined
       });
       traceMark(traceScope, `search: ${response.results.length} hits returned`);
       if (isStale()) return;
@@ -476,7 +485,7 @@ export function ModrinthSearchV2({
       }
     }
   }, [
-    searchTerm, projectType, offset, limit, sortOrder, modSource,
+    searchTerm, projectType, offset, limit, sortOrder, modSource, showsAddons, addonIds,
     currentSelectedCategories, selectedGameVersions, currentSelectedLoaders,
     filterClientRequired, filterServerRequired,
     allCategoriesData, allLoadersData, gameVersionsData
@@ -496,7 +505,7 @@ export function ModrinthSearchV2({
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
-      if (searchResults.length > 0) {
+      if (searchResults.length > 0 && addonsOnly === showsAddons) {
         traceMark(traceScope, 'search: restored from session store, no fetch');
         console.log('[ModrinthSearchV2] Restoring cached results from store, skipping initial fetch.');
         if (disableVirtualization && searchResultsAreaRef.current && scrollPosition > 0) {
@@ -532,13 +541,14 @@ export function ModrinthSearchV2({
 
     performSearch(true);
   }, [
-    debouncedSearchTerm, projectType, sortOrder, modSource,
+    debouncedSearchTerm, projectType, sortOrder, modSource, showsAddons,
     currentSelectedCategories, selectedGameVersions, currentSelectedLoaders,
     filterClientRequired, filterServerRequired
   ]);
 
   const handleProjectTypeChange = (newProjectType: ModrinthProjectType) => {
     setProjectType(newProjectType);
+    setAddonsOnly(false);
     const discordMap: Record<string, string> = {
       mod: "Browsing Mods",
       modpack: "Browsing Modpacks",
@@ -547,6 +557,11 @@ export function ModrinthSearchV2({
       datapack: "Browsing Data Packs",
     };
     setDiscordState(discordMap[newProjectType] || "Browsing Mods");
+  };
+
+  const handleAddonsSelect = () => {
+    handleProjectTypeChange('mod');
+    setAddonsOnly(true);
   };
 
   // Simplified handleCategoryToggle - all category groups are multi-select
@@ -2768,6 +2783,9 @@ export function ModrinthSearchV2({
           onSearchTermChange={setSearchTerm}
           projectType={projectType}
           onProjectTypeChange={handleProjectTypeChange}
+          hasAddons={addonIds.length > 0}
+          showsAddons={showsAddons}
+          onAddonsSelect={handleAddonsSelect}
           allProjectTypes={allowedProjectTypes || ALL_MODRINTH_PROJECT_TYPES} // Use filtered list
           profiles={internalProfiles}
           selectedProfile={selectedProfile}

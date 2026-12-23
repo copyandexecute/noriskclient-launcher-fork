@@ -55,6 +55,7 @@ pub async fn search_modrinth_projects(
         categories_filter,
         client_side_filter,
         server_side_filter,
+        None,
     )
     .await
     .map_err(CommandError::from)?;
