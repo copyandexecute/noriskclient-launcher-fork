@@ -10,6 +10,10 @@ import { Icon } from "@iconify/react";
 import { uploadCape } from "../../services/cape-service";
 import { humanizeTimestamps } from "../../utils/time-utils";
 import { toast } from "react-hot-toast";
+import { capeTagsEnabled } from "../../services/feature-flags-service";
+import { useFeatureFlagsStore } from "../../store/feature-flags-store";
+import { MAX_TAGS_PER_CAPE, toggleCapeTag, type CapeTag } from "../../lib/cape-tags";
+import { CapeTagChips } from "./CapeTagChips";
 
 interface ImageSize {
   width: number;
@@ -78,6 +82,8 @@ export function UploadCapeModal({
   const [uploadWarning, setUploadWarning] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [showElytraPreview, setShowElytraPreview] = useState(false);
+  const tagsEnabled = useFeatureFlagsStore((state) => capeTagsEnabled(state.flags));
+  const [tags, setTags] = useState<CapeTag[]>([]);
 
   const handleConfirmUpload = async () => {
     setIsUploading(true);
@@ -85,7 +91,7 @@ export function UploadCapeModal({
     setUploadWarning(null);
 
     try {
-      await uploadCape(previewImagePath);
+      await uploadCape(previewImagePath, tagsEnabled ? tags : undefined);
 
       toast.success(t('capes.capeUploadedSuccess'));
 
@@ -190,6 +196,19 @@ export function UploadCapeModal({
             />
           )}
         </div>
+        {tagsEnabled && (
+          <div className="mb-6">
+            <p className="text-white/60 text-sm mb-2 text-center font-minecraft">
+              {t('capes.tags.pick', { max: MAX_TAGS_PER_CAPE })}
+            </p>
+            <CapeTagChips
+              selected={tags}
+              onToggle={(tag) => setTags((current) => toggleCapeTag(current, tag))}
+              isDisabled={(tag) => isUploading || (tags.length >= MAX_TAGS_PER_CAPE && !tags.includes(tag))}
+              className="justify-center"
+            />
+          </div>
+        )}
         <div className="flex justify-center gap-4">
           <Button
             onClick={handleConfirmUpload}

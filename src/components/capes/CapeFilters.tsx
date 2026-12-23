@@ -5,6 +5,7 @@ import { Select, type SelectOption } from "../ui/Select";
 import { Icon } from "@iconify/react";
 import { Button } from "../ui/buttons/Button";
 import { useMinecraftAuthStore } from "../../store/minecraft-auth-store";
+import type { CapeTag } from "../../lib/cape-tags";
 
 export interface CapeFiltersData {
   sortBy?: string;
@@ -12,6 +13,7 @@ export interface CapeFiltersData {
   showOwnedOnly?: boolean;
   showFavoritesOnly?: boolean;
   showVanillaOnly?: boolean;
+  tag?: CapeTag;
 }
 
 interface CapeFiltersProps {

@@ -12,6 +12,7 @@ export interface CosmeticCape {
   elytra: boolean; // bool in Rust
   blurHash?: string; // Optional blur hash for the cape image
   creatorName?: string;
+  tags?: string[];
 }
 
 export type CapeReviewState = 'ACCEPTED' | 'IN_REVIEW' | 'DENIED';
@@ -39,6 +40,7 @@ export interface BrowseCapesOptions {
   filter_has_elytra?: boolean;
   filter_creator?: string;
   time_frame?: string;
+  tag?: string;
   show_owned_only?: boolean;
   norisk_token?: string;
   request_uuid?: string;
