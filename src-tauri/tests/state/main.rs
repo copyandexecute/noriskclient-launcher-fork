@@ -1,3 +1,4 @@
+mod crash_reports;
 mod harness;
 mod active_skin_state;
 mod ads_choice_store;
