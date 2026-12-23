@@ -13,6 +13,8 @@ macro_rules! measure_time {
 pub mod api_base;
 #[cfg(desktop)]
 pub mod asset_sync;
+#[cfg(desktop)]
+pub mod startup_launch;
 pub mod background_media;
 #[cfg(desktop)]
 pub mod content_copy;

@@ -8,6 +8,8 @@ pub mod feature_flags_command;
 #[cfg(mobile)]
 pub mod in_app_login;
 #[cfg(desktop)]
+pub mod startup_command;
+#[cfg(desktop)]
 pub mod support_command;
 pub mod cape_command;
 pub mod cosmetic_command;

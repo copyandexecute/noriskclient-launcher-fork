@@ -360,6 +360,8 @@ pub struct LauncherConfig {
     #[serde(default)]
     pub close_to_tray: bool,
     #[serde(default)]
+    pub launch_last_profile_on_open: bool,
+    #[serde(default)]
     pub sandbox: crate::minecraft::launch::sandbox::SandboxSettings,
     #[cfg(desktop)]
     #[serde(default = "default_global_memory_settings")]
@@ -601,6 +603,7 @@ impl Default for LauncherConfig {
             hooks: Hooks::default(),
             hide_on_process_start: default_hide_on_process_start(),
             close_to_tray: false,
+            launch_last_profile_on_open: false,
             sandbox: Default::default(),
             #[cfg(desktop)]
             global_memory_settings: default_global_memory_settings(),
@@ -722,6 +725,9 @@ impl ConfigManager {
                             }
                             if let Some(tray) = obj.get("close_to_tray").and_then(|v| v.as_bool()) {
                                 migrated_config.close_to_tray = tray;
+                            }
+                            if let Some(launch) = obj.get("launch_last_profile_on_open").and_then(|v| v.as_bool()) {
+                                migrated_config.launch_last_profile_on_open = launch;
                             }
                             if let Some(analytics) = obj.get("enable_analytics").and_then(|v| v.as_bool()) {
                                 migrated_config.enable_analytics = analytics;
@@ -939,6 +945,12 @@ impl ConfigManager {
                         current.close_to_tray, new_config.close_to_tray
                     );
                 }
+                if current.launch_last_profile_on_open != new_config.launch_last_profile_on_open {
+                    info!(
+                        "Changing launch last profile on open: {} -> {}",
+                        current.launch_last_profile_on_open, new_config.launch_last_profile_on_open
+                    );
+                }
                 #[cfg(desktop)]
                 if current.global_memory_settings.min != new_config.global_memory_settings.min
                     || current.global_memory_settings.max != new_config.global_memory_settings.max {
@@ -992,6 +1004,7 @@ impl ConfigManager {
                     hooks: new_config.hooks,
                     hide_on_process_start: new_config.hide_on_process_start,
                     close_to_tray: new_config.close_to_tray,
+                    launch_last_profile_on_open: new_config.launch_last_profile_on_open,
                     sandbox: new_config.sandbox.clone(),
                     #[cfg(desktop)]
                     global_memory_settings: new_config.global_memory_settings,

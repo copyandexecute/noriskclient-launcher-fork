@@ -14,6 +14,7 @@ import { useThemeStore } from "../../../store/useThemeStore";
 import { useGlobalModal } from "../../../hooks/useGlobalModal";
 import { useConfirmDialog } from "../../../hooks/useConfirmDialog";
 import { useLauncherTheme } from "../../../hooks/useLauncherTheme";
+import { useAutostart } from "../../../hooks/useAutostart";
 import { usePermission } from "../../../hooks/usePermission";
 import { PERMISSION } from "../../../constants/permissions";
 import { invalidateAnalyticsCache } from "../../../services/analytics-service";
@@ -34,6 +35,7 @@ export function GeneralTab() {
   const { confirm, confirmDialog } = useConfirmDialog();
   const clipPermissionsReady = useCapturePermissionsReady();
   const { isThemeActive } = useLauncherTheme();
+  const autostart = useAutostart();
   const isAccentColorDisabled = isThemeActive;
   const streamingDetected = useStreamerModeStore((s) => s.detected);
 
@@ -307,6 +309,36 @@ export function GeneralTab() {
             <ToggleSwitch
               checked={tempConfig?.close_to_tray || false}
               onChange={(checked) => tempConfig && setTempConfig({ ...tempConfig, close_to_tray: checked })}
+              disabled={saving}
+              size="md"
+            />
+          </SettingRow>
+        )}
+        {!isMobile && autostart.enabled !== null && (
+          <SettingRow
+            label={t("settings.autostart")}
+            description={t("settings.autostart.tooltip")}
+            searchKeywords={kw("settings.autostart", "autostart", "boot", "windows", "computer", "pc", "start")}
+            disabled={autostart.saving}
+          >
+            <ToggleSwitch
+              checked={autostart.enabled}
+              onChange={autostart.change}
+              disabled={autostart.saving}
+              size="md"
+            />
+          </SettingRow>
+        )}
+        {!isMobile && (
+          <SettingRow
+            label={t("settings.launch_last_profile")}
+            description={t("settings.launch_last_profile.tooltip")}
+            searchKeywords={kw("settings.launch_last_profile", "autostart", "start", "profile", "profil", "last", "letztes")}
+            disabled={saving}
+          >
+            <ToggleSwitch
+              checked={tempConfig?.launch_last_profile_on_open || false}
+              onChange={(checked) => tempConfig && setTempConfig({ ...tempConfig, launch_last_profile_on_open: checked })}
               disabled={saving}
               size="md"
             />

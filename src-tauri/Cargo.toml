@@ -242,6 +242,7 @@ features = [
 tauri-plugin-single-instance = { version = "2.3.7", features = ["deep-link"] }
 tauri-plugin-deep-link = "2"
 tauri-plugin-cli = "2"
+tauri-plugin-autostart = "2"
 tauri = { version = "2.13.1", features = ["macos-private-api", "protocol-asset", "tray-icon" ] }
 reqwest = { version = "0.12", features = ["default-tls", "macos-system-configuration"] }
 machineid-rs = "1.2.4"

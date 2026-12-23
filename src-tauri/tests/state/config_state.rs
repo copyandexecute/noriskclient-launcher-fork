@@ -16,6 +16,17 @@ fn a_config_saved_before_the_tray_option_still_closes_for_real() {
 }
 
 #[test]
+fn opening_the_launcher_starts_no_game_unless_someone_chose_it() {
+    assert!(!LauncherConfig::default().launch_last_profile_on_open);
+
+    let mut saved = serde_json::to_value(LauncherConfig::default()).unwrap();
+    saved.as_object_mut().unwrap().remove("launch_last_profile_on_open");
+    let loaded: LauncherConfig = serde_json::from_value(saved).unwrap();
+
+    assert!(!loaded.launch_last_profile_on_open);
+}
+
+#[test]
 fn streamer_mode_starts_on_auto_also_for_configs_saved_before_it_existed() {
     assert_eq!(LauncherConfig::default().streamer_mode, StreamerMode::Auto);
 

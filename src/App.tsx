@@ -62,6 +62,7 @@ import { drainPendingDeepLinks } from "./services/deep-link-service";
 import { DEEP_LINK_SUPPORT_REQUEST_EVENT } from "./services/support-request-service";
 import { openSupportRequestDialog } from "./components/support/SupportRequestDialog";
 import { WelcomeScreen } from "./components/welcome/WelcomeScreen";
+import { StartupLaunch } from "./components/launcher/StartupLaunch";
 import { ClipNotifier } from "./components/overlay/ClipNotifier";
 import { useSettingsModalStore } from "./store/settings-modal-store";
 import { useSkinStore } from "./store/useSkinStore";
@@ -108,6 +109,7 @@ export function App() {
   const acceptedLegacyTerms = useThemeStore((s) => s.hasAcceptedTermsOfService);
   const loadLegalStatus = useLegalStore((s) => s.load);
   const legalChecked = useLegalStore((s) => s.checked);
+  const legalPrompt = useLegalStore((s) => s.prompt);
   const legalNotice = useLegalStore((s) => s.notice);
   const firstRunSkipped = useLegalStore((s) => s.firstRunSkipped);
   useEffect(() => {
@@ -576,6 +578,7 @@ export function App() {
       <ChildProtectionModal />
       <NotificationModal />
       {ready && isMobile && <MobileApp />}
+      {ready && !isMobile && !legalPrompt && <StartupLaunch />}
       {ready && !isMobile && (
         <AppLayout activeTab={activeTab} onNavChange={handleNavChange}>
           <Outlet />

@@ -289,6 +289,7 @@ pub fn run() {
     let builder = builder
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_cli::init())
+        .plugin(tauri_plugin_autostart::Builder::new().build())
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 utils::main_window::close_requested(window, api);
@@ -460,6 +461,7 @@ pub fn run() {
                     match main_window.show() {
                         Ok(_) => {
                             info!("Main window shown successfully.");
+                            utils::startup_launch::launcher_opened();
                             if let Err(e) = main_window.set_focus() {
                                 error!("Failed to focus main window (non-critical): {}", e);
                             }
@@ -797,6 +799,12 @@ pub fn run() {
             export_profile,
             get_launcher_config,
             get_sandbox_unavailable_reason,
+            #[cfg(desktop)]
+            commands::startup_command::get_autostart_enabled,
+            #[cfg(desktop)]
+            commands::startup_command::set_autostart_enabled,
+            #[cfg(desktop)]
+            commands::startup_command::take_startup_profile,
             is_streaming_detected,
             get_legal_status,
             acknowledge_legal_documents,
