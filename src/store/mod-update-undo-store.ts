@@ -1,23 +1,24 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { UpdatedMod } from "../lib/mod-update-undo";
-
-const MAX_PROFILES = 50;
+import { appendUpdate, type AppliedUpdate, type UpdatedItem } from "../lib/mod-update-undo";
 
 interface ModUpdateUndoState {
-  lastUpdates: { profileId: string; mods: UpdatedMod[] }[];
-  setLastUpdate: (profileId: string, mods: UpdatedMod[]) => void;
+  updates: AppliedUpdate[];
+  addUpdate: (update: AppliedUpdate) => void;
+  keepOnly: (update: AppliedUpdate, items: UpdatedItem[]) => void;
 }
 
 export const useModUpdateUndoStore = create<ModUpdateUndoState>()(
   persist(
     (set) => ({
-      lastUpdates: [],
-      setLastUpdate: (profileId, mods) =>
-        set((state) => {
-          const others = state.lastUpdates.filter((entry) => entry.profileId !== profileId);
-          return { lastUpdates: mods.length > 0 ? [{ profileId, mods }, ...others].slice(0, MAX_PROFILES) : others };
-        }),
+      updates: [],
+      addUpdate: (update) => set((state) => ({ updates: appendUpdate(state.updates, update) })),
+      keepOnly: (update, items) =>
+        set((state) => ({
+          updates: state.updates
+            .map((entry) => (entry === update ? { ...entry, items } : entry))
+            .filter((entry) => entry.items.length > 0),
+        })),
     }),
     { name: "norisk-mod-update-undo" },
   ),
