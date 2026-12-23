@@ -803,6 +803,12 @@ pub fn run() {
             #[cfg(desktop)]
             get_profile_directory_level,
             #[cfg(desktop)]
+            commands::mod_config_command::list_mod_config_files,
+            #[cfg(desktop)]
+            commands::mod_config_command::read_mod_config_file,
+            #[cfg(desktop)]
+            commands::mod_config_command::write_mod_config_file,
+            #[cfg(desktop)]
             add_profile_files,
             #[cfg(desktop)]
             copy_profile,
@@ -923,6 +929,7 @@ pub fn run() {
             bulk_toggle_mod_updates,
             #[cfg(desktop)]
             install_content_to_profile,
+            commands::minecraft_command::get_account_skins,
             commands::minecraft_command::get_applied_skin_ids,
             commands::minecraft_command::add_skin_locally,
             commands::minecraft_command::get_base64_from_skin_source_command,
