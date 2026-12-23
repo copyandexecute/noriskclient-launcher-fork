@@ -723,6 +723,19 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/auto-launch/auto-launch-0.6.1.crate",
+        "sha256": "1a513df962bbe3fc1323218cbf6583dd8c004c63ecbbbaaec35b709f660f1c00",
+        "dest": "cargo/vendor/auto-launch-0.6.1"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"1a513df962bbe3fc1323218cbf6583dd8c004c63ecbbbaaec35b709f660f1c00\", \"files\": {}}",
+        "dest": "cargo/vendor/auto-launch-0.6.1",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
         "url": "https://static.crates.io/crates/autocfg/autocfg-1.4.0.crate",
         "sha256": "ace50bade8e6234aa140d9a2f552bbee1db4d353f69b8217bc503490fc1a9f26",
         "dest": "cargo/vendor/autocfg-1.4.0"
@@ -6188,6 +6201,32 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/objc2-security/objc2-security-0.3.2.crate",
+        "sha256": "709fe137109bd1e8b5a99390f77a7d8b2961dafc1a1c5db8f2e60329ad6d895a",
+        "dest": "cargo/vendor/objc2-security-0.3.2"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"709fe137109bd1e8b5a99390f77a7d8b2961dafc1a1c5db8f2e60329ad6d895a\", \"files\": {}}",
+        "dest": "cargo/vendor/objc2-security-0.3.2",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/objc2-service-management/objc2-service-management-0.3.2.crate",
+        "sha256": "b213642d6959cc6023ceb1217aa595eaaf09b8094ce95127c103cab611fe65e8",
+        "dest": "cargo/vendor/objc2-service-management-0.3.2"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"b213642d6959cc6023ceb1217aa595eaaf09b8094ce95127c103cab611fe65e8\", \"files\": {}}",
+        "dest": "cargo/vendor/objc2-service-management-0.3.2",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
         "url": "https://static.crates.io/crates/objc2-ui-kit/objc2-ui-kit-0.3.2.crate",
         "sha256": "d87d638e33c06f577498cbcc50491496a3ed4246998a7fbba7ccb98b1e7eab22",
         "dest": "cargo/vendor/objc2-ui-kit-0.3.2"
@@ -6469,6 +6508,19 @@
         "type": "inline",
         "contents": "{\"package\": \"9aa2b01e1d916879f73a53d01d1d6cee68adbb31d6d9177a8cfce093cced1d50\", \"files\": {}}",
         "dest": "cargo/vendor/ordered-stream-0.2.0",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/os_info/os_info-3.15.0.crate",
+        "sha256": "9cf20a545b305cf1da722b236b5155c9bb35f1d5ceb28c048bd96ca842f41b5b",
+        "dest": "cargo/vendor/os_info-3.15.0"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"9cf20a545b305cf1da722b236b5155c9bb35f1d5ceb28c048bd96ca842f41b5b\", \"files\": {}}",
+        "dest": "cargo/vendor/os_info-3.15.0",
         "dest-filename": ".cargo-checksum.json"
     },
     {
@@ -8658,6 +8710,19 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/smappservice-rs/smappservice-rs-0.1.3.crate",
+        "sha256": "52703b97a53101cf5d4580e0737aaa634ce1fdcfc123c16b2a9658e358013488",
+        "dest": "cargo/vendor/smappservice-rs-0.1.3"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"52703b97a53101cf5d4580e0737aaa634ce1fdcfc123c16b2a9658e358013488\", \"files\": {}}",
+        "dest": "cargo/vendor/smappservice-rs-0.1.3",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
         "url": "https://static.crates.io/crates/socket2/socket2-0.5.9.crate",
         "sha256": "4f5fd57c80058a56cf5c777ab8a126398ece8e442983605d280a44ce79d0edef",
         "dest": "cargo/vendor/socket2-0.5.9"
@@ -9303,6 +9368,19 @@
         "type": "inline",
         "contents": "{\"package\": \"c458aa06455c8fe2a142e696b736e329ea8c79c4a9663a8f828aa379c9e323ff\", \"files\": {}}",
         "dest": "cargo/vendor/tauri-plugin-2.8.1",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/tauri-plugin-autostart/tauri-plugin-autostart-2.7.0.crate",
+        "sha256": "bce56ceb0a99b8ab5eebc977ba9ffc62391b862648cb9ab76fc8bc7231b8f7e2",
+        "dest": "cargo/vendor/tauri-plugin-autostart-2.7.0"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"bce56ceb0a99b8ab5eebc977ba9ffc62391b862648cb9ab76fc8bc7231b8f7e2\", \"files\": {}}",
+        "dest": "cargo/vendor/tauri-plugin-autostart-2.7.0",
         "dest-filename": ".cargo-checksum.json"
     },
     {
