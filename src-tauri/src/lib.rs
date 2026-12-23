@@ -220,7 +220,7 @@ use commands::java_command::{
 
 use commands::friends_command::{
     get_friends, get_pending_requests, get_friends_user, send_friend_request,
-    accept_friend_request, deny_friend_request, remove_friend, set_online_status,
+    accept_friend_request, deny_friend_request, remove_friend, set_friend_favorite, set_online_status,
     toggle_friend_ping, update_privacy_setting, get_or_create_chat,
     get_private_chats, get_chat_messages, send_chat_message, edit_chat_message,
     delete_chat_message, add_message_reaction,
@@ -1085,6 +1085,7 @@ pub fn run() {
             remove_friend,
             set_online_status,
             toggle_friend_ping,
+            set_friend_favorite,
             update_privacy_setting,
             commands::live_commands::connect_live,
             commands::live_commands::disconnect_live,

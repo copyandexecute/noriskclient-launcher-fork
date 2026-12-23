@@ -2,7 +2,7 @@ import type { FriendsFriendUser } from "../../../store/friends-store";
 import { messageTime, visibleUnread, type ComputedChat, type ReadUpTo } from "../../../store/chat-store";
 import { isOnlineState } from "./status";
 
-export type SectionKey = "recent" | "friends";
+export type SectionKey = "favorites" | "recent" | "friends";
 
 export interface SectionRow {
   friend: FriendsFriendUser;
@@ -58,10 +58,16 @@ export function buildPeopleSections({
     return { friend, chat, unread: chat ? visibleUnread(chat, self, readUpTo) : 0 };
   };
 
+  const favoriteRows = [...byUuid.values()]
+    .filter((f) => f.favorite && matches(f))
+    .sort(byStatusThenName)
+    .map(row);
+  favoriteRows.forEach((r) => placed.add(r.friend.uuid.toLowerCase()));
+
   const recentRows = [...chatFor.entries()]
     .filter(([, chat]) => chat.latestMessage)
     .map(([uuid]) => byUuid.get(uuid))
-    .filter((f): f is FriendsFriendUser => !!f && matches(f))
+    .filter((f): f is FriendsFriendUser => !!f && !f.favorite && matches(f))
     .map(row)
     .sort((a, b) => messageTime(b.chat?.latestMessage) - messageTime(a.chat?.latestMessage))
     .slice(0, q ? undefined : recentLimit);
@@ -74,6 +80,7 @@ export function buildPeopleSections({
 
   const online = (rows: SectionRow[]) => rows.filter((r) => isOnlineState(r.friend.state)).length;
   return [
+    { key: "favorites", rows: favoriteRows, online: online(favoriteRows) },
     { key: "recent", rows: recentRows, online: online(recentRows) },
     { key: "friends", rows: friendRows, online: online(friendRows) },
   ];

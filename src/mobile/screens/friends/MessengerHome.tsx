@@ -15,6 +15,7 @@ import { MOBILE_TAB_BAR_SPACE } from "../../MobileTabBar";
 type ListItem = { kind: "header"; key: SectionKey; count: number } | { kind: "row"; key: SectionKey; row: SectionRow };
 
 const SECTION_LABEL_KEY: Record<SectionKey, string> = {
+  favorites: "friends.section_favorites",
   recent: "mobile.friends.chats",
   friends: "mobile.friends.all_friends",
 };

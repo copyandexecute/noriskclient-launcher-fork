@@ -287,4 +287,22 @@ impl FriendsApi {
             .await
             .map(|friend| friend.other_user.has_ping_notification)
     }
+
+    pub async fn set_favorite(
+        norisk_token: &str,
+        target_uuid: Uuid,
+        favorite: bool,
+        is_experimental: bool,
+    ) -> Result<Option<bool>> {
+        let url = api_url(is_experimental, &format!("friends/{}/favorite", target_uuid));
+
+        debug!("[Friends API] Setting favorite of {} to {}", target_uuid, favorite);
+
+        nrc_put(&url)
+            .bearer(norisk_token)
+            .json_body(&favorite)
+            .json::<ApiFriendsFriendUser>("Friends set favorite")
+            .await
+            .map(|friend| friend.other_user.is_favorite)
+    }
 }

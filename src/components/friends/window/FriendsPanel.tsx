@@ -1,4 +1,5 @@
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { listen } from "@tauri-apps/api/event";
 import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
 import { useFriendsStore } from "../../../store/friends-store";
@@ -13,6 +14,11 @@ import "./friends-window.css";
 
 const LIST_POLL_MS = 30_000;
 const MIN_REFRESH_GAP_MS = 3_000;
+
+interface FriendUpdate {
+  noriskUser: { uuid: string };
+  otherUser: { isFavorite: boolean };
+}
 
 interface RefreshOptions {
   force?: boolean;
@@ -58,6 +64,15 @@ export function useFriendsRefresh({ friendsOnly = false }: { friendsOnly?: boole
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [refreshAll]);
+
+  useEffect(() => {
+    const unlisten = listen<FriendUpdate>("friends:friend_updated", ({ payload: { noriskUser, otherUser } }) =>
+      useFriendsStore.getState().updateFriendFavorite(noriskUser.uuid, otherUser.isFavorite),
+    );
+    return () => {
+      void unlisten.then((fn) => fn());
+    };
+  }, []);
 
   return { refreshAll, refreshing };
 }
