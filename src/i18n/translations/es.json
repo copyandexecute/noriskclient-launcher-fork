@@ -459,6 +459,7 @@
   "auth.errors.session_expired": "La sesión ha caducado. Inicia sesión de nuevo.",
   "auth.errors.switch_failed": "No se pudo cambiar de cuenta: {{error}}",
   "auth.loading.browser_sign_in": "Por favor inicia sesión a través de tu navegador...",
+  "auth.loading.window_sign_in": "Por favor inicia sesión en la ventana de inicio de sesión...",
   "auth.success.account_added": "Cuenta '{{username}}' añadida exitosamente.",
   "auth.loginCancelled": "Inicio de Sesión Cancelado",
   "auth.loginCancelledByUser": "El inicio de sesión fue cancelado por el usuario.",

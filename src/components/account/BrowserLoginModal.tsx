@@ -8,16 +8,17 @@ import { EventType, type EventPayload } from "../../types/events";
 
 interface BrowserLoginModalProps {
   onCancel: () => Promise<void>;
+  initialStatus?: EventPayload;
 }
 
 /**
  * Progress surface for the browser-based sign-in flow. Lives in its own file
  * because both the account manager and the launch-time login prompt open it.
  */
-export function BrowserLoginModal({ onCancel }: BrowserLoginModalProps) {
+export function BrowserLoginModal({ onCancel, initialStatus }: BrowserLoginModalProps) {
   const { t } = useTranslation();
-  const [loginStatus, setLoginStatus] = useState<string>(t('auth.startingLoginProcess'));
-  const [progress, setProgress] = useState<number>(0);
+  const [loginStatus, setLoginStatus] = useState<string>(initialStatus?.message ?? t('auth.startingLoginProcess'));
+  const [progress, setProgress] = useState<number>(initialStatus?.progress ?? 0);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {

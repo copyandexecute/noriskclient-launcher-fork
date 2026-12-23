@@ -459,6 +459,7 @@
   "auth.errors.session_expired": "Sessione scaduta. Accedi di nuovo.",
   "auth.errors.switch_failed": "Impossibile cambiare account: {{error}}",
   "auth.loading.browser_sign_in": "Accedi tramite il browser...",
+  "auth.loading.window_sign_in": "Accedi nella finestra di login...",
   "auth.success.account_added": "Account '{{username}}' aggiunto con successo.",
   "auth.loginCancelled": "Login annullato",
   "auth.loginCancelledByUser": "Login annullato dall'utente.",

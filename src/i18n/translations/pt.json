@@ -459,6 +459,7 @@
   "auth.errors.session_expired": "A sessão expirou. Faça login novamente.",
   "auth.errors.switch_failed": "Não foi possível trocar de conta: {{error}}",
   "auth.loading.browser_sign_in": "Por favor, faça login pelo seu navegador...",
+  "auth.loading.window_sign_in": "Por favor, faça login na janela de login...",
   "auth.success.account_added": "Conta '{{username}}' adicionada com sucesso.",
   "auth.loginCancelled": "Login Cancelado",
   "auth.loginCancelledByUser": "Login foi cancelado pelo usuário.",

@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { listen } from "@tauri-apps/api/event";
+import { EventType, type EventPayload } from "../types/events";
 import { isMobile } from "../lib/platform";
 import { MinecraftAuthService } from "../services/minecraft-auth-service";
 import type { MinecraftAccount } from "../types/minecraft";
@@ -8,6 +10,9 @@ import { refreshPermissions } from "../services/permission-service";
 import { useLauncherThemeStore } from "./launcher-theme-store";
 import i18n from '../i18n/i18n';
 import { parseErrorMessage } from "../utils/error-utils";
+
+export const LOGIN_TOAST_ID = "minecraft-login";
+const LOGIN_ERROR_DURATION = 5000;
 
 const refreshAccountData = () => {
   refreshPermissions().catch((error) => {
@@ -25,7 +30,7 @@ interface MinecraftAuthState {
   awaitingUsername: boolean;
 
   initializeAccounts: () => Promise<void>;
-  addAccount: () => Promise<boolean>;
+  addAccount: (onBrowserFallback?: (status: EventPayload) => void) => Promise<boolean>;
   reviewLogin: (code: string) => Promise<void>;
   resumeUsernameSetup: () => Promise<void>;
   chooseUsername: (username: string) => Promise<void>;
@@ -113,7 +118,7 @@ export const useMinecraftAuthStore = create<MinecraftAuthState>((set, get) => ({
     await MinecraftAuthService.cancelUsernameSetup();
   },
 
-  addAccount: async () => {
+  addAccount: async (onBrowserFallback) => {
     set({ isLoading: true, error: null });
 
     if (isMobile) {
@@ -127,6 +132,14 @@ export const useMinecraftAuthStore = create<MinecraftAuthState>((set, get) => ({
       MinecraftAuthService.isFlatpak().catch(() => false),
     ]);
     const useBrowserLogin = isFlatpak || config.use_browser_based_login;
+
+    const stopFallbackListener = useBrowserLogin
+      ? undefined
+      : await listen<EventPayload>("state_event", ({ payload }) => {
+          if (payload.event_type !== EventType.AccountLoginWaitingForBrowser) return;
+          toast.loading(i18n.t('auth.loading.browser_sign_in'), { id: LOGIN_TOAST_ID });
+          onBrowserFallback?.(payload);
+        }).catch(() => undefined);
 
     const fullProcessPromise = (async () => {
       // Step 1: Login
@@ -154,12 +167,13 @@ export const useMinecraftAuthStore = create<MinecraftAuthState>((set, get) => ({
       toast.promise(
         fullProcessPromise,
         {
-          loading: i18n.t('auth.loading.browser_sign_in'),
+          loading: i18n.t('auth.loading.window_sign_in'),
           success: ({ newAccount }) =>
             i18n.t('auth.success.account_added', { username: newAccount.username }),
           error: (err) => (get().awaitingUsername ? null : err.message),
         },
         {
+          id: LOGIN_TOAST_ID,
           loading: {
             duration: 50000,
           },
@@ -167,7 +181,7 @@ export const useMinecraftAuthStore = create<MinecraftAuthState>((set, get) => ({
             duration: 1500,
           },
           error: {
-            duration: 1500,
+            duration: LOGIN_ERROR_DURATION,
           },
         },
       );
@@ -208,7 +222,7 @@ export const useMinecraftAuthStore = create<MinecraftAuthState>((set, get) => ({
       // Only show error toast if using browser login (toast.promise already handles it)
       if (useBrowserLogin && !errorMessage.includes(i18n.t('auth.errors.login_cancelled'))) {
         toast.error(errorMessage || i18n.t('auth.errors.login_failed'), {
-          duration: 1500,
+          duration: LOGIN_ERROR_DURATION,
         });
       }
       
@@ -225,6 +239,8 @@ export const useMinecraftAuthStore = create<MinecraftAuthState>((set, get) => ({
         set({ isLoading: false, error: null });
       }
       return false;
+    } finally {
+      stopFallbackListener?.();
     }
   },
 

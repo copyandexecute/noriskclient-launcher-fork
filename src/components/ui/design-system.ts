@@ -294,6 +294,7 @@ export const getToastBaseStyles = (config: ToastStyleConfig): React.CSSPropertie
     backdropFilter: "blur(8px)",
     WebkitBackdropFilter: "blur(8px)",
     minWidth: "300px",
+    overflowWrap: "anywhere",
     transition: "all 0.2s ease",
     fontWeight: "500",
     ...variantStyles,

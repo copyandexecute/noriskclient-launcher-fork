@@ -36,10 +36,16 @@ pub async fn begin_login<R: Runtime>(
     }
 
     #[cfg(desktop)]
+    begin_browser_login(app).await
+}
 
+#[cfg(desktop)]
+async fn begin_browser_login<R: Runtime>(
+    app: tauri::AppHandle<R>,
+) -> Result<Option<Credentials>, CommandError> {
+    let state = State::get().await?;
     {
-        // Flatpak: Use external browser with local HTTP server
-        info!("[Login] Using external browser flow (Flatpak detected)");
+        info!("[Login] Using external browser flow");
 
         // Find an available port (try 25585 first, then random)
         let port = find_available_port(25585).await.unwrap_or_else(|| {
@@ -240,11 +246,18 @@ async fn begin_webview_login<R: Runtime>(
         // Non-Flatpak: Use Tauri webview window (existing behavior)
         info!("[Login] Using Tauri webview flow (non-Flatpak)");
 
-        let flow = State::get()
+        let flow = match State::get()
             .await?
             .minecraft_account_manager_v2
             .login_begin(None)
-            .await?;
+            .await
+        {
+            Ok(flow) => flow,
+            Err(e) => {
+                warn!("[Login] Sign-in window is not available, using the browser instead: {}", e);
+                return begin_browser_login(app).await;
+            }
+        };
 
         // Close any existing sign-in window
         if let Some(window) = app.get_webview_window(crate::ipc_guard::MINECRAFT_SIGN_IN_LABEL) {

@@ -459,6 +459,7 @@
   "auth.errors.session_expired": "Session expirée. Veuillez vous reconnecter.",
   "auth.errors.switch_failed": "Impossible de changer de compte : {{error}}",
   "auth.loading.browser_sign_in": "Veuillez vous connecter via votre navigateur...",
+  "auth.loading.window_sign_in": "Veuillez vous connecter dans la fenêtre de connexion...",
   "auth.success.account_added": "Compte '{{username}}' ajouté avec succès.",
   "auth.loginCancelled": "Connexion Annulée",
   "auth.loginCancelledByUser": "La connexion a été annulée par l'utilisateur.",

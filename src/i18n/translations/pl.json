@@ -461,6 +461,7 @@
   "auth.errors.session_expired": "Sesja wygasła. Zaloguj się ponownie.",
   "auth.errors.switch_failed": "Nie udało się przełączyć konta: {{error}}",
   "auth.loading.browser_sign_in": "Zaloguj się przez przeglądarkę...",
+  "auth.loading.window_sign_in": "Zaloguj się w oknie logowania...",
   "auth.success.account_added": "Konto '{{username}}' dodane pomyślnie.",
   "auth.loginCancelled": "Logowanie anulowane",
   "auth.loginCancelledByUser": "Logowanie zostało anulowane przez użytkownika.",
