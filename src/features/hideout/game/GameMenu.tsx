@@ -78,7 +78,7 @@ export function GameMenu({ onHome, onVisit, onLeave }: GameMenuProps) {
   const back = <Entry icon="solar:arrow-left-linear" onClick={() => setPage("main")}>{t("common.back")}</Entry>;
 
   return (
-    <div style={glassSurface(accent, "solid")} className="themed-radius hideout-pop pointer-events-auto w-64 p-1.5">
+    <div style={glassSurface(accent, "solid")} className="themed-radius hideout-pop pointer-events-auto w-72 p-1.5">
       {page === "main" && (
         <>
           <Entry icon="solar:home-2-bold" onClick={onHome}>{t("hideout.game.menu.home")}</Entry>

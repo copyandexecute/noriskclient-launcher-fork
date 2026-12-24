@@ -1,4 +1,5 @@
-import { PerspectiveCamera, WebGLRenderer } from "three";
+import { LinearToneMapping, PerspectiveCamera, WebGLRenderer } from "three";
+import { LOOK } from "../game/look";
 import type { HideoutListing } from "../protocol";
 import { type HideoutAssets, loadHideoutAssets } from "../render";
 import { placeCamera } from "./camera";
@@ -53,6 +54,8 @@ export class Studio {
     this.assets.catch(broken);
     this.renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
     this.renderer.shadowMap.enabled = true;
+    this.renderer.toneMapping = LinearToneMapping;
+    this.renderer.toneMappingExposure = LOOK.brightness;
     this.renderer.setClearColor(0, 0);
     this.renderer.domElement.addEventListener("webglcontextlost", broken);
     this.shelf = new HouseShelf(this.assets, (id) => this.houseChanged(id), (id) => this.isInUse(id));

@@ -12,7 +12,7 @@ interface GameProps {
 
 type GameModule = { HideoutGame: ComponentType<GameProps> };
 
-const LONGEST_WAIT_MS = 2500;
+const LONGEST_WAIT_MS = 12000;
 const FADE_MS = 450;
 
 const [loadGame] = Object.values(import.meta.glob<GameModule>("../game/HideoutGame.tsx"));

@@ -2,6 +2,7 @@ import { PerspectiveCamera } from "three";
 import { getHideoutServer } from "../../../services/hideout-service";
 import type { LiveHideout } from "../connection";
 import type { HideoutListing } from "../protocol";
+import type { Surroundings } from "../game/cast";
 import { LOOK } from "../game/look";
 import { ceilingToOpen } from "../game/opening";
 import type { WorldMesh } from "../render";
@@ -160,8 +161,7 @@ export class HouseStage {
     cancelAnimationFrame(this.frame);
     this.sizeObserver.disconnect();
     this.live?.close();
-    this.visitors.clear();
-    this.visitors.group.removeFromParent();
+    this.visitors.dispose();
     this.flight?.mesh.dispose();
     if (this.house) {
       this.house.onChange = () => {};
@@ -257,10 +257,18 @@ export class HouseStage {
     if (!house) return;
     if (flight) this.fly(house, flight);
     else placeCamera(camera, this.view(), this.rect(), width, height);
-    if (this.visitors.update(seconds, flight?.mesh ?? null, flight ? null : this.cut)) this.changed();
+    if (this.visitors.update(seconds, this.surroundings(house, flight))) this.changed();
     this.setup.studio.renderer.render(house.scene, camera);
     this.visitors.placeLabels(camera, width, height);
     this.setup.labels.style.opacity = flight ? String(clamp(1 - flight.done * 3, 0, 1)) : String(smooth(this.opened * 2 - 1));
+  }
+
+  private surroundings({ world, mesh }: House, flight: Flight | null): Surroundings {
+    return {
+      world,
+      lampLightAt: (at) => (flight?.mesh ?? mesh).lampLightAt(at),
+      isShown: (_x, y) => flight !== null || y < this.cut - 0.5,
+    };
   }
 
   private fly(house: House, flight: Flight): void {

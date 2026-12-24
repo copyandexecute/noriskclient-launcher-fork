@@ -66,6 +66,10 @@ export class Scenery {
     return this.cutaway.isMoving;
   }
 
+  lampLightAt(at: Vec3): number {
+    return this.mesh.lampLightAt(at);
+  }
+
   isShown(x: number, y: number, z: number): boolean {
     return y < this.cutaway.heightAt(x, z);
   }

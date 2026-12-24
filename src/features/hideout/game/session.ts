@@ -12,7 +12,7 @@ import { type Body, createBody, putBody, shownHeight, STEP_SECONDS, stepBody } f
 import { Retry } from "./retry";
 import { Scenery } from "./scenery";
 import { type ScreenPoint, Stage } from "./stage";
-import { addToLog, nextId, readOn, readPages, resetGame, useHideoutGame } from "./store";
+import { type Phase, addToLog, nextId, readOn, readPages, resetGame, useHideoutGame } from "./store";
 import { findUsable, type FurnitureKinds, pieceWithSeat, sameUsable, signPages, type Usable } from "./usable";
 
 const LONGEST_FRAME = 0.1;
@@ -165,9 +165,9 @@ export class HideoutSession {
 
   private onLost(): void {
     if (this.left || useHideoutGame.getState().phase === "refused") return;
-    if (!this.scenery) return setState({ phase: "failed" });
+    if (!this.scenery) return this.end("failed");
     const wait = this.retry.lost(performance.now());
-    if (wait === null) return setState({ phase: "lost" });
+    if (wait === null) return this.end("lost");
     setState({ phase: "reconnecting" });
     this.retryTimer = window.setTimeout(() => void this.connect(), wait);
   }
@@ -221,7 +221,7 @@ export class HideoutSession {
       case "time":
         return scenery?.setTime(message.time);
       case "refused":
-        return setState({ phase: "refused", reason: message.text });
+        return this.end("refused", message.text);
     }
   }
 
@@ -325,6 +325,11 @@ export class HideoutSession {
     this.cast.placeTags(now);
     this.placePrompt();
   };
+
+  private end(phase: Phase, reason = ""): void {
+    setState({ phase, reason });
+    this.reportReady();
+  }
 
   private reportReady(): void {
     this.arrived = false;

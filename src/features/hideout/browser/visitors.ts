@@ -1,77 +1,77 @@
 import { type Camera, Group, Vector3 } from "three";
-import type { LivePlayer, ServerMessage, Vec3 } from "../protocol";
-import type { WorldMesh } from "../render";
-import { Figure } from "./figures";
-
-const HEAD = 2.25;
+import { Cast, type Surroundings } from "../game/cast";
+import "../game/game.css";
+import type { ScreenPoint } from "../game/stage";
+import type { ServerMessage } from "../protocol";
 
 export class Visitors {
   readonly group = new Group();
-  private readonly labels: HTMLElement;
-  private readonly people = new Map<number, { figure: Figure; label: HTMLElement }>();
-  private readonly spot = new Vector3();
+  private readonly cast: Cast;
+  private readonly people = new Map<number, string>();
+  private readonly projected = new Vector3();
+  private camera: Camera | null = null;
+  private width = 1;
+  private height = 1;
 
   constructor(labels: HTMLElement) {
-    this.labels = labels;
+    this.cast = new Cast(
+      {
+        scene: this.group,
+        toScreen: (x, y, z, into) => this.project(x, y, z, into),
+        isVisible: ({ x, y }, margin) => x > -margin && y > -margin && x < this.width + margin && y < this.height + margin,
+      },
+      labels,
+    );
   }
 
   get names(): string[] {
-    return [...this.people.values()].map(({ figure }) => figure.name);
+    return [...this.people.values()];
   }
 
   receive(message: ServerMessage): boolean {
+    const now = performance.now();
     if (message.type === "entered") {
-      this.clear();
-      message.players.forEach((player) => this.add(player));
-    } else if (message.type === "joined") this.add(message.player);
-    else if (message.type === "left") this.remove(message.entity);
-    else if (message.type === "pose") this.people.get(message.entity)?.figure.pose(message.sitting, message.sneaking);
-    else if (message.type === "moved") {
-      for (const [entity, x, y, z, yaw] of message.players) this.people.get(entity)?.figure.moveTo([x, y, z], yaw);
+      this.people.clear();
+      message.players.forEach(({ entity, name }) => this.people.set(entity, name));
+      this.cast.enter(message.players, null, now);
+    } else if (message.type === "joined") {
+      this.people.set(message.player.entity, message.player.name);
+      this.cast.join(message.player, now);
+    } else if (message.type === "left") {
+      this.people.delete(message.entity);
+      this.cast.leave(message.entity);
+    } else if (message.type === "pose") {
+      this.cast.setPose(message.entity, message.sitting, message.sneaking);
+      if (message.at) this.cast.sit(message.entity, message.at, now);
+    } else if (message.type === "moved") {
+      for (const [entity, x, y, z, yaw] of message.players) this.cast.moved(entity, x, y, z, yaw, now);
     } else return false;
     return true;
   }
 
-  update(seconds: number, light: WorldMesh | null, cut: number | null): boolean {
-    let moving = false;
-    for (const { figure } of this.people.values()) {
-      const at = figure.group.position.toArray() as Vec3;
-      figure.group.visible = cut === null || at[1] < cut - 0.5;
-      moving = figure.update(seconds, light?.lampLightAt(at) ?? 0.4) || moving;
-    }
-    return moving;
+  update(seconds: number, around: Surroundings): boolean {
+    return this.cast.update(around, performance.now(), seconds, false);
   }
 
   placeLabels(camera: Camera, width: number, height: number): void {
-    for (const { figure, label } of this.people.values()) {
-      this.spot.copy(figure.group.position);
-      this.spot.y += HEAD;
-      this.spot.project(camera);
-      const [x, y] = [(this.spot.x + 1) * 0.5 * width, (1 - this.spot.y) * 0.5 * height];
-      label.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
-      label.style.visibility = figure.group.visible ? "visible" : "hidden";
-    }
+    Object.assign(this, { camera, width, height });
+    this.cast.placeTags(performance.now());
   }
 
   clear(): void {
-    for (const entity of [...this.people.keys()]) this.remove(entity);
+    this.people.clear();
+    this.cast.clear();
   }
 
-  private add(player: LivePlayer): void {
-    this.remove(player.entity);
-    const figure = new Figure(player);
-    const label = document.createElement("span");
-    label.textContent = player.name;
-    label.className = "absolute left-0 top-0 whitespace-nowrap rounded bg-black/55 px-1.5 py-0.5 font-minecraft text-xs normal-case text-white";
-    this.labels.append(label);
-    this.group.add(figure.group);
-    this.people.set(player.entity, { figure, label });
+  dispose(): void {
+    this.cast.dispose();
+    this.group.removeFromParent();
   }
 
-  private remove(entity: number): void {
-    const person = this.people.get(entity);
-    person?.figure.dispose();
-    person?.label.remove();
-    this.people.delete(entity);
+  private project(x: number, y: number, z: number, into: ScreenPoint): void {
+    if (!this.camera) return;
+    this.projected.set(x, y, z).project(this.camera);
+    into.x = (this.projected.x + 1) * 0.5 * this.width;
+    into.y = (1 - this.projected.y) * 0.5 * this.height;
   }
 }

@@ -1,7 +1,7 @@
 import { isLeaf, isSolid } from "./block-shape.ts";
 import { type Ground, risePerBlock, towardCamera } from "./look.ts";
 import type { Grid } from "./movement.ts";
-import { blocksWay, ceilingAbove, enteredRoom, floorNear, HEADROOM, isInside, type Place, type Room, roomAt, SIDES } from "./room.ts";
+import { blocksWay, ceilingAbove, enteredRoom, floorNear, HEADROOM, isInside, type Place, type Room, SIDES } from "./room.ts";
 
 export const UNCUT = 10000;
 
@@ -22,6 +22,7 @@ const WIDEST_DOOR = 3;
 const EAVES = 2;
 const [BURIED_DEPTH, BURIED_SHARE] = [3, 0.6];
 const [CHEST, HEAD, TALLEST] = [0.9, 1.7, 2.3];
+const AT_AND_AROUND = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]];
 const WINDOW = [[0, 0], [1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1], [0.8, 0.8], [-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8]];
 
 const covers = (grid: Grid, x: number, y: number, z: number) => {
@@ -195,8 +196,10 @@ export function roomInFront(grid: Grid, skyline: Float32Array, { x, y, z }: Plac
     const cell = cz * grid.size + cx;
     if (cell === last || skyline[cell] < y + CHEST + away * rise) continue;
     last = cell;
-    const room = roomAt(grid, { x: cx, y: Math.floor(y + 0.1), z: cz });
-    if (room) return room;
+    for (const [dx, dz] of AT_AND_AROUND) {
+      const room = enteredRoom(grid, { x: cx + dx, y: Math.floor(y + 0.1), z: cz + dz });
+      if (room) return room;
+    }
   }
   return null;
 }

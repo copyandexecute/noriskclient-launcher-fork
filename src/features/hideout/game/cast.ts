@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import type { LivePlayer, Vec3 } from "../protocol";
+import type { HideoutWorld } from "../world";
 import { Figure, FigureParts, type Pose } from "./figure";
 import { layOut, NameTag } from "./labels";
-import type { Scenery } from "./scenery";
 import { Shadows } from "./shadow";
 import { drawnSkin, playerSkin } from "./skin-texture";
-import type { Stage } from "./stage";
+import type { ScreenPoint } from "./stage";
 import { type Spot, Track, turnToward } from "./track";
 
 const STRIDE_PER_BLOCK = 3.4;
@@ -17,6 +17,18 @@ const HEAD_ABOVE_SITTING = 1.86;
 const BREATH_EVERY = 0.07;
 const TAG_MARGIN = 140;
 const LAMP_LIGHT = new THREE.Color(0.62, 0.42, 0.22);
+
+export interface Screen {
+  readonly scene: THREE.Object3D;
+  toScreen(x: number, y: number, z: number, into: ScreenPoint): void;
+  isVisible(point: ScreenPoint, margin: number): boolean;
+}
+
+export interface Surroundings {
+  readonly world: HideoutWorld;
+  lampLightAt(at: Vec3): number;
+  isShown(x: number, y: number, z: number): boolean;
+}
 
 class Actor {
   readonly figure: Figure;
@@ -59,7 +71,7 @@ class Actor {
 }
 
 export class Cast {
-  private readonly stage: Stage;
+  private readonly screen: Screen;
   private readonly overlay: HTMLElement;
   private readonly parts = new FigureParts();
   private readonly shadows = new Shadows();
@@ -71,8 +83,8 @@ export class Cast {
   private restingFor = 0;
   private changed = true;
 
-  constructor(stage: Stage, overlay: HTMLElement) {
-    this.stage = stage;
+  constructor(screen: Screen, overlay: HTMLElement) {
+    this.screen = screen;
     this.overlay = overlay;
   }
 
@@ -87,7 +99,7 @@ export class Cast {
     const isOwn = player.entity === this.own;
     const figure = new Figure(this.parts, drawnSkin(player.id));
     const actor = new Actor(player, figure, this.shadows.create(), new NameTag(this.overlay, player.name, isOwn), now);
-    this.stage.scene.add(figure.group, actor.shadow);
+    this.screen.scene.add(figure.group, actor.shadow);
     this.actors.set(player.entity, actor);
     this.changed = true;
     playerSkin(player.id).then(
@@ -138,13 +150,13 @@ export class Cast {
     if (spot) Object.assign(spot, { x, y, z, yaw });
   }
 
-  update(scenery: Scenery, now: number, seconds: number, moving: boolean): boolean {
+  update(around: Surroundings, now: number, seconds: number, moving: boolean): boolean {
     let active = this.changed || moving;
     this.changed = false;
     for (const [entity, actor] of this.actors) {
       if (entity !== this.own) active = actor.track.read(now, actor.spot) || active;
       active = actor.animate(seconds) || active;
-      this.show(actor, scenery);
+      this.show(actor, around);
     }
     this.restingFor = active ? 0 : this.restingFor + seconds;
     if (this.restingFor < BREATH_EVERY) return active;
@@ -152,15 +164,15 @@ export class Cast {
     return true;
   }
 
-  private show({ spot, pose, figure, shadow }: Actor, scenery: Scenery): void {
-    const hidden = !scenery.isShown(spot.x, spot.y, spot.z);
+  private show({ spot, pose, figure, shadow }: Actor, around: Surroundings): void {
+    const hidden = !around.isShown(spot.x, spot.y, spot.z);
     figure.place(spot.x, spot.y, spot.z, pose);
     figure.group.visible = !hidden;
-    this.shadows.place(shadow, scenery.world, spot.x, spot.y, spot.z, pose.sitting || hidden);
+    this.shadows.place(shadow, around.world, spot.x, spot.y, spot.z, pose.sitting || hidden);
     this.lampSpot[0] = spot.x;
     this.lampSpot[1] = spot.y;
     this.lampSpot[2] = spot.z;
-    const lamp = scenery.mesh.lampLightAt(this.lampSpot);
+    const lamp = around.lampLightAt(this.lampSpot);
     figure.glow(this.light.copy(LAMP_LIGHT).multiplyScalar(lamp * lamp));
   }
 
@@ -168,8 +180,8 @@ export class Cast {
     this.tags.length = 0;
     for (const { spot, pose, figure, tag } of this.actors.values()) {
       tag.update(now);
-      this.stage.toScreen(spot.x, spot.y + (pose.sitting ? HEAD_ABOVE_SITTING : HEAD_ABOVE), spot.z, tag.anchor);
-      tag.show(figure.group.visible && this.stage.isVisible(tag.anchor, TAG_MARGIN));
+      this.screen.toScreen(spot.x, spot.y + (pose.sitting ? HEAD_ABOVE_SITTING : HEAD_ABOVE), spot.z, tag.anchor);
+      tag.show(figure.group.visible && this.screen.isVisible(tag.anchor, TAG_MARGIN));
       if (tag.isShown) this.tags.push(tag);
     }
     layOut(this.tags);

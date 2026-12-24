@@ -1,4 +1,4 @@
-export const LOOK = { yaw: 45, pitch: 34, fov: 14, tall: 14, tallOnPhone: 17, eye: 1 };
+export const LOOK = { yaw: 45, pitch: 34, fov: 14, tall: 14, tallOnPhone: 17, eye: 1, brightness: 1.12 };
 
 const DEGREE = Math.PI / 180;
 

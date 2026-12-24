@@ -8,7 +8,6 @@ const SLOW_FRAME = 24;
 const PAUSE = 120;
 const FRAMES_JUDGED = 45;
 const LOWER_BY = 0.8;
-const BRIGHTNESS = 1.12;
 const [NEAREST, FARTHEST] = [50, 170];
 
 export interface ScreenPoint {
@@ -35,7 +34,7 @@ export class Stage {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.LinearToneMapping;
-    this.renderer.toneMappingExposure = BRIGHTNESS;
+    this.renderer.toneMappingExposure = LOOK.brightness;
     this.scene.background = this.background;
   }
 
