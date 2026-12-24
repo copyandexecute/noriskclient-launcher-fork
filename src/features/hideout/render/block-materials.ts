@@ -1,0 +1,96 @@
+import {
+  AdditiveBlending,
+  Color,
+  type DataArrayTexture,
+  DataTexture,
+  DoubleSide,
+  FrontSide,
+  NearestFilter,
+  NoBlending,
+  ShaderMaterial,
+  UniformsLib,
+  UniformsUtils,
+  Vector3,
+} from "three";
+import type { Daylight } from "./daylight";
+import { BLOCK_FRAGMENT, BLOCK_VERTEX, DEPTH_FRAGMENT, DEPTH_VERTEX, HALO_FRAGMENT, HALO_VERTEX } from "./shaders";
+
+const NOTHING_CUT = 1e5;
+export const EVERYTHING = 1e5;
+const LAMP = new Color(1.18, 0.74, 0.36);
+
+export class BlockMaterials {
+  readonly capData: Uint8Array;
+  readonly solid: ShaderMaterial;
+  readonly translucent: ShaderMaterial;
+  readonly depth: ShaderMaterial;
+  readonly halo: ShaderMaterial;
+  private readonly capLayers: DataTexture;
+  private readonly shared;
+
+  constructor(atlas: DataArrayTexture, size: number) {
+    this.capData = new Uint8Array(size * size * 4);
+    this.capLayers = new DataTexture(this.capData, size, size);
+    this.capLayers.magFilter = this.capLayers.minFilter = NearestFilter;
+    this.shared = {
+      atlas: { value: atlas },
+      cut: { value: NOTHING_CUT },
+      reveal: { value: new Vector3(0, 0, EVERYTHING) },
+      capLayers: { value: this.capLayers },
+      capSize: { value: size },
+      sunDirection: { value: new Vector3(0, 1, 0) },
+      sunColor: { value: new Color() },
+      skyColor: { value: new Color() },
+      fillColor: { value: new Color() },
+      lampColor: { value: LAMP },
+      opened: { value: 0 },
+    };
+    this.solid = this.blockMaterial({ side: DoubleSide, shadowSide: DoubleSide, blending: NoBlending });
+    this.translucent = this.blockMaterial({ side: FrontSide, transparent: true, depthWrite: false, defines: { SEE_THROUGH: "" } });
+    this.depth = new ShaderMaterial({ vertexShader: DEPTH_VERTEX, fragmentShader: DEPTH_FRAGMENT, uniforms: this.shared, blending: NoBlending });
+    this.halo = new ShaderMaterial({
+      vertexShader: HALO_VERTEX,
+      fragmentShader: HALO_FRAGMENT,
+      uniforms: { reveal: this.shared.reveal, cut: this.shared.cut, pixels: { value: 1 }, strength: { value: 0.3 } },
+      blending: AdditiveBlending,
+      transparent: true,
+      depthWrite: false,
+    });
+  }
+
+  cutAt(y: number | null): void {
+    this.shared.cut.value = y ?? NOTHING_CUT;
+    this.shared.opened.value = y === null ? 0 : 1;
+  }
+
+  capsChanged(): void {
+    this.capLayers.needsUpdate = true;
+  }
+
+  reveal(x: number, z: number, radius: number): void {
+    this.shared.reveal.value.set(x, z, radius);
+  }
+
+  light({ direction, sun, sky, fill, darkness }: Daylight): void {
+    this.shared.sunDirection.value.set(...direction);
+    this.shared.sunColor.value.setRGB(...sun);
+    this.shared.skyColor.value.setRGB(...sky);
+    this.shared.fillColor.value.setRGB(...fill);
+    this.halo.uniforms.strength.value = 0.2 + darkness * 0.35;
+  }
+
+  dispose(): void {
+    for (const material of [this.solid, this.translucent, this.depth, this.halo]) material.dispose();
+    this.capLayers.dispose();
+  }
+
+  private blockMaterial(options: ConstructorParameters<typeof ShaderMaterial>[0]): ShaderMaterial {
+    return new ShaderMaterial({
+      vertexShader: BLOCK_VERTEX,
+      fragmentShader: BLOCK_FRAGMENT,
+      uniforms: { ...UniformsUtils.clone(UniformsLib.lights), ...this.shared },
+      lights: true,
+      ...options,
+    });
+  }
+}
