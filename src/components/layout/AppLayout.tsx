@@ -44,8 +44,9 @@ const updateTooltip = (update: LauncherUpdate) => {
   return update.ready ? 'header.update.tooltip_ready' : 'header.update.tooltip_available';
 };
 
-const appConfig = {
-  version: "v0.5.22",
+const navItemOf = (path: string) => {
+  const section = path.split("/")[0];
+  return section === "profilesv2" ? "profiles" : section;
 };
 
 interface AppLayoutProps {
@@ -62,7 +63,6 @@ export function AppLayout({
 }: AppLayoutProps) {
   const { t } = useTranslation();
   const launcherRef = useRef<HTMLDivElement>(null);
-  const backgroundPatternRef = useRef<HTMLDivElement>(null);
   const { style: surfaceStyle, shouldShowEffects } = useLauncherSurface(activeTab);
 
   const mcRealOpen = useMcRealOverlayStore((state) => state.open);
@@ -87,7 +87,6 @@ export function AppLayout({
     // { id: "advent-calendar", icon: "solar:gift-bold", label: t("nav.advent") },
     { id: "settings", icon: "solar:settings-bold", label: t("nav.settings"), isAction: true },
   ];
-  const { accentColor: themeAccentColor } = useThemeStore();
   const { loadCurrentUser, loadFriends, loadPendingRequests } = useFriendsStore();
   const { loadChats } = useChatStore();
   const refreshAds = useLauncherAdsStore((state) => state.refresh);
@@ -122,15 +121,6 @@ export function AppLayout({
         duration: 0.8,
         ease: "power3.out",
       });
-
-      if (backgroundPatternRef.current) {
-        gsap.to(backgroundPatternRef.current, {
-          backgroundPosition: "100% 100%",
-          duration: 120,
-          repeat: -1,
-          ease: "none",
-        });
-      }
     });
 
     const quitListener = listen("quit_requested", () => {
@@ -148,28 +138,22 @@ export function AppLayout({
   return (
     <div
       ref={launcherRef}
-      className="h-screen w-full bg-black/50 backdrop-blur-lg border-2 overflow-hidden relative flex shadow-[0_0_25px_rgba(0,0,0,0.4)]"
-      style={{
-        ...surfaceStyle,
-        borderColor: `${themeAccentColor.value}30`,
-        boxShadow: `0 0 15px ${themeAccentColor.value}30, inset 0 0 10px ${themeAccentColor.value}20`,
-      }}
+      className="relative flex h-screen w-full overflow-hidden border border-white/10"
+      style={surfaceStyle}
     >
-      <BorderGlowEffects accentColor={themeAccentColor.value} />
       {mcRealOpen && <McRealOverlay onClose={closeMcReal} />}
 
       <VerticalNavbar
         items={navItems}
-        activeItem={activeTab}
+        activeItem={navItemOf(activeTab)}
         onItemClick={onNavChange}
-        className="h-full border-r-2 z-10"
-        version={appConfig.version}
+        className="z-10 h-full"
       />
 
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
+      <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
         <HeaderBar />
 
-        <div className="flex-1 relative overflow-hidden">
+        <div className="relative flex-1 overflow-hidden mb-2 mr-2 rounded-lg border border-white/10 bg-black/25">
           <LauncherBackdrop activeTab={activeTab} showEffects={shouldShowEffects} />
 
           <div className="relative z-10 h-full overflow-hidden custom-scrollbar">
@@ -186,37 +170,6 @@ export function AppLayout({
       <AdConsentOverlay />
       <AdOptInDialog />
     </div>
-  );
-}
-
-function BorderGlowEffects({ accentColor }: { accentColor: string }) {
-  return (
-    <>
-      <div
-        className="absolute top-0 left-0 right-0 h-[2px]"
-        style={{
-          background: `linear-gradient(to right, transparent, ${accentColor}70, transparent)`,
-        }}
-      ></div>
-      <div
-        className="absolute bottom-0 left-0 right-0 h-[2px]"
-        style={{
-          background: `linear-gradient(to right, transparent, ${accentColor}70, transparent)`,
-        }}
-      ></div>
-      <div
-        className="absolute top-0 bottom-0 left-0 w-[2px]"
-        style={{
-          background: `linear-gradient(to bottom, transparent, ${accentColor}70, transparent)`,
-        }}
-      ></div>
-      <div
-        className="absolute top-0 bottom-0 right-0 w-[2px]"
-        style={{
-          background: `linear-gradient(to bottom, transparent, ${accentColor}70, transparent)`,
-        }}
-      ></div>
-    </>
   );
 }
 
@@ -299,52 +252,40 @@ function HeaderBar() {
 
   return (
     <div
-      className="h-20 flex-shrink-0 border-b-2 backdrop-blur-lg flex items-center justify-between px-8 z-10"
-      style={{
-        borderColor: `${accentColor.value}40`,
-        backgroundColor: `rgba(${Number.parseInt(accentColor.value.slice(1, 3), 16)}, ${Number.parseInt(
-          accentColor.value.slice(3, 5),
-          16,
-        )}, ${Number.parseInt(accentColor.value.slice(5, 7), 16)}, 0.01)`,
-      }}
+      className="z-10 flex h-16 shrink-0 items-center justify-between gap-4 pl-3 pr-5"
       data-tauri-drag-region
     >
-      <div className="flex shrink-0 items-center gap-4" data-tauri-drag-region>
+      <div className="flex shrink-0 items-center gap-3" data-tauri-drag-region>
         <NavigationHistory />
 
-        <div className="flex flex-col items-start">
-          <div className="flex items-center gap-3">
-            <h1
-              className="font-smallcaps text-2xl tracking-wider font-bold text-shadow"
-              data-tauri-drag-region
-            >
-              NoRiskClient
-            </h1>
-            {availableUpdate && (
-              <Tooltip content={isUpdating ? t('header.update.tooltip_updating') : t(updateTooltip(availableUpdate), { version: availableUpdate.version })}>
-                <div
-                  className={isUpdating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
-                  onClick={handleUpdateClick}
-                >
-                  <Icon
-                    icon={isUpdating ? "solar:download-minimalistic-bold" : "solar:download-minimalistic-bold"}
-                    className={`w-6 h-6 transition-colors ${isUpdating ? 'animate-pulse' : ''}`}
-                    style={{
-                      color: accentColor.value,
-                    }}
-                  />
-                </div>
-              </Tooltip>
-            )}
-          </div>
+        <div className="flex items-center gap-3" data-tauri-drag-region>
+          <h1 className="font-smallcaps text-xl leading-none" data-tauri-drag-region>
+            NoRiskClient
+          </h1>
           <HeaderInfoCarousel version={appVersion} />
+          {availableUpdate && (
+            <Tooltip content={isUpdating ? t('header.update.tooltip_updating') : t(updateTooltip(availableUpdate), { version: availableUpdate.version })}>
+              <div
+                className={isUpdating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
+                onClick={handleUpdateClick}
+              >
+                <Icon
+                  icon="solar:download-minimalistic-bold"
+                  className={`w-6 h-6 transition-colors ${isUpdating ? 'animate-pulse' : ''}`}
+                  style={{
+                    color: accentColor.value,
+                  }}
+                />
+              </div>
+            </Tooltip>
+          )}
         </div>
       </div>
 
       <div className="flex min-w-0 items-center gap-4">
         <UserProfileBar className="min-w-0" />
 
-        <WindowControls className="ml-4 shrink-0" />
+        <WindowControls className="ml-2 shrink-0" />
       </div>
     </div>
   );

@@ -1,12 +1,11 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useThemeStore } from "../../store/useThemeStore";
 import { AdCaption, AdFrame, MAIN_AD_SLOT, useAdSize } from "./AdCard";
 import { NewsSection } from "../news/NewsSection";
 import { RailWidgetSlot } from "./widgets/RailWidgetSlot";
 import { AdOptInWidget, useAskForAds } from "./AdOptInWidget";
 
-const RAIL_BORDER = 2;
+const RAIL_BORDER = 1;
 const AD_PADDING = 12;
 const RAIL_GAP = 12;
 const RAIL_SLOT = { width: 300, height: 250 };
@@ -21,7 +20,6 @@ interface RailSlot {
 const RailContext = createContext<RailSlot>({ target: null, headerTarget: null, setPanels: () => {} });
 
 export function AdRailLayout({ children }: { children: ReactNode }) {
-  const accentColor = useThemeStore((state) => state.accentColor);
   const railAd = useAdSize(MAIN_AD_SLOT);
   const askForAds = useAskForAds();
   const [target, setTarget] = useState<HTMLElement | null>(null);
@@ -45,11 +43,10 @@ export function AdRailLayout({ children }: { children: ReactNode }) {
             style={{ paddingRight: RAIL_GAP }}
           >
             <div
-              className="h-full flex flex-col rounded-lg overflow-hidden backdrop-blur-lg"
+              className="h-full flex flex-col rounded-lg overflow-hidden border-white/10 bg-[#0d0d10] radius-outer"
               style={{
                 width: AD_RAIL_WIDTH,
-                border: `${RAIL_BORDER}px solid ${accentColor.value}40`,
-                background: `linear-gradient(180deg, ${accentColor.value}1f, ${accentColor.value}0a), rgba(0, 0, 0, 0.3)`,
+                borderWidth: RAIL_BORDER,
               }}
             >
               <div ref={setTarget} className="flex-1 min-h-0 flex flex-col gap-2 p-2.5 overflow-y-auto custom-scrollbar">
@@ -78,7 +75,7 @@ export function AdRailLayout({ children }: { children: ReactNode }) {
 export function RailPanel({ children }: { children: ReactNode }) {
   const { target, setPanels } = useContext(RailContext);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setPanels((count) => count + 1);
     return () => setPanels((count) => count - 1);
   }, [setPanels]);

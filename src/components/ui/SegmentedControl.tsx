@@ -27,7 +27,7 @@ export function SegmentedControl<T extends string>({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        "gap-1 p-1 rounded-lg bg-black/40 border border-white/10",
+        "radius-outer gap-1 p-1 rounded-lg bg-black/40 [--radius-gap:4px] border border-white/10",
         stretch ? "grid" : "inline-flex",
         disabled && "opacity-50",
       )}
@@ -44,7 +44,7 @@ export function SegmentedControl<T extends string>({
             disabled={disabled}
             onClick={() => !selected && onChange(option.value)}
             className={cn(
-              "rounded-md font-minecraft normal-case transition-colors truncate",
+              "radius-inner rounded-md font-minecraft normal-case transition-colors truncate",
               "px-3 py-2 text-sm",
               selected ? "bg-white/10 text-white cursor-default" : "text-white/45 hover:text-white/80 hover:bg-white/5",
               disabled && "pointer-events-none",
