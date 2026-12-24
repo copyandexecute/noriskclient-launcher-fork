@@ -7,6 +7,7 @@ import { logError } from "../../../utils/logging-utils";
 import { Cast } from "./cast";
 import { Controls } from "./controls";
 import { Label } from "./labels";
+import { fromScreen, LOOK } from "./look";
 import { type Body, createBody, putBody, shownHeight, STEP_SECONDS, stepBody } from "./movement";
 import { Retry } from "./retry";
 import { Scenery } from "./scenery";
@@ -19,17 +20,17 @@ const SEND_EVERY = 50;
 const LOOK_EVERY = 90;
 const STAND_AGAIN = 600;
 const FOLLOW_SPEED = 9;
-const ARRIVAL_ZOOM = 0.42;
+const ARRIVAL_ZOOM = 0.8;
 const ARRIVAL_SECONDS = 1.1;
-const EYE_HEIGHT = 0.9;
+const EYE_HEIGHT = 1;
+const TURN_SPEED = 7;
 const QUARTER_TURN = 90;
-const PROMPT_BELOW = 0.95;
+const PROMPT_BELOW = 0.45;
 
 interface SessionView {
   canvas: HTMLCanvasElement;
   overlay: HTMLElement;
   prompt: HTMLElement;
-  accent: string;
   language: string;
 }
 
@@ -69,6 +70,8 @@ export class HideoutSession {
   private lastFrame = 0;
   private lookedAt = 0;
   private stoodAt = 0;
+  private yaw = LOOK.yaw;
+  private shownYaw = LOOK.yaw;
   private arrival = 0;
   private resized = true;
   private frame = 0;
@@ -78,9 +81,9 @@ export class HideoutSession {
     this.view = view;
     this.destination = hideout;
     this.stage = new Stage(view.canvas);
-    this.cast = new Cast(this.stage, view.overlay, view.accent);
+    this.cast = new Cast(this.stage, view.overlay);
     this.promptLabel = new Label(view.prompt);
-    this.controls = new Controls({ ...actions, use: this.use });
+    this.controls = new Controls({ ...actions, use: this.use, turn: this.turn });
     this.resizing = new ResizeObserver(this.onResize);
     this.resizing.observe(view.overlay);
     document.addEventListener("visibilitychange", this.onVisibility);
@@ -97,6 +100,10 @@ export class HideoutSession {
     this.destination = hideout;
     this.send({ type: "visit", hideout });
   }
+
+  readonly turn = (quarters: number): void => {
+    this.yaw += quarters * QUARTER_TURN;
+  };
 
   readonly tryAgain = (): void => {
     this.retry.reset();
@@ -309,10 +316,10 @@ export class HideoutSession {
     this.report(now);
     this.cast.putOwn(this.shown.x, this.shown.y, this.shown.z, this.body.yaw);
     const watching = this.follow(seconds);
-    const sceneChanged = scenery.update(this.body.x, this.body.y, this.body.z, seconds);
+    const sceneChanged = scenery.update(this.body.x, this.body.y, this.body.z, this.yaw, seconds);
     const castChanged = this.cast.update(scenery, now, seconds, walking);
     if (now - this.lookedAt > LOOK_EVERY) this.lookAround(now, scenery.world);
-    if (castChanged || sceneChanged || watching || this.resized) this.stage.render();
+    if (castChanged || sceneChanged || watching || this.resized) this.stage.render(now);
     this.resized = false;
     this.cast.placeTags(now);
     this.placePrompt();
@@ -322,6 +329,7 @@ export class HideoutSession {
     const { body, previous, shown } = this;
     const { x, y, z } = shown;
     const intent = this.controls.read();
+    Object.assign(intent, fromScreen(intent.x, intent.z, this.yaw));
     if (this.sitting) {
       if (intent.x || intent.z) this.stand();
       shown.x = body.x;
@@ -379,8 +387,11 @@ export class HideoutSession {
     eye.x += resting ? dx : dx * pull;
     eye.y += resting ? dy : dy * pull * 0.6;
     eye.z += resting ? dz : dz * pull;
-    this.stage.lookAt(eye.x, eye.y + EYE_HEIGHT, eye.z);
-    return arriving || dx !== 0 || dy !== 0 || dz !== 0;
+    const turning = this.shownYaw !== this.yaw;
+    if (turning) this.shownYaw += (this.yaw - this.shownYaw) * Math.min(1, TURN_SPEED * seconds);
+    if (Math.abs(this.yaw - this.shownYaw) < 0.05) this.shownYaw = this.yaw;
+    this.stage.lookAt(eye.x, eye.y + EYE_HEIGHT, eye.z, this.shownYaw);
+    return arriving || turning || dx !== 0 || dy !== 0 || dz !== 0;
   }
 
   private lookAround(now: number, world: HideoutWorld): void {
@@ -397,6 +408,6 @@ export class HideoutSession {
   private placePrompt(): void {
     const { shown } = this;
     this.stage.toScreen(shown.x, shown.y - PROMPT_BELOW, shown.z, this.point);
-    this.promptLabel.place(this.point, true);
+    this.promptLabel.place(this.point.x, this.point.y);
   }
 }

@@ -169,7 +169,9 @@ function boxesOf(block: BlockState): readonly Box[] {
 
 const shapes = new WeakMap<BlockState, readonly Box[]>();
 const climbables = new WeakMap<BlockState, boolean>();
-const roofs = new WeakMap<BlockState, boolean>();
+const leaves = new WeakMap<BlockState, boolean>();
+const dividers = new WeakMap<BlockState, boolean>();
+const solids = new WeakMap<BlockState, boolean>();
 
 function remembered<T>(cache: WeakMap<BlockState, T>, block: BlockState, find: (block: BlockState) => T): T {
   const known = cache.get(block);
@@ -184,9 +186,14 @@ export const collisionBoxes = (block: BlockState) => remembered(shapes, block, b
 export const isClimbable = (block: BlockState) =>
   remembered(climbables, block, ({ state }) => CLIMBABLE.test(parseState(state).name));
 
-export const isRoof = (block: BlockState) =>
-  remembered(roofs, block, ({ state, collides, full }) => {
+export const isLeaf = (block: BlockState) => remembered(leaves, block, ({ state }) => LEAVES.test(parseState(state).name));
+
+export const isDivider = (block: BlockState) =>
+  remembered(dividers, block, ({ state, full }) => !full && /(_pane|_bars|_door)$/.test(parseState(state).name));
+
+export const isSolid = (block: BlockState) =>
+  remembered(solids, block, ({ state, collides, full }) => {
     const { name } = parseState(state);
     if (!collides || name === "barrier" || LEAVES.test(name)) return false;
-    return full || !/(_fence|_wall|_pane|_door|chain|lantern)$/.test(name);
+    return full || !/(_fence|_wall|_pane|_bars|_door|chain|lantern)$/.test(name);
   });

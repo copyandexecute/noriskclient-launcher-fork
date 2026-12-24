@@ -127,7 +127,7 @@ function Game({ hideout, onLeave }: HideoutGameProps) {
 
   useEffect(() => {
     if (!canvas.current || !overlay.current || !prompt.current) return;
-    const view = { canvas: canvas.current, overlay: overlay.current, prompt: prompt.current, accent, language: i18n.language };
+    const view = { canvas: canvas.current, overlay: overlay.current, prompt: prompt.current, language: i18n.language };
     session.current = new HideoutSession(view, hideout, {
       back: () => actions.current.back(),
       chat: () => setPanel("chat"),
@@ -159,7 +159,6 @@ function Game({ hideout, onLeave }: HideoutGameProps) {
   return (
     <div className="hideout-game absolute inset-0 overflow-hidden bg-[#07080d]">
       <canvas ref={canvas} />
-      <div className="hideout-vignette pointer-events-none absolute inset-0" />
       <ThumbStick controls={controls} />
       <div ref={overlay} className="pointer-events-none absolute inset-0 overflow-hidden" />
       <div ref={prompt} className="hideout-prompt pointer-events-none">

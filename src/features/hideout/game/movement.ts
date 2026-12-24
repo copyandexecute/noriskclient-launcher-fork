@@ -40,7 +40,6 @@ const WADE_FACTOR = 0.65;
 const RISE_SPEED = 2.4;
 const CLIMB_SPEED = 3;
 const SLIDE_SPEED = 2.5;
-const ALIGN_SPEED = 0.7;
 const CORNER_REACH = 0.45;
 const HOP_SECONDS = 0.22;
 const HOP_HEIGHT = 0.3;
@@ -197,15 +196,6 @@ function slideAroundCorner(body: Body, intent: Intent, distance: number): void {
   }
 }
 
-function alignToLane(body: Body, intent: Intent): void {
-  const alongX = intent.x !== 0;
-  const at = alongX ? body.z : body.x;
-  const off = Math.floor(at) + 0.5 - at;
-  const pull = Math.sign(off) * Math.min(Math.abs(off), ALIGN_SPEED * STEP_SECONDS);
-  if (alongX) body.z += allowed(2, body.x, body.y, body.z, pull);
-  else body.x += allowed(0, body.x, body.y, body.z, pull);
-}
-
 function fluidAt(grid: Grid, body: Body, height: number): boolean {
   return grid.get(Math.floor(body.x), Math.floor(body.y + height), Math.floor(body.z)).fluid;
 }
@@ -263,7 +253,6 @@ export function stepBody(grid: Grid, body: Body, intent: Intent): void {
     const straight = moving && (intent.x === 0) !== (intent.z === 0);
     pushing = !free && moving;
     if (straight && !free) slideAroundCorner(body, intent, speed * STEP_SECONDS);
-    if (straight && free) alignToLane(body, intent);
   }
   if (body.grounded && !swimming && !climbing) followFloorDown(body);
 

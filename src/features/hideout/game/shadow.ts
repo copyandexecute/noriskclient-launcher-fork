@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { collisionBoxes } from "./block-shape";
 import type { Grid } from "./movement";
 
-const SIZE = 12;
+const SIZE = 64;
 const DEEPEST = 6;
 const ABOVE_GROUND = 0.03;
 
@@ -10,15 +10,13 @@ function drawShadow(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = SIZE;
   const context = canvas.getContext("2d") as CanvasRenderingContext2D;
-  context.fillStyle = "#ffffff";
-  for (let y = 0; y < SIZE; y++) {
-    for (let x = 0; x < SIZE; x++) {
-      if (Math.hypot(x + 0.5 - SIZE / 2, y + 0.5 - SIZE / 2) < SIZE / 2) context.fillRect(x, y, 1, 1);
-    }
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.magFilter = texture.minFilter = THREE.NearestFilter;
-  return texture;
+  const fade = context.createRadialGradient(SIZE / 2, SIZE / 2, SIZE * 0.12, SIZE / 2, SIZE / 2, SIZE / 2);
+  fade.addColorStop(0, "rgba(0, 0, 0, 1)");
+  fade.addColorStop(0.55, "rgba(0, 0, 0, 0.6)");
+  fade.addColorStop(1, "rgba(0, 0, 0, 0)");
+  context.fillStyle = fade;
+  context.fillRect(0, 0, SIZE, SIZE);
+  return new THREE.CanvasTexture(canvas);
 }
 
 export function groundBelow(grid: Grid, x: number, y: number, z: number): number | null {
@@ -35,12 +33,10 @@ export function groundBelow(grid: Grid, x: number, y: number, z: number): number
 }
 
 export class Shadows {
-  private readonly geometry = new THREE.PlaneGeometry(0.72, 0.72).rotateX(-Math.PI / 2);
+  private readonly geometry = new THREE.PlaneGeometry(1.25, 1.25).rotateX(-Math.PI / 2);
   private readonly material = new THREE.MeshBasicMaterial({
     map: drawShadow(),
-    alphaTest: 0.5,
-    color: 0x000000,
-    opacity: 0.32,
+    opacity: 0.5,
     transparent: true,
     depthWrite: false,
   });

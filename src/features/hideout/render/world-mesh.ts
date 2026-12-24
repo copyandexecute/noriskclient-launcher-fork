@@ -2,6 +2,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  type DataTexture,
   DirectionalLight,
   Group,
   HemisphereLight,
@@ -28,6 +29,7 @@ export interface WorldLook {
   cutHeight?: number;
   island?: Island;
   shadowSize?: number;
+  columnTops?: DataTexture;
   onChange?(): void;
 }
 
@@ -41,7 +43,7 @@ export class WorldMesh {
   private readonly world: HideoutWorld;
   private readonly assets: HideoutAssets;
   private readonly island: Island | null;
-  private readonly materials: BlockMaterials;
+  readonly materials: BlockMaterials;
   private readonly sun = new DirectionalLight();
   private readonly sky = new HemisphereLight();
   private readonly sections = new Map<string, Group>();
@@ -60,7 +62,7 @@ export class WorldMesh {
     this.island = look.island ?? null;
     this.cut = look.cutHeight ?? null;
     this.onChange = look.onChange;
-    this.materials = new BlockMaterials(assets.textures.atlas, world.size);
+    this.materials = new BlockMaterials(assets.textures.atlas, world.size, look.columnTops);
     this.ready = new Promise((resolve) => (this.becameReady = resolve));
     this.placeSun(look.shadowSize ?? SHADOW_SIZE);
     this.group.add(this.sun, this.sun.target, this.sky, this.signs.group);
@@ -100,6 +102,12 @@ export class WorldMesh {
     this.signs.cutAt(y);
     if (y !== null) this.capAt(Math.floor(y - JUST_BELOW));
     this.shadowsChanged();
+  }
+
+  columnTopsChanged(isShown: (at: Vec3) => boolean, opened: number, castsShadows: boolean): void {
+    this.materials.openUp(opened);
+    this.signs.showWhere(isShown);
+    if (castsShadows) this.shadowsChanged();
   }
 
   setReveal(at: Vec3, radius: number | null): void {

@@ -4,42 +4,45 @@ import type { HideoutAssets } from "../render/assets";
 import { daylightAt } from "../render/daylight";
 import { WorldMesh } from "../render/world-mesh";
 import type { HideoutWorld } from "../world";
-import { heightInView, isIndoors } from "./roof";
-import { WallTops } from "./wall-tops";
+import { Cutaway } from "./cutaway";
+import { risePerBlock, towardCamera } from "./look";
+import { isBuried, isHidden, openAround, openRoom, roomInFront, type Sight, skylineOf, UNCUT } from "./opening";
+import { enteredRoom, isInRoom, type Place, type Room } from "./room";
 
-const WALLS_SHOWN = 2;
-const OPEN_ABOVE = 12;
-const CUT_SPEED = 9;
-const REOPEN_SECONDS = 0.5;
 const TICKS_PER_SECOND = 20;
 const DAY = 24000;
 const REPAINT_TICKS = 100;
-const TOPS_LIGHT = 0.6;
+const CLOSE_AGAIN = 0.45;
+const SHADOW_EVERY = 5;
+const [BIG_ROOM, ROOM_EDGE] = [300, 12];
 
-const DARK = new THREE.Color(0x07080d);
+const DARK = new THREE.Color(0x0a0b12);
 const NIGHT_SKY = new THREE.Color(0x10162e);
 const DAY_SKY = new THREE.Color(0x8cc4ea);
 const DUSK_SKY = new THREE.Color(0xe59a6c);
-const NIGHT_LIGHT = new THREE.Color(0x707ca8);
-const DAY_LIGHT = new THREE.Color(0xffffff);
-const ROOM_LIGHT = new THREE.Color(0xd8ccc0);
 
 export class Scenery {
   readonly world: HideoutWorld;
-  readonly light = new THREE.Color(1, 1, 1);
   readonly mesh: WorldMesh;
-  private readonly tops: WallTops;
-  private readonly topLight = new THREE.Color();
+  private readonly cutaway: Cutaway;
   private readonly scene: THREE.Scene;
   private readonly sky: THREE.Color;
   private readonly outside = new THREE.Color();
-  private readonly brightness = new THREE.Color();
   private readonly seen = new WeakSet<THREE.Object3D>();
-  private indoors = false;
-  private lid: number | null = null;
-  private walls: number | null = null;
+  private readonly goals: Float32Array;
+  private readonly sight: Sight = { toward: { x: 0, z: 1 }, rise: risePerBlock() };
+  private readonly place: Place = { x: Number.NaN, y: 0, z: 0 };
+  private skyline: Float32Array;
+  private yaw = Number.NaN;
+  private room: Room | null = null;
+  private enteredAt: Place = { x: 0, y: 0, z: 0 };
+  private front: Room | null = null;
+  private hidden = false;
   private clearFor = 0;
-  private inside = 0;
+  private opened = 0;
+  private underground = false;
+  private depth = 0;
+  private cutFrames = 0;
   private painted = Number.NEGATIVE_INFINITY;
   private changed = true;
 
@@ -47,22 +50,28 @@ export class Scenery {
     this.world = world;
     this.scene = scene;
     this.sky = sky;
-    this.mesh = new WorldMesh(world, assets);
-    this.tops = new WallTops(world, assets, this.topLight);
-    scene.add(this.mesh.group, this.tops.mesh);
+    this.skyline = skylineOf(world);
+    this.cutaway = new Cutaway(world, assets, this.skyline, (x, y, z) => this.mesh.lampLightAt([x, y, z]));
+    this.mesh = new WorldMesh(world, assets, { columnTops: this.cutaway.texture });
+    this.cutaway.mesh.material = this.mesh.materials.solid;
+    this.goals = new Float32Array(this.cutaway.tops.length);
+    scene.add(this.mesh.group, this.cutaway.mesh);
   }
 
   get ready(): Promise<void> {
     return this.mesh.ready;
   }
 
-  get cut(): number | null {
-    return this.lid;
+  isShown(x: number, y: number, z: number): boolean {
+    return y < this.cutaway.heightAt(x, z);
   }
 
   blocksChanged(cells: Vec3[]): void {
+    this.skyline = skylineOf(this.world);
+    this.cutaway.blocksChanged(this.skyline);
     this.mesh.blocksChanged(cells);
-    this.tops.blocksChanged();
+    this.room = null;
+    this.place.x = Number.NaN;
     this.changed = true;
   }
 
@@ -81,13 +90,19 @@ export class Scenery {
     this.painted = Number.NEGATIVE_INFINITY;
   }
 
-  update(x: number, floor: number, z: number, seconds: number): boolean {
+  update(x: number, y: number, z: number, yaw: number, seconds: number): boolean {
     const active = this.noticeSections() || this.changed;
     this.changed = false;
     this.world.time = (this.world.time + seconds * TICKS_PER_SECOND) % DAY;
-    this.indoors = isIndoors(this.world, x, floor, z, this.indoors);
-    const lidMoved = this.moveLid(floor, this.wallsShown(x, floor, z, seconds), seconds);
-    return this.paint(seconds) || lidMoved || active;
+    this.openView(x, y, z, yaw, seconds);
+    const cutting = this.moveWalls(seconds);
+    return this.paint(seconds) || cutting || active;
+  }
+
+  dispose(): void {
+    this.scene.remove(this.mesh.group);
+    this.cutaway.dispose();
+    this.mesh.dispose();
   }
 
   private noticeSections(): boolean {
@@ -100,37 +115,67 @@ export class Scenery {
     return fresh;
   }
 
-  private wallsShown(x: number, floor: number, z: number, seconds: number): number | null {
-    const height = this.indoors ? WALLS_SHOWN : heightInView(this.world, x, floor, z);
-    this.clearFor = height === null ? this.clearFor + seconds : 0;
-    if (height !== null) this.walls = Math.max(WALLS_SHOWN, Math.floor(height));
-    else if (this.clearFor > REOPEN_SECONDS) this.walls = null;
-    return this.walls;
+  private openView(x: number, y: number, z: number, yaw: number, seconds: number): void {
+    const { place, room, front, hidden } = this;
+    const [cx, cy, cz] = [Math.floor(x), Math.floor(y + 0.1), Math.floor(z)];
+    const moved = cx !== place.x || cy !== place.y || cz !== place.z;
+    const turned = yaw !== this.yaw;
+    if (!moved && !turned && !(hidden && this.clearFor > 0)) return;
+    if (turned) this.sight.toward = towardCamera(yaw);
+    this.yaw = yaw;
+    Object.assign(place, { x: cx, y: cy, z: cz });
+    if (moved) this.findRoom();
+    this.checkSight({ x, y, z }, seconds);
+    if (turned || this.room !== room || this.front !== front || this.hidden !== hidden || (this.hidden && moved)) this.aim({ x, y, z });
   }
 
-  private moveLid(floor: number, walls: number | null, seconds: number): boolean {
-    if (walls === null && this.lid === null) return false;
-    const base = Math.round(floor);
-    const goal = base + (walls ?? OPEN_ABOVE);
-    const from = this.lid ?? base + OPEN_ABOVE;
-    const step = Math.min(Math.abs(goal - from), Math.max(1, Math.abs(goal - from)) * CUT_SPEED * seconds);
-    const next = from + Math.sign(goal - from) * step;
-    const opened = walls === null && next >= goal;
-    if (next === this.lid && !opened) return false;
-    this.lid = opened ? null : next;
-    this.mesh.setCutHeight(this.lid);
-    this.tops.cutAt(this.lid);
+  private findRoom(): void {
+    const { room, place, world, enteredAt } = this;
+    const leftBehind = room && room.cells.size > BIG_ROOM && Math.hypot(place.x - enteredAt.x, place.z - enteredAt.z) > ROOM_EDGE;
+    if (room && !leftBehind && isInRoom(room, world.size, place)) return;
+    this.room = enteredRoom(world, place);
+    this.enteredAt = { ...place };
+  }
+
+  private checkSight(at: Place, seconds: number): void {
+    const blocked = !this.room && isHidden(this.world, at, this.sight);
+    this.clearFor = blocked ? 0 : this.clearFor + seconds;
+    if (blocked) {
+      if (!this.front || !this.hidden) this.front = roomInFront(this.world, this.skyline, at, this.sight);
+      this.hidden = true;
+    } else if (this.room || this.clearFor > CLOSE_AGAIN) {
+      this.hidden = false;
+      this.front = null;
+      this.clearFor = 0;
+    }
+  }
+
+  private aim(at: Place): void {
+    const { world, skyline, sight, goals } = this;
+    const room = this.room ?? this.front;
+    goals.fill(UNCUT);
+    if (room) openRoom(world, skyline, room, sight, goals);
+    if (this.hidden) openAround(world, at, sight, goals);
+    this.underground = room !== null && isBuried(world, room);
+    this.cutaway.aim(goals, this.underground);
+  }
+
+  private moveWalls(seconds: number): boolean {
+    const goal = this.room || this.front ? 1 : 0;
+    const opened = approach(this.opened, goal, seconds);
+    const moving = this.cutaway.move(seconds);
+    if (!moving && opened === this.opened) return false;
+    this.opened = opened;
+    const casts = !this.cutaway.isMoving || this.cutFrames++ % SHADOW_EVERY === 0;
+    this.mesh.columnTopsChanged(([x, y, z]) => this.isShown(x + 0.5, y, z + 0.5), opened, casts);
     return true;
   }
 
   private paint(seconds: number): boolean {
-    const goal = this.indoors ? 1 : 0;
-    const inside = this.inside + (goal - this.inside) * Math.min(1, seconds * 7);
-    const settled = Math.abs(goal - inside) < 0.005 ? goal : inside;
-    const fading = settled !== this.inside;
+    const depth = approach(this.depth, this.underground ? 1 : 0, seconds);
     const aged = Math.abs(this.world.time - this.painted) >= REPAINT_TICKS;
-    if (!fading && !aged) return false;
-    this.inside = settled;
+    if (depth === this.depth && !aged) return false;
+    this.depth = depth;
     if (aged) {
       this.painted = this.world.time;
       this.mesh.setTime(this.world.time);
@@ -138,16 +183,12 @@ export class Scenery {
     const day = 1 - daylightAt(this.world.time).darkness;
     const dusk = 1 - Math.abs(day - 0.5) * 2;
     this.outside.lerpColors(NIGHT_SKY, DAY_SKY, day).lerp(DUSK_SKY, dusk * 0.6);
-    this.sky.lerpColors(this.outside, DARK, this.inside);
-    this.brightness.lerpColors(NIGHT_LIGHT, DAY_LIGHT, day);
-    this.light.lerpColors(this.brightness, ROOM_LIGHT, this.inside * 0.6);
-    this.topLight.copy(this.light).multiplyScalar(TOPS_LIGHT);
+    this.sky.lerpColors(this.outside, DARK, depth);
     return true;
   }
+}
 
-  dispose(): void {
-    this.scene.remove(this.mesh.group);
-    this.tops.dispose();
-    this.mesh.dispose();
-  }
+function approach(from: number, goal: number, seconds: number): number {
+  const next = from + (goal - from) * Math.min(1, seconds * 7);
+  return Math.abs(goal - next) < 0.005 ? goal : next;
 }

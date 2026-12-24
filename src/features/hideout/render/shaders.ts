@@ -7,6 +7,9 @@ attribute vec4 surface;
 varying vec3 vWorld;
 varying vec2 vUv;
 flat varying float vLayer;
+#ifdef COLUMN_TOPS
+  centroid varying vec2 vColumn;
+#endif
 
 const float DROP = 26.0;
 const float FRONT = 16.0;
@@ -18,6 +21,9 @@ vec4 placed() {
   vWorld = world.xyz;
   vUv = surface.xy / 240.0;
   vLayer = place.w;
+  #ifdef COLUMN_TOPS
+    vColumn = world.xz - normal.xz * 0.02;
+  #endif
   return world;
 }
 `;
@@ -33,7 +39,19 @@ varying vec3 vWorld;
 varying vec2 vUv;
 flat varying float vLayer;
 
+#ifdef COLUMN_TOPS
+  uniform sampler2D columnTops;
+  centroid varying vec2 vColumn;
+
+  float columnTop() {
+    return texelFetch(columnTops, clamp(ivec2(floor(vColumn)), ivec2(0), textureSize(columnTops, 0) - 1), 0).r;
+  }
+#endif
+
 void hideWhatIsAway() {
+  #ifdef COLUMN_TOPS
+    if (vWorld.y > columnTop() + 0.002) discard;
+  #endif
   if (vWorld.y > cut + 0.002 || distance(vWorld.xz, reveal.xy) > reveal.z + 16.0) discard;
 }
 `;
@@ -143,6 +161,9 @@ void main() {
       if (texel.a < 0.4) discard;
       gl_FragColor = vec4(softened(litSurface(texel.rgb)), 1.0);
     } else {
+      #ifdef COLUMN_TOPS
+        discard;
+      #endif
       gl_FragColor = vec4(softened(cutSurface()), 1.0);
     }
   #endif
@@ -172,6 +193,9 @@ export const HALO_VERTEX = /* glsl */ `
 uniform vec3 reveal;
 uniform float cut;
 uniform float pixels;
+#ifdef COLUMN_TOPS
+  uniform sampler2D columnTops;
+#endif
 
 attribute vec3 tint;
 
@@ -187,6 +211,9 @@ void main() {
   gl_Position = projectionMatrix * view;
   gl_Position.z = nearer.z / nearer.w * gl_Position.w;
   bool shown = position.y < cut && distance(position.xz, reveal.xy) < reveal.z;
+  #ifdef COLUMN_TOPS
+    shown = shown && position.y < texelFetch(columnTops, ivec2(position.xz), 0).r;
+  #endif
   gl_PointSize = shown ? pixels * projectionMatrix[1][1] * HALO_SIZE / -view.z : 0.0;
 }
 `;

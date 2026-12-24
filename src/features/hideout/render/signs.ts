@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, CanvasTexture, Group, LinearFilter, Mesh, MeshBasicMaterial, SRGBColorSpace } from "three";
-import type { Sign } from "../protocol";
+import type { Sign, Vec3 } from "../protocol";
 import type { HideoutWorld } from "../world";
 import { parseState } from "./blocks/block-state";
 import { faced, spun } from "./blocks/boxes";
@@ -65,6 +65,10 @@ export class SignTexts {
 
   cutAt(y: number | null): void {
     for (const text of this.group.children) text.visible = y === null || text.position.y < y;
+  }
+
+  showWhere(isShown: (at: Vec3) => boolean): void {
+    for (const text of this.group.children) text.visible = isShown([text.position.x, text.position.y, text.position.z]);
   }
 
   dispose(): void {

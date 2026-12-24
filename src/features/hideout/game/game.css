@@ -8,15 +8,9 @@
 
 .hideout-game canvas {
   position: absolute;
-  left: 0;
-  top: 0;
-  max-width: none;
-  image-rendering: pixelated;
-  will-change: transform;
-}
-
-.hideout-vignette {
-  background: radial-gradient(ellipse at center, transparent 58%, rgba(5, 6, 14, 0.42) 100%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .hideout-panel {
@@ -40,26 +34,28 @@
 
 .hideout-name {
   flex-shrink: 0;
-  padding: 1px 6px 2px;
-  font: 12px/1.2 "MinecraftTen", sans-serif;
+  padding: 2px 7px 3px;
+  font: 11px/1.1 "MinecraftTen", sans-serif;
   color: white;
   white-space: nowrap;
-  background: rgba(8, 9, 15, 0.55);
+  background: rgba(10, 12, 22, 0.62);
+  border-radius: 999px;
 }
 
 .hideout-bubble {
   position: relative;
   flex-shrink: 0;
   width: max-content;
-  max-width: 210px;
-  margin-bottom: 9px;
-  padding: 6px 10px 7px;
-  font: 14px/1.3 "MinecraftTen", sans-serif;
+  max-width: 200px;
+  margin-bottom: 7px;
+  padding: 6px 11px 7px;
+  font: 13px/1.3 "MinecraftTen", sans-serif;
   color: #1a1c28;
   text-align: center;
   overflow-wrap: anywhere;
-  background: #fbfaf5;
-  box-shadow: 0 -2px 0 #1a1c28, 0 2px 0 #1a1c28, -2px 0 0 #1a1c28, 2px 0 0 #1a1c28;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
   transform-origin: bottom center;
 }
 
@@ -71,12 +67,13 @@
   content: "";
   position: absolute;
   left: 50%;
-  bottom: -8px;
-  width: 8px;
-  height: 8px;
-  margin-left: -4px;
-  background: linear-gradient(#fbfaf5, #fbfaf5) center top / 4px 6px no-repeat, linear-gradient(#1a1c28, #1a1c28) center top / 8px 4px no-repeat,
-    linear-gradient(#1a1c28, #1a1c28) center bottom / 4px 4px no-repeat;
+  bottom: -4px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: inherit;
+  border-radius: 2px;
+  transform: rotate(45deg);
 }
 
 .hideout-prompt {

@@ -14,7 +14,6 @@ const RUN_KEYS = ["ShiftLeft", "ShiftRight"];
 const SNEAK_KEY = "KeyC";
 const STICK_REST = 0.22;
 const STICK_RUN = 0.85;
-const EIGHTH = Math.PI / 4;
 const GAMEPAD_USE = 0;
 const GAMEPAD_RUN = 1;
 const GAMEPAD_MENU = 9;
@@ -25,6 +24,7 @@ export interface ControlActions {
   chat(): void;
   back(): void;
   menu(): void;
+  turn(quarters: number): void;
 }
 
 const isTyping = (target: EventTarget | null) =>
@@ -75,10 +75,9 @@ export class Controls {
 
   private aim(x: number, z: number, run: boolean): void {
     const force = Math.hypot(x, z);
-    const angle = Math.round(Math.atan2(z, x) / EIGHTH) * EIGHTH;
     const moves = force > STICK_REST;
-    this.intent.x = moves ? Math.round(Math.cos(angle) * 1e6) / 1e6 : 0;
-    this.intent.z = moves ? Math.round(Math.sin(angle) * 1e6) / 1e6 : 0;
+    this.intent.x = moves ? x / force : 0;
+    this.intent.z = moves ? z / force : 0;
     this.intent.run = run || (force > STICK_RUN && (x !== Math.trunc(x) || z !== Math.trunc(z)));
   }
 
@@ -114,6 +113,7 @@ export class Controls {
       return;
     }
     if (event.repeat) return;
+    if (event.code === "KeyQ" || event.code === "KeyR") return this.actions.turn(event.code === "KeyQ" ? -1 : 1);
     const action = { KeyE: this.actions.use, Space: this.actions.use, Enter: this.actions.chat, KeyT: this.actions.chat }[event.code];
     if (!action) return;
     event.preventDefault();

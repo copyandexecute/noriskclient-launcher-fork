@@ -28,7 +28,7 @@ export class BlockMaterials {
   private readonly capLayers: DataTexture;
   private readonly shared;
 
-  constructor(atlas: DataArrayTexture, size: number) {
+  constructor(atlas: DataArrayTexture, size: number, columnTops: DataTexture | null = null) {
     this.capData = new Uint8Array(size * size * 4);
     this.capLayers = new DataTexture(this.capData, size, size);
     this.capLayers.magFilter = this.capLayers.minFilter = NearestFilter;
@@ -45,6 +45,7 @@ export class BlockMaterials {
       lampColor: { value: LAMP },
       lampStrength: { value: 1 },
       opened: { value: 0 },
+      columnTops: { value: columnTops },
     };
     this.solid = this.blockMaterial({ side: DoubleSide, shadowSide: DoubleSide, blending: NoBlending });
     this.translucent = this.blockMaterial({ side: FrontSide, transparent: true, depthWrite: false, defines: { SEE_THROUGH: "" } });
@@ -52,16 +53,21 @@ export class BlockMaterials {
     this.halo = new ShaderMaterial({
       vertexShader: HALO_VERTEX,
       fragmentShader: HALO_FRAGMENT,
-      uniforms: { reveal: this.shared.reveal, cut: this.shared.cut, pixels: { value: 1 }, strength: { value: 0.3 } },
+      uniforms: { reveal: this.shared.reveal, cut: this.shared.cut, columnTops: this.shared.columnTops, pixels: { value: 1 }, strength: { value: 0.3 } },
       blending: AdditiveBlending,
       transparent: true,
       depthWrite: false,
     });
+    if (columnTops) for (const material of [this.solid, this.translucent, this.depth, this.halo]) material.defines.COLUMN_TOPS = "";
   }
 
   cutAt(y: number | null): void {
     this.shared.cut.value = y ?? NOTHING_CUT;
     this.shared.opened.value = y === null ? 0 : 1;
+  }
+
+  openUp(amount: number): void {
+    this.shared.opened.value = amount;
   }
 
   capsChanged(): void {
