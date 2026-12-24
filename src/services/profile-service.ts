@@ -5,6 +5,7 @@ import type {
   CopyProfileParams,
   CreateProfileParams,
   ExportProfileParams,
+  PackExportOutcome,
   Profile,
   ProfilePatch,
   AllProfilesAndLastPlayed,
@@ -74,8 +75,8 @@ export async function copyProfile(params: CopyProfileParams): Promise<string> {
 
 export async function exportProfile(
   params: ExportProfileParams,
-): Promise<string> {
-  return invoke<string>("export_profile", { params });
+): Promise<PackExportOutcome> {
+  return invoke<PackExportOutcome>("export_profile", { params });
 }
 
 export async function getSystemRamMb(): Promise<number> {
@@ -113,6 +114,23 @@ export async function getProfileDirectoryLevel(
   subPath?: string,
 ): Promise<FileNode> {
   return invoke<FileNode>("get_profile_directory_level", { profileId, subPath });
+}
+
+export async function listModConfigFiles(profileId: string, modPath: string): Promise<string[]> {
+  return invoke<string[]>("list_mod_config_files", { profileId, modPath });
+}
+
+export async function readModConfigFile(profileId: string, file: string): Promise<string> {
+  return invoke<string>("read_mod_config_file", { profileId, file });
+}
+
+export async function writeModConfigFile(
+  profileId: string,
+  file: string,
+  previous: string,
+  content: string,
+): Promise<void> {
+  return invoke<void>("write_mod_config_file", { profileId, file, previous, content });
 }
 
 export async function isContentInstalled(

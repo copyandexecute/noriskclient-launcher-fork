@@ -38,6 +38,8 @@ import { ContentGroupDivider } from "./local-content/ContentGroupDivider";
 import { ContentGridSkeleton } from "./local-content/ContentGridSkeleton";
 import { NoriskPackBar } from "./local-content/NoriskPackBar";
 import { ownModulesLast, sortByPreviewRank } from "../../../../lib/pack-preview-order";
+import { sortByRecentlyAdded } from "../../../../lib/recently-added";
+import { ModConfigDialog } from "./local-content/ModConfigDialog";
 import { CopyContentDialog } from "./local-content/CopyContentDialog";
 import { syncModKey, syncModPlatform, type ProfileSyncPackMod } from "../../../../types/syncPacks";
 import {
@@ -59,7 +61,7 @@ preloadIcons([
   "solar:play-bold", "solar:pause-bold", "solar:volume-cross-bold",
   "solar:volume-cross-linear", "solar:volume-loud-linear", "solar:volume-loud-bold",
   "solar:box-bold", "solar:danger-triangle-bold", "solar:close-circle-bold",
-  "solar:sort-from-top-to-bottom-bold", "solar:ruler-bold", "solar:list-bold",
+  "solar:sort-from-top-to-bottom-bold", "solar:ruler-bold", "solar:list-bold", "solar:clock-circle-bold",
   "solar:hand-stars-bold", "solar:link-round-bold", "solar:copy-bold", "solar:copy-bold-duotone",
 ]);
 
@@ -67,7 +69,7 @@ const NRC_GROUP_ID = "norisk-pack";
 
 type ContentManager<T extends LocalContentItem> = ReturnType<typeof useLocalContentManager<T>>;
 
-type SortKey = "name" | "size" | "type" | "updates";
+type SortKey = "name" | "added" | "size" | "type" | "updates";
 type FilterKey =
   | "all" | "enabled" | "disabled"
   | "hasUpdate" | "fromModpack" | "manuallyAdded" | "fromSyncPack" | "updatesPaused" | "noriskIssues";
@@ -85,6 +87,7 @@ interface LocalContentTabV3Props<T extends LocalContentItem> {
 
 const SORT_OPTIONS: { value: SortKey; labelKey: string; icon: string }[] = [
   { value: "name",    labelKey: "profiles.v3.sort.name",          icon: "solar:sort-from-top-to-bottom-bold" },
+  { value: "added",   labelKey: "profiles.v3.sort.recentlyAdded", icon: "solar:clock-circle-bold" },
   { value: "updates", labelKey: "profiles.v3.sort.updatesFirst",  icon: "solar:arrow-up-bold" },
   { value: "size",    labelKey: "profiles.v3.sort.size",          icon: "solar:ruler-bold" },
   { value: "type",    labelKey: "profiles.v3.sort.source",        icon: "solar:box-bold" },
@@ -135,7 +138,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
 
   const accentColor = useThemeStore((s) => s.accentColor);
   const navigate = useNavigate();
-  const { setActiveDropContext, registerRefreshCallback, unregisterRefreshCallback } = useAppDragDropStore();
+  const { setActiveDropContentType, registerRefreshCallback, unregisterRefreshCallback } = useAppDragDropStore();
 
   const backendContentType = contentType as BackendContentType;
 
@@ -143,14 +146,14 @@ export function LocalContentTabV3<T extends LocalContentItem>({
   fetchDataRef.current = manager.fetchData;
   useEffect(() => {
     if (!profile?.id) return;
-    setActiveDropContext(profile.id, backendContentType);
+    setActiveDropContentType(backendContentType);
     const refresh = () => fetchDataRef.current(true);
     registerRefreshCallback(backendContentType, refresh);
     return () => {
-      setActiveDropContext(null, null);
+      setActiveDropContentType(null);
       unregisterRefreshCallback(backendContentType);
     };
-  }, [profile?.id, backendContentType, setActiveDropContext, registerRefreshCallback, unregisterRefreshCallback]);
+  }, [profile?.id, backendContentType, setActiveDropContentType, registerRefreshCallback, unregisterRefreshCallback]);
 
   const navigateToModDetail = useCallback((item: LocalContentItem) => {
     if (item.modrinth_info?.project_id) {
@@ -168,6 +171,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
   const versionOptions = useVersionOptions();
   const [switchingVersionFor, setSwitchingVersionFor] = useState<string | null>(null);
   const [batchProgress, setBatchProgress] = useState<{ current: number; total: number } | null>(null);
+  const [configItem, setConfigItem] = useState<T | null>(null);
   const [isCopyDialogOpen, setIsCopyDialogOpen] = useState(false);
 
   const getItemPlatformAndProjectId = useCallback((item: LocalContentItem): { platform: ModPlatform | null; projectId: string | null } => {
@@ -321,6 +325,8 @@ export function LocalContentTabV3<T extends LocalContentItem>({
         return status === "blocked" || status === "warning";
       }); break;
     }
+
+    if (sortBy === "added") return sortByRecentlyAdded(list);
 
     const sorted = [...list];
     switch (sortBy) {
@@ -589,6 +595,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
         onToggle={() => owner.handleToggleItemEnabled(item)}
         onDelete={() => owner.handleDeleteItem(item)}
         onOpenFolder={() => owner.handleOpenItemFolder(item)}
+        onConfigure={contentType === "Mod" || contentType === "NoRiskMod" ? () => setConfigItem(item) : undefined}
         onNameClick={(item.modrinth_info?.project_id || item.curseforge_info?.project_id) ? () => navigateToModDetail(item) : undefined}
         menuOpen={hoverMenuId === item.filename}
         onMenuToggle={(open) => setHoverMenuId(open ? item.filename : null)}
@@ -834,6 +841,15 @@ export function LocalContentTabV3<T extends LocalContentItem>({
       />
 
       {sync.confirmDialog}
+
+      {configItem && (
+        <ModConfigDialog
+          profileId={profile.id}
+          modName={getDisplayFileName(configItem)}
+          modPath={configItem.path}
+          onClose={() => setConfigItem(null)}
+        />
+      )}
 
       {isCopyDialogOpen && profile && (
         <CopyContentDialog
