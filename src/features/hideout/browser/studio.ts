@@ -131,8 +131,12 @@ export class Studio {
   private draw(now: number): void {
     this.frame = 0;
     const start = performance.now();
+    if (start < this.restsUntil) {
+      this.wake();
+      return;
+    }
     const visible = [...this.cards].filter((card) => card.visible);
-    const waiting = start < this.restsUntil ? [] : visible.filter((card) => this.isDue(card)).sort((a, b) => a.drawnAt - b.drawnAt);
+    const waiting = visible.filter((card) => this.isDue(card)).sort((a, b) => a.drawnAt - b.drawnAt);
     let drawn = 0;
     for (const card of waiting) {
       if (drawn && performance.now() - start > FRAME_BUDGET) break;
