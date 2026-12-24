@@ -17,6 +17,7 @@ const LEG = 6;
 const TORSO = 9;
 const HEAD_GROWTH = 1.55;
 const SIZE = 1.12;
+const BLEED = 0.04;
 const SWING = 0.75;
 const BOUNCE = 0.9;
 const SEAT_HEIGHT = (LEG - 2) * PIXEL * SIZE;
@@ -71,7 +72,8 @@ class GeometryBuilder {
   private face(a: number[], b: number[], c: number[], d: number[], [u, v, w, h]: number[]): void {
     const first = this.positions.length / 3;
     this.positions.push(...[...a, ...b, ...c, ...d].map((value) => value * PIXEL));
-    this.uvs.push(u / 64, 1 - v / 64, (u + w) / 64, 1 - v / 64, (u + w) / 64, 1 - (v + h) / 64, u / 64, 1 - (v + h) / 64);
+    const [left, right, top, bottom] = [u + BLEED, u + w - BLEED, v + BLEED, v + h - BLEED].map((texel) => texel / 64);
+    this.uvs.push(left, 1 - top, right, 1 - top, right, 1 - bottom, left, 1 - bottom);
     this.indices.push(first, first + 3, first + 2, first, first + 2, first + 1);
   }
 

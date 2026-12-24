@@ -3884,6 +3884,7 @@
   "hideout.game.role.owner": "Sahip",
   "hideout.game.role.builder": "İnşaatçı",
   "hideout.game.role.guest": "Misafir",
+  "hideout.game.turn": "Görünümü döndür",
   "hideout.game.help.keys": "WASD ile yürü, Shift ile koş, E ile kullan, Enter ile sohbet et",
   "hideout.game.help.touch": "Yürümek için sürükle, koşmak için daha uzağa"
 }

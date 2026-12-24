@@ -3888,6 +3888,7 @@
   "hideout.game.role.owner": "Owner",
   "hideout.game.role.builder": "Builder",
   "hideout.game.role.guest": "Guest",
+  "hideout.game.turn": "Turn the view",
   "hideout.game.help.keys": "Walk with WASD, hold Shift to run, E to use, Enter to chat",
   "hideout.game.help.touch": "Drag anywhere to walk, further to run"
 }

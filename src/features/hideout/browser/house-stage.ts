@@ -1,7 +1,9 @@
 import { PerspectiveCamera } from "three";
 import type { LiveHideout } from "../connection";
 import type { HideoutListing } from "../protocol";
-import { wallsInView, type WorldMesh } from "../render";
+import { LOOK } from "../game/look";
+import { ceilingToOpen } from "../game/opening";
+import type { WorldMesh } from "../render";
 import type { HideoutWorld } from "../world";
 import { placeCamera } from "./camera";
 import type { House } from "./house";
@@ -45,6 +47,11 @@ const FLIGHT_SECONDS = 1.7;
 const CUT_FOLLOW = 14;
 const REVEALED = 90;
 const LONGEST_FRAME = 0.05;
+
+function spawnOf({ spawn }: HideoutWorld) {
+  const [x, y, z] = spawn.at;
+  return { x, y, z };
+}
 
 export class HouseStage {
   private readonly setup: StageSetup;
@@ -142,7 +149,7 @@ export class HouseStage {
     }
     house.mesh.group.visible = false;
     house.scene.add(mesh.group);
-    const goal = wallsInView(house.world, house.world.spawn.at);
+    const goal = ceilingToOpen(house.world, spawnOf(house.world), LOOK.yaw);
     this.flight = { mesh, from: this.view(), rect: this.rect(), cut: this.cut, goal, done: 0, landed: false };
     this.changed();
   }
@@ -257,7 +264,7 @@ export class HouseStage {
     const sky = flight.cut + (house.world.height - flight.cut) * share ** 3;
     flight.mesh.setCutHeight(flight.goal === null ? sky : flight.cut + (flight.goal - flight.cut) * share);
     if (!flight.landed) flight.mesh.setReveal([island.x, 0, island.z], island.radius + REVEALED * share ** 1.5);
-    const to = gameView(spawn.at, height, width, window.devicePixelRatio || 1);
+    const to = gameView(spawn.at, width, height);
     placeCamera(this.camera, betweenViews(flight.from, to, share), betweenRects(flight.rect, this.whole(), share), width, height);
   }
 

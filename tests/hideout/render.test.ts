@@ -4,7 +4,8 @@ import { deflateRawSync } from "node:zlib";
 import type { BlockState } from "../../src/features/hideout/protocol.ts";
 import { type BlockModel, blockModel } from "../../src/features/hideout/render/blocks/block-model.ts";
 import { daylightAt } from "../../src/features/hideout/render/daylight.ts";
-import { dollhouseOf, wallsInView } from "../../src/features/hideout/render/dollhouse.ts";
+import { ceilingToOpen } from "../../src/features/hideout/game/opening.ts";
+import { dollhouseOf } from "../../src/features/hideout/render/dollhouse.ts";
 import type { CompiledModel, Grid } from "../../src/features/hideout/render/meshing/compiled.ts";
 import { computeLight } from "../../src/features/hideout/render/meshing/light.ts";
 import { MeshedWorld } from "../../src/features/hideout/render/meshing/meshed-world.ts";
@@ -126,9 +127,9 @@ test("a dollhouse is centered on the building and cut below its roof", () => {
 });
 
 test("the game opens what hides the player", () => {
-  assert.equal(wallsInView(house, [25.5, 4, 23.5]), 6);
-  assert.equal(wallsInView(house, [25.5, 4, 16.5]), 6);
-  assert.equal(wallsInView(house, [25.5, 4, 40.5]), null);
+  assert.equal(ceilingToOpen(house, { x: 25.5, y: 4, z: 23.5 }, 45), 8);
+  assert.equal(ceilingToOpen(house, { x: 19.5, y: 4, z: 17.5 }, 45), 8);
+  assert.equal(ceilingToOpen(house, { x: 25.5, y: 4, z: 40.5 }, 45), null);
 });
 
 test("days are bright, nights are dark and time wraps around", () => {

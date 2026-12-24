@@ -1,3 +1,4 @@
+import { blocksShown, LOOK } from "../game/look.ts";
 import type { Vec3 } from "../protocol.ts";
 import type { Island } from "../render/meshing/island.ts";
 
@@ -7,7 +8,6 @@ export interface View {
   pitch: number;
   height: number;
   fov: number;
-  stretch: number;
 }
 
 export interface Rect {
@@ -23,11 +23,7 @@ const HOUSE_HEIGHT = 5;
 const MARGIN = 1.07;
 const FULL_TURN = Math.PI * 2;
 
-const GAME_TILT = Math.PI / 4;
-const GAME_FOV = 0.01;
-const GAME_EYE = 0.9;
-const GAME_TILE = 32;
-const [SMALLEST_BLOCK, LARGEST_BLOCK, BLOCKS_SHOWN] = [36, 72, 8.5];
+const RADIANS = Math.PI / 180;
 
 const HOUSE_SHARE = 0.86;
 
@@ -46,14 +42,17 @@ export const smooth = (share: number): number => {
 export function houseView({ x, z, radius, floor }: Island, yaw: number, aspect: number, pitch = CARD_PITCH): View {
   const wide = (radius * 2 * MARGIN) / aspect;
   const tall = (radius * Math.sin(pitch) * 2 + HOUSE_HEIGHT) * MARGIN;
-  return { target: [x, floor - 0.5, z], yaw, pitch, height: Math.max(wide, tall), fov: HOUSE_FOV, stretch: 1 };
+  return { target: [x, floor - 0.5, z], yaw, pitch, height: Math.max(wide, tall), fov: HOUSE_FOV };
 }
 
-export function gameView(at: Vec3, screenHeight: number, screenWidth: number, ratio: number): View {
-  const wanted = clamp(Math.min(screenWidth, screenHeight) / BLOCKS_SHOWN, SMALLEST_BLOCK, LARGEST_BLOCK);
-  const block = (GAME_TILE * Math.max(1, Math.round((wanted * ratio) / GAME_TILE))) / ratio;
-  const target: Vec3 = [at[0], at[1] + GAME_EYE, at[2]];
-  return { target, yaw: 0, pitch: GAME_TILT, height: (screenHeight / block) * Math.SQRT1_2, fov: GAME_FOV, stretch: Math.SQRT2 };
+export function gameView([x, y, z]: Vec3, width: number, height: number): View {
+  return {
+    target: [x, y + LOOK.eye, z],
+    yaw: LOOK.yaw * RADIANS,
+    pitch: LOOK.pitch * RADIANS,
+    height: blocksShown(width, height),
+    fov: LOOK.fov * RADIANS,
+  };
 }
 
 export function betweenViews(from: View, to: View, share: number): View {
@@ -64,7 +63,6 @@ export function betweenViews(from: View, to: View, share: number): View {
     pitch: mix(from.pitch, to.pitch, share),
     height: mixScale(from.height, to.height, share),
     fov: mixScale(from.fov, to.fov, share),
-    stretch: mix(from.stretch, to.stretch, share),
   };
 }
 

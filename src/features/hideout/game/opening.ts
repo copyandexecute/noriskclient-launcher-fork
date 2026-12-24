@@ -1,7 +1,7 @@
 import { isLeaf, isSolid } from "./block-shape.ts";
-import type { Ground } from "./look.ts";
+import { type Ground, risePerBlock, towardCamera } from "./look.ts";
 import type { Grid } from "./movement.ts";
-import { blocksWay, ceilingAbove, floorNear, HEADROOM, isInside, type Place, type Room, roomAt, SIDES } from "./room.ts";
+import { blocksWay, ceilingAbove, enteredRoom, floorNear, HEADROOM, isInside, type Place, type Room, roomAt, SIDES } from "./room.ts";
 
 export const UNCUT = 10000;
 
@@ -9,6 +9,8 @@ export interface Sight {
   toward: Ground;
   rise: number;
 }
+
+export const sightFrom = (yaw: number): Sight => ({ toward: towardCamera(yaw), rise: risePerBlock() });
 
 const LOW_WALL = 1;
 const MARCH = 0.5;
@@ -109,6 +111,33 @@ function liftLids(grid: Grid, skyline: Float32Array, room: Room, tops: Float32Ar
   }
 }
 
+const groundOf = (room: Room, floor: number) => (Math.abs(floor - room.floor) <= 1 ? room.floor : floor);
+
+function lowerCorners(grid: Grid, room: Room, sight: Sight, tops: Float32Array): void {
+  const { size } = grid;
+  const low = room.floor + LOW_WALL;
+  const ahead = Math.max(Math.abs(sight.toward.x), Math.abs(sight.toward.z));
+  const [stepX, stepZ] = [Math.round(sight.toward.x / ahead), Math.round(sight.toward.z / ahead)];
+  const corners = [...columnsAround(room, size)].filter((cell) => {
+    const [x, z] = [cell % size, Math.floor(cell / size)];
+    if (tops[cell] <= low || room.cells.has((z + stepZ) * size + x + stepX)) return false;
+    return SIDES.some(([dx, dz]) => tops[(z + dz) * size + x + dx] === low);
+  });
+  for (const cell of corners) tops[cell] = low;
+}
+
+export function lowerAllWalls(grid: Grid, room: Room, tops: Float32Array): void {
+  for (const cell of columnsAround(room, grid.size)) tops[cell] = Math.min(tops[cell], room.floor + LOW_WALL);
+}
+
+export function ceilingToOpen(grid: Grid, at: Place, yaw: number): number | null {
+  const place = { x: Math.floor(at.x), y: Math.floor(at.y + 0.1), z: Math.floor(at.z) };
+  const room = enteredRoom(grid, place);
+  if (room) return room.ceiling;
+  const sight = sightFrom(yaw);
+  return isHidden(grid, at, sight) ? (roomInFront(grid, skylineOf(grid), at, sight)?.ceiling ?? null) : null;
+}
+
 function lowerWallsInFront(grid: Grid, skyline: Float32Array, room: Room, open: Set<number>, sight: Sight, tops: Float32Array): void {
   const { size } = grid;
   const highest = skyline.reduce((a, b) => Math.max(a, b), 0);
@@ -122,7 +151,7 @@ function lowerWallsInFront(grid: Grid, skyline: Float32Array, room: Room, open: 
         if (cx < 0 || cz < 0 || cx >= size || cz >= size) break;
         const column = cz * size + cx;
         if (open.has(column) || Math.min(skyline[column], tops[column]) - floor <= (away - WALL_DEPTH) * sight.rise) continue;
-        lowered.set(column, Math.max(lowered.get(column) ?? 0, floor + LOW_WALL));
+        lowered.set(column, Math.max(lowered.get(column) ?? 0, groundOf(room, floor) + LOW_WALL));
       }
     }
   }
@@ -143,6 +172,7 @@ export function openRoom(grid: Grid, skyline: Float32Array, room: Room, sight: S
     tops[cell] = Math.min(ceilingAbove(grid, x, floor + HEADROOM, z) ?? UNCUT, Math.max(room.ceiling, floor + HEADROOM));
   }
   lowerWallsInFront(grid, skyline, room, open, sight, tops);
+  if (!isBuried(grid, room)) lowerCorners(grid, room, sight, tops);
 }
 
 function isRayBlocked(grid: Grid, { x, y, z }: Place, above: number, { toward, rise }: Sight): boolean {

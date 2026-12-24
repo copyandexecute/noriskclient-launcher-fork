@@ -3942,6 +3942,7 @@
   "hideout.game.role.owner": "Владелец",
   "hideout.game.role.builder": "Строитель",
   "hideout.game.role.guest": "Гость",
+  "hideout.game.turn": "Повернуть вид",
   "hideout.game.help.keys": "Ходи на WASD, беги с Shift, E использовать, Enter чат",
   "hideout.game.help.touch": "Веди пальцем, чтобы идти, дальше, чтобы бежать"
 }

@@ -46,6 +46,7 @@ export class BlockMaterials {
       lampStrength: { value: 1 },
       opened: { value: 0 },
       columnTops: { value: columnTops },
+      sunlight: { value: 1 },
     };
     this.solid = this.blockMaterial({ side: DoubleSide, shadowSide: DoubleSide, blending: NoBlending });
     this.translucent = this.blockMaterial({ side: FrontSide, transparent: true, depthWrite: false, defines: { SEE_THROUGH: "" } });
@@ -68,6 +69,10 @@ export class BlockMaterials {
 
   openUp(amount: number): void {
     this.shared.opened.value = amount;
+  }
+
+  shade(sunlight: number): void {
+    this.shared.sunlight.value = sunlight;
   }
 
   capsChanged(): void {

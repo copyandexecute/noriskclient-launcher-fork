@@ -3886,6 +3886,7 @@
   "hideout.game.role.owner": "मालिक",
   "hideout.game.role.builder": "बिल्डर",
   "hideout.game.role.guest": "मेहमान",
+  "hideout.game.turn": "दृश्य घुमाएँ",
   "hideout.game.help.keys": "WASD से चलें, Shift दबाकर दौड़ें, E से इस्तेमाल करें, Enter से चैट करें",
   "hideout.game.help.touch": "चलने के लिए कहीं भी खींचें, दौड़ने के लिए और दूर"
 }

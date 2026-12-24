@@ -110,6 +110,11 @@ export class WorldMesh {
     if (castsShadows) this.shadowsChanged();
   }
 
+  setUnderground(amount: number): void {
+    this.materials.shade(1 - amount);
+    this.sun.intensity = 1 - amount;
+  }
+
   setReveal(at: Vec3, radius: number | null): void {
     this.materials.reveal(at[0], at[2], radius ?? EVERYTHING);
     this.shadowsChanged();

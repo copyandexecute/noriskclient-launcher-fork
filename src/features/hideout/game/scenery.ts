@@ -5,8 +5,7 @@ import { daylightAt } from "../render/daylight";
 import { WorldMesh } from "../render/world-mesh";
 import type { HideoutWorld } from "../world";
 import { Cutaway } from "./cutaway";
-import { risePerBlock, towardCamera } from "./look";
-import { isBuried, isHidden, openAround, openRoom, roomInFront, type Sight, skylineOf, UNCUT } from "./opening";
+import { isBuried, isHidden, lowerAllWalls, openAround, openRoom, roomInFront, type Sight, sightFrom, skylineOf, UNCUT } from "./opening";
 import { enteredRoom, isInRoom, type Place, type Room } from "./room";
 
 const TICKS_PER_SECOND = 20;
@@ -30,7 +29,7 @@ export class Scenery {
   private readonly outside = new THREE.Color();
   private readonly seen = new WeakSet<THREE.Object3D>();
   private readonly goals: Float32Array;
-  private readonly sight: Sight = { toward: { x: 0, z: 1 }, rise: risePerBlock() };
+  private sight: Sight = sightFrom(0);
   private readonly place: Place = { x: Number.NaN, y: 0, z: 0 };
   private skyline: Float32Array;
   private yaw = Number.NaN;
@@ -45,6 +44,7 @@ export class Scenery {
   private cutFrames = 0;
   private painted = Number.NEGATIVE_INFINITY;
   private changed = true;
+  private fresh = true;
 
   constructor(world: HideoutWorld, assets: HideoutAssets, scene: THREE.Scene, sky: THREE.Color) {
     this.world = world;
@@ -60,6 +60,10 @@ export class Scenery {
 
   get ready(): Promise<void> {
     return this.mesh.ready;
+  }
+
+  get isOpening(): boolean {
+    return this.cutaway.isMoving;
   }
 
   isShown(x: number, y: number, z: number): boolean {
@@ -121,7 +125,7 @@ export class Scenery {
     const moved = cx !== place.x || cy !== place.y || cz !== place.z;
     const turned = yaw !== this.yaw;
     if (!moved && !turned && !(hidden && this.clearFor > 0)) return;
-    if (turned) this.sight.toward = towardCamera(yaw);
+    if (turned) this.sight = sightFrom(yaw);
     this.yaw = yaw;
     Object.assign(place, { x: cx, y: cy, z: cz });
     if (moved) this.findRoom();
@@ -155,9 +159,15 @@ export class Scenery {
     const room = this.room ?? this.front;
     goals.fill(UNCUT);
     if (room) openRoom(world, skyline, room, sight, goals);
+    if (this.front) lowerAllWalls(world, this.front, goals);
     if (this.hidden) openAround(world, at, sight, goals);
     this.underground = room !== null && isBuried(world, room);
-    this.cutaway.aim(goals, this.underground);
+    this.cutaway.aim(goals, this.underground, this.fresh);
+    if (!this.fresh) return;
+    this.fresh = false;
+    this.opened = room ? 1 : 0;
+    this.depth = this.underground ? 1 : 0;
+    this.mesh.setUnderground(this.depth);
   }
 
   private moveWalls(seconds: number): boolean {
@@ -176,6 +186,7 @@ export class Scenery {
     const aged = Math.abs(this.world.time - this.painted) >= REPAINT_TICKS;
     if (depth === this.depth && !aged) return false;
     this.depth = depth;
+    this.mesh.setUnderground(depth);
     if (aged) {
       this.painted = this.world.time;
       this.mesh.setTime(this.world.time);

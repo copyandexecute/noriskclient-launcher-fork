@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { LOOK } from "./look";
+import { blocksShown, LOOK } from "./look";
 
 const DEGREE = Math.PI / 180;
 const MOST_PIXELS = 2;
@@ -25,7 +25,6 @@ export class Stage {
   private width = 1;
   private height = 1;
   private tall = LOOK.tall;
-  private zoom = 1;
   private quality = 1;
   private lastRender = 0;
   private slowness = 0;
@@ -43,18 +42,14 @@ export class Stage {
   resize(width: number, height: number): void {
     this.width = Math.max(1, width);
     this.height = Math.max(1, height);
-    this.tall = width < height ? LOOK.tallOnPhone : LOOK.tall;
+    this.tall = blocksShown(this.width, this.height);
     this.camera.aspect = this.width / this.height;
     this.renderer.setPixelRatio(Math.min(MOST_PIXELS, window.devicePixelRatio || 1) * this.quality);
     this.renderer.setSize(this.width, this.height, false);
   }
 
-  setZoom(zoom: number): void {
-    this.zoom = zoom;
-  }
-
   lookAt(x: number, y: number, z: number, yaw: number): void {
-    const distance = this.tall / this.zoom / 2 / Math.tan((LOOK.fov * DEGREE) / 2);
+    const distance = this.tall / 2 / Math.tan((LOOK.fov * DEGREE) / 2);
     const [flat, rise] = [Math.cos(LOOK.pitch * DEGREE) * distance, Math.sin(LOOK.pitch * DEGREE) * distance];
     this.camera.position.set(x + Math.sin(yaw * DEGREE) * flat, y + rise, z + Math.cos(yaw * DEGREE) * flat);
     this.camera.near = Math.max(2, distance - NEAREST);

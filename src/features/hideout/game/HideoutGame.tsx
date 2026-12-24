@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 import { WebGLBoundary } from "../../../components/WebGLBoundary";
 import { tapHaptic } from "../../../lib/haptics";
 import { isMobile } from "../../../lib/platform";
+import { cn } from "../../../lib/utils";
 import { useBackHandler } from "../../../mobile/useBackHandler";
-import { useThemeStore } from "../../../store/useThemeStore";
 import { ChatPanel, RecentChat } from "./Chat";
 import "./game.css";
 import { GameMenu } from "./GameMenu";
@@ -18,21 +18,23 @@ import { ThumbStick } from "./ThumbStick";
 export interface HideoutGameProps {
   hideout: string | null;
   onLeave(): void;
+  onReady?(): void;
 }
 
 type Panel = "chat" | "menu" | null;
 
 const hasTouch = isMobile || window.matchMedia("(pointer: coarse)").matches;
 const HINT_MS = 3500;
-const ROUND_BUTTON = "hideout-panel no-radius pointer-events-auto flex items-center justify-center text-white active:brightness-150";
+const TILE = "themed-radius pointer-events-auto flex shrink-0 items-center justify-center bg-black/45 text-white transition-colors hover:bg-black/70 active:bg-black/70";
+const NOTE = "themed-radius bg-black/55 px-3 py-1.5 font-minecraft text-sm normal-case text-white";
 
 const PROMPT_ICONS = {
-  seat: "pixel:arrow-down-solid",
-  stand: "pixel:arrow-up-solid",
-  radio: "pixel:music-solid",
-  door: "pixel:door-open-solid",
-  switch: "pixel:bolt-solid",
-  sign: "pixel:book-solid",
+  seat: "solar:arrow-down-bold",
+  stand: "solar:arrow-up-bold",
+  radio: "solar:music-notes-bold",
+  door: "solar:login-3-bold",
+  switch: "solar:bolt-bold",
+  sign: "solar:book-bold",
 } as const;
 
 function Hint() {
@@ -45,7 +47,7 @@ function Hint() {
   }, [hint]);
   if (!hint || hint.id === seen) return null;
   return (
-    <p key={hint.id} className="hideout-pop bg-black/60 px-3 py-1.5 text-center font-minecraft text-sm normal-case text-white">
+    <p key={hint.id} className={cn(NOTE, "hideout-pop text-center")}>
       {hint.text}
     </p>
   );
@@ -55,10 +57,10 @@ function Prompt() {
   const { t } = useTranslation();
   const prompt = useHideoutGame((state) => state.prompt);
   const reading = useHideoutGame((state) => state.reading !== null);
-  if (!prompt || reading) return null;
+  if (!prompt || reading || hasTouch) return null;
   return (
-    <span className="flex items-center gap-2 whitespace-nowrap bg-black/70 px-2 py-1 font-minecraft text-sm normal-case text-white">
-      {!hasTouch && <kbd className="bg-white px-1.5 font-minecraft text-sm text-black">E</kbd>}
+    <span className={cn(NOTE, "flex items-center gap-2 whitespace-nowrap py-1 pl-1.5")}>
+      <kbd className="themed-radius bg-white px-1.5 font-minecraft text-sm text-black">E</kbd>
       {t(`hideout.game.use.${prompt}`)}
     </span>
   );
@@ -69,8 +71,13 @@ function ActionButton({ onUse }: { onUse(): void }) {
   const prompt = useHideoutGame((state) => (state.reading ? "sign" : state.prompt));
   if (!prompt) return null;
   return (
-    <button type="button" onPointerDown={onUse} aria-label={t(`hideout.game.use.${prompt}`)} className={`${ROUND_BUTTON} hideout-pop h-[4.5rem] w-[4.5rem]`}>
-      <Icon icon={PROMPT_ICONS[prompt]} className="h-8 w-8" />
+    <button
+      type="button"
+      onPointerDown={onUse}
+      className={cn(TILE, "hideout-pop h-20 min-w-20 flex-col gap-1 bg-black/60 px-3 font-minecraft text-sm normal-case")}
+    >
+      <Icon icon={PROMPT_ICONS[prompt]} className="h-7 w-7" />
+      {t(`hideout.game.use.${prompt}`)}
     </button>
   );
 }
@@ -80,49 +87,47 @@ function BaseTitle() {
   const people = useHideoutGame((state) => state.people.length);
   if (!base) return null;
   return (
-    <div className="hideout-panel flex h-11 w-fit min-w-0 max-w-full items-center gap-3 px-3 font-minecraft text-base normal-case text-white">
+    <div className="themed-radius flex h-11 w-fit min-w-0 max-w-full items-center gap-3 bg-black/45 px-4 font-minecraft text-lg normal-case text-white">
       <span className="truncate">{base}</span>
-      <span className="flex shrink-0 items-center gap-1 text-sm text-white/70">
-        <Icon icon="pixel:user-solid" className="h-4 w-4" />
+      <span className="flex shrink-0 items-center gap-1 text-sm text-white/75">
+        <Icon icon="solar:user-bold" className="h-4 w-4" />
         {people}
       </span>
     </div>
   );
 }
 
-function Arrival() {
+function Arrival({ fades }: { fades: boolean }) {
   const { t } = useTranslation();
   const arrivals = useHideoutGame((state) => state.arrivals);
   if (arrivals === 0) return null;
   return (
     <>
-      <div key={arrivals} className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
-        <div className="hideout-iris" />
-      </div>
-      <p className="hideout-passing pointer-events-none absolute inset-x-6 bottom-[22%] z-10 text-center font-minecraft text-sm normal-case text-white">
-        <span className="inline-block bg-black/60 px-3 py-1.5">{t(hasTouch ? "hideout.game.help.touch" : "hideout.game.help.keys")}</span>
+      {(fades || arrivals > 1) && <div key={arrivals} className="hideout-arrive pointer-events-none absolute inset-0 z-20" />}
+      <p className="hideout-passing pointer-events-none absolute inset-x-6 bottom-[24%] z-10 text-center">
+        <span className={cn(NOTE, "inline-block")}>{t(hasTouch ? "hideout.game.help.touch" : "hideout.game.help.keys")}</span>
       </p>
     </>
   );
 }
 
-function Game({ hideout, onLeave }: HideoutGameProps) {
+function Game({ hideout, onLeave, onReady }: HideoutGameProps) {
   const { t, i18n } = useTranslation();
-  const accent = useThemeStore((state) => state.accentColor.value);
   const canvas = useRef<HTMLCanvasElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const prompt = useRef<HTMLDivElement>(null);
   const session = useRef<HideoutSession>();
   const [panel, setPanel] = useState<Panel>(null);
   const controls = useCallback(() => session.current?.controls, []);
+  const toggle = (wanted: Panel) => setPanel((open) => (open === wanted ? null : wanted));
 
   const back = () => {
     if (useHideoutGame.getState().reading) useHideoutGame.setState({ reading: null });
     else if (panel) setPanel(null);
     else onLeave();
   };
-  const actions = useRef({ back });
-  actions.current = { back };
+  const actions = useRef({ back, onReady });
+  actions.current = { back, onReady };
   useBackHandler(true, back);
 
   useEffect(() => {
@@ -131,7 +136,8 @@ function Game({ hideout, onLeave }: HideoutGameProps) {
     session.current = new HideoutSession(view, hideout, {
       back: () => actions.current.back(),
       chat: () => setPanel("chat"),
-      menu: () => setPanel((open) => (open === "menu" ? null : "menu")),
+      menu: () => toggle("menu"),
+      ready: () => actions.current.onReady?.(),
     });
     return () => session.current?.dispose();
   }, [hideout]);
@@ -157,14 +163,14 @@ function Game({ hideout, onLeave }: HideoutGameProps) {
   };
 
   return (
-    <div className="hideout-game absolute inset-0 overflow-hidden bg-[#07080d]">
+    <div className="hideout-game absolute inset-0 overflow-hidden bg-[#0a0b12]">
       <canvas ref={canvas} />
       <ThumbStick controls={controls} />
       <div ref={overlay} className="pointer-events-none absolute inset-0 overflow-hidden" />
       <div ref={prompt} className="hideout-prompt pointer-events-none">
         <Prompt />
       </div>
-      <Arrival />
+      <Arrival fades={!onReady} />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 px-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
         <div className="flex min-w-0 flex-col gap-2">
@@ -172,11 +178,14 @@ function Game({ hideout, onLeave }: HideoutGameProps) {
           {panel !== "chat" && <RecentChat />}
         </div>
         <div className="relative flex shrink-0 gap-2">
-          <button type="button" onClick={() => setPanel(panel === "chat" ? null : "chat")} aria-label={t("hideout.game.chat.open")} className={`${ROUND_BUTTON} h-11 w-11`}>
-            <Icon icon="pixel:comment-solid" className="h-5 w-5" />
+          <button type="button" onClick={() => session.current?.turn(1)} aria-label={t("hideout.game.turn")} className={cn(TILE, "h-11 w-11")}>
+            <Icon icon="solar:refresh-bold" className="h-5 w-5" />
           </button>
-          <button type="button" onClick={() => setPanel(panel === "menu" ? null : "menu")} aria-label={t("hideout.game.menu.title")} className={`${ROUND_BUTTON} h-11 w-11`}>
-            <Icon icon="pixel:bars-solid" className="h-5 w-5" />
+          <button type="button" onClick={() => toggle("chat")} aria-label={t("hideout.game.chat.open")} className={cn(TILE, "h-11 w-11")}>
+            <Icon icon="solar:chat-round-dots-bold" className="h-5 w-5" />
+          </button>
+          <button type="button" onClick={() => toggle("menu")} aria-label={t("hideout.game.menu.title")} className={cn(TILE, "h-11 w-11")}>
+            <Icon icon="solar:menu-dots-bold" className="h-5 w-5" />
           </button>
           {panel === "menu" && (
             <div className="absolute right-0 top-14">
@@ -192,7 +201,7 @@ function Game({ hideout, onLeave }: HideoutGameProps) {
       >
         <Hint />
         {hasTouch && panel !== "chat" && (
-          <div className="mb-10 mr-2 flex h-[4.5rem] self-end">
+          <div className="mb-8 mr-1 flex h-20 self-end">
             <ActionButton onUse={use} />
           </div>
         )}

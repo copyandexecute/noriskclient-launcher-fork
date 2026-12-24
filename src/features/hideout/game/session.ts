@@ -20,12 +20,9 @@ const SEND_EVERY = 50;
 const LOOK_EVERY = 90;
 const STAND_AGAIN = 600;
 const FOLLOW_SPEED = 9;
-const ARRIVAL_ZOOM = 0.8;
-const ARRIVAL_SECONDS = 1.1;
-const EYE_HEIGHT = 1;
 const TURN_SPEED = 7;
 const QUARTER_TURN = 90;
-const PROMPT_BELOW = 0.45;
+const PROMPT_BELOW = 0.9;
 
 interface SessionView {
   canvas: HTMLCanvasElement;
@@ -38,6 +35,7 @@ interface SessionActions {
   chat(): void;
   back(): void;
   menu(): void;
+  ready(): void;
 }
 
 const { setState } = useHideoutGame;
@@ -45,6 +43,7 @@ const { setState } = useHideoutGame;
 export class HideoutSession {
   readonly controls: Controls;
   private readonly view: SessionView;
+  private readonly actions: SessionActions;
   private readonly stage: Stage;
   private readonly cast: Cast;
   private readonly retry = new Retry();
@@ -72,13 +71,14 @@ export class HideoutSession {
   private stoodAt = 0;
   private yaw = LOOK.yaw;
   private shownYaw = LOOK.yaw;
-  private arrival = 0;
+  private arrived = false;
   private resized = true;
   private frame = 0;
   private retryTimer = 0;
 
   constructor(view: SessionView, hideout: string | null, actions: SessionActions) {
     this.view = view;
+    this.actions = actions;
     this.destination = hideout;
     this.stage = new Stage(view.canvas);
     this.cast = new Cast(this.stage, view.overlay);
@@ -243,7 +243,7 @@ export class HideoutSession {
 
   private arrive(): void {
     setState(({ arrivals }) => ({ phase: "playing", reason: "", arrivals: arrivals + 1 }));
-    this.arrival = 0;
+    this.arrived = true;
     this.schedule();
   }
 
@@ -321,9 +321,15 @@ export class HideoutSession {
     if (now - this.lookedAt > LOOK_EVERY) this.lookAround(now, scenery.world);
     if (castChanged || sceneChanged || watching || this.resized) this.stage.render(now);
     this.resized = false;
+    if (this.arrived && !scenery.isOpening) this.reportReady();
     this.cast.placeTags(now);
     this.placePrompt();
   };
+
+  private reportReady(): void {
+    this.arrived = false;
+    this.actions.ready();
+  }
 
   private move(world: HideoutWorld, seconds: number): boolean {
     const { body, previous, shown } = this;
@@ -377,12 +383,6 @@ export class HideoutSession {
     const { eye, shown } = this;
     const pull = 1 - Math.exp(-FOLLOW_SPEED * seconds);
     const [dx, dy, dz] = [shown.x - eye.x, shown.y - eye.y, shown.z - eye.z];
-    const arriving = this.arrival < 1;
-    if (arriving) {
-      this.arrival = Math.min(1, this.arrival + seconds / ARRIVAL_SECONDS);
-      const ease = 1 - (1 - this.arrival) ** 3;
-      this.stage.setZoom(ARRIVAL_ZOOM + (1 - ARRIVAL_ZOOM) * ease);
-    }
     const resting = Math.abs(dx) + Math.abs(dy) + Math.abs(dz) < 0.002;
     eye.x += resting ? dx : dx * pull;
     eye.y += resting ? dy : dy * pull * 0.6;
@@ -390,8 +390,8 @@ export class HideoutSession {
     const turning = this.shownYaw !== this.yaw;
     if (turning) this.shownYaw += (this.yaw - this.shownYaw) * Math.min(1, TURN_SPEED * seconds);
     if (Math.abs(this.yaw - this.shownYaw) < 0.05) this.shownYaw = this.yaw;
-    this.stage.lookAt(eye.x, eye.y + EYE_HEIGHT, eye.z, this.shownYaw);
-    return arriving || turning || dx !== 0 || dy !== 0 || dz !== 0;
+    this.stage.lookAt(eye.x, eye.y + LOOK.eye, eye.z, this.shownYaw);
+    return turning || dx !== 0 || dy !== 0 || dz !== 0;
   }
 
   private lookAround(now: number, world: HideoutWorld): void {

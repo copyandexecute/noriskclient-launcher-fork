@@ -93,6 +93,7 @@ uniform vec3 fillColor;
 uniform vec3 lampColor;
 uniform float lampStrength;
 uniform float opened;
+uniform float sunlight;
 
 varying vec3 vLight;
 varying vec3 vNormalWorld;
@@ -146,8 +147,8 @@ vec3 litSurface(vec3 albedo) {
   #endif
   vec3 indoors = fillColor + (skyColor * 0.42 + sunColor * 0.1) * opened;
   vec3 ambient = max(skyColor * sky, indoors) * tone * occlusion;
-  vec3 lamps = lampColor * lampStrength * lamp * mix(occlusion, 1.0, 0.35) * mix(tone, 1.0, 0.4);
-  vec3 sun = sunColor * max(dot(facing, sunDirection), 0.0) * reached * mix(occlusion, 1.0, 0.55);
+  vec3 lamps = lampColor * (lampStrength + (1.0 - sunlight) * 0.5) * lamp * mix(occlusion, 1.0, 0.35) * mix(tone, 1.0, 0.4);
+  vec3 sun = sunColor * sunlight * max(dot(facing, sunDirection), 0.0) * reached * mix(occlusion, 1.0, 0.55);
   return mix(albedo * (ambient + lamps + sun), albedo * 1.12, vGlow);
 }
 

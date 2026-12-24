@@ -3942,6 +3942,7 @@
   "hideout.game.role.owner": "Właściciel",
   "hideout.game.role.builder": "Budowniczy",
   "hideout.game.role.guest": "Gość",
+  "hideout.game.turn": "Obróć widok",
   "hideout.game.help.keys": "Chodź klawiszami WASD, biegaj z Shift, E używa, Enter otwiera czat",
   "hideout.game.help.touch": "Przeciągnij, aby iść, dalej, aby biec"
 }

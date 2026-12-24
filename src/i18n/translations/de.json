@@ -3888,6 +3888,7 @@
   "hideout.game.role.owner": "Besitzer",
   "hideout.game.role.builder": "Mitbauer",
   "hideout.game.role.guest": "Gast",
+  "hideout.game.turn": "Ansicht drehen",
   "hideout.game.help.keys": "Laufen mit WASD, rennen mit Shift, E zum Benutzen, Enter zum Chatten",
   "hideout.game.help.touch": "Zieh irgendwo, um zu laufen, weiter zum Rennen"
 }
