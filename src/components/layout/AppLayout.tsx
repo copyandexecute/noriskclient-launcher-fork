@@ -10,6 +10,7 @@ import { useThemeStore } from "../../store/useThemeStore";
 import { LauncherBackdrop, useLauncherSurface } from "./LauncherBackdrop";
 import * as ConfigService from "../../services/launcher-config-service";
 import { SocialsModal } from "../modals/SocialsModal";
+import { useHideoutsAvailable } from "../../features/hideout/browser/useHideoutsAvailable";
 import { AdRailLayout } from "../ads/AdRail";
 import { AdConsentOverlay } from "../ads/AdConsentOverlay";
 import { AdOptInDialog } from "../ads/AdOptInDialog";
@@ -68,6 +69,7 @@ export function AppLayout({
   const mcRealOpen = useMcRealOverlayStore((state) => state.open);
   const closeMcReal = useMcRealOverlayStore((state) => state.hide);
   const clipsEnabled = useClipsStore((state) => state.enabled);
+  const hideoutsAvailable = useHideoutsAvailable();
   const refreshClips = useClipsStore((state) => state.refresh);
 
   useEffect(() => {
@@ -83,6 +85,7 @@ export function AppLayout({
     ...(clipsEnabled
       ? [{ id: "clips", icon: "solar:videocamera-record-bold", label: t("nav.clips") }]
       : []),
+    ...(hideoutsAvailable ? [{ id: "hideouts", icon: "solar:home-2-bold", label: t("nav.hideouts") }] : []),
     // DISABLED: Advent Calendar (seasonal feature)
     // { id: "advent-calendar", icon: "solar:gift-bold", label: t("nav.advent") },
     { id: "settings", icon: "solar:settings-bold", label: t("nav.settings"), isAction: true },

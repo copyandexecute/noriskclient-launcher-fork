@@ -1,9 +1,12 @@
 import { PLAY_RIG_OUTLINE, PlayerRig } from "../../components/launcher/PlayerRig";
 import { accountDisplayName } from "../../lib/account";
 import { PlayRetroGrid } from "../../components/effects/PlayRetroGrid";
+import { useHideoutsAvailable } from "../../features/hideout/browser/useHideoutsAvailable";
 import { useMinecraftAuthStore } from "../../store/minecraft-auth-store";
+import { HideoutsButton } from "./HideoutsButton";
 
-export function HomeScreen() {
+export function HomeScreen({ onOpenHideouts }: { onOpenHideouts: () => void }) {
+  const hideoutsAvailable = useHideoutsAvailable();
   const account = useMinecraftAuthStore((s) => s.activeAccount);
 
   return (
@@ -12,6 +15,7 @@ export function HomeScreen() {
       <div className="relative flex w-full max-w-[500px] flex-col items-center">
         <PlayerRig playerName={account ? accountDisplayName(account) : undefined} outline={PLAY_RIG_OUTLINE} />
       </div>
+      {hideoutsAvailable && <HideoutsButton onOpen={onOpenHideouts} />}
     </div>
   );
 }

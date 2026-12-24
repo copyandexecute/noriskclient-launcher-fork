@@ -28,6 +28,7 @@ export interface WorldLook {
   cutHeight?: number;
   island?: Island;
   shadowSize?: number;
+  onChange?(): void;
 }
 
 const SUN_DISTANCE = 120;
@@ -45,6 +46,7 @@ export class WorldMesh {
   private readonly sky = new HemisphereLight();
   private readonly sections = new Map<string, Group>();
   private readonly signs = new SignTexts();
+  private readonly onChange?: () => void;
   private mesh = 0;
   private sentModels = 0;
   private cut: number | null;
@@ -57,6 +59,7 @@ export class WorldMesh {
     this.assets = assets;
     this.island = look.island ?? null;
     this.cut = look.cutHeight ?? null;
+    this.onChange = look.onChange;
     this.materials = new BlockMaterials(assets.textures.atlas, world.size);
     this.ready = new Promise((resolve) => (this.becameReady = resolve));
     this.placeSun(look.shadowSize ?? SHADOW_SIZE);
@@ -251,6 +254,7 @@ export class WorldMesh {
 
   private shadowsChanged(): void {
     this.sun.shadow.needsUpdate = true;
+    this.onChange?.();
   }
 }
 
