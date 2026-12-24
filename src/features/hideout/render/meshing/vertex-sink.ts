@@ -1,6 +1,7 @@
 import type { Vec3 } from "../../protocol.ts";
 
-export const POSITION_STEPS = 240;
+export const POSITION_STEPS = 480;
+export const POSITION_CENTER = 64;
 export const UV_STEPS = 15;
 
 export interface Buffers {
@@ -25,9 +26,9 @@ export class VertexSink {
   vertex(x: number, y: number, z: number, layer: number): void {
     const at = this.vertices * 4;
     if (at === this.positions.length) this.grow();
-    this.positions[at] = Math.round(x * POSITION_STEPS);
-    this.positions[at + 1] = Math.round(y * POSITION_STEPS);
-    this.positions[at + 2] = Math.round(z * POSITION_STEPS);
+    this.positions[at] = Math.round((x - POSITION_CENTER) * POSITION_STEPS);
+    this.positions[at + 1] = Math.round((y - POSITION_CENTER) * POSITION_STEPS);
+    this.positions[at + 2] = Math.round((z - POSITION_CENTER) * POSITION_STEPS);
     this.positions[at + 3] = layer;
   }
 

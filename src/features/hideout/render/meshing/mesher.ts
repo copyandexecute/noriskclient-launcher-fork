@@ -49,6 +49,7 @@ export class Mesher {
     for (let y = from[1]; y < to[1]; y++) {
       for (let z = from[2]; z < to[2]; z++) for (let x = from[0]; x < to[0]; x++) this.addBlock(x, y, z);
     }
+    if (from[1] === 0) this.addUnderside(from, to);
     return this.finish();
   }
 
@@ -59,6 +60,16 @@ export class Mesher {
       this.addHalo(quads, halo, at);
     }
     return this.finish();
+  }
+
+  private addUnderside([x0, y, z0]: Vec3, [x1, , z1]: Vec3): void {
+    const corners: Vec3[] = [[x0, y, z1], [x0, y, z0], [x1, y, z0], [x1, y, z1]];
+    for (const [x, , z] of corners) {
+      this.solid.vertex(x, y, z, 0);
+      this.solid.surface(0, 0, [0, -1, 0], 0);
+      this.solid.light(0, 0, 1);
+    }
+    this.solid.quad(false);
   }
 
   private finish(): MeshResult {
@@ -86,7 +97,7 @@ export class Mesher {
     for (const quad of quads) {
       const next = quad.side < 0 ? null : shown[quad.side];
       if (next && (next.occludes || (quad.group !== NO_GROUP && next.fills.includes(quad.group)))) continue;
-      if (quad.side === 0 && y === 0) continue;
+      if (quad.side === 0 && y === 0 && !this.island) continue;
       this.addQuad(quad, x, y, z, tone);
       visible = true;
     }

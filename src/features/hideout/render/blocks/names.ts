@@ -1,4 +1,3 @@
-import { MATERIALS } from "../textures/palette.ts";
 import { dyeOf, woodOf } from "../textures/recipes.ts";
 
 const PART = /_(stairs|slab|wall|fence|fence_gate|button|pressure_plate|sign|wall_sign|hanging_sign|wall_hanging_sign)$/;
@@ -22,7 +21,3 @@ export function bedColor(name: string): string {
   const dye = dyeOf(name);
   return dye ? `${dye}_wool` : "hay_block_side";
 }
-
-export const isWood = (name: string): boolean => woodOf(name) !== undefined;
-
-export const isKnownMaterial = (name: string): boolean => name in MATERIALS;

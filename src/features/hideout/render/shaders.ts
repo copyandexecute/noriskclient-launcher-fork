@@ -130,7 +130,7 @@ vec3 litSurface(vec3 albedo) {
   vec3 ambient = max(skyColor * sky, indoors) * tone * occlusion;
   vec3 lamps = lampColor * lampStrength * lamp * mix(occlusion, 1.0, 0.35) * mix(tone, 1.0, 0.4);
   vec3 sun = sunColor * max(dot(facing, sunDirection), 0.0) * reached * mix(occlusion, 1.0, 0.55);
-  return mix(albedo * (ambient + lamps + sun), albedo * 1.35 + 0.08, vGlow);
+  return mix(albedo * (ambient + lamps + sun), albedo * 1.12, vGlow);
 }
 
 void main() {
@@ -177,7 +177,8 @@ attribute vec3 tint;
 
 varying vec3 vTint;
 
-const float HALO_REACH = 0.95;
+const float HALO_SIZE = 1.1;
+const float HALO_REACH = 0.7;
 
 void main() {
   vec4 view = viewMatrix * modelMatrix * vec4(position, 1.0);
@@ -186,7 +187,7 @@ void main() {
   gl_Position = projectionMatrix * view;
   gl_Position.z = nearer.z / nearer.w * gl_Position.w;
   bool shown = position.y < cut && distance(position.xz, reveal.xy) < reveal.z;
-  gl_PointSize = shown ? pixels * projectionMatrix[1][1] * 1.7 / -view.z : 0.0;
+  gl_PointSize = shown ? pixels * projectionMatrix[1][1] * HALO_SIZE / -view.z : 0.0;
 }
 `;
 

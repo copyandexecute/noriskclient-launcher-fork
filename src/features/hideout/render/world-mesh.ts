@@ -21,7 +21,7 @@ import { type Island, isOnIsland } from "./meshing/island";
 import { closeMesh, openMesh, updateMesh } from "./meshing/mesh-client";
 import type { Halo, MeshResult } from "./meshing/mesher";
 import type { MeshAnswer } from "./meshing/messages";
-import { type Buffers, POSITION_STEPS } from "./meshing/vertex-sink";
+import { type Buffers, POSITION_CENTER, POSITION_STEPS } from "./meshing/vertex-sink";
 import { SignTexts } from "./signs";
 
 export interface WorldLook {
@@ -200,6 +200,7 @@ export class WorldMesh {
     geometry.computeBoundingSphere();
     const mesh = new Mesh(geometry, material);
     mesh.scale.setScalar(1 / POSITION_STEPS);
+    mesh.position.setScalar(POSITION_CENTER);
     mesh.castShadow = castShadow;
     mesh.receiveShadow = true;
     mesh.customDepthMaterial = this.materials.depth;

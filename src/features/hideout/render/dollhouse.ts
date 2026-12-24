@@ -17,6 +17,8 @@ const REACH = 24;
 const ENOUGH_INDOORS = 9;
 const HIGHEST_CEILING = 12;
 const STOREY = 4;
+const LOWEST_WALLS = 2;
+const CHEST = 0.9;
 
 interface Extent {
   from: Vec3;
@@ -45,10 +47,20 @@ function builtExtent(world: HideoutWorld): Extent | null {
 
 const isCeiling = ({ state, full }: { state: string; full: boolean }): boolean => full && !TREE.test(state);
 
-export function ceilingAbove(world: HideoutWorld, [x, y, z]: Vec3, reach = HIGHEST_CEILING): number | null {
+function ceilingAbove(world: HideoutWorld, [x, y, z]: Vec3, reach = HIGHEST_CEILING): number | null {
   const [cx, floor, cz] = [Math.floor(x), Math.floor(y), Math.floor(z)];
   for (let height = floor + 1; height <= Math.min(world.height - 1, floor + reach); height++) {
     if (isCeiling(world.get(cx, height, cz))) return height;
+  }
+  return null;
+}
+
+export function wallsInView(world: HideoutWorld, at: Vec3): number | null {
+  const [x, y, z] = at;
+  if (ceilingAbove(world, at) !== null) return Math.floor(y) + LOWEST_WALLS;
+  for (let up = CHEST; up < REACH; up += 0.5) {
+    const blocked = isCeiling(world.get(Math.floor(x), Math.floor(y + up), Math.floor(z + up - CHEST)));
+    if (blocked) return Math.floor(y) + Math.max(LOWEST_WALLS, Math.floor(up));
   }
   return null;
 }

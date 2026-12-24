@@ -3,6 +3,7 @@ import type { BlockState, Catalog, FurnitureKind, Piece, Vec3 } from "../protoco
 import { type BlockModel, blockModel, finished, type PackModels } from "./blocks/block-model";
 import { type JsonModel, jsonModelQuads } from "./blocks/json-model";
 import { type Quad, turnedY } from "./blocks/quad";
+import { fallbackBox } from "./blocks/shapes";
 import { type CompiledModel, type CompiledQuad, NO_GROUP, type PlacedModel } from "./meshing/compiled";
 import { TextureLibrary } from "./texture-library";
 import { TILE } from "./textures/tile";
@@ -49,7 +50,7 @@ export class HideoutAssets {
     const key = `${kind}/${turn & 3}`;
     let model = this.pieces.get(key);
     if (!model) {
-      const quads = finished(turnedY(this.packModels.get(`nrc_hideout:${kind}`) ?? [], turn + 2));
+      const quads = finished(turnedY(this.packModels.get(`nrc_hideout:${kind}`) ?? fallbackBox("oak_planks"), turn + 2));
       model = { quads: this.compileQuads(quads, null), halo: haloOf(quads) };
       this.pieces.set(key, model);
     }

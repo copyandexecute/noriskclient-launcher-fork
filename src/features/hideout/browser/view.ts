@@ -24,7 +24,8 @@ const MARGIN = 1.07;
 const FULL_TURN = Math.PI * 2;
 
 const GAME_TILT = Math.PI / 4;
-const GAME_FOV = 0.05;
+const GAME_FOV = 0.01;
+const GAME_EYE = 0.9;
 const GAME_TILE = 32;
 const [SMALLEST_BLOCK, LARGEST_BLOCK, BLOCKS_SHOWN] = [36, 72, 8.5];
 
@@ -51,7 +52,8 @@ export function houseView({ x, z, radius, floor }: Island, yaw: number, aspect: 
 export function gameView(at: Vec3, screenHeight: number, screenWidth: number, ratio: number): View {
   const wanted = clamp(Math.min(screenWidth, screenHeight) / BLOCKS_SHOWN, SMALLEST_BLOCK, LARGEST_BLOCK);
   const block = (GAME_TILE * Math.max(1, Math.round((wanted * ratio) / GAME_TILE))) / ratio;
-  return { target: at, yaw: 0, pitch: GAME_TILT, height: (screenHeight / block) * Math.SQRT1_2, fov: GAME_FOV, stretch: Math.SQRT2 };
+  const target: Vec3 = [at[0], at[1] + GAME_EYE, at[2]];
+  return { target, yaw: 0, pitch: GAME_TILT, height: (screenHeight / block) * Math.SQRT1_2, fov: GAME_FOV, stretch: Math.SQRT2 };
 }
 
 export function betweenViews(from: View, to: View, share: number): View {

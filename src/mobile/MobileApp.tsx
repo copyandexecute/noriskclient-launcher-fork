@@ -57,7 +57,11 @@ function SignedInApp({ tab, setTab }: { tab: MobileTab; setTab: (tab: MobileTab)
     <>
       <main className="relative z-10 min-h-0 flex-1">
         {tab === "home" && (
-          <MobileStack open={inHideouts} base={<HomeScreen onOpenHideouts={() => setInHideouts(true)} />} onClose={() => setInHideouts(false)}>
+          <MobileStack
+            open={inHideouts}
+            base={<HomeScreen covered={inHideouts} onOpenHideouts={() => setInHideouts(true)} />}
+            onClose={() => setInHideouts(false)}
+          >
             <Suspense fallback={null}>
               <HideoutsPage onBack={() => setInHideouts(false)} />
             </Suspense>
