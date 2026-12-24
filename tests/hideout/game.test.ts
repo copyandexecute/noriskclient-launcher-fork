@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Retry } from "../../src/features/hideout/game/retry.ts";
-import { isHidden, openRoom, roomInFront, sightFrom, skylineOf, UNCUT } from "../../src/features/hideout/game/opening.ts";
+import { isHidden, openAround, openRoom, roomInFront, sightFrom, skylineOf, UNCUT } from "../../src/features/hideout/game/opening.ts";
 import { enteredRoom, roomAt } from "../../src/features/hideout/game/room.ts";
 import { Track } from "../../src/features/hideout/game/track.ts";
 import { findUsable, seatsOf, signPages } from "../../src/features/hideout/game/usable.ts";
@@ -72,6 +72,16 @@ test("a wall between two open rooms drops as well", () => {
   assert.equal(roomAt(grid, { x: 5, y: 1, z: 6 })!.cells.size, 21);
   assert.deepEqual([top(6, 5), top(6, 7)], [2, 2]);
   assert.equal(top(3, 5), 5);
+});
+
+test("the lintel of the far door hides who stands under it", () => {
+  const grid = houseGrid();
+  const tops = new Float32Array(grid.size * grid.size).fill(UNCUT);
+  openRoom(grid, skylineOf(grid), roomAt(grid, { x: 6, y: 1, z: 6 })!, SIGHT, tops);
+  assert.equal(isHidden(grid, { x: 6.5, y: 1, z: 6.5 }, SIGHT, tops), false);
+  assert.equal(isHidden(grid, { x: 2.9, y: 1, z: 6.5 }, SIGHT, tops), true);
+  openAround(grid, { x: 2.9, y: 1, z: 6.5 }, SIGHT, tops);
+  assert.equal(isHidden(grid, { x: 2.9, y: 1, z: 6.5 }, SIGHT, tops), false);
 });
 
 test("a house hides who stands behind it, not who stands in front", () => {

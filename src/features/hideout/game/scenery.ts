@@ -29,6 +29,7 @@ export class Scenery {
   private readonly outside = new THREE.Color();
   private readonly seen = new WeakSet<THREE.Object3D>();
   private readonly goals: Float32Array;
+  private readonly ownRoom: Float32Array;
   private sight: Sight = sightFrom(0);
   private readonly place: Place = { x: Number.NaN, y: 0, z: 0 };
   private skyline: Float32Array;
@@ -55,6 +56,7 @@ export class Scenery {
     this.mesh = new WorldMesh(world, assets, { columnTops: this.cutaway.texture });
     this.cutaway.mesh.material = this.mesh.materials.solid;
     this.goals = new Float32Array(this.cutaway.tops.length);
+    this.ownRoom = new Float32Array(this.goals.length);
     scene.add(this.mesh.group, this.cutaway.mesh);
   }
 
@@ -133,8 +135,14 @@ export class Scenery {
     this.yaw = yaw;
     Object.assign(place, { x: cx, y: cy, z: cz });
     if (moved) this.findRoom();
+    if (turned || this.room !== room) this.openOwnRoom();
     this.checkSight({ x, y, z }, seconds);
     if (turned || this.room !== room || this.front !== front || this.hidden !== hidden || (this.hidden && moved)) this.aim({ x, y, z });
+  }
+
+  private openOwnRoom(): void {
+    this.ownRoom.fill(UNCUT);
+    if (this.room) openRoom(this.world, this.skyline, this.room, this.sight, this.ownRoom);
   }
 
   private findRoom(): void {
@@ -146,10 +154,11 @@ export class Scenery {
   }
 
   private checkSight(at: Place, seconds: number): void {
-    const blocked = !this.room && isHidden(this.world, at, this.sight);
+    const blocked = isHidden(this.world, at, this.sight, this.ownRoom);
     this.clearFor = blocked ? 0 : this.clearFor + seconds;
     if (blocked) {
-      if (!this.front || !this.hidden) this.front = roomInFront(this.world, this.skyline, at, this.sight);
+      if (this.room) this.front = null;
+      else if (!this.front || !this.hidden) this.front = roomInFront(this.world, this.skyline, at, this.sight);
       this.hidden = true;
     } else if (this.room || this.clearFor > CLOSE_AGAIN) {
       this.hidden = false;
@@ -161,9 +170,11 @@ export class Scenery {
   private aim(at: Place): void {
     const { world, skyline, sight, goals } = this;
     const room = this.room ?? this.front;
-    goals.fill(UNCUT);
-    if (room) openRoom(world, skyline, room, sight, goals);
-    if (this.front) lowerAllWalls(world, this.front, goals);
+    goals.set(this.ownRoom);
+    if (this.front) {
+      openRoom(world, skyline, this.front, sight, goals);
+      lowerAllWalls(world, this.front, goals);
+    }
     if (this.hidden) openAround(world, at, sight, goals);
     this.underground = room !== null && isBuried(world, room);
     this.cutaway.aim(goals, this.underground, this.fresh);

@@ -176,17 +176,18 @@ export function openRoom(grid: Grid, skyline: Float32Array, room: Room, sight: S
   if (!isBuried(grid, room)) lowerCorners(grid, room, sight, tops);
 }
 
-function isRayBlocked(grid: Grid, { x, y, z }: Place, above: number, { toward, rise }: Sight): boolean {
+function isRayBlocked(grid: Grid, { x, y, z }: Place, above: number, { toward, rise }: Sight, tops?: Float32Array): boolean {
   for (let away = 0.3; away < FARTHEST; away += 0.3) {
     const height = y + above + away * rise;
     if (height >= grid.height) return false;
-    if (covers(grid, Math.floor(x + toward.x * away), Math.floor(height), Math.floor(z + toward.z * away))) return true;
+    const [cx, cz] = [Math.floor(x + toward.x * away), Math.floor(z + toward.z * away)];
+    if (covers(grid, cx, Math.floor(height), cz) && height < (tops?.[cz * grid.size + cx] ?? UNCUT)) return true;
   }
   return false;
 }
 
-export const isHidden = (grid: Grid, at: Place, sight: Sight): boolean =>
-  isRayBlocked(grid, at, CHEST, sight) || isRayBlocked(grid, at, HEAD, sight);
+export const isHidden = (grid: Grid, at: Place, sight: Sight, tops?: Float32Array): boolean =>
+  isRayBlocked(grid, at, CHEST, sight, tops) || isRayBlocked(grid, at, HEAD, sight, tops);
 
 export function roomInFront(grid: Grid, skyline: Float32Array, { x, y, z }: Place, { toward, rise }: Sight): Room | null {
   let last = -1;
