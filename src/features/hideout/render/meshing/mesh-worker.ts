@@ -12,8 +12,8 @@ const send = (world: number, section: string, result: MeshResult): void =>
   scope.postMessage({ type: "mesh", world, section, result }, [...memoryOf(result.solid), ...memoryOf(result.translucent)]);
 
 function sendLight(world: number, { light }: MeshedWorld): void {
-  const [sky, block] = [light.sky.slice(), light.block.slice()];
-  scope.postMessage({ type: "light", world, sky, block }, [sky.buffer, block.buffer]);
+  const block = light.block.slice();
+  scope.postMessage({ type: "light", world, block }, [block.buffer]);
 }
 
 function handle(request: MeshRequest): void {
@@ -24,7 +24,7 @@ function handle(request: MeshRequest): void {
   if (request.type === "open") {
     const { world, size, height, cells, models, island, pieces, near } = request;
     const meshed = new MeshedWorld({ size, height, cells, models }, island, pieces);
-    if (!island) sendLight(world, meshed);
+    sendLight(world, meshed);
     send(world, PIECES, meshed.meshPieces());
     for (const section of meshed.sections(near)) send(world, section, meshed.mesh(section));
     scope.postMessage({ type: "ready", world }, []);

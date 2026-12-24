@@ -76,7 +76,7 @@ export class HouseShelf {
   }
 
   private async furnish(id: string, house: House, signal: AbortSignal): Promise<void> {
-    await house.mesh.ready;
+    await house.open.ready;
     if (signal.aborted) {
       house.dispose();
       return;

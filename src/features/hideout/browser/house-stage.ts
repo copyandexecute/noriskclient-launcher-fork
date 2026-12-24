@@ -2,10 +2,9 @@ import { PerspectiveCamera } from "three";
 import { getHideoutServer } from "../../../services/hideout-service";
 import type { LiveHideout } from "../connection";
 import type { HideoutListing } from "../protocol";
-import type { Surroundings } from "../game/cast";
 import { LOOK } from "../game/look";
-import { ceilingToOpen } from "../game/opening";
-import type { WorldMesh } from "../render";
+import { OpenWorld } from "../game/open-world";
+import { isBuried, openFor, openingAt, sightFrom } from "../game/opening";
 import type { HideoutWorld } from "../world";
 import { placeCamera } from "./camera";
 import type { House } from "./house";
@@ -35,24 +34,27 @@ export interface StageSetup {
 }
 
 interface Flight {
-  mesh: WorldMesh;
+  whole: OpenWorld;
   from: View;
   rect: Rect;
-  cut: number;
-  goal: number | null;
   done: number;
   landed: boolean;
 }
 
 const OPEN_SECONDS = 0.75;
 const FLIGHT_SECONDS = 1.7;
-const CUT_FOLLOW = 14;
 const REVEALED = 90;
+const RISE_SPEED = 7;
 const LONGEST_FRAME = 0.05;
 
-function spawnOf({ spawn }: HideoutWorld) {
-  const [x, y, z] = spawn.at;
-  return { x, y, z };
+function openAtSpawn(whole: OpenWorld): void {
+  const { world, skyline, goals } = whole;
+  const [x, y, z] = world.spawn.at;
+  const sight = sightFrom(LOOK.yaw);
+  const opening = openingAt(world, skyline, { x, y, z }, sight);
+  openFor(world, skyline, opening, { x, y, z }, sight, goals);
+  const shown = opening.room ?? opening.front;
+  whole.aim({ opened: shown !== null, underground: shown !== null && isBuried(world, shown), instantly: false });
 }
 
 export class HouseStage {
@@ -69,8 +71,7 @@ export class HouseStage {
   private height = 1;
   private opened = 0;
   private closing = false;
-  private cut = 0;
-  private wantedCut = 0;
+  private raised = 0;
   private frame = 0;
   private lastFrame = 0;
   private lastDrag = 0;
@@ -94,7 +95,7 @@ export class HouseStage {
   }
 
   setCut(cut: number): void {
-    this.wantedCut = cut;
+    this.house?.cutAt(cut);
     this.changed();
   }
 
@@ -130,7 +131,7 @@ export class HouseStage {
       return;
     }
     this.closing = true;
-    this.wantedCut = this.house.dollhouse.cut;
+    this.house.cutAt(this.house.dollhouse.cut);
     this.changed();
   }
 
@@ -141,18 +142,19 @@ export class HouseStage {
       this.hooks.onArrived(house.world);
       return;
     }
-    const mesh = house.wholeWorld(this.cut);
+    const whole = new OpenWorld(house.world, house.assets);
     const { island } = house.dollhouse;
-    mesh.setReveal([island.x, 0, island.z], island.radius);
-    await mesh.ready;
+    whole.mesh.setReveal([island.x, 0, island.z], island.radius);
+    await whole.ready;
     if (this.disposed) {
-      mesh.dispose();
+      whole.dispose();
       return;
     }
-    house.mesh.group.visible = false;
-    house.scene.add(mesh.group);
-    const goal = ceilingToOpen(house.world, spawnOf(house.world), LOOK.yaw);
-    this.flight = { mesh, from: this.view(), rect: this.rect(), cut: this.cut, goal, done: 0, landed: false };
+    house.open.group.visible = false;
+    house.scene.add(whole.group);
+    whole.startFrom(house.open);
+    openAtSpawn(whole);
+    this.flight = { whole, from: this.view(), rect: this.rect(), done: 0, landed: false };
     this.changed();
   }
 
@@ -162,11 +164,11 @@ export class HouseStage {
     this.sizeObserver.disconnect();
     this.live?.close();
     this.visitors.dispose();
-    this.flight?.mesh.dispose();
+    this.flight?.whole.dispose();
     if (this.house) {
       this.house.onChange = () => {};
-      this.house.mesh.group.visible = true;
-      this.house.mesh.setCutHeight(this.house.dollhouse.cut);
+      this.house.open.group.visible = true;
+      this.house.cutAt(this.house.dollhouse.cut);
     }
     this.setup.studio.leaveStage();
   }
@@ -186,7 +188,6 @@ export class HouseStage {
   private show(house: House): void {
     if (this.disposed || this.house) return;
     this.house = house;
-    this.cut = this.wantedCut = house.dollhouse.cut;
     house.onChange = () => this.changed();
     house.scene.add(this.visitors.group);
     this.opened = this.setup.calm ? 1 : 0;
@@ -196,7 +197,7 @@ export class HouseStage {
     void this.follow(house);
     const { lowest, highest } = house.dollhouse;
     this.draw(0);
-    this.hooks.onReady({ value: this.cut, lowest, highest });
+    this.hooks.onReady({ value: house.dollhouse.cut, lowest, highest });
     this.changed();
   }
 
@@ -235,20 +236,23 @@ export class HouseStage {
     if (this.flight?.landed) return false;
     if (this.flight) {
       this.flight.done = Math.min(1, this.flight.done + seconds / FLIGHT_SECONDS);
+      this.flight.whole.move(seconds);
       return true;
     }
     const opened = clamp(this.opened + ((this.closing ? -1 : 1) * seconds) / OPEN_SECONDS, 0, 1);
     const opening = opened !== this.opened;
     this.opened = opened;
     const orbiting = this.orbit.update(seconds);
-    return this.moveCut(seconds) || orbiting || opening;
+    const rising = this.rise(seconds);
+    const { house } = this;
+    house?.face(this.view().yaw);
+    return house?.open.move(seconds) || orbiting || opening || rising;
   }
 
-  private moveCut(seconds: number): boolean {
-    if (this.cut === this.wantedCut) return false;
-    const next = this.cut + (this.wantedCut - this.cut) * (1 - Math.exp(-seconds * CUT_FOLLOW));
-    this.cut = Math.abs(next - this.wantedCut) < 0.01 ? this.wantedCut : next;
-    this.house!.mesh.setCutHeight(this.cut);
+  private rise(seconds: number): boolean {
+    const missing = (this.house?.raised ?? 0) - this.raised;
+    if (missing === 0) return false;
+    this.raised += Math.abs(missing) < 0.01 ? missing : missing * Math.min(1, seconds * RISE_SPEED);
     return true;
   }
 
@@ -257,18 +261,10 @@ export class HouseStage {
     if (!house) return;
     if (flight) this.fly(house, flight);
     else placeCamera(camera, this.view(), this.rect(), width, height);
-    if (this.visitors.update(seconds, this.surroundings(house, flight))) this.changed();
+    if (this.visitors.update(seconds, flight?.whole ?? house.open)) this.changed();
     this.setup.studio.renderer.render(house.scene, camera);
-    this.visitors.placeLabels(camera, width, height);
+    this.visitors.placeLabels(camera, width, height, flight?.whole ?? house.open);
     this.setup.labels.style.opacity = flight ? String(clamp(1 - flight.done * 3, 0, 1)) : String(smooth(this.opened * 2 - 1));
-  }
-
-  private surroundings({ world, mesh }: House, flight: Flight | null): Surroundings {
-    return {
-      world,
-      lampLightAt: (at) => (flight?.mesh ?? mesh).lampLightAt(at),
-      isShown: (_x, y) => flight !== null || y < this.cut - 0.5,
-    };
   }
 
   private fly(house: House, flight: Flight): void {
@@ -276,9 +272,7 @@ export class HouseStage {
     const share = smooth(flight.done);
     const { island } = house.dollhouse;
     const { spawn } = house.world;
-    const sky = flight.cut + (house.world.height - flight.cut) * share ** 3;
-    flight.mesh.setCutHeight(flight.goal === null ? sky : flight.cut + (flight.goal - flight.cut) * share);
-    if (!flight.landed) flight.mesh.setReveal([island.x, 0, island.z], island.radius + REVEALED * share ** 1.5);
+    if (!flight.landed) flight.whole.mesh.setReveal([island.x, 0, island.z], island.radius + REVEALED * share ** 1.5);
     const to = gameView(spawn.at, width, height);
     placeCamera(this.camera, betweenViews(flight.from, to, share), betweenRects(flight.rect, this.whole(), share), width, height);
   }
@@ -287,19 +281,19 @@ export class HouseStage {
     const { house, flight } = this;
     if (!house || !flight) return;
     flight.landed = true;
-    flight.mesh.setReveal(house.world.spawn.at, null);
+    flight.whole.mesh.setReveal(house.world.spawn.at, null);
     this.changed();
     this.hooks.onArrived(house.world);
   }
 
   private view(): View {
-    const { island } = this.house!.dollhouse;
+    const { dollhouse } = this.house!;
     const { width, height } = this.stageRect();
-    const open = houseView(island, this.orbit.yaw, width / height, this.orbit.pitch);
+    const open = houseView(dollhouse, this.orbit.yaw, width / height, this.orbit.pitch, this.raised);
     open.height *= this.orbit.zoom;
     if (this.opened === 1) return open;
     const card = this.setup.cardRect();
-    return betweenViews(houseView(island, this.setup.cardYaw, card.width / card.height), open, smooth(this.opened));
+    return betweenViews(houseView(dollhouse, this.setup.cardYaw, card.width / card.height), open, smooth(this.opened));
   }
 
   private rect(): Rect {

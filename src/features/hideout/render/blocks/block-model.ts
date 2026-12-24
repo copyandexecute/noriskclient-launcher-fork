@@ -11,7 +11,6 @@ export interface BlockModel {
   dims: boolean;
   fills: string[];
   group: string | null;
-  cap: string | null;
   natural: boolean;
   raised: Quad[] | null;
 }
@@ -71,7 +70,7 @@ function quadsOf(parsed: ParsedState, block: BlockState): Quad[] {
   return block.collides ? fallbackBox(name) : plantShape(props, name);
 }
 
-const EMPTY: BlockModel = { quads: [], occludes: false, dims: false, fills: [], group: null, cap: null, natural: false, raised: null };
+const EMPTY: BlockModel = { quads: [], occludes: false, dims: false, fills: [], group: null, natural: false, raised: null };
 
 export function blockModel(block: BlockState, pack: PackModels = new Map()): BlockModel {
   const parsed = parseState(block.state);
@@ -84,14 +83,12 @@ export function blockModel(block: BlockState, pack: PackModels = new Map()): Blo
   const surface = liquid ? fluid(liquid, name === "water" || name === "lava" ? fluidLevel(parsed.props.level) : 14) : [];
   const occludes = isClosedCube(solid) && !isSeeThrough(name);
   const group = JOINED.test(name) ? (name.endsWith("_leaves") ? "leaves" : name) : null;
-  const top = solid.find((quad) => quad.normal[1] > 0.9) ?? solid[0];
   return {
     quads: [...solid, ...surface],
     occludes,
     dims: name.endsWith("_leaves") || liquid !== null,
     fills: [group, liquid].filter((entry): entry is string => entry !== null),
     group,
-    cap: top && (block.collides || occludes) ? top.texture : liquid,
     natural: NATURAL.test(name),
     raised: liquid ? [...solid, ...fluid(liquid, 16)] : null,
   };

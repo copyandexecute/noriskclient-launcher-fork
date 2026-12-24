@@ -3,7 +3,8 @@ import type { Sign, Vec3 } from "../protocol";
 import type { HideoutWorld } from "../world";
 import { parseState } from "./blocks/block-state";
 import { faced, spun } from "./blocks/boxes";
-import { boxFace, type Quad } from "./blocks/quad";
+import { wallBehind } from "./blocks/mount";
+import { boxFace, FACES, type Quad } from "./blocks/quad";
 
 const [WIDTH, HEIGHT] = [192, 96];
 const LINE = 21;
@@ -23,6 +24,12 @@ function board(world: HideoutWorld, { at }: Sign): { front: Quad; back: Quad } |
   return { front, back };
 }
 
+function columnOf(world: HideoutWorld, { at: [x, y, z] }: Sign): Vec3 {
+  const wall = wallBehind(parseState(world.get(x, y, z).state));
+  const [dx, , dz] = wall ? FACES[wall].normal : [0, 0, 0];
+  return [x + dx, y, z + dz];
+}
+
 function textTexture(lines: string[]): CanvasTexture {
   const canvas = document.createElement("canvas");
   [canvas.width, canvas.height] = [WIDTH, HEIGHT];
@@ -39,14 +46,15 @@ function textTexture(lines: string[]): CanvasTexture {
   return texture;
 }
 
-function textMesh(quad: Quad, lines: string[], sign: Sign): Mesh {
+function textMesh(quad: Quad, lines: string[], { at }: Sign, column: Vec3): Mesh {
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(new Float32Array(quad.corners.flat()), 3));
   geometry.setAttribute("uv", new BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 1, 1]), 2));
   geometry.setIndex([0, 1, 2, 0, 2, 3]);
   const material = new MeshBasicMaterial({ map: textTexture(lines), transparent: true, depthWrite: false });
   const mesh = new Mesh(geometry, material);
-  mesh.position.set(...sign.at);
+  mesh.position.set(...at);
+  mesh.userData.column = column;
   return mesh;
 }
 
@@ -58,17 +66,14 @@ export class SignTexts {
     for (const sign of world.signs.values()) {
       const sides = isShown(sign) ? board(world, sign) : null;
       if (!sides) continue;
-      if (sign.front.some(Boolean)) this.group.add(textMesh(sides.front, sign.front, sign));
-      if (sign.back.some(Boolean)) this.group.add(textMesh(sides.back, sign.back, sign));
+      const column = columnOf(world, sign);
+      if (sign.front.some(Boolean)) this.group.add(textMesh(sides.front, sign.front, sign, column));
+      if (sign.back.some(Boolean)) this.group.add(textMesh(sides.back, sign.back, sign, column));
     }
   }
 
-  cutAt(y: number | null): void {
-    for (const text of this.group.children) text.visible = y === null || text.position.y < y;
-  }
-
   showWhere(isShown: (at: Vec3) => boolean): void {
-    for (const text of this.group.children) text.visible = isShown([text.position.x, text.position.y, text.position.z]);
+    for (const text of this.group.children) text.visible = isShown(text.userData.column);
   }
 
   dispose(): void {

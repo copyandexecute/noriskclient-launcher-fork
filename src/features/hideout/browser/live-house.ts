@@ -9,22 +9,22 @@ export interface LiveHouseHooks {
 }
 
 function furnish(house: House, message: ServerMessage): void {
-  const { world, mesh } = house;
+  const { world, open } = house;
   if (message.type === "blocks") {
     message.blocks.forEach(([x, y, z, block]) => world.set(x, y, z, block));
-    mesh.blocksChanged(message.blocks.map(([x, y, z]): Vec3 => [x, y, z]));
+    house.blocksChanged(message.blocks.map(([x, y, z]): Vec3 => [x, y, z]));
   } else if (message.type === "furniture") {
     world.furniture.set(message.piece.key, message.piece);
-    mesh.furnitureChanged();
+    open.mesh.furnitureChanged();
   } else if (message.type === "furniture_gone") {
     world.furniture.delete(message.key);
-    mesh.furnitureChanged();
+    open.mesh.furnitureChanged();
   } else if (message.type === "sign") {
     world.setSign(message.sign);
-    mesh.signsChanged();
+    open.mesh.signsChanged();
   } else if (message.type === "time") {
     world.time = message.time;
-    mesh.setTime(message.time);
+    open.mesh.setTime(message.time);
   }
 }
 

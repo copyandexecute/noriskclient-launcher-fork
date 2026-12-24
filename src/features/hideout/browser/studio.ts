@@ -12,6 +12,7 @@ const HOVER_SPIN = 0.5;
 const FRAME_BUDGET = 7;
 const REST_PER_WORK = 1.4;
 const SHARPEST = 2;
+const AT_ONCE = 100;
 
 interface Card {
   canvas: HTMLCanvasElement;
@@ -158,10 +159,13 @@ export class Studio {
     const { width, height } = card.canvas;
     if (!house || !width || !height) return false;
     if (!this.turning && card.drawnVersion === house.world.version) return false;
+    const seconds = card.drawnVersion === house.world.version ? Math.min(0.1, (now - card.drawnAt) / 1000) : AT_ONCE;
     this.turn(card, now);
+    house.face(card.yaw);
+    house.open.move(seconds);
     this.resize(width, height);
     const rect = houseRect({ x: 0, y: 0, width, height });
-    placeCamera(this.camera, houseView(house.dollhouse.island, card.yaw, rect.width / rect.height), rect, width, height);
+    placeCamera(this.camera, houseView(house.dollhouse, card.yaw, rect.width / rect.height), rect, width, height);
     this.renderer.render(house.scene, this.camera);
     const context = card.canvas.getContext("2d")!;
     context.clearRect(0, 0, width, height);

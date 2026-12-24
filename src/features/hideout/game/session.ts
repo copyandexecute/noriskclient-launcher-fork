@@ -322,7 +322,7 @@ export class HideoutSession {
     if (castChanged || sceneChanged || watching || this.resized) this.stage.render(now);
     this.resized = false;
     if (this.arrived && !scenery.isOpening) this.reportReady();
-    this.cast.placeTags(now);
+    this.cast.placeTags(now, scenery);
     this.placePrompt();
   };
 

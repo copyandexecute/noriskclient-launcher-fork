@@ -3,9 +3,10 @@ import { test } from "node:test";
 import { deflateRawSync } from "node:zlib";
 import type { BlockState } from "../../src/features/hideout/protocol.ts";
 import { type BlockModel, blockModel } from "../../src/features/hideout/render/blocks/block-model.ts";
+import { wallBehind, wallTouched } from "../../src/features/hideout/render/blocks/mount.ts";
 import { daylightAt } from "../../src/features/hideout/render/daylight.ts";
-import { ceilingToOpen } from "../../src/features/hideout/game/opening.ts";
-import { dollhouseOf } from "../../src/features/hideout/render/dollhouse.ts";
+import { openingAt, sightFrom, skylineOf } from "../../src/features/hideout/game/opening.ts";
+import { dollhouseOf } from "../../src/features/hideout/browser/dollhouse.ts";
 import type { CompiledModel, Grid } from "../../src/features/hideout/render/meshing/compiled.ts";
 import { computeLight } from "../../src/features/hideout/render/meshing/light.ts";
 import { MeshedWorld } from "../../src/features/hideout/render/meshing/meshed-world.ts";
@@ -63,6 +64,7 @@ const compiled = ({ quads, occludes, dims, natural }: BlockModel, light = 0): Co
   natural,
   fills: [],
   light,
+  wall: 0,
   halo: null,
 });
 
@@ -126,10 +128,22 @@ test("a dollhouse is centered on the building and cut below its roof", () => {
   assert.ok(lowest < cut && highest === 9);
 });
 
+test("things on a wall know their wall", () => {
+  assert.equal(wallBehind({ name: "oak_wall_sign", props: { facing: "south" } }), 2);
+  assert.equal(wallBehind({ name: "lever", props: { face: "wall", facing: "east" } }), 4);
+  assert.equal(wallBehind({ name: "lever", props: { face: "floor", facing: "east" } }), 0);
+  assert.equal(wallBehind({ name: "vine", props: { north: "false", east: "true" } }), 5);
+  assert.equal(wallBehind({ name: "torch", props: {} }), 0);
+  assert.equal(wallTouched([[0.1, 0.1, 0.9], [0.9, 0.9, 1]]), 3);
+  assert.equal(wallTouched([[0, 0, 0], [1, 0.05, 1]]), 0);
+  assert.equal(wallTouched([[0.4, 0.1, 0.4], [0.6, 0.9, 0.6]]), 0);
+});
+
 test("the game opens what hides the player", () => {
-  assert.equal(ceilingToOpen(house, { x: 25.5, y: 4, z: 23.5 }, 45), 8);
-  assert.equal(ceilingToOpen(house, { x: 19.5, y: 4, z: 17.5 }, 45), 8);
-  assert.equal(ceilingToOpen(house, { x: 25.5, y: 4, z: 40.5 }, 45), null);
+  const opening = (x: number, z: number) => openingAt(house, skylineOf(house), { x, y: 4, z }, sightFrom(45));
+  assert.equal(opening(25.5, 23.5).room?.ceiling, 8);
+  assert.equal(opening(19.5, 17.5).front?.ceiling, 8);
+  assert.deepEqual(opening(25.5, 40.5), { room: null, hidden: false, front: null });
 });
 
 test("days are bright, nights are dark and time wraps around", () => {

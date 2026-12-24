@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Retry } from "../../src/features/hideout/game/retry.ts";
-import { isHidden, openAround, openRoom, roomInFront, sightFrom, skylineOf, UNCUT } from "../../src/features/hideout/game/opening.ts";
+import { isBuried, isHidden, openAround, openRooms, roomInFront, roomsBelow, sightFrom, skylineOf, UNCUT } from "../../src/features/hideout/game/opening.ts";
 import { enteredRoom, roomAt } from "../../src/features/hideout/game/room.ts";
 import { Track } from "../../src/features/hideout/game/track.ts";
 import { findUsable, seatsOf, signPages } from "../../src/features/hideout/game/usable.ts";
@@ -38,7 +38,7 @@ const SIGHT = sightFrom(45);
 
 function opened(grid: TestGrid, x: number, y: number, z: number): (x: number, z: number) => number {
   const tops = new Float32Array(grid.size * grid.size).fill(UNCUT);
-  openRoom(grid, skylineOf(grid), roomAt(grid, { x, y, z })!, SIGHT, tops);
+  openRooms(grid, skylineOf(grid), [roomAt(grid, { x, y, z })!], SIGHT, tops);
   return (cx, cz) => tops[cz * grid.size + cx];
 }
 
@@ -74,10 +74,39 @@ test("a wall between two open rooms drops as well", () => {
   assert.equal(top(3, 5), 5);
 });
 
+function tower(): TestGrid {
+  const grid = new TestGrid();
+  for (const base of [0, 5]) {
+    for (let x = 2; x <= 10; x++) {
+      for (let z = 2; z <= 10; z++) {
+        if (base) grid.put(x, base, z, "oak_planks");
+        const isWall = x === 2 || x === 10 || z === 2 || z === 10;
+        for (let y = base + 1; y < base + 5; y++) if (isWall) grid.put(x, y, z, "bricks");
+        if (base) grid.put(x, 10, z, "oak_planks");
+      }
+    }
+  }
+  for (let step = 0; step < 5; step++) {
+    grid.put(3 + step, 5, 3, "air");
+    for (let y = 1; y <= step; y++) grid.put(3 + step, y, 3, "stone");
+  }
+  return grid;
+}
+
+test("every storey is a room of its own although stairs lead up", () => {
+  const grid = tower();
+  const floors = (level: number) => roomsBelow(grid, skylineOf(grid), level, 1).map(({ floor }) => floor);
+  assert.deepEqual(floors(5), [1]);
+  assert.deepEqual(floors(10), [6]);
+  const ground = roomAt(grid, { x: 8, y: 1, z: 8 })!;
+  assert.equal(ground.floor, 1);
+  assert.equal(isBuried(grid, ground), false);
+});
+
 test("the lintel of the far door hides who stands under it", () => {
   const grid = houseGrid();
   const tops = new Float32Array(grid.size * grid.size).fill(UNCUT);
-  openRoom(grid, skylineOf(grid), roomAt(grid, { x: 6, y: 1, z: 6 })!, SIGHT, tops);
+  openRooms(grid, skylineOf(grid), [roomAt(grid, { x: 6, y: 1, z: 6 })!], SIGHT, tops);
   assert.equal(isHidden(grid, { x: 6.5, y: 1, z: 6.5 }, SIGHT, tops), false);
   assert.equal(isHidden(grid, { x: 2.9, y: 1, z: 6.5 }, SIGHT, tops), true);
   openAround(grid, { x: 2.9, y: 1, z: 6.5 }, SIGHT, tops);

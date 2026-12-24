@@ -28,6 +28,7 @@ export interface Surroundings {
   readonly world: HideoutWorld;
   lampLightAt(at: Vec3): number;
   isShown(x: number, y: number, z: number): boolean;
+  isUnderRoof(x: number, y: number, z: number): boolean;
 }
 
 class Actor {
@@ -176,12 +177,12 @@ export class Cast {
     figure.glow(this.light.copy(LAMP_LIGHT).multiplyScalar(lamp * lamp));
   }
 
-  placeTags(now: number): void {
+  placeTags(now: number, around: Surroundings): void {
     this.tags.length = 0;
     for (const { spot, pose, figure, tag } of this.actors.values()) {
       tag.update(now);
       this.screen.toScreen(spot.x, spot.y + (pose.sitting ? HEAD_ABOVE_SITTING : HEAD_ABOVE), spot.z, tag.anchor);
-      tag.show(figure.group.visible && this.screen.isVisible(tag.anchor, TAG_MARGIN));
+      tag.show(figure.group.visible && this.screen.isVisible(tag.anchor, TAG_MARGIN) && !around.isUnderRoof(spot.x, spot.y, spot.z));
       if (tag.isShown) this.tags.push(tag);
     }
     layOut(this.tags);

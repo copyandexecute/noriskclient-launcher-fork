@@ -53,9 +53,9 @@ export class Visitors {
     return this.cast.update(around, performance.now(), seconds, false);
   }
 
-  placeLabels(camera: Camera, width: number, height: number): void {
+  placeLabels(camera: Camera, width: number, height: number, around: Surroundings): void {
     Object.assign(this, { camera, width, height });
-    this.cast.placeTags(performance.now());
+    this.cast.placeTags(performance.now(), around);
   }
 
   clear(): void {

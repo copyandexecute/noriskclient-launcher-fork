@@ -1,7 +1,9 @@
 import { loadCatalog, loadPack } from "../connection";
 import type { BlockState, Catalog, FurnitureKind, Piece, Vec3 } from "../protocol";
 import { type BlockModel, blockModel, finished, type PackModels } from "./blocks/block-model";
+import { parseState } from "./blocks/block-state";
 import { type JsonModel, jsonModelQuads } from "./blocks/json-model";
+import { wallBehind, wallTouched } from "./blocks/mount";
 import { type Quad, turnedY } from "./blocks/quad";
 import { fallbackBox } from "./blocks/shapes";
 import { type CompiledModel, type CompiledQuad, NO_GROUP, type PlacedModel } from "./meshing/compiled";
@@ -29,7 +31,7 @@ export class HideoutAssets {
   readonly furniture: ReadonlyMap<string, FurnitureKind>;
   private readonly packModels: PackModels;
   private readonly groups = new Map<string, number>();
-  private readonly blocks = new Map<string, { model: CompiledModel; cap: number }>();
+  private readonly blocks = new Map<string, CompiledModel>();
   private readonly pieces = new Map<string, Omit<PlacedModel, "at">>();
 
   constructor(catalog: Catalog, packModels: PackModels, packTextures: ReadonlyMap<string, Uint8Array>) {
@@ -39,11 +41,12 @@ export class HideoutAssets {
   }
 
   model(block: BlockState): CompiledModel {
-    return this.compiled(block).model;
-  }
-
-  capLayer(block: BlockState): number {
-    return this.compiled(block).cap;
+    let model = this.blocks.get(block.state);
+    if (!model) {
+      model = this.compile(blockModel(block, this.packModels), block);
+      this.blocks.set(block.state, model);
+    }
+    return model;
   }
 
   placed({ kind, at, turn }: Piece): PlacedModel {
@@ -51,7 +54,7 @@ export class HideoutAssets {
     let model = this.pieces.get(key);
     if (!model) {
       const quads = finished(turnedY(this.packModels.get(`nrc_hideout:${kind}`) ?? fallbackBox("oak_planks"), turn + 2));
-      model = { quads: this.compileQuads(quads, null), halo: haloOf(quads) };
+      model = { quads: this.compileQuads(quads, null), halo: haloOf(quads), wall: wallTouched(quads.flatMap(({ corners }) => corners)) };
       this.pieces.set(key, model);
     }
     return { at, ...model };
@@ -61,17 +64,7 @@ export class HideoutAssets {
     this.textures.dispose();
   }
 
-  private compiled(block: BlockState) {
-    let entry = this.blocks.get(block.state);
-    if (!entry) {
-      const model = blockModel(block, this.packModels);
-      entry = { model: this.compile(model, block.light), cap: model.cap ? this.textures.layer(model.cap) + 1 : 0 };
-      this.blocks.set(block.state, entry);
-    }
-    return entry;
-  }
-
-  private compile(model: BlockModel, light: number): CompiledModel {
+  private compile(model: BlockModel, { state, light }: BlockState): CompiledModel {
     return {
       quads: this.compileQuads(model.quads, model.group),
       raised: model.raised && this.compileQuads(model.raised, model.group),
@@ -81,6 +74,7 @@ export class HideoutAssets {
       fills: model.fills.map((name) => this.group(name)),
       light,
       halo: light >= HALO_LIGHT ? haloOf(model.quads) : null,
+      wall: wallBehind(parseState(state)),
     };
   }
 

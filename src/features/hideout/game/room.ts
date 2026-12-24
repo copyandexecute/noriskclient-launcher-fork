@@ -21,6 +21,7 @@ export const SIDES: readonly [x: number, z: number][] = [[1, 0], [-1, 0], [0, 1]
 const AROUND = [-1, 0, 1];
 const [LOWEST_WALL, HIGHEST_WALL] = [3, 5];
 const OPEN_SHARE = 0.5;
+export const SAME_STOREY = 2;
 
 export const blocksWay = (grid: Grid, x: number, y: number, z: number) => {
   const block = grid.get(x, y, z);
@@ -32,7 +33,7 @@ export function ceilingAbove(grid: Grid, x: number, y: number, z: number): numbe
   return null;
 }
 
-function isStandable(grid: Grid, x: number, y: number, z: number): boolean {
+export function isStandable(grid: Grid, x: number, y: number, z: number): boolean {
   return !blocksWay(grid, x, y, z) && !blocksWay(grid, x, y + 1, z);
 }
 
@@ -52,10 +53,8 @@ function median(values: number[]): number {
   return values.sort((a, b) => a - b)[values.length >> 1];
 }
 
-export function roomAt(grid: Grid, from: Place): Room | null {
-  const start = floorNear(grid, from.x, from.y, from.z);
-  if (start === null || !isInside(grid, from.x, start, from.z)) return null;
-  const cells = new Map([[from.z * grid.size + from.x, start]]);
+export function explore(grid: Grid, from: Place): { room: Room | null; cells: Map<number, number> } {
+  const cells = new Map([[from.z * grid.size + from.x, from.y]]);
   const heights: number[] = [];
   let openEdges = 0;
   for (const [cell, floor] of cells) {
@@ -67,15 +66,21 @@ export function roomAt(grid: Grid, from: Place): Room | null {
       if (nx < 0 || nz < 0 || nx >= grid.size || nz >= grid.size) continue;
       if (Math.hypot(nx - from.x, nz - from.z) > LONGEST_REACH || cells.has(nz * grid.size + nx)) continue;
       const next = floorNear(grid, nx, floor, nz);
-      if (next === null) continue;
+      if (next === null || Math.abs(next - from.y) > SAME_STOREY) continue;
       if (isInside(grid, nx, next, nz)) cells.set(nz * grid.size + nx, next);
       else open = true;
     }
     if (open) openEdges++;
   }
-  if (openEdges > cells.size * OPEN_SHARE) return null;
+  if (openEdges > cells.size * OPEN_SHARE) return { room: null, cells };
   const floor = median([...cells.values()]);
-  return { cells, floor, ceiling: floor + Math.min(HIGHEST_WALL, Math.max(LOWEST_WALL, median(heights))) };
+  return { room: { cells, floor, ceiling: floor + Math.min(HIGHEST_WALL, Math.max(LOWEST_WALL, median(heights))) }, cells };
+}
+
+export function roomAt(grid: Grid, { x, y, z }: Place): Room | null {
+  const start = floorNear(grid, x, y, z);
+  if (start === null || !isInside(grid, x, start, z)) return null;
+  return explore(grid, { x, y: start, z }).room;
 }
 
 export function enteredRoom(grid: Grid, { x, y, z }: Place): Room | null {

@@ -26,16 +26,14 @@ import { type Buffers, POSITION_CENTER, POSITION_STEPS } from "./meshing/vertex-
 import { SignTexts } from "./signs";
 
 export interface WorldLook {
-  cutHeight?: number;
   island?: Island;
   shadowSize?: number;
-  columnTops?: DataTexture;
+  columnTops: DataTexture;
   onChange?(): void;
 }
 
 const SUN_DISTANCE = 120;
 const SHADOW_SIZE = 2048;
-const JUST_BELOW = 0.001;
 
 export class WorldMesh {
   readonly group = new Group();
@@ -49,32 +47,27 @@ export class WorldMesh {
   private readonly sections = new Map<string, Group>();
   private readonly signs = new SignTexts();
   private readonly onChange?: () => void;
+  private isShown: (at: Vec3) => boolean = () => true;
   private mesh = 0;
   private sentModels = 0;
-  private cut: number | null;
-  private capLayer = -1;
-  private light: { sky: Uint8Array; block: Uint8Array } | null = null;
+  private lamps: Uint8Array | null = null;
   private becameReady: () => void = () => {};
 
-  constructor(world: HideoutWorld, assets: HideoutAssets, look: WorldLook = {}) {
+  constructor(world: HideoutWorld, assets: HideoutAssets, look: WorldLook) {
     this.world = world;
     this.assets = assets;
     this.island = look.island ?? null;
-    this.cut = look.cutHeight ?? null;
     this.onChange = look.onChange;
-    this.materials = new BlockMaterials(assets.textures.atlas, world.size, look.columnTops);
+    this.materials = new BlockMaterials(assets.textures.atlas, look.columnTops);
     this.ready = new Promise((resolve) => (this.becameReady = resolve));
     this.placeSun(look.shadowSize ?? SHADOW_SIZE);
     this.group.add(this.sun, this.sun.target, this.sky, this.signs.group);
     this.open();
     this.signsChanged();
     this.setTime(world.time);
-    this.setCutHeight(this.cut);
   }
 
   blocksChanged(cells: Vec3[]): void {
-    this.capLayer = -1;
-    this.setCutHeight(this.cut);
     this.signsChanged();
     if (this.island) {
       this.reopen();
@@ -93,19 +86,12 @@ export class WorldMesh {
 
   signsChanged(): void {
     this.signs.update(this.world, ({ at }) => !this.island || isOnIsland(this.island, ...at));
-    this.signs.cutAt(this.cut);
-  }
-
-  setCutHeight(y: number | null): void {
-    this.cut = y;
-    this.materials.cutAt(y);
-    this.signs.cutAt(y);
-    if (y !== null) this.capAt(Math.floor(y - JUST_BELOW));
-    this.shadowsChanged();
+    this.signs.showWhere(this.isShown);
   }
 
   columnTopsChanged(isShown: (at: Vec3) => boolean, opened: number, castsShadows: boolean): void {
     this.materials.openUp(opened);
+    this.isShown = isShown;
     this.signs.showWhere(isShown);
     if (castsShadows) this.shadowsChanged();
   }
@@ -136,8 +122,8 @@ export class WorldMesh {
 
   lampLightAt([x, y, z]: Vec3): number {
     const cell: Vec3 = [Math.floor(x), Math.floor(y + 0.5), Math.floor(z)];
-    if (!this.light || !this.world.inside(...cell)) return 0;
-    return this.light.block[this.world.index(...cell)] / 15;
+    if (!this.lamps || !this.world.inside(...cell)) return 0;
+    return this.lamps[this.world.index(...cell)] / 15;
   }
 
   dispose(): void {
@@ -185,7 +171,7 @@ export class WorldMesh {
 
   private receive(answer: MeshAnswer): void {
     if (answer.type === "ready") this.becameReady();
-    else if (answer.type === "light") this.light = answer;
+    else if (answer.type === "light") this.lamps = answer.block;
     else this.showSection(answer.section, answer.result);
     this.shadowsChanged();
   }
@@ -225,6 +211,7 @@ export class WorldMesh {
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new BufferAttribute(new Float32Array(halos.flatMap(({ at }) => at)), 3));
     geometry.setAttribute("tint", new BufferAttribute(new Float32Array(halos.flatMap(({ color }) => color)), 3));
+    geometry.setAttribute("column", new BufferAttribute(new Float32Array(halos.flatMap(({ column }) => column)), 2));
     const points = new Points(geometry, this.materials.halo);
     const viewport = new Vector4();
     points.renderOrder = 2;
@@ -232,22 +219,6 @@ export class WorldMesh {
       this.materials.halo.uniforms.pixels.value = renderer.getCurrentViewport(viewport).w;
     };
     return points;
-  }
-
-  private capAt(layer: number): void {
-    if (layer === this.capLayer) return;
-    this.capLayer = layer;
-    const { size } = this.world;
-    const caps = this.materials.capData;
-    for (let z = 0; z < size; z++) {
-      for (let x = 0; x < size; x++) {
-        const shown = !this.island || isOnIsland(this.island, x, layer, z);
-        const cap = shown ? this.assets.capLayer(this.world.get(x, layer, z)) : 0;
-        caps[(z * size + x) * 4] = cap & 0xff;
-        caps[(z * size + x) * 4 + 1] = cap >> 8;
-      }
-    }
-    this.materials.capsChanged();
   }
 
   private placeSun(shadowSize: number): void {

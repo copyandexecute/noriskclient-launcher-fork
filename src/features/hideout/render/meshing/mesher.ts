@@ -12,6 +12,7 @@ export interface Bounds {
 export interface Halo {
   at: Vec3;
   color: Vec3;
+  column: [x: number, z: number];
 }
 
 export interface MeshResult {
@@ -54,10 +55,10 @@ export class Mesher {
   }
 
   pieces(pieces: PlacedModel[]): MeshResult {
-    for (const { at, quads, halo } of pieces) {
+    for (const { at, quads, halo, wall } of pieces) {
       if (!this.isShown(...at)) continue;
-      for (const quad of quads) this.addQuad(quad, ...at, 1);
-      this.addHalo(quads, halo, at);
+      for (const quad of quads) this.addQuad(quad, ...at, 1, wall);
+      this.addHalo(quads, halo, at, wall);
     }
     return this.finish();
   }
@@ -66,7 +67,7 @@ export class Mesher {
     const corners: Vec3[] = [[x0, y, z1], [x0, y, z0], [x1, y, z0], [x1, y, z1]];
     for (const [x, , z] of corners) {
       this.solid.vertex(x, y, z, 0);
-      this.solid.surface(0, 0, [0, -1, 0], 0);
+      this.solid.surface(0, 0, [0, -1, 0], 0, 0);
       this.solid.light(0, 0, 1);
     }
     this.solid.quad(false);
@@ -98,10 +99,10 @@ export class Mesher {
       const next = quad.side < 0 ? null : shown[quad.side];
       if (next && (next.occludes || (quad.group !== NO_GROUP && next.fills.includes(quad.group)))) continue;
       if (quad.side === 0 && y === 0 && !this.island) continue;
-      this.addQuad(quad, x, y, z, tone);
+      this.addQuad(quad, x, y, z, tone, model.wall);
       visible = true;
     }
-    if (visible) this.addHalo(quads, model.halo, [x, y, z]);
+    if (visible) this.addHalo(quads, model.halo, [x, y, z], model.wall);
   }
 
   private neighbour(x: number, y: number, z: number, side: number) {
@@ -109,7 +110,7 @@ export class Mesher {
     return this.isShown(x + dx, y + dy, z + dz) ? this.modelAt(x + dx, y + dy, z + dz) : null;
   }
 
-  private addHalo(quads: CompiledQuad[], color: Vec3 | null, [x, y, z]: Vec3): void {
+  private addHalo(quads: CompiledQuad[], color: Vec3 | null, [x, y, z]: Vec3, wall: number): void {
     if (!color) return;
     const glowing = quads.filter((quad) => quad.glow > 0.4);
     if (!glowing.length) return;
@@ -117,10 +118,10 @@ export class Mesher {
       const parts = glowing.flatMap((quad) => [0, 1, 2, 3].map((corner) => quad.corners[corner * 3 + axis]));
       return (Math.min(...parts) + Math.max(...parts)) / 2;
     });
-    this.halos.push({ at: [x + center[0], y + center[1], z + center[2]], color });
+    this.halos.push({ at: [x + center[0], y + center[1], z + center[2]], color, column: wall ? [x + OFFSETS[wall][0], z + OFFSETS[wall][2]] : [x, z] });
   }
 
-  private addQuad(quad: CompiledQuad, x: number, y: number, z: number, tone: number): void {
+  private addQuad(quad: CompiledQuad, x: number, y: number, z: number, tone: number, wall: number): void {
     const sink = quad.translucent ? this.translucent : this.solid;
     const open = [0, 0, 0, 0];
     for (let corner = 0; corner < 4; corner++) {
@@ -128,7 +129,7 @@ export class Mesher {
       this.sample(px + quad.normal[0] * 0.5, py + quad.normal[1] * 0.5, pz + quad.normal[2] * 0.5);
       open[corner] = this.soft.open;
       sink.vertex(px, py, pz, quad.layer);
-      sink.surface(quad.uv[corner * 2], quad.uv[corner * 2 + 1], quad.normal, quad.glow);
+      sink.surface(quad.uv[corner * 2], quad.uv[corner * 2 + 1], quad.normal, quad.glow, wall);
       sink.light(this.soft.sky, this.soft.block, (DARKEST + (1 - DARKEST) * this.soft.open) * tone);
     }
     sink.quad(open[0] + open[2] < open[1] + open[3]);

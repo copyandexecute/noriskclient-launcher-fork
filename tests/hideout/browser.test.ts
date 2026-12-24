@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { shownHideouts } from "../../src/features/hideout/browser/listing.ts";
 import { Orbit } from "../../src/features/hideout/browser/orbit.ts";
 import { LOOK } from "../../src/features/hideout/game/look.ts";
-import { betweenViews, eyeOf, gameView, houseView, smooth } from "../../src/features/hideout/browser/view.ts";
+import { betweenViews, eyeOf, gameView, houseView, quarterFacing, smooth } from "../../src/features/hideout/browser/view.ts";
 
 const hideout = (name: string, players: number, version: number) => ({ id: name, name, players, theme: "cave", version });
 const HIDEOUTS = [hideout("Nora", 1, 30), hideout("Max", 3, 10), hideout("Finn", 1, 20)];
@@ -20,15 +20,24 @@ test("the search ignores case and spaces around", () => {
   assert.deepEqual(names("paul", "name"), []);
 });
 
-const ISLAND = { x: 10, z: 20, radius: 15, floor: 30 };
+const HOUSE = { island: { x: 10, z: 20, radius: 15, floor: 30 }, building: null };
 
 test("flights start and end exactly at their views and turn the short way", () => {
-  const from = houseView(ISLAND, 6, 1.5);
+  const from = houseView(HOUSE, 6, 1.5);
   const to = gameView([1, 2, 3], 900, 700);
   assert.deepEqual(betweenViews(from, to, 0), from);
   betweenViews(from, to, 1).target.forEach((part, axis) => assert.ok(Math.abs(part - to.target[axis]) < 1e-9));
   assert.ok(betweenViews(from, to, 0.5).yaw > from.yaw);
   assert.deepEqual([smooth(-1), smooth(0.5), smooth(2)], [0, 0.5, 1]);
+});
+
+test("walls change sides only after a clear turn", () => {
+  const radians = (degrees: number) => (degrees * Math.PI) / 180;
+  assert.equal(quarterFacing(radians(10), Number.NaN), 45);
+  assert.equal(quarterFacing(radians(94), 45), 45);
+  assert.equal(quarterFacing(radians(98), 45), 135);
+  assert.equal(quarterFacing(radians(-10), 45), -45);
+  assert.equal(quarterFacing(radians(-4), 45), 45);
 });
 
 test("the flight lands on the camera of the game", () => {

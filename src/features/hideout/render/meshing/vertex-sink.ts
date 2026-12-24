@@ -32,11 +32,12 @@ export class VertexSink {
     this.positions[at + 3] = layer;
   }
 
-  surface(u: number, v: number, normal: Vec3, glow: number): void {
+  surface(u: number, v: number, normal: Vec3, glow: number, wall: number): void {
     const at = this.vertices * 4;
     this.surfaces[at] = Math.round(u * UV_STEPS);
     this.surfaces[at + 1] = Math.round(v * UV_STEPS);
     this.surfaces[at + 2] = Math.round(glow * 255);
+    this.surfaces[at + 3] = wall;
     for (let axis = 0; axis < 3; axis++) this.normals[at + axis] = Math.round(normal[axis] * 127);
   }
 

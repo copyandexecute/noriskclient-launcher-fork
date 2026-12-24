@@ -20,5 +20,5 @@ export type MeshRequest =
 
 export type MeshAnswer =
   | { type: "mesh"; world: number; section: string; result: MeshResult }
-  | { type: "light"; world: number; sky: Uint8Array; block: Uint8Array }
+  | { type: "light"; world: number; block: Uint8Array }
   | { type: "ready"; world: number };

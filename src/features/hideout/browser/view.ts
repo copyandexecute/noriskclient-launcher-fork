@@ -1,6 +1,6 @@
 import { blocksShown, LOOK } from "../game/look.ts";
 import type { Vec3 } from "../protocol.ts";
-import type { Island } from "../render/meshing/island.ts";
+import type { Dollhouse } from "./dollhouse.ts";
 
 export interface View {
   target: Vec3;
@@ -21,6 +21,7 @@ export const CARD_PITCH = 0.7;
 const HOUSE_FOV = 0.42;
 const HOUSE_HEIGHT = 5;
 const MARGIN = 1.07;
+const BUILDING_SHARE = 0.75;
 const FULL_TURN = Math.PI * 2;
 
 const RADIANS = Math.PI / 180;
@@ -39,10 +40,12 @@ export const smooth = (share: number): number => {
   return t * t * t * (t * (t * 6 - 15) + 10);
 };
 
-export function houseView({ x, z, radius, floor }: Island, yaw: number, aspect: number, pitch = CARD_PITCH): View {
-  const wide = (radius * 2 * MARGIN) / aspect;
-  const tall = (radius * Math.sin(pitch) * 2 + HOUSE_HEIGHT) * MARGIN;
-  return { target: [x, floor - 0.5, z], yaw, pitch, height: Math.max(wide, tall), fov: HOUSE_FOV };
+export function houseView({ island, building }: Pick<Dollhouse, "island" | "building">, yaw: number, aspect: number, pitch = CARD_PITCH, raised = 0): View {
+  const { x, z, radius, floor } = island;
+  const across = building ? Math.min(building, radius * 2) : radius * 2;
+  const wide = (building ? across / BUILDING_SHARE : across * MARGIN) / aspect;
+  const tall = (across * Math.sin(pitch) + HOUSE_HEIGHT + raised) * MARGIN;
+  return { target: [x, floor - 0.5 + raised / 2, z], yaw, pitch, height: Math.max(wide, tall), fov: HOUSE_FOV };
 }
 
 export function gameView([x, y, z]: Vec3, width: number, height: number): View {
@@ -64,6 +67,17 @@ export function betweenViews(from: View, to: View, share: number): View {
     height: mixScale(from.height, to.height, share),
     fov: mixScale(from.fov, to.fov, share),
   };
+}
+
+const QUARTER = 90;
+const STAY = 52;
+
+const turnTo = (from: number, to: number) => ((((to - from) % 360) + 540) % 360) - 180;
+
+export function quarterFacing(yaw: number, shown: number): number {
+  const degrees = yaw / RADIANS;
+  if (Math.abs(turnTo(shown, degrees)) < STAY) return shown;
+  return Math.floor(degrees / QUARTER) * QUARTER + LOOK.yaw;
 }
 
 export const betweenRects = (from: Rect, to: Rect, share: number): Rect => ({

@@ -7,9 +7,8 @@ attribute vec4 surface;
 varying vec3 vWorld;
 varying vec2 vUv;
 flat varying float vLayer;
-#ifdef COLUMN_TOPS
-  centroid varying vec2 vColumn;
-#endif
+centroid varying vec2 vColumn;
+flat varying vec2 vWall;
 
 const float DROP = 26.0;
 const float FRONT = 16.0;
@@ -21,9 +20,8 @@ vec4 placed() {
   vWorld = world.xyz;
   vUv = surface.xy / 240.0;
   vLayer = place.w;
-  #ifdef COLUMN_TOPS
-    vColumn = world.xz - normal.xz * 0.02;
-  #endif
+  vColumn = world.xz - normal.xz * 0.02;
+  vWall = surface.w > 3.5 ? vec2(surface.w * 2.0 - 9.0, 0.0) : surface.w > 1.5 ? vec2(0.0, surface.w * 2.0 - 5.0) : vec2(0.0);
   return world;
 }
 `;
@@ -33,26 +31,22 @@ precision highp sampler2DArray;
 
 uniform sampler2DArray atlas;
 uniform vec3 reveal;
-uniform float cut;
+uniform sampler2D columnTops;
 
 varying vec3 vWorld;
 varying vec2 vUv;
 flat varying float vLayer;
 
-#ifdef COLUMN_TOPS
-  uniform sampler2D columnTops;
-  centroid varying vec2 vColumn;
+centroid varying vec2 vColumn;
+flat varying vec2 vWall;
 
-  float columnTop() {
-    return texelFetch(columnTops, clamp(ivec2(floor(vColumn)), ivec2(0), textureSize(columnTops, 0) - 1), 0).r;
-  }
-#endif
+float topOf(vec2 column) {
+  return texelFetch(columnTops, clamp(ivec2(floor(column)), ivec2(0), textureSize(columnTops, 0) - 1), 0).r;
+}
 
 void hideWhatIsAway() {
-  #ifdef COLUMN_TOPS
-    if (vWorld.y > columnTop() + 0.002) discard;
-  #endif
-  if (vWorld.y > cut + 0.002 || distance(vWorld.xz, reveal.xy) > reveal.z + 16.0) discard;
+  float top = min(topOf(vColumn), topOf(vColumn + vWall));
+  if (vWorld.y > top + 0.002 || distance(vWorld.xz, reveal.xy) > reveal.z + 16.0) discard;
 }
 `;
 
@@ -84,8 +78,6 @@ export const BLOCK_FRAGMENT = /* glsl */ `
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 ${SHOWN}
-uniform sampler2D capLayers;
-uniform float capSize;
 uniform vec3 sunDirection;
 uniform vec3 sunColor;
 uniform vec3 skyColor;
@@ -100,34 +92,6 @@ varying vec3 vNormalWorld;
 varying float vGlow;
 
 const vec3 FACE_TONE = vec3(0.74, 1.0, 0.88);
-
-float capLayer(vec2 cell) {
-  if (cell.x < 0.0 || cell.y < 0.0 || cell.x >= capSize || cell.y >= capSize) return 0.0;
-  vec4 stored = texelFetch(capLayers, ivec2(cell), 0);
-  return floor(stored.r * 255.0 + 0.5) + floor(stored.g * 255.0 + 0.5) * 256.0;
-}
-
-float rimOf(vec2 at, vec2 cell) {
-  vec2 inside = fract(at);
-  float rim = 0.0;
-  if (inside.x < 0.07) rim += step(capLayer(cell - vec2(1.0, 0.0)), 0.5);
-  if (inside.x > 0.93) rim += step(capLayer(cell + vec2(1.0, 0.0)), 0.5);
-  if (inside.y < 0.07) rim += step(capLayer(cell - vec2(0.0, 1.0)), 0.5);
-  if (inside.y > 0.93) rim += step(capLayer(cell + vec2(0.0, 1.0)), 0.5);
-  return min(rim, 1.0);
-}
-
-vec3 cutSurface() {
-  if (cameraPosition.y <= cut) discard;
-  vec3 ray = vWorld - cameraPosition;
-  vec2 at = (cameraPosition + ray * ((cut - cameraPosition.y) / ray.y)).xz;
-  vec2 cell = floor(at);
-  float layer = capLayer(cell);
-  if (layer < 0.5) discard;
-  vec4 texel = textureLod(atlas, vec3(fract(at), layer - 1.0), 0.0);
-  vec3 lit = skyColor * 0.62 + sunColor * 0.2 + fillColor;
-  return texel.rgb * mix(0.45, 1.0, texel.a) * lit * (1.0 + rimOf(at, cell) * 0.7);
-}
 
 vec3 softened(vec3 color) {
   vec3 over = max(color - 0.75, 0.0);
@@ -158,15 +122,8 @@ void main() {
   #ifdef SEE_THROUGH
     gl_FragColor = vec4(softened(litSurface(texel.rgb)), texel.a);
   #else
-    if (gl_FrontFacing) {
-      if (texel.a < 0.4) discard;
-      gl_FragColor = vec4(softened(litSurface(texel.rgb)), 1.0);
-    } else {
-      #ifdef COLUMN_TOPS
-        discard;
-      #endif
-      gl_FragColor = vec4(softened(cutSurface()), 1.0);
-    }
+    if (texel.a < 0.4) discard;
+    gl_FragColor = vec4(softened(litSurface(texel.rgb)), 1.0);
   #endif
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -192,13 +149,11 @@ void main() {
 
 export const HALO_VERTEX = /* glsl */ `
 uniform vec3 reveal;
-uniform float cut;
 uniform float pixels;
-#ifdef COLUMN_TOPS
-  uniform sampler2D columnTops;
-#endif
+uniform sampler2D columnTops;
 
 attribute vec3 tint;
+attribute vec2 column;
 
 varying vec3 vTint;
 
@@ -211,10 +166,9 @@ void main() {
   vTint = tint;
   gl_Position = projectionMatrix * view;
   gl_Position.z = nearer.z / nearer.w * gl_Position.w;
-  bool shown = position.y < cut && distance(position.xz, reveal.xy) < reveal.z;
-  #ifdef COLUMN_TOPS
-    shown = shown && position.y < texelFetch(columnTops, ivec2(position.xz), 0).r;
-  #endif
+  vec2 towardWall = column - floor(position.xz);
+  bool behindWall = dot(towardWall, cameraPosition.xz - position.xz) > 0.0;
+  bool shown = !behindWall && position.y < texelFetch(columnTops, ivec2(column), 0).r && distance(position.xz, reveal.xy) < reveal.z;
   gl_PointSize = shown ? pixels * projectionMatrix[1][1] * HALO_SIZE / -view.z : 0.0;
 }
 `;

@@ -20,12 +20,14 @@ export interface CompiledModel {
   fills: number[];
   light: number;
   halo: Vec3 | null;
+  wall: number;
 }
 
 export interface PlacedModel {
   at: Vec3;
   quads: CompiledQuad[];
   halo: Vec3 | null;
+  wall: number;
 }
 
 export interface Grid {
