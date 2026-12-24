@@ -37,7 +37,7 @@ const wood = (planks: string, bark: string, leaves: string): Wood => ({
 export const WOODS: Record<string, Wood> = {
   oak: wood("bd9860", "725836", "5b9c3c"),
   spruce: wood("85623c", "4d3724", "43764d"),
-  birch: wood("dcc98d", "e6e3d8", "86b350"),
+  birch: wood("dcc98d", "e6e3d8", "94c04e"),
   jungle: wood("b9835f", "6d5728", "46a838"),
   acacia: wood("c06a3e", "76695e", "8aa840"),
   cherry: wood("e8b9b0", "472a39", "f2a8ca"),

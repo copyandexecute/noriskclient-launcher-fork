@@ -73,6 +73,7 @@ uniform vec3 sunColor;
 uniform vec3 skyColor;
 uniform vec3 fillColor;
 uniform vec3 lampColor;
+uniform float lampStrength;
 uniform float opened;
 
 varying vec3 vLight;
@@ -106,7 +107,7 @@ vec3 cutSurface() {
   if (layer < 0.5) discard;
   vec4 texel = textureLod(atlas, vec3(fract(at), layer - 1.0), 0.0);
   vec3 lit = skyColor * 0.62 + sunColor * 0.2 + fillColor;
-  return mix(vec3(0.02), texel.rgb, texel.a) * lit * (1.0 + rimOf(at, cell) * 0.7);
+  return texel.rgb * mix(0.45, 1.0, texel.a) * lit * (1.0 + rimOf(at, cell) * 0.7);
 }
 
 vec3 softened(vec3 color) {
@@ -127,7 +128,7 @@ vec3 litSurface(vec3 albedo) {
   #endif
   vec3 indoors = fillColor + (skyColor * 0.42 + sunColor * 0.1) * opened;
   vec3 ambient = max(skyColor * sky, indoors) * tone * occlusion;
-  vec3 lamps = lampColor * lamp * mix(occlusion, 1.0, 0.35) * mix(tone, 1.0, 0.4);
+  vec3 lamps = lampColor * lampStrength * lamp * mix(occlusion, 1.0, 0.35) * mix(tone, 1.0, 0.4);
   vec3 sun = sunColor * max(dot(facing, sunDirection), 0.0) * reached * mix(occlusion, 1.0, 0.55);
   return mix(albedo * (ambient + lamps + sun), albedo * 1.35 + 0.08, vGlow);
 }
@@ -176,13 +177,16 @@ attribute vec3 tint;
 
 varying vec3 vTint;
 
+const float HALO_REACH = 0.95;
+
 void main() {
   vec4 view = viewMatrix * modelMatrix * vec4(position, 1.0);
-  view.xyz -= normalize(view.xyz) * 0.9;
+  vec4 nearer = projectionMatrix * vec4(view.xyz - normalize(view.xyz) * HALO_REACH, 1.0);
   vTint = tint;
   gl_Position = projectionMatrix * view;
+  gl_Position.z = nearer.z / nearer.w * gl_Position.w;
   bool shown = position.y < cut && distance(position.xz, reveal.xy) < reveal.z;
-  gl_PointSize = shown ? pixels * projectionMatrix[1][1] * 3.4 / -view.z : 0.0;
+  gl_PointSize = shown ? pixels * projectionMatrix[1][1] * 1.7 / -view.z : 0.0;
 }
 `;
 

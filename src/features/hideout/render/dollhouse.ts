@@ -12,6 +12,7 @@ export interface Dollhouse {
 const GROWN = /^(air|bedrock|stone|dirt|grass_block|sand|sandstone|water|gravel|andesite|short_grass|tall_grass|dandelion|poppy|cornflower|oxeye_daisy|vine|light|barrier|.*_leaves|(oak|birch)_log)(\[|$)/;
 const TREE = /_(leaves|log)(\[|$)/;
 const [SMALLEST, LARGEST] = [15, 30];
+const LANDSCAPE = 27;
 const REACH = 24;
 const ENOUGH_INDOORS = 9;
 const HIGHEST_CEILING = 12;
@@ -66,7 +67,7 @@ function ceilingsAround(world: HideoutWorld, island: Island): number[] {
 }
 
 function highestBlock(world: HideoutWorld, island: Island): number {
-  const reach = Math.floor(island.radius * 0.7);
+  const reach = Math.ceil(island.radius);
   for (let y = world.height - 1; y > island.floor; y--) {
     for (let z = Math.floor(island.z) - reach; z <= island.z + reach; z++) {
       for (let x = Math.floor(island.x) - reach; x <= island.x + reach; x++) if (world.get(x, y, z).collides) return y + 1;
@@ -78,7 +79,10 @@ function highestBlock(world: HideoutWorld, island: Island): number {
 function islandOf(world: HideoutWorld): Island {
   const floor = Math.floor(world.spawn.at[1]);
   const extent = builtExtent(world);
-  if (!extent) return { x: world.spawn.at[0], z: world.spawn.at[2], radius: SMALLEST + 2, floor };
+  if (!extent) {
+    const radius = ceilingAbove(world, world.spawn.at) === null ? LANDSCAPE : SMALLEST + 2;
+    return { x: world.spawn.at[0], z: world.spawn.at[2], radius, floor };
+  }
   const [x, z] = [(extent.from[0] + extent.to[0]) / 2, (extent.from[2] + extent.to[2]) / 2];
   const half = Math.hypot(extent.to[0] - extent.from[0], extent.to[2] - extent.from[2]) / 2;
   return { x, z, radius: Math.max(SMALLEST, Math.min(LARGEST, half + 3)), floor };

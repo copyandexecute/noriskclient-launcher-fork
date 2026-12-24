@@ -17,7 +17,7 @@ import { BLOCK_FRAGMENT, BLOCK_VERTEX, DEPTH_FRAGMENT, DEPTH_VERTEX, HALO_FRAGME
 
 const NOTHING_CUT = 1e5;
 export const EVERYTHING = 1e5;
-const LAMP = new Color(1.18, 0.74, 0.36);
+const LAMP = new Color(1.2, 0.78, 0.4);
 
 export class BlockMaterials {
   readonly capData: Uint8Array;
@@ -43,6 +43,7 @@ export class BlockMaterials {
       skyColor: { value: new Color() },
       fillColor: { value: new Color() },
       lampColor: { value: LAMP },
+      lampStrength: { value: 1 },
       opened: { value: 0 },
     };
     this.solid = this.blockMaterial({ side: DoubleSide, shadowSide: DoubleSide, blending: NoBlending });
@@ -76,7 +77,8 @@ export class BlockMaterials {
     this.shared.sunColor.value.setRGB(...sun);
     this.shared.skyColor.value.setRGB(...sky);
     this.shared.fillColor.value.setRGB(...fill);
-    this.halo.uniforms.strength.value = 0.2 + darkness * 0.35;
+    this.halo.uniforms.strength.value = 0.12 + darkness * 0.3;
+    this.shared.lampStrength.value = 0.62 + darkness * 0.3;
   }
 
   dispose(): void {

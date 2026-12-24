@@ -14,7 +14,7 @@ const NIGHT_TO = 22800;
 
 type Mood = Omit<Daylight, "direction">;
 
-const NOON: Mood = { sun: [1.02, 0.93, 0.76], sky: [0.5, 0.58, 0.72], fill: [0.2, 0.2, 0.22], darkness: 0 };
+const NOON: Mood = { sun: [0.88, 0.78, 0.62], sky: [0.42, 0.49, 0.62], fill: [0.15, 0.15, 0.17], darkness: 0 };
 const EVENING: Mood = { sun: [1.2, 0.62, 0.3], sky: [0.44, 0.38, 0.54], fill: [0.17, 0.15, 0.19], darkness: 0.35 };
 const NIGHT: Mood = { sun: [0.18, 0.27, 0.46], sky: [0.09, 0.13, 0.27], fill: [0.07, 0.08, 0.14], darkness: 1 };
 
