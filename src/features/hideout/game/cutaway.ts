@@ -9,7 +9,7 @@ const SPEED = 7;
 const LEAST_SPEED = 3;
 const SKY_ON_CUTS = 230;
 const LAMP_STEPS = 255;
-const ROCK_SHADE = 105;
+const [ROCK_SHADE, DEEP_SHADE] = [105, 48];
 const [TOP, NORTH, SOUTH, WEST, EAST] = [1, 2, 3, 4, 5];
 const NEIGHBOURS: readonly [dx: number, dz: number, facing: number][] = [[0, 1, NORTH], [0, -1, SOUTH], [1, 0, WEST], [-1, 0, EAST]];
 const AROUND = [-1, 0, 1];
@@ -135,7 +135,7 @@ export class Cutaway {
   private add(quad: CompiledQuad, x: number, y: number, z: number, buried: boolean): void {
     if (this.quads === this.buffers.room) this.grow();
     const { place, surface, normal, light } = this.buffers;
-    const isRock = this.dark && quad.side === TOP;
+    const shade = !this.dark || quad.side !== TOP ? 255 : buried ? DEEP_SHADE : ROCK_SHADE;
     const lamp = quad.side === TOP ? 0 : this.lampAt(x + quad.normal[0], y + quad.normal[1], z + quad.normal[2]) * LAMP_STEPS;
     for (let corner = 0; corner < 4; corner++) {
       const at = (this.quads * 4 + corner) * 4;
@@ -146,10 +146,10 @@ export class Cutaway {
       surface[at] = quad.uv[corner * 2] * UV_STEPS;
       surface[at + 1] = quad.uv[corner * 2 + 1] * UV_STEPS;
       surface[at + 2] = quad.glow * 255;
-      for (let axis = 0; axis < 3; axis++) normal[at + axis] = quad.normal[axis] * (buried ? -127 : 127);
+      for (let axis = 0; axis < 3; axis++) normal[at + axis] = quad.normal[axis] * 127;
       light[at] = this.dark ? 0 : SKY_ON_CUTS;
-      light[at + 1] = buried ? 0 : lamp;
-      light[at + 2] = buried ? 0 : isRock ? ROCK_SHADE : 255;
+      light[at + 1] = lamp;
+      light[at + 2] = shade;
     }
     this.quads++;
   }
