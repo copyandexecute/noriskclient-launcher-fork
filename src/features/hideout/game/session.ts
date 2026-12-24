@@ -23,8 +23,7 @@ const ARRIVAL_ZOOM = 0.42;
 const ARRIVAL_SECONDS = 1.1;
 const EYE_HEIGHT = 0.9;
 const QUARTER_TURN = 90;
-const PROMPT_HEIGHT = 2.7;
-const PROMPT_HEIGHT_SITTING = 2.25;
+const PROMPT_BELOW = 0.95;
 
 interface SessionView {
   canvas: HTMLCanvasElement;
@@ -397,7 +396,7 @@ export class HideoutSession {
 
   private placePrompt(): void {
     const { shown } = this;
-    this.stage.toScreen(shown.x, shown.y + (this.sitting ? PROMPT_HEIGHT_SITTING : PROMPT_HEIGHT), shown.z, this.point);
+    this.stage.toScreen(shown.x, shown.y - PROMPT_BELOW, shown.z, this.point);
     this.promptLabel.place(this.point, true);
   }
 }
