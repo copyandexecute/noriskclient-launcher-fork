@@ -366,7 +366,6 @@ impl MinecraftLauncher {
         command.arg("-Dnorisk.discordOverlayEmuFix=' net.minecraft.client.main.Main '");
 
         // Add NoRisk client specific parameters
-        // Only add token if we have credentials AND a NoRisk pack is selected in the profile
         let has_norisk_pack = profile.as_ref().and_then(|p| p.selected_norisk_pack_id.as_ref()).is_some();
 
         // Add profile name for ingame display
@@ -402,16 +401,8 @@ impl MinecraftLauncher {
 
         point_client_at_backend(&mut command, &crate::utils::api_base::domain(params.is_experimental_mode));
 
-        if let Some(creds) = &self.credentials {
+        if self.credentials.is_some() {
             if has_norisk_pack {
-                // Get the appropriate NoRisk token based on experimental mode setting
-                if let Some(norisk_token) = creds.norisk_credentials.current_token(params.is_experimental_mode) {
-                    info!("[NoRisk Launcher] Adding NoRisk token to launch parameters");
-                    command.arg(format!("-Dnorisk.token={}", norisk_token.value));
-                } else {
-                    info!("[NoRisk Launcher] No NoRisk token available for the selected mode");
-                }
-
                 // Add experimental mode parameter
                 info!(
                     "[NoRisk Launcher] Setting experimental mode: {}",
@@ -426,7 +417,7 @@ impl MinecraftLauncher {
                 let enable_analytics = state.config_manager.get_config().await.enable_analytics;
                 command.arg(format!("-Dnorisk.analytics.enabled={}", enable_analytics));
             } else {
-                info!("[NoRisk Launcher] No NoRisk pack selected, skipping NoRisk token and experimental mode parameters");
+                info!("[NoRisk Launcher] No NoRisk pack selected, skipping experimental mode parameters");
             }
         } else {
             info!("[NoRisk Launcher] No credentials available, skipping NoRisk parameters");
