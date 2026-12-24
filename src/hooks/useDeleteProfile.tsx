@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { Profile } from "../types/profile";
 import { useProfileStore } from "../store/profile-store";
 import { parseErrorMessage } from "../utils/error-utils";
+import { translateApiError } from "../utils/nrc-error-translations";
 import { useConfirmDialog } from "./useConfirmDialog";
 
 function isNoRiskProfile(profile: Profile): boolean {
@@ -67,7 +68,7 @@ export function useDeleteProfile() {
         try {
           await store.deleteProfile(profile.id);
         } catch (err) {
-          failures.push(`${profile.name}: ${describeError(err)}`);
+          failures.push(`${profile.name}: ${translateApiError(err)}`);
         }
       }
       if (failures.length > 0) throw new Error(failures.join("; "));
