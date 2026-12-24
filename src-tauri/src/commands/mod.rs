@@ -11,6 +11,7 @@ pub mod in_app_login;
 pub mod support_command;
 pub mod cape_command;
 pub mod cosmetic_command;
+pub mod hideout_command;
 pub mod icon_command;
 #[cfg(desktop)]
 pub mod launcher_import_command;

@@ -16,3 +16,13 @@ fn whatever_may_come_from_production_may_come_from_staging() {
         }
     }
 }
+
+#[test]
+fn the_hideout_socket_may_connect() {
+    for config in [include_str!("../../tauri.conf.json"), include_str!("../../tauri.linux.conf.json")] {
+        let sources = policy(config)["connect-src"].take();
+        for host in ["wss://hideout.norisk.gg", "wss://hideout.noriskclient.dev"] {
+            assert!(sources.as_array().unwrap().iter().any(|entry| entry == host), "{host}");
+        }
+    }
+}

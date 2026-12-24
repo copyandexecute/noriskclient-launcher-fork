@@ -1174,6 +1174,7 @@ pub fn run() {
             commands::mcreal_commands::mcreal_delete_comment,
             commands::mcreal_commands::mcreal_vote_comment,
             commands::mcreal_commands::mcreal_report,
+            commands::hideout_command::get_hideout_ticket,
             commands::moderation_commands::report_chat_message,
             commands::moderation_commands::report_player,
             commands::moderation_commands::block_player,

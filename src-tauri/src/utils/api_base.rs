@@ -62,6 +62,18 @@ pub fn service_base(is_experimental: bool, service: &str) -> String {
     format!("https://{service}.{}/api/v1", domain(is_experimental))
 }
 
+pub fn resolve_service_origin(is_experimental: bool, service: &str, service_override: Option<&str>) -> String {
+    match non_empty(service_override) {
+        Some(origin) => origin.trim_end_matches('/').to_string(),
+        None => format!("https://{service}.{}", domain(is_experimental)),
+    }
+}
+
+pub fn service_url(is_experimental: bool, service: &str, path: &str) -> String {
+    let service_override = env_override(&service_env_var(service));
+    join(&resolve_service_origin(is_experimental, service, service_override.as_deref()), path)
+}
+
 pub fn resolve_api_base(is_experimental: bool, override_base: Option<&str>) -> String {
     match non_empty(override_base) {
         Some(base) => base.trim_end_matches('/').to_string(),
