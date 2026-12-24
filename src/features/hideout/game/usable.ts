@@ -37,6 +37,14 @@ function turned(piece: Piece, [x, y, z]: Vec3): Vec3 {
 
 export const seatsOf = (piece: Piece, kind: FurnitureKind): Vec3[] => kind.seats.map((seat) => turned(piece, seat));
 
+export function pieceWithSeat(world: HideoutWorld, kinds: FurnitureKinds, [x, y, z]: Vec3): Piece | null {
+  for (const piece of world.furniture.values()) {
+    const kind = kinds.get(piece.kind);
+    if (kind && seatsOf(piece, kind).some((seat) => Math.hypot(seat[0] - x, seat[1] - y, seat[2] - z) < 0.3)) return piece;
+  }
+  return null;
+}
+
 function blockUse(state: string): "door" | "switch" | null {
   const { name } = parseState(state);
   if (name.startsWith("iron_")) return null;

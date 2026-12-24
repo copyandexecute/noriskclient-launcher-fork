@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Retry } from "../../src/features/hideout/game/retry.ts";
-import { isIndoors } from "../../src/features/hideout/game/roof.ts";
+import { heightInView, isIndoors } from "../../src/features/hideout/game/roof.ts";
 import { Track } from "../../src/features/hideout/game/track.ts";
 import { findUsable, seatsOf, signPages } from "../../src/features/hideout/game/usable.ts";
 import type { FurnitureKind, Piece, Sign } from "../../src/features/hideout/protocol.ts";
@@ -32,6 +32,17 @@ test("indoors does not flicker in the doorway", () => {
   for (let x = 0; x < 16; x++) for (let z = 0; z < 5; z++) grid.put(x, 4, z, "stone");
   assert.equal(isIndoors(grid, 4.5, 1, 4.5, false), false);
   assert.equal(isIndoors(grid, 4.5, 1, 4.5, true), true);
+});
+
+test("a house in front of the player is in the view, a tree or a low fence is not", () => {
+  const grid = new TestGrid();
+  assert.equal(heightInView(grid, 8.5, 1, 4.5), null);
+  for (let x = 6; x < 12; x++) for (let y = 1; y < 6; y++) grid.put(x, y, 7, "oak_planks");
+  assert.equal(heightInView(grid, 8.5, 1, 4.5), 3.4);
+  assert.equal(heightInView(grid, 8.5, 1, 8.5), null);
+  const wood = new TestGrid();
+  for (let x = 6; x < 12; x++) for (let y = 1; y < 6; y++) wood.put(x, y, 7, "oak_leaves[distance=1]");
+  assert.equal(heightInView(wood, 8.5, 1, 4.5), null);
 });
 
 test("others move smoothly between two reports", () => {
