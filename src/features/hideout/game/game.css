@@ -1,0 +1,160 @@
+.hideout-game {
+  --panel: color-mix(in srgb, var(--accent) 10%, rgb(13, 14, 22));
+  --panel-edge: color-mix(in srgb, var(--accent) 55%, white);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hideout-game canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  image-rendering: pixelated;
+  will-change: transform;
+}
+
+.hideout-vignette {
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(5, 6, 14, 0.42) 100%);
+}
+
+.hideout-panel {
+  background: var(--panel);
+  border: 2px solid var(--panel-edge);
+  box-shadow: 0 0 0 2px rgba(8, 9, 15, 0.9), 0 8px 0 rgba(8, 9, 15, 0.35);
+}
+
+.hideout-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  will-change: transform;
+}
+
+.hideout-name {
+  flex-shrink: 0;
+  padding: 1px 6px 2px;
+  font: 12px/1.2 "MinecraftTen", sans-serif;
+  color: white;
+  white-space: nowrap;
+  background: rgba(8, 9, 15, 0.55);
+}
+
+.hideout-bubble {
+  position: relative;
+  flex-shrink: 0;
+  width: max-content;
+  max-width: 210px;
+  margin-bottom: 9px;
+  padding: 6px 10px 7px;
+  font: 14px/1.3 "MinecraftTen", sans-serif;
+  color: #1a1c28;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: #fbfaf5;
+  box-shadow: 0 -2px 0 #1a1c28, 0 2px 0 #1a1c28, -2px 0 0 #1a1c28, 2px 0 0 #1a1c28;
+  transform-origin: bottom center;
+}
+
+.hideout-bubble[hidden] {
+  display: none;
+}
+
+.hideout-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  background: linear-gradient(#fbfaf5, #fbfaf5) center top / 4px 6px no-repeat, linear-gradient(#1a1c28, #1a1c28) center top / 8px 4px no-repeat,
+    linear-gradient(#1a1c28, #1a1c28) center bottom / 4px 4px no-repeat;
+}
+
+.hideout-prompt {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  will-change: transform;
+}
+
+.hideout-prompt > * {
+  flex-shrink: 0;
+  animation: hideout-nudge 0.9s steps(2) infinite;
+}
+
+.hideout-iris {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 200vmax #07080d;
+  animation: hideout-iris 0.75s cubic-bezier(0.5, 0, 0.8, 0.5) forwards;
+}
+
+.hideout-passing {
+  animation: hideout-pass 9s linear forwards;
+}
+
+.hideout-pop {
+  animation: hideout-pop 0.16s ease-out;
+}
+
+.hideout-more {
+  animation: hideout-nudge 0.7s steps(2) infinite;
+}
+
+@keyframes hideout-iris {
+  from {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    transform: translate(-50%, -50%) scale(500);
+  }
+}
+
+@keyframes hideout-nudge {
+  50% {
+    translate: 0 -4px;
+  }
+}
+
+@keyframes hideout-pass {
+  0%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes hideout-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hideout-prompt > *,
+  .hideout-more {
+    animation: none;
+  }
+}
