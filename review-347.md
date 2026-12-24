@@ -41,7 +41,7 @@ All fixes are ready as small commits on [`cloud/review-347`](https://github.com/
 - **Suggestion:** remove the added part again in `utils/appimage_env.rs`.
 - **Fix:** [d102d215](https://github.com/copyandexecute/noriskclient-launcher-fork/commit/d102d21599566bc4c38fd0cd48baa97f2f2af933)
 
-**6. New comments** – `src/components/ui/Tooltip.tsx:70` and others. New code here goes without comments. Removed in [f3ce67fd](https://github.com/copyandexecute/noriskclient-launcher-fork/commit/f3ce67fdd6e0b58dc50d530f570abd163a59c519).
+**6. New comments** – `src/components/ui/Tooltip.tsx:120` and `:151`. New code here goes without comments. Removed in [f3ce67fd](https://github.com/copyandexecute/noriskclient-launcher-fork/commit/f3ce67fdd6e0b58dc50d530f570abd163a59c519).
 
 ## Worth knowing (not changed)
 
