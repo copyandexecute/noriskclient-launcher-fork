@@ -1,4 +1,4 @@
-use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
+use crate::config::LAUNCHER_DIRECTORY;
 use crate::error::AppError;
 use crate::error::Result;
 use crate::integrations::fabric_manifest::{is_newer_version, FabricManifest};
@@ -9,6 +9,7 @@ use crate::integrations::unified_mod::UnifiedVersion;
 use crate::minecraft::downloads::mod_downloader::ModDownloadService;
 use crate::state::post_init::PostInitializationHandler;
 use crate::utils::backup_utils::{self, BackupConfig};
+use crate::utils::file_names::is_sources_jar;
 use crate::utils::file_utils::read_file_content_lossy;
 use crate::utils::hash_utils;
 use crate::utils::mc_utils;
@@ -61,6 +62,17 @@ pub enum ModSource {
         file_hash_sha1: Option<String>, // Optional SHA1 hash for verification
         file_fingerprint: Option<u64>, // CurseForge fingerprint for update checking
     }, // New variant for CurseForge mods
+}
+
+impl ModSource {
+    pub fn sha1(&self) -> Option<&str> {
+        match self {
+            Self::Modrinth { file_hash_sha1, .. } | Self::CurseForge { file_hash_sha1, .. } => {
+                file_hash_sha1.as_deref()
+            }
+            _ => None,
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -279,6 +291,16 @@ pub struct Profile {
 }
 
 impl Profile {
+    pub fn matching_mod_ids(&self, mod_id: Option<Uuid>, sha1: Option<&str>) -> Vec<Uuid> {
+        self.mods
+            .iter()
+            .filter(|entry| {
+                Some(entry.id) == mod_id || (sha1.is_some() && entry.source.sha1() == sha1)
+            })
+            .map(|entry| entry.id)
+            .collect()
+    }
+
     pub async fn effective_norisk_pack_id(&self) -> Option<String> {
         let original = self.selected_norisk_pack_id.as_deref()?;
         Some(
@@ -724,6 +746,13 @@ pub struct ProfileStoreStatus {
     pub legacy_json_available: bool,
 }
 
+fn require_playable_file(mod_name: &str, file_name: &str) -> Result<()> {
+    if is_sources_jar(file_name) {
+        return Err(AppError::SourcesJar(mod_name.to_string()));
+    }
+    Ok(())
+}
+
 /// Rewrite an installed mod in-place to a [`UnifiedVersion`] (Modrinth or CurseForge): source,
 /// version, game versions, loader, and force-include the profile MC if the version omits it.
 /// Shared by both unified version-switch paths. Errors if the version has no file.
@@ -740,6 +769,10 @@ fn apply_unified_version_to_mod(
         .find(|f| f.primary)
         .or_else(|| v.files.first())
         .ok_or_else(|| AppError::Other(format!("Unified version {} has no file", v.id)))?;
+    require_playable_file(
+        m.display_name.as_deref().unwrap_or(&v.name),
+        &primary_file.filename,
+    )?;
 
     m.source = match v.source {
         ModPlatform::Modrinth => ModSource::Modrinth {
@@ -879,7 +912,7 @@ impl ProfileManager {
     async fn prune_database_snapshots(&self) {
         const KEEP: usize = 10;
 
-        let dir = LAUNCHER_DIRECTORY.meta_dir().join("backups").join("db");
+        let dir = backup_utils::database_backup_dir();
         let Ok(mut entries) = std::fs::read_dir(&dir) else {
             return;
         };
@@ -927,10 +960,7 @@ impl ProfileManager {
     }
 
     async fn snapshot_database(&self, label: &str) {
-        let destination = LAUNCHER_DIRECTORY
-            .meta_dir()
-            .join("backups")
-            .join("db")
+        let destination = backup_utils::database_backup_dir()
             .join(format!("app.db.{}.{}", Utc::now().timestamp(), label));
         if let Err(e) = crate::state::db::vacuum_into(&self.db, &destination).await {
             warn!("Could not snapshot the database before {}: {}", label, e);
@@ -1597,6 +1627,7 @@ impl ProfileManager {
         use crate::integrations::unified_mod::ModPlatform;
 
         let display_name_log = payload.content_name.as_deref().unwrap_or(&payload.project_id);
+        require_playable_file(display_name_log, &payload.file_name)?;
         let platform_name = match payload.source {
             ModPlatform::Modrinth => "Modrinth",
             ModPlatform::CurseForge => "CurseForge",

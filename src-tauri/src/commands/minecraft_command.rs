@@ -1,6 +1,6 @@
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use crate::error::{AppError, CommandError};
-use crate::minecraft::api::cosmetic_api::CosmeticApi;
+use crate::minecraft::api::cosmetic_api::{AccountSkin, CosmeticApi};
 use crate::minecraft::api::fabric_api::FabricApi;
 use crate::minecraft::api::forge_api::ForgeApi;
 use crate::minecraft::api::mc_api::MinecraftApiService;
@@ -21,8 +21,10 @@ use uuid::Uuid;
 use crate::minecraft::dto::skin_payloads::{
     AddLocalSkinCommandPayload, SkinModelVariant, SkinSource,
 };
-use crate::utils::mc_utils::{atomic_write, ensure_minecraft_skin, extract_skin_info_from_profile, fetch_skin_base64, fetch_skin_base64_for_uuid, get_base64_from_skin_source, normalize_uuid, skin_pixels};
+use crate::utils::mc_utils::{atomic_write, ensure_minecraft_skin, extract_skin_info_from_profile, fetch_account_skin_base64, fetch_skin_base64, fetch_skin_base64_for_uuid, get_base64_from_skin_source, normalize_uuid, skin_pixels};
 use chrono::Utc;
+use futures::StreamExt;
+use std::time::Duration;
 // --- End New Imports ---
 
 fn announce_skin_to_norisk(skin_url: Option<String>, skin_variant: &str) {
@@ -229,6 +231,46 @@ pub async fn get_all_skins() -> Result<Vec<MinecraftSkin>, CommandError> {
     Ok(skins)
 }
 
+const ACCOUNT_SKIN_DOWNLOADS: usize = 6;
+const ACCOUNT_SKIN_TIMEOUT: Duration = Duration::from_secs(15);
+
+#[tauri::command]
+pub async fn get_account_skins() -> Result<Vec<MinecraftSkin>, CommandError> {
+    let ctx = crate::commands::request_context::account_ctx(None).await?;
+    let saved = CosmeticApi::new()
+        .get_account_skins(&ctx.token, &ctx.account()?, ctx.is_experimental)
+        .await?;
+
+    Ok(futures::stream::iter(saved)
+        .map(load_account_skin)
+        .buffered(ACCOUNT_SKIN_DOWNLOADS)
+        .filter_map(futures::future::ready)
+        .collect()
+        .await)
+}
+
+async fn load_account_skin(skin: AccountSkin) -> Option<MinecraftSkin> {
+    let base64_data = match tokio::time::timeout(ACCOUNT_SKIN_TIMEOUT, fetch_account_skin_base64(&skin.url)).await {
+        Ok(Ok(base64_data)) => base64_data,
+        Ok(Err(e)) => {
+            warn!("Skipping account skin {}: {}", skin.id, e);
+            return None;
+        }
+        Err(_) => {
+            warn!("Skipping account skin {}: download timed out", skin.id);
+            return None;
+        }
+    };
+    Some(MinecraftSkin {
+        id: skin.id.to_string(),
+        name: skin.name,
+        base64_data,
+        variant: skin.variant.to_string(),
+        description: String::new(),
+        added_at: Utc::now(),
+    })
+}
+
 /// Remove a skin from the local database
 #[tauri::command]
 pub async fn remove_skin(id: String) -> Result<bool, CommandError> {
@@ -330,6 +372,21 @@ pub async fn apply_skin_from_base64(
 }
 
 /// Update skin properties (name and variant)
+#[tauri::command]
+pub async fn save_skin_image(id: String, path: PathBuf) -> Result<(), CommandError> {
+    let state = State::get().await?;
+    let skin = state
+        .skin_manager
+        .get_skin_by_id(&id)
+        .await
+        .ok_or_else(|| AppError::Other(format!("Skin with ID {} not found", id)))?;
+    let image = BASE64
+        .decode(&skin.base64_data)
+        .map_err(|e| AppError::Other(format!("Skin image is damaged: {}", e)))?;
+    tokio::fs::write(&path, image).await.map_err(AppError::Io)?;
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn update_skin_properties(
     id: String,
