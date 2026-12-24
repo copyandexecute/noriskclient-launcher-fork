@@ -976,8 +976,6 @@
   "server.stop": "Arrêter",
   "server.join": "Rejoindre",
   "server.mods": "Mods",
-  "wm.switch_to_main": "revenir au lancement principal",
-  "wm.switch_to_hugo": "Passer à {{server}}",
   "radius.title": "Rayon des Bordures",
   "radius.square": "Carré",
   "radius.minimal": "Minimal",

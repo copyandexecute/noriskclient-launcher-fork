@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { Icon } from "@iconify/react";
 import { useNotificationStore, useUnreadCount } from "../../store/notification-store";
 import { NotificationBadge } from "../ui/NotificationBadge";
+import { HeaderIconButton } from "./HeaderIconButton";
 
 export function NotificationBell() {
   const { t } = useTranslation();
@@ -9,13 +9,8 @@ export function NotificationBell() {
   const unreadCount = useUnreadCount();
 
   return (
-    <button
-      onClick={openModal}
-      className="relative p-2 text-white/70 hover:text-white transition-colors cursor-pointer"
-      aria-label={t('header.notifications')}
-    >
-      <Icon icon="solar:bell-bold" className="w-5 h-5" />
+    <HeaderIconButton icon="solar:bell-bold" label={t("header.notifications")} onClick={openModal}>
       <NotificationBadge count={unreadCount} />
-    </button>
+    </HeaderIconButton>
   );
 }

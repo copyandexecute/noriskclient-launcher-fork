@@ -1183,8 +1183,6 @@
   "server.stop": "Parar",
   "server.join": "Entrar",
   "server.mods": "Mods",
-  "wm.switch_to_main": "voltar ao início principal",
-  "wm.switch_to_hugo": "Mudar para {{server}}",
   "radius.title": "Raio da Borda",
   "radius.square": "Quadrado",
   "radius.minimal": "Mínimo",

@@ -14,7 +14,7 @@ const SLIDE_INTERVAL_MS = 8000;
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
 const TEXT_CLASSES =
-  "text-white/70 font-minecraft text-[8px] font-normal leading-none";
+  "text-white/60 font-minecraft text-[11px] font-normal leading-none";
 
 export function HeaderInfoCarousel({ version }: HeaderInfoCarouselProps) {
   const { t, i18n } = useTranslation();
@@ -85,7 +85,7 @@ export function HeaderInfoCarousel({ version }: HeaderInfoCarouselProps) {
 
   return (
     <div
-      className="relative inline-flex items-center h-3 min-w-[3.5rem]"
+      className="relative inline-flex items-center h-3 min-w-[5.5rem]"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >

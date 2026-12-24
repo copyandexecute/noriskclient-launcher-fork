@@ -973,8 +973,6 @@
   "server.stop": "Durdur",
   "server.join": "Katıl",
   "server.mods": "Modlar",
-  "wm.switch_to_main": "ana başlatmaya dön",
-  "wm.switch_to_hugo": "{{server}} sunucusuna geç",
   "radius.title": "Kenar Yuvarlaklığı",
   "radius.square": "Kare",
   "radius.minimal": "Minimal",

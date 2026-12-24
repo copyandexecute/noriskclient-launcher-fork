@@ -1,122 +1,64 @@
-import { useEffect, useRef, useState } from "react";
-import { withAlpha } from "../../lib/color";
-import { gsap } from "gsap";
-import { Icon } from "@iconify/react";
+import { useState } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "../../lib/utils";
+import { readableInk } from "../../lib/color";
 import { Logo } from "../ui/Logo";
 import { NavButton } from "../ui/nav/NavButton";
 import { NavTooltip } from "../ui/nav/NavTooltip";
 import { CreditsModal } from "../modals/CreditsModal";
 import { useThemeStore } from "../../store/useThemeStore";
-import { createPortal } from "react-dom";
+
+const ITEM_HEIGHT = 48;
+const LABELED_ITEM_HEIGHT = 60;
+const ITEM_GAP = 6;
+const TOOLTIP_GAP = 12;
 
 interface NavItem {
   id: string;
   icon: string;
   label: string;
-  action?: () => void;
   isAction?: boolean;
 }
 
 interface VerticalNavbarProps {
   className?: string;
   items: NavItem[];
-  activeItem?: string;
-  onItemClick?: (id: string) => void;
-  version?: string;
+  activeItem: string;
+  onItemClick: (id: string) => void;
 }
 
-export function VerticalNavbar({
-  className,
-  items,
-  activeItem,
-  onItemClick,
-  version = "v0.5.22",
-}: VerticalNavbarProps) {  const [active, setActive] = useState(activeItem || items[0]?.id);
-  const navRef = useRef<HTMLDivElement>(null);
-  const [showTooltip, setShowTooltip] = useState<string | null>(null);
-  const tooltipRef = useRef<HTMLDivElement>(null);
-  const buttonRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const accentColor = useThemeStore((state) => state.accentColor);
+interface HoveredItem {
+  label: string;
+  top: number;
+  left: number;
+}
+
+export function VerticalNavbar({ className, items, activeItem, onItemClick }: VerticalNavbarProps) {
+  const accent = useThemeStore((state) => state.accentColor.value);
   const showNavLabels = useThemeStore((state) => state.showNavLabels);
-  const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
-  const [isMounted, setIsMounted] = useState(false);
+  const [hovered, setHovered] = useState<HoveredItem | null>(null);
   const [showCreditsModal, setShowCreditsModal] = useState(false);
 
-  useEffect(() => {
-    setIsMounted(true);
-    return () => setIsMounted(false);
-  }, []);
+  const pages = items.filter((item) => !item.isAction);
+  const actions = items.filter((item) => item.isAction);
+  const activeIndex = pages.findIndex((item) => item.id === activeItem);
+  const pageHeight = showNavLabels ? LABELED_ITEM_HEIGHT : ITEM_HEIGHT;
 
-  useEffect(() => {
-    if (activeItem) {
-      setActive(activeItem);
-    }
-  }, [activeItem]);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.set(".nav-item", { opacity: 0, x: -20 });
-
-      gsap.to(".nav-item", {
-        opacity: 1,
-        x: 0,
-        stagger: 0.05,
-        duration: 0.4,
-        ease: "power2.out",
-        onComplete: () => {
-          gsap.set(".nav-item", { clearProps: "all" });
-        },
-      });
-    }, navRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  const handleItemClick = (id: string, isAction?: boolean) => {
-    if (!isAction) setActive(id);
-    if (onItemClick) {
-      onItemClick(id);
-    }
+  const showTooltip = (label: string, target: HTMLElement) => {
+    const rect = target.getBoundingClientRect();
+    setHovered({ label, top: rect.top + rect.height / 2, left: rect.right + TOOLTIP_GAP });
   };
 
-  const handleMouseEnter = (id: string) => {
-    const buttonElement = buttonRefs.current[id];
-    if (buttonElement) {
-      const rect = buttonElement.getBoundingClientRect();
-      setTooltipPosition({
-        top: rect.top + rect.height / 2,
-        left: rect.right + 12,
-      });
-    }
-
-    setShowTooltip(id);
-    if (tooltipRef.current) {
-      gsap.fromTo(
-        tooltipRef.current,
-        { opacity: 0, x: -10 },
-        { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" },
-      );
-    }
-  };
-
-  const handleMouseLeave = () => {
-    setShowTooltip(null);
-  };
-
-  const renderItem = (item: NavItem) => (
-    <div
-      key={item.id}
-      className="relative group nav-item flex flex-col items-center"
-      ref={(el) => (buttonRefs.current[item.id] = el)}
-    >
+  const renderItem = (item: NavItem, height: number, label?: string) => (
+    <div key={item.id} className="relative" style={{ height }}>
       <NavButton
-        icon={<Icon icon={item.icon} className="w-8 h-8" />}
-        label={!item.isAction && showNavLabels ? item.label : undefined}
-        isActive={active === item.id}
-        onClick={() => handleItemClick(item.id, item.isAction)}
-        onMouseEnter={() => handleMouseEnter(item.id)}
-        onMouseLeave={handleMouseLeave}
+        icon={item.icon}
+        label={label}
+        isActive={item.id === activeItem}
+        activeInk={readableInk(accent)}
+        onClick={() => onItemClick(item.id)}
+        onMouseEnter={label ? undefined : (event) => showTooltip(item.label, event.currentTarget)}
+        onMouseLeave={() => setHovered(null)}
         aria-label={item.label}
       />
     </div>
@@ -124,55 +66,43 @@ export function VerticalNavbar({
 
   return (
     <>
-      <div
-        ref={navRef}
-        className={cn(
-          "flex flex-col items-center py-6 w-24 backdrop-blur-lg",
-          className,
-        )}
-        style={{
-          backgroundColor: withAlpha(accentColor.value, 0.4),
-          borderRight: `2px solid ${accentColor.value}60`,
-          borderLeft: `2px solid ${accentColor.value}60`,
-          boxShadow: `0 0 10px ${accentColor.value}30 inset`,
-        }}
-      >        <div className="mb-12">
+      <nav className={cn("flex w-[88px] shrink-0 flex-col px-2.5 pb-3", className)}>
+        <div className="flex h-16 shrink-0 items-center justify-center" data-tauri-drag-region>
           <Logo size="sm" onClick={() => setShowCreditsModal(true)} />
         </div>
 
-        <div className="flex-1 flex flex-col items-center space-y-4 min-h-[400px]">
-          {items.filter((item) => !item.isAction).map(renderItem)}
+        <div className="relative mt-2 flex flex-1 flex-col" style={{ gap: ITEM_GAP }}>
+          <span
+            aria-hidden
+            className={cn(
+              "absolute inset-x-0 top-0 rounded-md transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+              activeIndex < 0 && "opacity-0",
+            )}
+            style={{
+              height: pageHeight,
+              transform: `translateY(${Math.max(0, activeIndex) * (pageHeight + ITEM_GAP)}px)`,
+              backgroundColor: accent,
+              boxShadow: "inset 0 -3px 0 rgba(0,0,0,0.22)",
+            }}
+          />
+          {pages.map((item) => renderItem(item, pageHeight, showNavLabels ? item.label : undefined))}
         </div>
 
-        {items.some((item) => item.isAction) && (
-          <div className="flex flex-col items-center space-y-4 mt-4">
-            {items.filter((item) => item.isAction).map(renderItem)}
-          </div>
-        )}
-      </div>      {isMounted &&
-        showTooltip &&
-        document.body &&
+        {actions.map((item) => renderItem(item, ITEM_HEIGHT))}
+      </nav>
+
+      {hovered &&
         createPortal(
           <div
-            className="fixed pointer-events-none"
-            style={{
-              top: `${tooltipPosition.top}px`,
-              left: `${tooltipPosition.left}px`,
-              zIndex: 9999,
-              transform: "translateY(-50%)",
-            }}
+            className="pointer-events-none fixed z-[9999] -translate-y-1/2"
+            style={{ top: hovered.top, left: hovered.left }}
           >
-            <NavTooltip ref={tooltipRef}>
-              {items.find((item) => item.id === showTooltip)?.label}
-            </NavTooltip>
+            <NavTooltip className="animate-in fade-in slide-in-from-left-2 duration-200">{hovered.label}</NavTooltip>
           </div>,
           document.body,
         )}
 
-      <CreditsModal
-        isOpen={showCreditsModal}
-        onClose={() => setShowCreditsModal(false)}
-      />
+      <CreditsModal isOpen={showCreditsModal} onClose={() => setShowCreditsModal(false)} />
     </>
   );
 }

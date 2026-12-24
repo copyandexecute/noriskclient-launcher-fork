@@ -946,8 +946,6 @@
   "server.stop": "Stop",
   "server.join": "Beitreten",
   "server.mods": "Mods",
-  "wm.switch_to_main": "Zurück zum normalen Start",
-  "wm.switch_to_hugo": "Zu {{server}} wechseln",
   "radius.title": "Eckenradius",
   "radius.square": "Eckig",
   "radius.minimal": "Minimal",
