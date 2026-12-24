@@ -185,7 +185,8 @@ export const isClimbable = (block: BlockState) =>
   remembered(climbables, block, ({ state }) => CLIMBABLE.test(parseState(state).name));
 
 export const isRoof = (block: BlockState) =>
-  remembered(roofs, block, ({ state, collides }) => {
+  remembered(roofs, block, ({ state, collides, full }) => {
     const { name } = parseState(state);
-    return collides && name !== "barrier" && !LEAVES.test(name) && !/(_fence|_wall|_pane|_door|chain|lantern)$/.test(name);
+    if (!collides || name === "barrier" || LEAVES.test(name)) return false;
+    return full || !/(_fence|_wall|_pane|_door|chain|lantern)$/.test(name);
   });

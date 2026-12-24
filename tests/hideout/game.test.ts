@@ -40,6 +40,10 @@ test("a house in front of the player is in the view, a tree or a low fence is no
   for (let x = 6; x < 12; x++) for (let y = 1; y < 6; y++) grid.put(x, y, 7, "oak_planks");
   assert.equal(heightInView(grid, 8.5, 1, 4.5), 3.4);
   assert.equal(heightInView(grid, 8.5, 1, 8.5), null);
+  const paper = new TestGrid();
+  const shoji = { state: "nrc_hideout:shoji_wall", collides: true, full: true, fluid: false, light: 0 };
+  paper.get = (_x, y, z) => (y > 0 && y < 6 && z === 7 ? shoji : { ...shoji, collides: false, full: false });
+  assert.equal(heightInView(paper, 8.5, 1, 4.5), 3.4);
   const wood = new TestGrid();
   for (let x = 6; x < 12; x++) for (let y = 1; y < 6; y++) wood.put(x, y, 7, "oak_leaves[distance=1]");
   assert.equal(heightInView(wood, 8.5, 1, 4.5), null);
