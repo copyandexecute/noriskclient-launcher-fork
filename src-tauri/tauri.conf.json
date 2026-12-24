@@ -255,7 +255,7 @@
           "https://*.norisk.gg",
           "https://*.noriskclient.dev",
           "wss://hideout.norisk.gg",
-          "wss://hideout.noriskclient.dev"
+          "wss://*.noriskclient.dev"
         ],
         "img-src": [
           "'self'",

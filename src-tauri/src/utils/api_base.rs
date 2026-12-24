@@ -69,9 +69,13 @@ pub fn resolve_service_origin(is_experimental: bool, service: &str, service_over
     }
 }
 
-pub fn service_url(is_experimental: bool, service: &str, path: &str) -> String {
+pub fn service_origin(is_experimental: bool, service: &str) -> String {
     let service_override = env_override(&service_env_var(service));
-    join(&resolve_service_origin(is_experimental, service, service_override.as_deref()), path)
+    resolve_service_origin(is_experimental, service, service_override.as_deref())
+}
+
+pub fn service_url(is_experimental: bool, service: &str, path: &str) -> String {
+    join(&service_origin(is_experimental, service), path)
 }
 
 pub fn resolve_api_base(is_experimental: bool, override_base: Option<&str>) -> String {

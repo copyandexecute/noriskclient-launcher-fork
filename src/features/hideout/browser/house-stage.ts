@@ -1,4 +1,5 @@
 import { PerspectiveCamera } from "three";
+import { getHideoutServer } from "../../../services/hideout-service";
 import type { LiveHideout } from "../connection";
 import type { HideoutListing } from "../protocol";
 import { LOOK } from "../game/look";
@@ -170,6 +171,18 @@ export class HouseStage {
     this.setup.studio.leaveStage();
   }
 
+  private async follow(house: House): Promise<void> {
+    const server = await getHideoutServer();
+    if (this.disposed) return;
+    this.live = followHouse(server, house, this.visitors, {
+      onChange: () => {
+        this.hooks.onVisitors(this.visitors.names);
+        this.changed();
+      },
+      onRefused: () => this.hooks.onRefused(),
+    });
+  }
+
   private show(house: House): void {
     if (this.disposed || this.house) return;
     this.house = house;
@@ -180,13 +193,7 @@ export class HouseStage {
     this.measure();
     this.setup.host.append(this.setup.studio.renderer.domElement);
     this.sizeObserver.observe(this.setup.host);
-    this.live = followHouse(house, this.visitors, {
-      onChange: () => {
-        this.hooks.onVisitors(this.visitors.names);
-        this.changed();
-      },
-      onRefused: () => this.hooks.onRefused(),
-    });
+    void this.follow(house);
     const { lowest, highest } = house.dollhouse;
     this.draw(0);
     this.hooks.onReady({ value: this.cut, lowest, highest });

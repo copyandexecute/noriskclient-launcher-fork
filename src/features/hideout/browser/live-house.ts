@@ -28,9 +28,10 @@ function furnish(house: House, message: ServerMessage): void {
   }
 }
 
-export function followHouse(house: House, visitors: Visitors, hooks: LiveHouseHooks): LiveHideout {
+export function followHouse(server: string, house: House, visitors: Visitors, hooks: LiveHouseHooks): LiveHideout {
   let newest = house.world;
   return new LiveHideout(
+    server,
     { type: "watch", hideout: house.world.id },
     {
       onWorld: (world) => {

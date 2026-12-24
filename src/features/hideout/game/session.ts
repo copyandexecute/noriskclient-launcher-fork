@@ -2,7 +2,7 @@ import { loadCatalog, LiveHideout } from "../connection";
 import type { ClientMessage, FirstMessage, LivePlayer, ServerMessage, Vec3 } from "../protocol";
 import { type HideoutAssets, loadHideoutAssets } from "../render/assets";
 import type { HideoutWorld } from "../world";
-import { helloAs } from "../../../services/hideout-service";
+import { getHideoutServer, helloAs } from "../../../services/hideout-service";
 import { logError } from "../../../utils/logging-utils";
 import { Cast } from "./cast";
 import { Controls } from "./controls";
@@ -140,8 +140,8 @@ export class HideoutSession {
     if (useHideoutGame.getState().phase !== "reconnecting") setState({ phase: "loading", reason: "" });
     try {
       await this.prepare();
-      const hello = await helloAs(this.view.language, this.destination);
-      if (!this.left) this.open(hello);
+      const [server, hello] = await Promise.all([getHideoutServer(), helloAs(this.view.language, this.destination)]);
+      if (!this.left) this.open(server, hello);
     } catch (error) {
       logError(`[Hideout] could not connect: ${error instanceof Error ? error.message : JSON.stringify(error)}`);
       this.onLost();
@@ -155,8 +155,8 @@ export class HideoutSession {
     this.kinds = new Map(catalog.furniture.map((kind) => [kind.id, kind]));
   }
 
-  private open(hello: FirstMessage): void {
-    this.live = new LiveHideout(hello, {
+  private open(server: string, hello: FirstMessage): void {
+    this.live = new LiveHideout(server, hello, {
       onWorld: (world) => this.onWorld(world),
       onMessage: (message) => this.onMessage(message),
       onClose: () => this.onLost(),

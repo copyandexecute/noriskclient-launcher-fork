@@ -1,10 +1,9 @@
+import { getHideoutServer } from "../../services/hideout-service";
 import type { Catalog, ClientMessage, FirstMessage, HideoutListing, ServerMessage } from "./protocol";
 import { type HideoutWorld, readSnapshot } from "./world";
 
-export const HIDEOUT_URL: string = import.meta.env.VITE_HIDEOUT_URL ?? "https://hideout.norisk.gg";
-
 async function load(path: string, signal?: AbortSignal): Promise<Response> {
-  const response = await fetch(HIDEOUT_URL + path, { signal });
+  const response = await fetch((await getHideoutServer()) + path, { signal });
   if (!response.ok) throw new Error(`${path} answered ${response.status}`);
   return response;
 }
@@ -36,8 +35,8 @@ export class LiveHideout {
   private inOrder: Promise<void> = Promise.resolve();
   private closed = false;
 
-  constructor(first: FirstMessage, handlers: LiveHandlers) {
-    this.socket = new WebSocket(`${HIDEOUT_URL.replace(/^http/, "ws")}/live`);
+  constructor(server: string, first: FirstMessage, handlers: LiveHandlers) {
+    this.socket = new WebSocket(`${server.replace(/^http/, "ws")}/live`);
     this.socket.binaryType = "arraybuffer";
     this.socket.onopen = () => this.socket.send(JSON.stringify(first));
     this.socket.onmessage = ({ data }) => {
