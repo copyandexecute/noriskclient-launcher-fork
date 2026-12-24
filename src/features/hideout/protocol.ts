@@ -60,7 +60,7 @@ export type ServerMessage =
   | { type: "joined"; player: LivePlayer }
   | { type: "left"; entity: number }
   | { type: "moved"; players: [number, number, number, number, number][] }
-  | { type: "pose"; entity: number; sitting: boolean; sneaking: boolean }
+  | { type: "pose"; entity: number; sitting: boolean; sneaking: boolean; at?: Vec3 }
   | { type: "place"; at: Vec3; yaw: number }
   | { type: "blocks"; blocks: [number, number, number, BlockState][] }
   | { type: "furniture"; piece: Piece }
