@@ -1051,6 +1051,13 @@ impl ProfileManager {
         }
     }
 
+    pub async fn saved_profile(&self, id: Uuid) -> Result<Option<Profile>> {
+        self.ensure_profiles_loaded().await?;
+        let transient = self.transient.read().await;
+        let profiles = self.profiles.read().await;
+        Ok(profiles.get(&id).filter(|profile| should_persist(profile, &transient)).cloned())
+    }
+
     pub async fn update_profile(&self, id: Uuid, profile: Profile) -> Result<()> {
         {
             let mut profiles = self.profiles.write().await;
@@ -3417,29 +3424,13 @@ impl ProfileManager {
                 continue;
             }
 
-            let version = &dependency.version;
-            let file = version
-                .files
-                .iter()
-                .find(|f| f.primary)
-                .or_else(|| version.files.first());
-
             let dep_payload = crate::commands::content_command::InstallContentPayload {
-                profile_id,
                 project_id: dependency.project_id.clone(),
-                version_id: version.id.clone(),
-                file_name: file
-                    .map(|f| f.filename.clone())
-                    .unwrap_or_else(|| format!("{}.jar", dependency.project_id)),
-                download_url: file.map(|f| f.url.clone()).unwrap_or_default(),
-                file_hash_sha1: file.and_then(|f| f.hashes.get("sha1").cloned()),
-                file_fingerprint: file.and_then(|f| f.fingerprint),
-                content_name: Some(dependency.display_name()),
-                version_number: Some(version.version_number.clone()),
-                content_type: crate::utils::profile_utils::ContentType::Mod,
-                loaders: Some(version.loaders.clone()),
-                game_versions: Some(version.game_versions.clone()),
-                source: version.source.clone(),
+                ..crate::commands::content_command::InstallContentPayload::for_mod(
+                    profile_id,
+                    dependency.display_name(),
+                    &dependency.version,
+                )
             };
 
             match Box::pin(self.add_mod_from_payload(&dep_payload, false)).await {

@@ -55,6 +55,7 @@ pub mod window_focus;
 pub mod screens;
 #[cfg(desktop)]
 pub mod game_detect; // Recognises a game on screen so clips are not Minecraft-only
+pub mod game_files;
 #[cfg(desktop)]
 pub mod game_sessions;
 #[cfg(desktop)]

@@ -4,6 +4,8 @@ pub mod auth;
 pub mod downloads;
 pub mod dto;
 #[cfg(desktop)]
+pub mod ingame_mod_installs;
+#[cfg(desktop)]
 pub mod installer;
 #[cfg(desktop)]
 pub mod launch;

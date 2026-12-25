@@ -1,7 +1,8 @@
-use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
 use crate::error::{AppError, Result};
+use crate::utils::game_files;
 use discord_rich_presence::{activity, DiscordIpc, DiscordIpcClient};
 use log::{debug, error, info, trace, warn};
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::{Mutex, RwLock};
@@ -9,6 +10,7 @@ use uuid::Uuid;
 
 const DISCORD_APP_ID: &str = "1237087999104122981";
 const RECONNECT_BACKOFF: Duration = Duration::from_secs(60);
+const CLIENT_STATE_LIFETIME: Duration = Duration::from_secs(30);
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum DiscordState {
@@ -341,16 +343,6 @@ impl DiscordManager {
 
     /// Write launcher state to shared discord directory
     fn write_launcher_state_file(&self, state: &DiscordState) {
-        let discord_dir = LAUNCHER_DIRECTORY.meta_dir().join("discord");
-        if std::fs::create_dir_all(&discord_dir).is_err() {
-            return;
-        }
-        let file = discord_dir.join("launcher.json");
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map(|d| d.as_millis() as u64)
-            .unwrap_or(0);
-
         let (state_str, details) = match state {
             DiscordState::Idle => ("Idling".to_string(), None),
             DiscordState::Custom(text) => (text.clone(), None),
@@ -360,59 +352,38 @@ impl DiscordManager {
             } => ("In Game".to_string(), Some(format!("{} {}", profile_name, mc_version))),
         };
 
-        let json = serde_json::json!({
+        let entry = serde_json::json!({
             "source": "launcher",
             "state": state_str,
             "details": details,
-            "timestamp": now
+            "timestamp": game_files::now_ms()
         });
-        std::fs::write(&file, json.to_string()).ok();
+        let file = game_files::folder(game_files::DISCORD).join("launcher.json");
+        if let Err(e) = game_files::write(&file, &entry) {
+            debug!("Could not write the Discord state file: {}", e);
+        }
     }
 
-    /// Read the most recent active client state file (not stale, < 30s)
     fn read_active_client_state() -> Option<serde_json::Value> {
-        let discord_dir = LAUNCHER_DIRECTORY.meta_dir().join("discord");
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map(|d| d.as_millis() as u64)
-            .unwrap_or(0);
-
-        std::fs::read_dir(&discord_dir)
-            .ok()?
-            .filter_map(|e| e.ok())
-            .filter(|e| {
-                e.file_name()
-                    .to_str()
-                    .map_or(false, |n| n.starts_with("client."))
-            })
-            .filter_map(|e| {
-                let content = std::fs::read_to_string(e.path()).ok()?;
-                let json: serde_json::Value = serde_json::from_str(&content).ok()?;
-                let timestamp = json["timestamp"].as_u64()?;
-                if now.saturating_sub(timestamp) > 30_000 {
-                    // Stale — cleanup
-                    std::fs::remove_file(e.path()).ok();
+        Self::client_files()
+            .into_iter()
+            .filter_map(|path| {
+                let entry: serde_json::Value = game_files::read(&path)?;
+                if game_files::is_expired(entry["timestamp"].as_u64()?, CLIENT_STATE_LIFETIME) {
+                    game_files::remove(&path);
                     return None;
                 }
-                Some(json)
+                Some(entry)
             })
-            .max_by_key(|j| j["timestamp"].as_u64().unwrap_or(0))
+            .max_by_key(|entry| entry["timestamp"].as_u64().unwrap_or(0))
     }
 
-    /// Cleanup all client state files (called when game stops)
     fn cleanup_client_files() {
-        let discord_dir = LAUNCHER_DIRECTORY.meta_dir().join("discord");
-        if let Ok(entries) = std::fs::read_dir(&discord_dir) {
-            for entry in entries.flatten() {
-                if entry
-                    .file_name()
-                    .to_str()
-                    .map_or(false, |n| n.starts_with("client."))
-                {
-                    std::fs::remove_file(entry.path()).ok();
-                }
-            }
-        }
+        Self::client_files().iter().for_each(|path| game_files::remove(path));
+    }
+
+    fn client_files() -> Vec<PathBuf> {
+        game_files::json_files(&game_files::folder(game_files::DISCORD), "client.")
     }
 
     // --- Public API ---

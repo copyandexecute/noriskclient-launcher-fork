@@ -4,7 +4,7 @@ use crate::integrations::curseforge;
 use crate::integrations::mrpack;
 use crate::integrations::norisk_packs::NoriskModpacksConfig;
 use crate::minecraft::auth::minecraft_auth::{credentials_unavailable_error, Credentials};
-use crate::minecraft::installer;
+use crate::minecraft::{ingame_mod_installs, installer};
 use crate::minecraft::modloader::{ModloaderFactory, ResolvedLoaderVersion};
 use crate::state::event_state::{EventPayload, EventType};
 use crate::state::profile_state::{
@@ -199,6 +199,7 @@ pub async fn launch_profile(
     );
 
     let state = State::get().await?;
+    ingame_mod_installs::settle_before_launch(&state).await;
 
     // Try to get the regular profile
     let profile = match state.profile_manager.get_profile(id).await {
@@ -1972,6 +1973,7 @@ pub async fn launch_profile_with_overrides(
     jvm_args: Option<Vec<String>>,
 ) -> Result<(), CommandError> {
     let state = State::get().await?;
+    ingame_mod_installs::settle_before_launch(&state).await;
     let mut profile = resolve_profile_ref(&state, &profile_ref).await?;
     let jvm_args = jvm_args.unwrap_or_default();
     apply_overrides(&mut profile, overrides)?;
