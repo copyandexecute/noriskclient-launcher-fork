@@ -87,7 +87,7 @@ interface UseLocalContentManagerReturn<T extends LocalContentItem> {
   // Anzahl der tatsächlich aktualisierbaren Updates (nur mods mit enabled updates)
   updatableContentCount: number;
 
-  fetchData: (initialFetch?: boolean) => Promise<void>;
+  fetchData: (initialFetch?: boolean, behaviour?: CacheBehaviour) => Promise<void>;
   handleToggleItemEnabled: (item: T) => Promise<void>;
   handleDeleteItem: (item: T) => void;
   handleBatchToggleSelected: () => Promise<void>;
@@ -510,7 +510,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
     }
   }, [profile?.id, contentType, getDisplayFileName]);
 
-  const fetchData = useCallback(async (initialFetch = true): Promise<void> => {
+  const fetchData = useCallback(async (initialFetch = true, behaviour: CacheBehaviour = 'must_revalidate'): Promise<void> => {
     if (profile?.id) {
       useContentCacheStore.getState().invalidate(contentCacheKey(profile.id, contentType));
     }
@@ -521,7 +521,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
       setSearchQuery(""); // Clear search query on refresh
     }
     setIsInitialLoadProcessComplete(false); // Reset flag for new load process
-    await fetchBasicInfo('must_revalidate');
+    await fetchBasicInfo(behaviour);
   }, [fetchBasicInfo, profile?.id, contentType, setSearchQuery]);
 
   // Initial data fetch (Phase 1)
@@ -1077,7 +1077,8 @@ export function useLocalContentManager<T extends LocalContentItem>({
     const oldPath = item.path;
     const pathSeparator = oldPath.includes('/') ? '/' : '\\';
     const dirPath = oldPath.substring(0, oldPath.lastIndexOf(pathSeparator));
-    const newPath = `${dirPath}${pathSeparator}${newFilename}`;
+    const disabledSuffix = oldPath.endsWith(".disabled") ? ".disabled" : "";
+    const newPath = `${dirPath}${pathSeparator}${newFilename}${disabledSuffix}`;
 
     // Plattform-spezifische Info-Updates
     const platform = newVersion.source;
@@ -1110,7 +1111,6 @@ export function useLocalContentManager<T extends LocalContentItem>({
       filename: newFilename,
       path: newPath,
       path_str: newPath,
-      is_disabled: false,
       sha1_hash: newSha1,
       fallback_version: newVersion.version_number,
       modrinth_info: updatedModrinthInfo,

@@ -12,14 +12,13 @@ export async function loadVersionChangePlan(
   profile: Pick<Profile, "id" | "loader">,
   gameVersion: string,
 ): Promise<VersionChangePlan> {
-  const content = await getLocalContent({
+  const mods = await getLocalContent({
     profile_id: profile.id,
     content_type: ContentType.Mod,
     calculate_hashes: true,
     fetch_modrinth_data: true,
     cache_behaviour: "stale_while_revalidate",
   });
-  const mods = content.filter((mod) => !mod.is_disabled);
   if (mods.length === 0) return planVersionChange([], () => undefined, true);
 
   const platforms: Record<string, ModPlatform> = {};
