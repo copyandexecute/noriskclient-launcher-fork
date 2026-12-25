@@ -72,6 +72,7 @@ pub struct SandboxInput<'a> {
     pub natives_path: PathBuf,
     pub account: Option<(Uuid, String)>,
     pub settings: &'a SandboxSettings,
+    pub mod_inbox: Option<PathBuf>,
 }
 
 pub async fn prepare(input: SandboxInput<'_>) -> Result<SandboxLaunch> {
@@ -121,6 +122,7 @@ pub async fn prepare(input: SandboxInput<'_>) -> Result<SandboxLaunch> {
         meta.join("discord"),
         meta.join("assets").join("noriskclient"),
     ];
+    read_write_paths.extend(input.mod_inbox);
     for dir in &read_write_paths {
         std::fs::create_dir_all(dir).ok();
     }

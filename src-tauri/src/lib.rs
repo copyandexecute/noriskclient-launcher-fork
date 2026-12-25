@@ -406,6 +406,8 @@ pub fn run() {
 
                 #[cfg(desktop)]
                 tauri::async_runtime::spawn_blocking(utils::game_sessions::remove_stale);
+                #[cfg(desktop)]
+                tauri::async_runtime::spawn(utils::game_files::remove_leftovers());
 
                 #[cfg(desktop)]
                 {

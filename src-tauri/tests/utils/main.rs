@@ -26,6 +26,7 @@ mod flathub_metainfo;
 mod game_detect;
 #[cfg(target_os = "linux")]
 mod game_detect_linux;
+mod game_files;
 mod game_sessions;
 mod hash_utils;
 #[cfg(windows)]

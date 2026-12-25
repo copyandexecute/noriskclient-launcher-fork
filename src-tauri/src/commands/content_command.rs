@@ -39,6 +39,27 @@ pub struct InstallContentPayload {
 }
 
 impl InstallContentPayload {
+    pub fn for_mod(profile_id: Uuid, title: String, version: &UnifiedVersion) -> Self {
+        let file = version.files.iter().find(|f| f.primary).or_else(|| version.files.first());
+        Self {
+            profile_id,
+            project_id: version.project_id.clone(),
+            version_id: version.id.clone(),
+            file_name: file
+                .map(|f| f.filename.clone())
+                .unwrap_or_else(|| format!("{}.jar", version.project_id)),
+            download_url: file.map(|f| f.url.clone()).unwrap_or_default(),
+            file_hash_sha1: file.and_then(|f| f.hashes.get("sha1").cloned()),
+            file_fingerprint: file.and_then(|f| f.fingerprint),
+            content_name: Some(title),
+            version_number: Some(version.version_number.clone()),
+            content_type: ContentType::Mod,
+            loaders: Some(version.loaders.clone()),
+            game_versions: Some(version.game_versions.clone()),
+            source: version.source.clone(),
+        }
+    }
+
     pub fn target_content_type(&self) -> ContentType {
         let is_mod_or_datapack = matches!(self.content_type, ContentType::Mod | ContentType::DataPack);
         if is_mod_or_datapack && self.has_extension("zip") && self.has_loader(is_datapack_loader) {
