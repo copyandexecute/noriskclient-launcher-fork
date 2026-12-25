@@ -1,11 +1,14 @@
 use crate::error::Result;
+use crate::integrations::fabric_manifest::is_newer_version;
 use crate::integrations::norisk_packs::{self, NoriskModSourceDefinition, NoriskModpacksConfig};
+use crate::minecraft::downloads::duplicate_mods::find_shadowed;
+use crate::minecraft::launch::version::compare_versions;
 use crate::state::profile_state::{
     self, CustomModInfo, Mod, ModLoader, ModSource, NoriskModIdentifier, Profile,
 };
 use async_zip::tokio::read::seek::ZipFileReader;
 use log::{debug, info, trace, warn};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use uuid::Uuid;
 use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
@@ -151,6 +154,24 @@ impl ModResolutionReport {
                 outcome.status = ModResolutionStatus::Overridden;
                 outcome.overridden_by = Some(winner.filename.clone());
                 outcome.version = None;
+            }
+        }
+    }
+
+    fn included_keys<'a>(&self, mods: impl IntoIterator<Item = &'a Mod>) -> HashSet<String> {
+        mods.into_iter()
+            .filter_map(|entry| self.profile.get(&entry.id))
+            .filter(|outcome| outcome.status == ModResolutionStatus::Included)
+            .filter_map(|outcome| outcome.canonical_key.clone())
+            .collect()
+    }
+
+    fn mark_shadowed(&mut self, winner_by_key: &HashMap<String, String>) {
+        for outcome in self.outcomes_mut() {
+            let winner = outcome.canonical_key.as_ref().and_then(|key| winner_by_key.get(key));
+            if let Some(winner) = winner {
+                outcome.status = ModResolutionStatus::Overridden;
+                outcome.overridden_by = Some(winner.clone());
             }
         }
     }
@@ -539,6 +560,62 @@ pub async fn resolve_profile_mod(
     outcome
 }
 
+fn same_version_format(version: &str, other: &str) -> bool {
+    fn words(version: &str) -> impl Iterator<Item = &str> {
+        version.split(|c: char| c.is_ascii_digit()).filter(|word| !word.is_empty())
+    }
+    words(version).eq(words(other))
+}
+
+fn is_newer_mod(entry: &Mod, other: &Mod) -> bool {
+    let (Some(version), Some(other)) = (&entry.version, &other.version) else {
+        return false;
+    };
+    is_newer_version(version, other).unwrap_or_else(|| {
+        same_version_format(version, other) && compare_versions(version, other).is_gt()
+    })
+}
+
+pub async fn resolve_mod_list(
+    mods: &[Mod],
+    accepted_loaders: &[ModLoader],
+    minecraft_version: &str,
+    mod_cache_dir: &PathBuf,
+    final_mods: &mut HashMap<String, TargetMod>,
+    enable_blocked_mods_check: bool,
+) -> HashMap<Uuid, ModOutcome> {
+    let mut outcomes = HashMap::new();
+    let mut chosen: HashMap<String, &Mod> = HashMap::new();
+    let mut superseded = HashMap::new();
+    for entry in mods {
+        let newer = get_canonical_key_profile(&entry.source)
+            .and_then(|key| chosen.get(&key))
+            .filter(|current| is_newer_mod(current, entry));
+        let outcome = resolve_profile_mod(
+            entry,
+            accepted_loaders,
+            minecraft_version,
+            mod_cache_dir,
+            if newer.is_some() { &mut superseded } else { &mut *final_mods },
+            enable_blocked_mods_check,
+        )
+        .await;
+
+        if outcome.status == ModResolutionStatus::Included {
+            if let Some(newer) = newer {
+                info!(
+                    "Leaving out {:?} of mod {:?}: the same list also has {:?}",
+                    entry.version, entry.display_name, newer.version
+                );
+            } else if let Some(key) = &outcome.canonical_key {
+                chosen.insert(key.clone(), entry);
+            }
+        }
+        outcomes.insert(entry.id, outcome);
+    }
+    outcomes
+}
+
 async fn jar_entry_names(jar: &Path) -> Vec<String> {
     let Ok(file) = fs::File::open(jar).await else {
         return Vec::new();
@@ -605,6 +682,33 @@ async fn accepted_loaders(
         }
     }
     vec![profile_loader]
+}
+
+async fn drop_shadowed_sync_pack_mods(
+    profile: &Profile,
+    sync_pack_mods: &[Mod],
+    final_mods: &mut HashMap<String, TargetMod>,
+    report: &mut ModResolutionReport,
+) -> Result<()> {
+    if !matches!(profile.loader, ModLoader::Forge | ModLoader::NeoForge) {
+        return Ok(());
+    }
+    let shared_keys = report.included_keys(sync_pack_mods);
+    if shared_keys.is_empty() {
+        return Ok(());
+    }
+    let mut own_keys = report.included_keys(&profile.mods);
+    own_keys.extend(final_mods.keys().filter(|key| key.starts_with("local:")).cloned());
+
+    let mods = final_mods.clone();
+    let shadowed =
+        tokio::task::spawn_blocking(move || find_shadowed(&mods, &shared_keys, &own_keys)).await?;
+    for (key, winner) in &shadowed {
+        info!("Leaving out sync pack mod '{}': '{}' already has the same mod", key, winner);
+        final_mods.remove(key);
+    }
+    report.mark_shadowed(&shadowed);
+    Ok(())
 }
 
 // --- Helper function to resolve the final list of mods (Focus on Modrinth) ---
@@ -675,9 +779,9 @@ pub async fn resolve_target_mods(
         mod_cache_dir,
     )
     .await;
-    for mod_info in extra_mods.iter().chain(profile.mods.iter()) {
-        let outcome = resolve_profile_mod(
-            mod_info,
+    for mods in [extra_mods, profile.mods.as_slice()] {
+        let outcomes = resolve_mod_list(
+            mods,
             &accepted_loaders,
             minecraft_version,
             mod_cache_dir,
@@ -685,7 +789,7 @@ pub async fn resolve_target_mods(
             enable_blocked_mods_check,
         )
         .await;
-        report.profile.insert(mod_info.id, outcome);
+        report.profile.extend(outcomes);
     }
 
     // 3. Process Custom Mods (Add if enabled)
@@ -739,6 +843,7 @@ pub async fn resolve_target_mods(
     }
 
     report.resolve_overrides(&final_mods);
+    drop_shadowed_sync_pack_mods(profile, extra_mods, &mut final_mods, &mut report).await?;
 
     let final_target_list: Vec<TargetMod> = final_mods.into_values().collect();
     info!(
