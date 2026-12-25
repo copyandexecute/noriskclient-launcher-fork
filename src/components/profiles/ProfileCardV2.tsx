@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type RefObject } from "react";
 import { useNavigate } from "react-router-dom";
 
 import type { Profile } from "../../types/profile";
@@ -79,6 +79,34 @@ function IconLaunchButton({ launching, onLaunch }: { launching: boolean; onLaunc
   );
 }
 
+interface ProfileContextMenuProps {
+  profile: Profile;
+  position: { x: number; y: number };
+  onDelete?: (profileId: string, profileName: string) => void;
+  onSelect?: (profile: Profile) => void;
+  onClose: () => void;
+  triggerButtonRef: RefObject<HTMLElement>;
+}
+
+function ProfileContextMenu({ profile, position, onDelete, onSelect, onClose, triggerButtonRef }: ProfileContextMenuProps) {
+  const items = useProfileMenuItems(profile, {
+    onDelete: (p) => onDelete?.(p.id, p.name),
+    onSelect,
+  });
+
+  return (
+    <SettingsContextMenu
+      target={profile}
+      isOpen
+      position={position}
+      items={profile.is_temporary ? items.filter((item) => item.id === "open-folder") : items}
+      onClose={onClose}
+      triggerButtonRef={triggerButtonRef}
+      compact
+    />
+  );
+}
+
 function PinnedMark() {
   return (
     <Icon
@@ -129,11 +157,6 @@ export function ProfileCardV2({
   const preferredAccountAvatarUrl = usePlayerAvatar({
     uuid: preferredAccount?.id,
     overlay: true,
-  });
-
-  const contextMenuItems = useProfileMenuItems(profile, {
-    onDelete: (p) => onDelete?.(p.id, p.name),
-    onSelect,
   });
 
   // Profile launch hook
@@ -285,6 +308,20 @@ export function ProfileCardV2({
     },
   ];
 
+  const contextMenu = isContextMenuOpen && (
+    <ProfileContextMenu
+      profile={profile}
+      position={contextMenuPosition}
+      onDelete={onDelete}
+      onSelect={onSelect}
+      onClose={() => {
+        setIsContextMenuOpen(false);
+        setOpenContextMenuId(null);
+      }}
+      triggerButtonRef={settingsButtonRef}
+    />
+  );
+
   if (layoutMode === "compact") {
     return (
       <div
@@ -389,18 +426,7 @@ export function ProfileCardV2({
             </p>
           )}
         </div>
-        <SettingsContextMenu
-          target={profile}
-          isOpen={isContextMenuOpen}
-          position={contextMenuPosition}
-          items={contextMenuItems}
-          onClose={() => {
-            setIsContextMenuOpen(false);
-            setOpenContextMenuId(null);
-          }}
-          triggerButtonRef={settingsButtonRef}
-          compact
-        />
+        {contextMenu}
       </div>
     );
   }
@@ -503,18 +529,7 @@ export function ProfileCardV2({
           />
         </div>
 
-        <SettingsContextMenu
-          target={profile}
-          isOpen={isContextMenuOpen}
-          position={contextMenuPosition}
-          items={temporary ? contextMenuItems.filter((item) => item.id === "open-folder") : contextMenuItems}
-          onClose={() => {
-            setIsContextMenuOpen(false);
-            setOpenContextMenuId(null);
-          }}
-          triggerButtonRef={settingsButtonRef}
-          compact
-        />
+        {contextMenu}
       </div>
     );
   }
@@ -666,20 +681,7 @@ export function ProfileCardV2({
         flexSpacerAfterIndex={1}
       />
 
-             {/* Settings Context Menu */}
-       <SettingsContextMenu
-         target={profile}
-         isOpen={isContextMenuOpen}
-         position={contextMenuPosition}
-         items={temporary ? contextMenuItems.filter((item) => item.id === "open-folder") : contextMenuItems}
-         onClose={() => {
-           setIsContextMenuOpen(false);
-           setOpenContextMenuId(null);
-         }}
-         compact
-       />
-
-
+      {contextMenu}
     </div>
   );
 }
