@@ -1,4 +1,4 @@
-use crate::config::HTTP_CLIENT;
+use crate::config::{DOWNLOAD_CLIENT, HTTP_CLIENT};
 use crate::error::{AppError, Result};
 #[cfg(desktop)]
 use crate::minecraft::launch::launch_summary::DownloadStats;
@@ -305,16 +305,16 @@ impl DownloadUtils {
         }
 
         // Make HTTP request
-        let mut request = HTTP_CLIENT.get(url);
+        let mut request = DOWNLOAD_CLIENT.get(url);
         
         if let Some(user_agent) = &config.user_agent {
             request = request.header("User-Agent", user_agent);
         }
 
         let response = request.send().await.map_err(|e| {
-            let error_msg = format!("HTTP request failed for {}: {}", url, e);
-            error!("{}", error_msg);
-            AppError::Download(error_msg)
+            let request_error = AppError::from_request(url, &e);
+            error!("Request for {} failed: {}", url, request_error);
+            request_error
         })?;
 
         if !response.status().is_success() {
