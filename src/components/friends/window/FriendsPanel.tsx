@@ -1,5 +1,4 @@
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { listen } from "@tauri-apps/api/event";
 import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
 import { useFriendsStore } from "../../../store/friends-store";
@@ -13,12 +12,8 @@ import { FriendsRail } from "./rail/FriendsRail";
 import "./friends-window.css";
 
 const LIST_POLL_MS = 30_000;
+const RECONNECT_MS = 5_000;
 const MIN_REFRESH_GAP_MS = 3_000;
-
-interface FriendUpdate {
-  noriskUser: { uuid: string };
-  otherUser: { isFavorite: boolean };
-}
 
 interface RefreshOptions {
   force?: boolean;
@@ -28,6 +23,8 @@ interface RefreshOptions {
 export function useFriendsRefresh({ friendsOnly = false }: { friendsOnly?: boolean } = {}) {
   const [refreshing, setRefreshing] = useState(false);
   const lastRefreshAt = useRef(0);
+  const inFlight = useRef<Promise<void> | null>(null);
+  const offline = useFriendsStore((s) => s.offline);
 
   const refreshAll = useCallback(
     async ({ force = true, manual = false }: RefreshOptions = {}) => {
@@ -35,44 +32,51 @@ export function useFriendsRefresh({ friendsOnly = false }: { friendsOnly?: boole
       if (!manual && now - lastRefreshAt.current < MIN_REFRESH_GAP_MS) return;
       lastRefreshAt.current = now;
       const friends = useFriendsStore.getState();
-      if (manual) setRefreshing(true);
-      try {
+      const load = async () => {
+        void friends.showStored();
         await friends.loadCurrentUser();
         await Promise.all(
           friendsOnly
             ? [friends.loadFriends(force)]
             : [friends.loadFriends(force), friends.loadPendingRequests(), useChatStore.getState().loadChats()],
         );
-      } finally {
-        if (manual) setRefreshing(false);
-      }
+      };
+      if (manual) setRefreshing(true);
+      inFlight.current ??= load().finally(() => (inFlight.current = null));
+      await inFlight.current;
+      if (manual) setRefreshing(false);
     },
     [friendsOnly],
   );
 
   useEffect(() => {
     void refreshAll();
-    const id = window.setInterval(() => {
-      if (document.visibilityState === "visible") void refreshAll();
-    }, LIST_POLL_MS);
+  }, [refreshAll]);
+
+  useEffect(() => {
+    const id = window.setInterval(
+      () => {
+        if (document.visibilityState === "visible") void refreshAll();
+      },
+      offline ? RECONNECT_MS : LIST_POLL_MS,
+    );
+    return () => window.clearInterval(id);
+  }, [refreshAll, offline]);
+
+  useEffect(() => {
+    const onNetwork = () => void refreshAll();
     const onVisible = () => {
       if (document.visibilityState === "visible") void refreshAll({ force: false });
     };
     document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", onNetwork);
+    window.addEventListener("offline", onNetwork);
     return () => {
-      window.clearInterval(id);
+      window.removeEventListener("online", onNetwork);
+      window.removeEventListener("offline", onNetwork);
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [refreshAll]);
-
-  useEffect(() => {
-    const unlisten = listen<FriendUpdate>("friends:friend_updated", ({ payload: { noriskUser, otherUser } }) =>
-      useFriendsStore.getState().updateFriendFavorite(noriskUser.uuid, otherUser.isFavorite),
-    );
-    return () => {
-      void unlisten.then((fn) => fn());
-    };
-  }, []);
 
   return { refreshAll, refreshing };
 }

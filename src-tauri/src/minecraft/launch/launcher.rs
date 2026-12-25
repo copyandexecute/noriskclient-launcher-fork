@@ -4,6 +4,7 @@ use crate::minecraft::downloads::norisk_asset_bucket::NoriskAssetBucket;
 use crate::minecraft::downloads::norisk_natives_download::NoriskNativesDownloadService as Natives;
 use crate::minecraft::downloads::mod_resolver::ModResolutionReport;
 use crate::minecraft::dto::piston_meta::PistonMeta;
+use crate::minecraft::launch::quick_play::quick_play_arguments;
 use crate::minecraft::launch::sandbox::{is_known_source, should_sandbox, SandboxMode};
 use crate::minecraft::launch::sandbox_runtime::{self, GameCommand, SandboxInput};
 use crate::minecraft::minecraft_auth::Credentials;
@@ -13,6 +14,7 @@ use crate::minecraft::JvmArguments;
 use crate::minecraft::{sets_gc, DEFAULT_GC_ARGS};
 use crate::state::profile_state::{ImageSource, Profile, ProfileBanner, WindowSize};
 use crate::state::state_manager::State;
+use crate::utils::api_base::{PROD_DOMAIN, STAGING_DOMAIN};
 use crate::utils::mod_cache_cleanup::remove_broken_jars;
 use log::{info, warn};
 use std::path::{Path, PathBuf};
@@ -22,6 +24,7 @@ use uuid::Uuid;
 pub struct MinecraftLaunchParameters {
     pub main_class: String,
     pub additional_libraries: Vec<PathBuf>,
+    pub game_assets: PathBuf,
     pub additional_jvm_args: Vec<String>,
     pub additional_game_args: Vec<String>,
     pub custom_client_jar: Option<PathBuf>,
@@ -40,6 +43,7 @@ impl MinecraftLaunchParameters {
         Self {
             main_class: String::new(),
             additional_libraries: Vec::new(),
+            game_assets: LAUNCHER_DIRECTORY.meta_dir().join("assets"),
             additional_jvm_args: Vec::new(),
             additional_game_args: Vec::new(),
             custom_client_jar: None,
@@ -66,6 +70,11 @@ impl MinecraftLaunchParameters {
 
     pub fn with_additional_libraries(mut self, libraries: Vec<PathBuf>) -> Self {
         self.additional_libraries = libraries;
+        self
+    }
+
+    pub fn with_game_assets(mut self, game_assets: PathBuf) -> Self {
+        self.game_assets = game_assets;
         self
     }
 
@@ -107,6 +116,15 @@ impl MinecraftLaunchParameters {
     pub fn with_quick_play_multiplayer(mut self, server_address: String) -> Self {
         self.quick_play_multiplayer = Some(server_address);
         self
+    }
+}
+
+pub fn point_client_at_backend(command: &mut Command, domain: &str) {
+    if [PROD_DOMAIN, STAGING_DOMAIN].contains(&domain) {
+        command.env_remove("NORISK_DOMAIN");
+    } else {
+        info!("[NoRisk Launcher] Using dev server: {}", domain);
+        command.env("NORISK_DOMAIN", domain);
     }
 }
 
@@ -197,32 +215,13 @@ impl MinecraftLauncher {
     fn process_old_arguments(
         &self,
         minecraft_arguments: Option<String>,
-        piston_meta: &PistonMeta,
+        game_args: &GameArguments,
     ) -> Option<Vec<String>> {
         minecraft_arguments.map(|args_string| {
-            info!("Processing old format arguments (with advanced splitting):");
-
-            // 1. Create the helper to resolve variables
-            let game_args_resolver = GameArguments::new(
-                self.credentials.clone(),
-                piston_meta.id.clone(),
-                self.game_directory.clone(),
-                piston_meta.version_type.clone(),
-                piston_meta.asset_index.id.clone(),
-            );
-
-            // 2. Split the *original* string by whitespace
-            let tokens = args_string.split_whitespace();
-
-            // 3. Iterate and replace variables in each token
-            let mut processed_args: Vec<String> = Vec::new();
-            for token in tokens {
-                // Use the resolver's method for each token
-                processed_args.push(game_args_resolver.replace_variables(token));
-            }
-
-            info!("Processed old arguments: {:?}", processed_args);
-            processed_args
+            args_string
+                .split_whitespace()
+                .map(|argument| game_args.replace_variables(argument))
+                .collect()
         })
     }
 
@@ -247,6 +246,8 @@ impl MinecraftLauncher {
 
             if arg_str.starts_with("-Dnorisk.token=") {
                 parts.push("-Dnorisk.token=*****".to_string());
+            } else if arg_str.starts_with("token:") {
+                parts.push("token:*****".to_string());
             } else if arg_str == "--accessToken" {
                 parts.push(arg_str); // Push "--accessToken"
                 if args_iter.peek().is_some() {
@@ -399,26 +400,14 @@ impl MinecraftLauncher {
             }
         }
 
+        point_client_at_backend(&mut command, &crate::utils::api_base::domain(params.is_experimental_mode));
+
         if let Some(creds) = &self.credentials {
             if has_norisk_pack {
                 // Get the appropriate NoRisk token based on experimental mode setting
-                if let Some(norisk_token) = if params.is_experimental_mode {
-                    info!("[NoRisk Launcher] Using experimental mode token");
-                    creds
-                        .norisk_credentials
-                        .experimental
-                        .as_ref()
-                        .map(|t| &t.value)
-                } else {
-                    info!("[NoRisk Launcher] Using production mode token");
-                    creds
-                        .norisk_credentials
-                        .production
-                        .as_ref()
-                        .map(|t| &t.value)
-                } {
+                if let Some(norisk_token) = creds.norisk_credentials.current_token(params.is_experimental_mode) {
                     info!("[NoRisk Launcher] Adding NoRisk token to launch parameters");
-                    command.arg(format!("-Dnorisk.token={}", norisk_token));
+                    command.arg(format!("-Dnorisk.token={}", norisk_token.value));
                 } else {
                     info!("[NoRisk Launcher] No NoRisk token available for the selected mode");
                 }
@@ -511,6 +500,7 @@ impl MinecraftLauncher {
             self.game_directory.clone(),
             piston_meta.version_type.clone(),
             piston_meta.asset_index.id.clone(),
+            params.game_assets.clone(),
         );
 
         // Process and add game arguments
@@ -520,7 +510,7 @@ impl MinecraftLauncher {
                 command.arg(arg);
             }
         } else if let Some(processed_args) =
-            self.process_old_arguments(params.old_minecraft_arguments, piston_meta)
+            self.process_old_arguments(params.old_minecraft_arguments, &game_args)
         {
             for arg in processed_args {
                 command.arg(arg);
@@ -539,22 +529,15 @@ impl MinecraftLauncher {
             command.arg(res.height.to_string());
         }
 
-        // Add Quick Play arguments if specified
-        if let Some(world_name) = &params.quick_play_singleplayer {
-            info!(
-                "Adding quickPlaySingleplayer argument for world: {}",
-                world_name
-            );
-            command.arg("--quickPlaySingleplayer");
-            command.arg(world_name);
-        } else if let Some(server_address) = &params.quick_play_multiplayer {
-            info!(
-                "Adding quickPlayMultiplayer argument for server: {}",
-                server_address
-            );
-            command.arg("--quickPlayMultiplayer");
-            command.arg(server_address);
-        }
+        command.args(
+            quick_play_arguments(
+                piston_meta,
+                params.quick_play_singleplayer.as_deref(),
+                params.quick_play_multiplayer.as_deref(),
+                &params.additional_game_args,
+            )
+            .await,
+        );
 
         // Add additional game arguments (from profile's extra_game_args)
         for arg in params.additional_game_args {

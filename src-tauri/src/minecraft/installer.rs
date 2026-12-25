@@ -5,6 +5,8 @@ use crate::error::{AppError, Result};
 use crate::integrations::norisk_packs::NoriskModpacksConfig;
 use crate::minecraft::api::mc_api::MinecraftApiService;
 use crate::minecraft::api::NoRiskApi;
+use crate::minecraft::downloads::copied_mods;
+use crate::minecraft::downloads::forge_libraries_download::ForgeLibrariesDownload;
 use crate::minecraft::downloads::java_download::JavaDownloadService;
 use crate::minecraft::downloads::mc_assets_download::MinecraftAssetsDownloadService;
 use crate::minecraft::downloads::mc_client_download::MinecraftClientDownloadService;
@@ -523,6 +525,9 @@ pub async fn install_minecraft_version(
     timed_step(&state, &summary, EventType::DownloadingClient, profile.id, "client", "Downloading client", || async {
         client_service.download_client(&piston_meta.downloads.client, &piston_meta.id).await
     }).await?;
+    if modloader_enum == ModLoader::Forge {
+        client_service.save_version_json(&piston_meta).await?;
+    }
 
     // Create and use Minecraft launcher
     let launcher = MinecraftLauncher::new(
@@ -554,11 +559,24 @@ pub async fn install_minecraft_version(
         launch_params = launch_params.with_quick_play_multiplayer(server_address);
     }
 
+    let reads_named_assets = piston_meta
+        .minecraft_arguments
+        .as_deref()
+        .is_some_and(|arguments| arguments.contains("${game_assets}"));
+    if reads_named_assets {
+        let game_assets = assets_service
+            .prepare_game_assets(&piston_meta.asset_index, &game_directory)
+            .await?;
+        launch_params = launch_params.with_game_assets(game_assets);
+    }
+
+    let mut mods_to_copy = Vec::new();
+
     // Install modloader using the factory
     if modloader_enum != ModLoader::Vanilla {
         // Resolve loader version using the new modloader factory method
         let mut install_profile = profile.clone();
-        let config_now: NoriskModpacksConfig = state.norisk_pack_manager.get_config().await;
+        let config_now = state.norisk_pack_manager.get_config().await;
         let resolved_loader = crate::minecraft::modloader::ModloaderFactory::resolve_loader_version(
             profile,
             version_id,
@@ -598,6 +616,8 @@ pub async fn install_minecraft_version(
         } else {
             launch_params = launch_params.with_main_class(&piston_meta.main_class);
         }
+
+        mods_to_copy = modloader_result.copied_mods;
 
         if !modloader_result.libraries.is_empty() {
             launch_params = launch_params.with_additional_libraries(modloader_result.libraries);
@@ -678,7 +698,7 @@ pub async fn install_minecraft_version(
     final_game_args.extend(profile.settings.extra_game_args.clone());
     launch_params = launch_params.with_additional_game_args(final_game_args);
 
-    let loaded_norisk_config: Option<NoriskModpacksConfig> = if let Some(pack_id) =
+    let loaded_norisk_config = if let Some(pack_id) =
         &profile.selected_norisk_pack_id
     {
         if let Some(request) = pack_config_request {
@@ -859,12 +879,14 @@ pub async fn install_minecraft_version(
     let instance_path = state
         .profile_manager
         .calculate_instance_path_for_profile(profile)?;
+    let instance_mods_dir = instance_path.join("mods");
+    copied_mods::remove(&instance_mods_dir).await;
     let root_mods =
         crate::minecraft::downloads::mod_resolver::collect_instance_root_mods(&instance_path).await;
     let (target_mods, mut mod_resolution) = summary_phase!(summary, "resolve", {
         crate::minecraft::downloads::mod_resolver::resolve_target_mods(
             profile,
-            loaded_norisk_config.as_ref(),
+            loaded_norisk_config.as_deref(),
             Some(&custom_mod_infos),
             &sync_result.extra_mods,
             &root_mods,
@@ -901,6 +923,15 @@ pub async fn install_minecraft_version(
     )
     .await?;
 
+    let is_forge_like = matches!(modloader_enum, ModLoader::Forge | ModLoader::NeoForge);
+    let forgeloader = if is_forge_like {
+        ForgeLibrariesDownload::new()
+            .resolve_forgeloader(version_id, modloader_enum.as_str())
+            .await?
+    } else {
+        None
+    };
+
     // --- Provide managed mods via meta file (Fabric: addMods, Forge: NrcCoreMod) ---
     if modloader_enum == ModLoader::Fabric {
         // Loose jars in <instance>/mods are invisible to Fabric, because fabric.modsFolder
@@ -925,8 +956,7 @@ pub async fn install_minecraft_version(
         current_jvm_args.push(add_mods_arg);
         launch_params = launch_params.with_additional_jvm_args(current_jvm_args);
         info!("Configured Fabric addMods meta file for profile '{}'", profile.name);
-    } else if modloader_enum == ModLoader::Forge || modloader_enum == ModLoader::NeoForge {
-        let loader_str = if modloader_enum == ModLoader::NeoForge { "neoforge" } else { "forge" };
+    } else if let Some(loader_path) = forgeloader {
         let is_legacy_forge = modloader_enum == ModLoader::Forge
             && mc_utils::is_legacy_minecraft_version(version_id);
 
@@ -940,9 +970,6 @@ pub async fn install_minecraft_version(
             &target_mods,
         )
         .await?;
-
-        let forge_libs = crate::minecraft::downloads::forge_libraries_download::ForgeLibrariesDownload::new();
-        let loader_path = forge_libs.resolve_forgeloader(version_id, loader_str).await?;
 
         let mut current_jvm_args = launch_params.additional_jvm_args.clone();
         let meta_path_str = meta_path.to_string_lossy().replace("\\", "/");
@@ -959,8 +986,14 @@ pub async fn install_minecraft_version(
 
         info!(
             "Configured {} ForgeModLoader for profile '{}' ({} mods)",
-            loader_str, profile.name, target_mods.len()
+            modloader_enum.as_str(), profile.name, target_mods.len()
         );
+    } else if is_forge_like {
+        mods_to_copy.extend(target_mods.iter().cloned());
+    }
+
+    if !mods_to_copy.is_empty() {
+        copied_mods::copy(&mods_to_copy, &instance_mods_dir).await?;
     }
 
     // --- Step: Sync mods from cache to profile directory ---

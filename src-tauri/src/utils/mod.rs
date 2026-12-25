@@ -43,6 +43,8 @@ pub mod mp4_probe;
 pub mod clip_overlay;
 #[cfg(windows)]
 pub mod hotkey_hook;
+#[cfg(windows)]
+pub mod window_borders;
 #[cfg(desktop)]
 pub mod window_finder;
 #[cfg(desktop)]
@@ -109,6 +111,7 @@ pub mod repair_utils; // Repair utilities for fixing profile issues
 pub mod resourcepack_utils; // ResourcePack-Utils für das Scannen und Verwalten von ResourcePacks
 pub mod security_utils; // Security utilities for masking sensitive data
 pub mod server_list;
+pub mod startup_failure;
 pub mod streaming_detect;
 pub mod server_ping; // Server-Ping-Modul für die Kommunikation mit Minecraft-Servern
 #[cfg(desktop)]
@@ -121,6 +124,8 @@ pub mod updater_utils;
 #[cfg(desktop)]
 pub mod flathub;
 pub mod verified_files;
+#[cfg(desktop)]
+pub mod world_archive;
 #[cfg(desktop)]
 pub mod world_utils; // <-- Hinzugefügt
 #[cfg(desktop)]

@@ -3,7 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'react-hot-toast';
 import i18n from '../i18n/i18n';
 import type { Profile, LocalContentItem as ProfileLocalContentItem, LoadItemsParams, CacheBehaviour } from '../types/profile';
-import type { UnifiedUpdateCheckRequest, UnifiedUpdateCheckResponse, UnifiedVersion } from '../types/unified';
+import type { InstalledFileInfo, UnifiedUpdateCheckRequest, UnifiedUpdateCheckResponse, UnifiedVersion } from '../types/unified';
 import { ModPlatform } from '../types/unified';
 import { ContentType as NrContentType } from '../types/content';
 import type { ToggleContentPayload, UninstallContentPayload } from '../types/content';
@@ -12,9 +12,10 @@ import { getLocalContent } from '../services/profile-service';
 import { type BatchToggleResult, toggleContentFromProfile, toggleContentsFromProfile, uninstallContentFromProfile, uninstallContentsFromProfile, toggleModUpdates, bulkToggleModUpdates } from '../services/content-service';
 import { openPath } from '@tauri-apps/plugin-opener';
 import { revealItemInDir } from '../utils/opener-utils';
-import { getUpdateIdentifier, getContentPlatform } from '../utils/update-identifier-utils';
+import { getUpdateIdentifier, getContentPlatform, getInstalledCurseForgeFile } from '../utils/update-identifier-utils';
 import { versionLoadersForContent } from '../utils/mod-install';
 import { parseErrorMessage } from "../utils/error-utils";
+import { warnAboutModConflicts } from "../utils/mod-conflict-warning";
 import { logWarn } from '../utils/logging-utils';
 import { contentCacheKey, useContentCacheStore } from '../store/content-cache-store';
 import { archiveIconKey, useIconCacheStore } from '../store/icon-cache-store';
@@ -214,6 +215,10 @@ export async function prefetchLocalContent(profileId: string, contentType: Local
   }
 }
 
+function modIdentifiers(item: LocalContentItem): Pick<UninstallContentPayload, 'mod_id' | 'sha1_hash'> {
+  return { mod_id: item.id ?? undefined, sha1_hash: item.sha1_hash ?? undefined };
+}
+
 // Helper function to create UninstallContentPayload
 function createUninstallPayload<T extends LocalContentItem>(
   item: T,
@@ -228,13 +233,11 @@ function createUninstallPayload<T extends LocalContentItem>(
       }
       return { profile_id: profileId, file_path: item.path };
     } else {
-      // For Modrinth or other non-custom mods, require SHA1 for uninstallation
-      // as this is likely used to remove it from the profile's mod list as well.
-      if (!item.sha1_hash) {
+      if (!item.id && !item.sha1_hash) {
         toast.error(i18n.t('content_manager.errors.mod_missing_sha1_uninstall', { filename: item.filename }));
         return null;
       }
-      return { profile_id: profileId, sha1_hash: item.sha1_hash, content_type: NrContentType.Mod };
+      return { profile_id: profileId, ...modIdentifiers(item), content_type: NrContentType.Mod };
     }
   } else if (uiContentType === 'ResourcePack' || uiContentType === 'ShaderPack' || uiContentType === 'DataPack') {
     if (!item.path) {
@@ -289,19 +292,11 @@ function createTogglePayload<T extends LocalContentItem>(
         }
         return payload;
     } else {
-        // Original logic for non-custom (e.g., Modrinth) mods
-        if (item.sha1_hash) {
-            const modPayload: ToggleContentPayload = {...payloadBase, sha1_hash: item.sha1_hash};
-            if (item.path) {
-                //modPayload.file_path = item.path;
-            }
-            return modPayload;
-        } else if (item.path) {
-            return { ...payloadBase, /*file_path: item.path*/ };
-        } else {
+        if (!item.id && !item.sha1_hash) {
             toast.error(i18n.t('content_manager.errors.mod_missing_identifiers_toggle', { filename: item.filename }));
             return null;
         }
+        return { ...payloadBase, ...modIdentifiers(item) };
     }
   } else {
     // For ResourcePacks, ShaderPacks, DataPacks, use file_path
@@ -974,6 +969,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
     // Sammle Plattform-Informationen für jeden Identifier
     const hashPlatforms: Record<string, ModPlatform> = {};
     const hashFingerprints: Record<string, number> = {};
+    const hashInstalledInfo: Record<string, InstalledFileInfo> = {};
 
     for (const { identifier, platform, item } of itemIdentifiers) {
       hashPlatforms[identifier] = platform;
@@ -981,6 +977,8 @@ export function useLocalContentManager<T extends LocalContentItem>({
       // Sammle CurseForge Fingerprints wenn verfügbar
       if (platform === ModPlatform.CurseForge && item.curseforge_info?.fingerprint) {
         hashFingerprints[identifier] = item.curseforge_info.fingerprint;
+        const installedFile = getInstalledCurseForgeFile(item);
+        if (installedFile) hashInstalledInfo[identifier] = installedFile;
       }
     }
 
@@ -997,6 +995,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
         game_versions: [currentProfile.game_version],
         hash_platforms: hashPlatforms, // Neue Plattform-Mapping
         hash_fingerprints: Object.keys(hashFingerprints).length > 0 ? hashFingerprints : undefined,
+        hash_installed_info: hashInstalledInfo,
       };
 
       // Verwende den UnifiedService
@@ -1095,6 +1094,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
         download_url: primaryFile.url,
       };
     } else if (platform === 'CurseForge') {
+      updatedModrinthInfo = item.modrinth_info && { ...item.modrinth_info, version_id: '', version_number: '' };
       updatedCurseForgeInfo = {
         ...(item.curseforge_info || {}),
         project_id: newVersion.project_id,
@@ -1160,6 +1160,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
 
     const updatedItem = buildSwitchedItem(item, newVersion);
     applySwitchedItems([{ item, updatedItem }], options.removeUpdateNotification === true);
+    if (contentType === 'Mod') void warnAboutModConflicts(profile.id);
     return updatedItem;
   }, [profile, contentType, buildSwitchedItem, applySwitchedItems]);
 
@@ -1297,6 +1298,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
       });
       applySwitchedItems(switched, true);
       if (switched.length > 0) {
+        if (contentType === 'Mod') void warnAboutModConflicts(profile.id);
         setUpdateHistory(prev => [...prev, switched.map(({ item, updatedItem, version }) => ({
           previousItem: item,
           updatedFilename: updatedItem.filename,

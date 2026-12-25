@@ -3,6 +3,7 @@ mod appimage_env;
 mod api_base;
 mod background_media;
 mod background_updater;
+mod backup_utils;
 #[cfg(target_os = "linux")]
 mod capture_runtime;
 mod clip_library;
@@ -46,10 +47,12 @@ mod preview_cache;
 mod screen_time;
 mod security_utils;
 mod server_list;
+mod startup_failure;
 mod streaming_detect;
 mod updater_utils;
 #[cfg(target_os = "linux")]
 mod webkit_gpu_linux;
 #[cfg(target_os = "linux")]
 mod webkit_video_linux;
+mod world_archive;
 mod world_utils;

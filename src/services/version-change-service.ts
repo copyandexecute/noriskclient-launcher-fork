@@ -1,9 +1,9 @@
 import { planVersionChange, type VersionChangePlan } from "../lib/version-change-plan";
 import { ContentType } from "../types/content";
 import type { LocalContentItem, Profile } from "../types/profile";
-import { ModPlatform } from "../types/unified";
+import { ModPlatform, type InstalledFileInfo } from "../types/unified";
 import { versionLoadersForContent } from "../utils/mod-install";
-import { getContentPlatform, getUpdateIdentifier } from "../utils/update-identifier-utils";
+import { getContentPlatform, getInstalledCurseForgeFile, getUpdateIdentifier } from "../utils/update-identifier-utils";
 import { toggleContentsFromProfile } from "./content-service";
 import { getLocalContent } from "./profile-service";
 import UnifiedService from "./unified-service";
@@ -21,11 +21,14 @@ export async function loadVersionChangePlan(profile: Profile, gameVersion: strin
 
   const platforms: Record<string, ModPlatform> = {};
   const fingerprints: Record<string, number> = {};
+  const installedFiles: Record<string, InstalledFileInfo> = {};
   for (const mod of mods) {
     const identifier = getUpdateIdentifier(mod);
     if (!identifier) continue;
     platforms[identifier] = getContentPlatform(mod) === "CurseForge" ? ModPlatform.CurseForge : ModPlatform.Modrinth;
     if (mod.curseforge_info?.fingerprint != null) fingerprints[identifier] = mod.curseforge_info.fingerprint;
+    const installedFile = getInstalledCurseForgeFile(mod);
+    if (installedFile) installedFiles[identifier] = installedFile;
   }
 
   const { updates, failed_platforms = [] } = await UnifiedService.checkModUpdates(
@@ -36,6 +39,7 @@ export async function loadVersionChangePlan(profile: Profile, gameVersion: strin
       game_versions: [gameVersion],
       hash_platforms: platforms,
       hash_fingerprints: fingerprints,
+      hash_installed_info: installedFiles,
     },
     "stale_while_revalidate",
   );
@@ -64,6 +68,7 @@ export async function disableMods(profileId: string, mods: LocalContentItem[]): 
       profile_id: profileId,
       enabled: false,
       content_type: ContentType.Mod,
+      mod_id: mod.id ?? undefined,
       sha1_hash: mod.sha1_hash ?? undefined,
       file_path: mod.source_type === "custom" ? mod.path_str : undefined,
     })),
