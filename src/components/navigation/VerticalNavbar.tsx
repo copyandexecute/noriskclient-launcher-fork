@@ -10,6 +10,8 @@ import { CreditsModal } from "../modals/CreditsModal";
 import { useThemeStore } from "../../store/useThemeStore";
 import { createPortal } from "react-dom";
 
+const ROOMY_ITEMS = 6;
+
 interface NavItem {
   id: string;
   icon: string;
@@ -73,6 +75,8 @@ export function VerticalNavbar({
     return () => ctx.revert();
   }, []);
 
+  const crowded = items.length > ROOMY_ITEMS;
+
   const handleItemClick = (id: string, isAction?: boolean) => {
     if (!isAction) setActive(id);
     if (onItemClick) {
@@ -128,6 +132,7 @@ export function VerticalNavbar({
         ref={navRef}
         className={cn(
           "flex flex-col items-center py-6 w-24 backdrop-blur-lg",
+          crowded && "[@media(max-height:780px)]:py-3",
           className,
         )}
         style={{
@@ -136,16 +141,16 @@ export function VerticalNavbar({
           borderLeft: `2px solid ${accentColor.value}60`,
           boxShadow: `0 0 10px ${accentColor.value}30 inset`,
         }}
-      >        <div className="mb-12">
+      >        <div className={cn("mb-12", crowded && "[@media(max-height:780px)]:mb-3")}>
           <Logo size="sm" onClick={() => setShowCreditsModal(true)} />
         </div>
 
-        <div className="flex-1 flex flex-col items-center space-y-4 min-h-[400px]">
+        <div className={cn("flex-1 flex flex-col items-center space-y-4 min-h-[400px]", crowded && "[@media(max-height:780px)]:space-y-1")}>
           {items.filter((item) => !item.isAction).map(renderItem)}
         </div>
 
         {items.some((item) => item.isAction) && (
-          <div className="flex flex-col items-center space-y-4 mt-4">
+          <div className={cn("flex flex-col items-center space-y-4 mt-4", crowded && "[@media(max-height:780px)]:mt-1")}>
             {items.filter((item) => item.isAction).map(renderItem)}
           </div>
         )}

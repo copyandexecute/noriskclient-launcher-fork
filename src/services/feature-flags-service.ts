@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { log } from "../utils/logging-utils";
 import { ADVENT_CALENDAR_FLAG } from "../lib/advent-calendar";
+import { HIDEOUTS_FLAG } from "../lib/hideouts";
 
 export interface FlagState {
   enabled: boolean;
@@ -229,3 +230,6 @@ export const getModNoRiskStatus = (
 
 export const adventCalendarEnabled = (flags: FeatureFlags): boolean =>
   isFlagOn(flags, ADVENT_CALENDAR_FLAG);
+
+export const hideoutsEnabled = (flags: FeatureFlags): boolean =>
+  isFlagOn(flags, HIDEOUTS_FLAG);

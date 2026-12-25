@@ -15,6 +15,8 @@
           "https://sessionserver.mojang.com",
           "https://*.norisk.gg",
           "https://*.noriskclient.dev",
+          "wss://hideout.norisk.gg",
+          "wss://*.noriskclient.dev",
           "http://127.0.0.1:*"
         ],
         "media-src": [

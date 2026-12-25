@@ -1,6 +1,6 @@
 use noriskclient_launcher_v3_lib::utils::api_base::{
     baked_override, hosted_domain, is_conventional_dev_server, normalize_dev_server,
-    resolve_api_base, resolve_api_url, resolve_ws_base, service_env_var, service_of,
+    resolve_api_base, resolve_api_url, resolve_service_origin, resolve_ws_base, service_env_var, service_of,
 };
 
 const LOCAL: &str = "http://127.0.0.1:47180/api/v1";
@@ -25,6 +25,16 @@ fn without_any_override_launcher_mcreal_and_core_paths_stay_on_prod_and_staging(
     assert_eq!(
         resolve_api_url(true, "/core/notifications", None, None),
         "https://api.noriskclient.dev/api/v1/core/notifications"
+    );
+}
+
+#[test]
+fn a_service_with_its_own_host_follows_the_mode_and_its_override() {
+    assert_eq!(resolve_service_origin(false, "hideout", None), "https://hideout.norisk.gg");
+    assert_eq!(resolve_service_origin(true, "hideout", Some(" ")), "https://hideout.noriskclient.dev");
+    assert_eq!(
+        resolve_service_origin(false, "hideout", Some("http://127.0.0.1:8100/")),
+        "http://127.0.0.1:8100"
     );
 }
 

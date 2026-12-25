@@ -253,7 +253,9 @@
           "https://*.modrinth.com",
           "https://sessionserver.mojang.com",
           "https://*.norisk.gg",
-          "https://*.noriskclient.dev"
+          "https://*.noriskclient.dev",
+          "wss://hideout.norisk.gg",
+          "wss://*.noriskclient.dev"
         ],
         "img-src": [
           "'self'",
