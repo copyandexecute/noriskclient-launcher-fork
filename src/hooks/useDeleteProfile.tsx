@@ -14,11 +14,6 @@ export function useDeleteProfile() {
   const { t } = useTranslation();
   const { confirm, confirmDialog } = useConfirmDialog();
 
-  const describeError = (err: unknown): string => {
-    const { translatable_key: key, args } = (err ?? {}) as { translatable_key?: string; args?: string[] };
-    return key === "errors.file_in_use" ? t(key, { file: args?.[0] }) : parseErrorMessage(err);
-  };
-
   const requestDelete = async (profile: Profile): Promise<boolean> => {
     const name = profile.name;
     const noRisk = isNoRiskProfile(profile);
@@ -39,7 +34,7 @@ export function useDeleteProfile() {
       await toast.promise(store.deleteProfile(profile.id), {
         loading: t("profiles.deletingProfile", { name }),
         success: t("profiles.deleteSuccess", { name }),
-        error: (err) => t("profiles.deleteError", { error: describeError(err) }),
+        error: (err) => t("profiles.deleteError", { error: translateApiError(err) }),
       });
     } catch {
       return false;
