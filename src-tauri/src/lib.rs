@@ -1189,6 +1189,7 @@ pub fn run() {
             commands::mcreal_commands::mcreal_get_me,
             commands::mcreal_commands::mcreal_get_feed,
             commands::mcreal_commands::mcreal_get_post_image,
+            commands::mcreal_commands::mcreal_get_post_video,
             commands::mcreal_commands::mcreal_vote_post,
             commands::mcreal_commands::mcreal_delete_post,
             commands::mcreal_commands::mcreal_get_comments,

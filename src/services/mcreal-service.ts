@@ -20,6 +20,8 @@ export const getMcRealFeed = (feed: McRealFeed, sort: McRealSort, page: number):
 export const getMcRealPostImage = (postId: string, slot: McRealImageSlot): Promise<McRealImageFile> =>
   invoke("mcreal_get_post_image", { postId, slot });
 
+export const getMcRealPostVideo = (postId: string): Promise<string> => invoke("mcreal_get_post_video", { postId });
+
 export const voteMcRealPost = (postId: string, vote: Vote): Promise<void> => invoke("mcreal_vote_post", { postId, vote });
 
 export const deleteMcRealPost = (postId: string): Promise<void> => invoke("mcreal_delete_post", { postId });

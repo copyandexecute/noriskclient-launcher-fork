@@ -2,7 +2,9 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import type { McRealPost } from "../../../../types/mcreal";
 import { ImageViewer } from "../../../ui/ImageViewer";
+import { McRealVideo } from "../../../mcreal/McRealMedia";
 import { useMcRealImage } from "../../../mcreal/useMcRealImage";
+import { useMcRealVideo } from "../../../mcreal/useMcRealVideo";
 
 interface McRealViewerProps {
   posts: McRealPost[];
@@ -15,6 +17,7 @@ export function McRealViewer({ posts, index, onIndex, onClose }: McRealViewerPro
   const { i18n } = useTranslation();
   const post = posts[index];
   const image = useMcRealImage(post.id, "primary", true);
+  const video = useMcRealVideo(post.id, post.hasVideo);
   const navigate = useCallback(
     (delta: -1 | 1) => onIndex(Math.min(posts.length - 1, Math.max(0, index + delta))),
     [index, onIndex, posts.length],
@@ -31,6 +34,7 @@ export function McRealViewer({ posts, index, onIndex, onClose }: McRealViewerPro
       onClose={onClose}
       position={{ index, total: posts.length }}
       onNavigate={navigate}
+      overlay={<McRealVideo video={video} className="object-contain" />}
     />
   );
 }

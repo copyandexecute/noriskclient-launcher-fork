@@ -10,7 +10,9 @@ import { findMcRealPost, useMcRealStore } from "../../store/mcreal-store";
 import type { McRealImageSlot, McRealPost } from "../../types/mcreal";
 import { McRealHeartBursts, useHeartBursts } from "./reel/McRealHeartBursts";
 import { McRealRollingNumber } from "./reel/McRealRollingNumber";
+import { McRealVideo } from "./McRealMedia";
 import { useMcRealImage } from "./useMcRealImage";
+import { useMcRealVideo } from "./useMcRealVideo";
 import { useBackHandler } from "../../mobile/useBackHandler";
 
 const TAP_MOVE_PX = 8;
@@ -36,6 +38,7 @@ export function McRealLightbox({ post: initial, slot, onClose, onLike, onToggleL
   const { t } = useTranslation();
   const post = useMcRealStore((state) => findMcRealPost(state, initial.id)) ?? initial;
   const image = useMcRealImage(post.id, slot, true);
+  const video = useMcRealVideo(post.id, post.hasVideo);
   const boxRef = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, Point>());
   const gesture = useRef<{ scale: number; spread: number; pan: Point; start: Point; moved: boolean; pinched: boolean } | null>(null);
@@ -146,13 +149,14 @@ export function McRealLightbox({ post: initial, slot, onClose, onLike, onToggleL
       >
         <div
           ref={boxRef}
-          className="mcreal-lightbox-image w-full"
+          className="mcreal-lightbox-image relative w-full"
           style={{
             transform: `translate(${pan.x}px, ${pan.y + pull}px) scale(${scale * look.scale})`,
             transition: settling ? `transform ${CLOSE_MS}ms cubic-bezier(0.2, 0.8, 0.3, 1)` : undefined,
           }}
         >
           {image.url && <img src={image.url} alt="" draggable={false} className="w-full object-contain" />}
+          <McRealVideo video={video} className="object-contain" />
         </div>
       </div>
 
