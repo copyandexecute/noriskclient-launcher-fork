@@ -3826,7 +3826,7 @@
   "advent_calendar.title": "Cabaña de invierno",
   "advent_calendar.subtitle": "Un regalo cada día",
   "sandbox.title": "Sandbox",
-  "sandbox.global.description": "Inicia Minecraft en un entorno aislado. Los mods solo ven la carpeta del juego, no tus otros archivos, cuentas ni datos del navegador. Algunos mods podrían no funcionar en ella.",
+  "sandbox.global.description": "Inicia Minecraft en un entorno aislado. Los mods solo ven la carpeta del juego, no tus otros archivos, cuentas ni datos del navegador. Algunos mods podrían no funcionar en ella. Si cierras el launcher, seguirá abierto en segundo plano hasta que termine el juego.",
   "sandbox.profile.description": "Reemplaza el ajuste global del sandbox para este perfil.",
   "sandbox.mode.never": "Desactivado",
   "sandbox.mode.always": "Siempre",

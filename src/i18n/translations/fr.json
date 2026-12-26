@@ -3826,7 +3826,7 @@
   "advent_calendar.title": "Chalet d'hiver",
   "advent_calendar.subtitle": "Un cadeau chaque jour",
   "sandbox.title": "Bac à sable",
-  "sandbox.global.description": "Lance Minecraft dans un environnement isolé. Les mods ne voient alors que le dossier du jeu, pas tes autres fichiers, comptes ou données de navigateur. Certains mods peuvent ne pas y fonctionner.",
+  "sandbox.global.description": "Lance Minecraft dans un environnement isolé. Les mods ne voient alors que le dossier du jeu, pas tes autres fichiers, comptes ou données de navigateur. Certains mods peuvent ne pas y fonctionner. Si tu fermes le launcher, il reste ouvert en arrière-plan jusqu'à la fin du jeu.",
   "sandbox.profile.description": "Remplace le réglage global du bac à sable pour ce profil.",
   "sandbox.mode.never": "Désactivé",
   "sandbox.mode.always": "Toujours",

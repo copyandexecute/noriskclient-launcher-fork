@@ -3823,7 +3823,7 @@
   "advent_calendar.title": "Kış Kulübesi",
   "advent_calendar.subtitle": "Her gün bir hediye",
   "sandbox.title": "Korumalı alan",
-  "sandbox.global.description": "Minecraft'ı yalıtılmış bir ortamda başlatır. Modlar yalnızca oyun klasörünü görür, diğer dosyalarını, hesaplarını veya tarayıcı verilerini göremez. Bazı modlar burada çalışmayabilir.",
+  "sandbox.global.description": "Minecraft'ı yalıtılmış bir ortamda başlatır. Modlar yalnızca oyun klasörünü görür, diğer dosyalarını, hesaplarını veya tarayıcı verilerini göremez. Bazı modlar burada çalışmayabilir. Launcher'ı kapatırsan oyun bitene kadar arka planda açık kalır.",
   "sandbox.profile.description": "Bu profil için genel korumalı alan ayarını geçersiz kılar.",
   "sandbox.mode.never": "Kapalı",
   "sandbox.mode.always": "Her zaman",

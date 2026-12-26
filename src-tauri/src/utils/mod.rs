@@ -52,6 +52,8 @@ pub mod friends_window;
 #[cfg(desktop)]
 pub mod main_window;
 #[cfg(desktop)]
+pub mod quit_hold;
+#[cfg(desktop)]
 pub mod window_focus;
 #[cfg(desktop)]
 pub mod screens;
