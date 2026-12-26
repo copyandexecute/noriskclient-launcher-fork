@@ -6,6 +6,7 @@ use crate::minecraft::downloads::mc_natives_download::MinecraftNativesDownloadSe
 use crate::state::state_manager::State;
 use crate::state::profile_state::get_profile_mod_filename;
 use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
+use crate::utils::mod_cache_cleanup::clear_fabric_cache;
 use crate::utils::path_utils;
 use log::{debug, info, warn};
 use uuid::Uuid;
@@ -128,6 +129,8 @@ pub async fn repair_profile_mods(profile_id: Uuid) -> Result<()> {
     } else {
         debug!("Mods directory does not exist, skipping deletion: {:?}", mods_dir);
     }
+
+    clear_fabric_cache(&state.profile_manager.calculate_instance_path_for_profile(&profile)?).await?;
 
     // 2. Delete mod files from mod cache (profile mods)
     let mod_cache_dir = LAUNCHER_DIRECTORY.meta_dir().join(MOD_CACHE_DIR_NAME);
