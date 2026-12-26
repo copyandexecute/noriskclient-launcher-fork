@@ -279,6 +279,7 @@ pub struct MinecraftAuthStore {
     token: Arc<RwLock<Option<SaveDeviceToken>>>,
     awaiting_username: Arc<RwLock<Option<MicrosoftSignIn>>>,
     save_lock: Arc<Mutex<()>>,
+    switch_lock: Arc<Mutex<()>>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -302,6 +303,7 @@ impl MinecraftAuthStore {
             token: Arc::new(RwLock::new(None)),
             awaiting_username: Arc::new(RwLock::new(None)),
             save_lock: Arc::new(Mutex::new(())),
+            switch_lock: Arc::new(Mutex::new(())),
         };
 
         manager.load().await?;
@@ -1189,6 +1191,7 @@ impl MinecraftAuthStore {
     }
 
     pub async fn update_or_insert(&self, credentials: Credentials) -> Result<()> {
+        let _switching = self.switch_lock.lock().await;
         let was_review = self.uses_review_account().await;
         debug!("[Account Manager] Starting account update/insert operation");
         debug!("[Account Manager] Account ID: {}", credentials.id);
@@ -1405,6 +1408,7 @@ impl MinecraftAuthStore {
             }
         } else {
             debug!("[Account Manager] No active account found, checking for any accounts");
+            let _switching = self.switch_lock.lock().await;
 
             // Wenn kein Account aktiv ist, aber Accounts existieren, setze den ersten als aktiv
             let first_account = {
@@ -1437,6 +1441,7 @@ impl MinecraftAuthStore {
     pub async fn remove_account(&self, id: Uuid) -> Result<()> {
         debug!("[Account Manager] Starting account removal for ID: {}", id);
 
+        let _switching = self.switch_lock.lock().await;
         let was_review = self.uses_review_account().await;
         {
             debug!("[Account Manager] Acquiring write lock for account removal");
@@ -1495,6 +1500,7 @@ impl MinecraftAuthStore {
     pub async fn set_active_account(&self, account_id: Uuid) -> Result<()> {
         debug!("[Account Manager] Starting set_active_account operation");
         info!("[Account Manager] Setting account {} as active", account_id);
+        let _switching = self.switch_lock.lock().await;
         let was_review = self.uses_review_account().await;
 
         {

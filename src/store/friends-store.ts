@@ -5,6 +5,7 @@ import { withPresence, type PresenceChange } from '../lib/friend-presence';
 import { sameUuid } from '../lib/uuid';
 import { isConnectionProblem, whenSlow } from '../lib/connection';
 import { useChatStore, type ComputedChat } from './chat-store';
+import { accountScope } from '../lib/account-scope';
 
 export type OnlineState = 'ONLINE' | 'OFFLINE' | 'AFK' | 'BUSY' | 'INVISIBLE';
 
@@ -77,8 +78,12 @@ const NO_ACCOUNT = {
   friends: [],
   pendingRequests: [],
   currentUser: null,
+  currentUserError: null,
+  isLoading: false,
   hasLoadedFriends: false,
   activeView: null,
+  offline: false,
+  error: null,
   activeChatFriend: null,
   lastFetchedAt: null,
 } satisfies Partial<FriendsState>;
@@ -123,31 +128,14 @@ interface FriendsState {
   updatePrivacySetting: (setting: string, value: boolean) => Promise<void>;
 }
 
-function leaveOtherAccount(account: string) {
-  const { currentUser } = useFriendsStore.getState();
-  if (!currentUser || sameUuid(currentUser.uuid, account)) return;
-  useFriendsStore.setState(NO_ACCOUNT);
-  useChatStore.getState().showStored([], true);
-}
-
 export const useFriendsStore = create<FriendsState>((set, get) => ({
-  friends: [],
-  pendingRequests: [],
-  currentUser: null,
-  currentUserError: null,
-  isLoading: false,
-  hasLoadedFriends: false,
-  activeView: null,
+  ...NO_ACCOUNT,
   liveConnected: false,
-  offline: false,
-  error: null,
-  activeChatFriend: null,
-  lastFetchedAt: null,
 
   showStored: async () => {
+    const isCurrent = accountScope.guard();
     const stored = await invoke<StoredFriends | null>('get_stored_friends').catch(() => null);
-    if (!stored) return;
-    leaveOtherAccount(stored.account);
+    if (!stored || !isCurrent()) return;
     if (!stored.user) return;
     const { currentUser, friends, hasLoadedFriends } = get();
     const isShown = sameUuid(currentUser?.uuid, stored.account);
@@ -157,6 +145,7 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
   },
 
   loadFriends: async (force = false) => {
+    const isCurrent = accountScope.guard();
     const state = get();
     const now = Date.now();
     const staleTime = 30_000; // 30 seconds
@@ -168,7 +157,8 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
 
     set({ isLoading: !state.hasLoadedFriends && state.friends.length === 0, error: null });
     try {
-      const loaded = await whenSlow(invoke<LoadedFriend[]>('get_friends'), SLOW_MS, () => set({ offline: true }));
+      const loaded = await whenSlow(invoke<LoadedFriend[]>('get_friends'), SLOW_MS, () => isCurrent() && set({ offline: true }));
+      if (!isCurrent()) return;
       const friends = loaded.map(toFriend);
       set((s) => ({
         friends,
@@ -181,25 +171,28 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
           : null,
       }));
     } catch (e) {
-      set({ error: translateApiError(e), isLoading: false, offline: isConnectionProblem(e) });
+      if (isCurrent()) set({ error: translateApiError(e), isLoading: false, offline: isConnectionProblem(e) });
     }
   },
 
   loadPendingRequests: async () => {
+    const isCurrent = accountScope.guard();
     try {
       const pendingRequests = await invoke<FriendRequestWithUsers[]>('get_pending_requests');
-      set({ pendingRequests });
+      if (isCurrent()) set({ pendingRequests });
     } catch (e) {
-      set({ error: translateApiError(e) });
+      if (isCurrent()) set({ error: translateApiError(e) });
     }
   },
 
   loadCurrentUser: async () => {
+    const isCurrent = accountScope.guard();
     try {
-      const currentUser = await whenSlow(invoke<FriendsUser>('get_friends_user'), SLOW_MS, () => set({ offline: true }));
-      leaveOtherAccount(currentUser.uuid);
+      const currentUser = await whenSlow(invoke<FriendsUser>('get_friends_user'), SLOW_MS, () => isCurrent() && set({ offline: true }));
+      if (!isCurrent()) return;
       set({ currentUser, currentUserError: null });
     } catch (e) {
+      if (!isCurrent()) return;
       const message = translateApiError(e);
       set({ error: message, currentUserError: message, offline: isConnectionProblem(e) });
     }
@@ -362,3 +355,5 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
     }
   },
 }));
+
+accountScope.onChange(() => useFriendsStore.setState(NO_ACCOUNT));

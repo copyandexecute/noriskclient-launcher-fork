@@ -1,7 +1,7 @@
 use crate::error::{AppError, CommandError};
 use crate::state::{config_state::LauncherConfig, State};
 use tauri::command;
-use tauri::AppHandle;
+use tauri::{AppHandle, Emitter};
 
 type Result<T> = std::result::Result<T, CommandError>;
 
@@ -42,6 +42,7 @@ pub async fn set_launcher_config(app: AppHandle, config: LauncherConfig) -> Resu
     }
 
     if previous_backend != config.backend_domain() {
+        let _ = app.emit("backend:changed", ());
         tauri::async_runtime::spawn(async move {
             if let Err(e) = state.live.reconnect(app, std::sync::Arc::new(crate::live::app::ActiveAccount)).await {
                 log::warn!("[Live] Could not follow the backend switch: {e}");
