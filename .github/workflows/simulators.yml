@@ -1,7 +1,7 @@
 name: Phone simulators
 on: {push: {branches: [test/mobile-simulators]}}
-permissions: {contents: read}
-concurrency: {group: simulators, cancel-in-progress: true}
+permissions: {contents: write}
+concurrency: {group: simulators, cancel-in-progress: false}
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -48,12 +48,15 @@ jobs:
             adb install out/app.apk
             adb shell getconf PAGE_SIZE | tee out/page.txt
             bash simtest/run.sh android gg.norisk.noriskclient
-            adb logcat -d | grep -iE "noriskclient|FATAL|AndroidRuntime" | tail -300 > out/logcat.txt
+            adb exec-out screencap -p > out/end.png
+            adb logcat -d | grep -iE "noriskclient|FATAL|AndroidRuntime" | tail -300 > out/logcat.txt; tail -40 out/logcat.txt
       - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: android, path: "out/**\n!out/*.apk", retention-days: 2}
+        run: |
+          rm -f out/*.apk; T=$(mktemp -d); cp -R out "$T/android"; cd "$T"; git init -q; git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "simulator results"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/test/simulator-results-android
   ios:
-    runs-on: macos-26
+    runs-on: macos-latest
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -79,10 +82,10 @@ jobs:
       - run: curl -fsSL https://get.maestro.mobile.dev | bash
       - name: Run
         run: |
-          for d in "iPhone 17 Pro" "iPad Pro 13-inch (M5)"; do
+          for d in "iPhone 1[67] Pro" "iPad Pro 13-inch (M.)"; do
             n=$(echo $d | tr -dc 'a-zA-Z0-9')
             pkill -f simtest/stub.py; (nohup python3 simtest/stub.py 47190 >/tmp/stub.log 2>&1 &)
-            id=$(xcrun simctl list devices available | grep -F "$d (" | head -1 | grep -oE '[0-9A-F-]{36}')
+            id=$(xcrun simctl list devices available | grep -E "$(echo "$d" | sed "s/(/\\\\(/;s/)/\\\\)/") \\(" | head -1 | grep -oE '[0-9A-F-]{36}')
             xcrun simctl boot $id; xcrun simctl bootstatus $id -b
             xcrun simctl install $id "$APPDIR"
             B=$(plutil -extract CFBundleIdentifier raw "$APPDIR/Info.plist")
@@ -90,5 +93,7 @@ jobs:
             xcrun simctl shutdown $id
           done
       - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: ios, path: out, retention-days: 2}
+        run: |
+          rm -f out/*.apk; T=$(mktemp -d); cp -R out "$T/ios"; cd "$T"; git init -q; git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "simulator results"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/test/simulator-results-ios
