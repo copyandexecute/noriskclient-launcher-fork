@@ -47,6 +47,7 @@ pub async fn repair_profile(profile_id: Uuid) -> Result<()> {
 
     repair_profile_libraries(profile_id).await?;
     repair_profile_mods(profile_id).await?;
+    clear_fabric_cache(&state.profile_manager.calculate_instance_path_for_profile(&profile)?).await?;
 
     info!("Profile repair completed successfully for profile {}", profile_id);
     Ok(())
@@ -129,8 +130,6 @@ pub async fn repair_profile_mods(profile_id: Uuid) -> Result<()> {
     } else {
         debug!("Mods directory does not exist, skipping deletion: {:?}", mods_dir);
     }
-
-    clear_fabric_cache(&state.profile_manager.calculate_instance_path_for_profile(&profile)?).await?;
 
     // 2. Delete mod files from mod cache (profile mods)
     let mod_cache_dir = LAUNCHER_DIRECTORY.meta_dir().join(MOD_CACHE_DIR_NAME);
