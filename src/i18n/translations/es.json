@@ -3397,6 +3397,8 @@
   "rail_widgets.quick_join.title": "Unión rápida",
   "rail_widgets.quick_join.empty": "No hay servidores guardados",
   "rail_widgets.quick_join.offline": "sin conexión",
+  "rail_widgets.worlds.title": "Mundos recientes",
+  "rail_widgets.worlds.empty": "Aún no hay mundos",
   "rail_widgets.friends.title": "Amigos en línea",
   "rail_widgets.friends.empty": "Nadie en línea",
   "rail_widgets.clips.title": "Últimos clips",

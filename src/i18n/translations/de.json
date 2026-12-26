@@ -3428,6 +3428,8 @@
   "rail_widgets.quick_join.title": "Quick Join",
   "rail_widgets.quick_join.empty": "Keine Server gespeichert",
   "rail_widgets.quick_join.offline": "offline",
+  "rail_widgets.worlds.title": "Letzte Welten",
+  "rail_widgets.worlds.empty": "Noch keine Welten",
   "rail_widgets.friends.title": "Freunde online",
   "rail_widgets.friends.empty": "Niemand online",
   "rail_widgets.clips.title": "Letzte Clips",

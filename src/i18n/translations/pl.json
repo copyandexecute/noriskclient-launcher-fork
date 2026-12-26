@@ -3438,6 +3438,8 @@
   "rail_widgets.quick_join.title": "Szybkie dołączanie",
   "rail_widgets.quick_join.empty": "Brak zapisanych serwerów",
   "rail_widgets.quick_join.offline": "offline",
+  "rail_widgets.worlds.title": "Ostatnie światy",
+  "rail_widgets.worlds.empty": "Brak światów",
   "rail_widgets.friends.title": "Znajomi online",
   "rail_widgets.friends.empty": "Nikt nie jest online",
   "rail_widgets.clips.title": "Ostatnie klipy",

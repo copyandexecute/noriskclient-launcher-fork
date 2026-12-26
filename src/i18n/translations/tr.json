@@ -3394,6 +3394,8 @@
   "rail_widgets.quick_join.title": "Hızlı katıl",
   "rail_widgets.quick_join.empty": "Kayıtlı sunucu yok",
   "rail_widgets.quick_join.offline": "çevrimdışı",
+  "rail_widgets.worlds.title": "Son dünyalar",
+  "rail_widgets.worlds.empty": "Henüz dünya yok",
   "rail_widgets.friends.title": "Çevrimiçi arkadaşlar",
   "rail_widgets.friends.empty": "Kimse çevrimiçi değil",
   "rail_widgets.clips.title": "Son klipler",

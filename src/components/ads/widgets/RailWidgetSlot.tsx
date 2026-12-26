@@ -5,6 +5,7 @@ import { useThemeStore } from "../../../store/useThemeStore";
 import { readStored, writeStored } from "../../../utils/local-storage";
 import { ContinueWidget } from "./ContinueWidget";
 import { QuickJoinWidget } from "./QuickJoinWidget";
+import { WorldsWidget } from "./WorldsWidget";
 import { FriendsWidget } from "./FriendsWidget";
 import { ClipsWidget, ScreenshotsWidget } from "./MediaWidgets";
 import { CalculatorWidget, ClockWidget, NotesWidget } from "./ToolWidgets";
@@ -20,6 +21,7 @@ interface RailWidget {
 
 const WIDGETS: RailWidget[] = [
   { id: "quick-join", titleKey: "rail_widgets.quick_join.title", icon: "solar:server-bold", Component: QuickJoinWidget },
+  { id: "worlds", titleKey: "rail_widgets.worlds.title", icon: "solar:planet-bold", Component: WorldsWidget },
   { id: "continue", titleKey: "rail_widgets.continue.title", icon: "solar:play-bold", Component: ContinueWidget },
   { id: "friends", titleKey: "rail_widgets.friends.title", icon: "solar:users-group-rounded-bold", Component: FriendsWidget },
   { id: "clips", titleKey: "rail_widgets.clips.title", icon: "solar:videocamera-record-bold", Component: ClipsWidget },

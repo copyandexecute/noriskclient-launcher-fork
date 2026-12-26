@@ -3396,6 +3396,8 @@
   "rail_widgets.quick_join.title": "क्विक जॉइन",
   "rail_widgets.quick_join.empty": "कोई सर्वर सेव नहीं है",
   "rail_widgets.quick_join.offline": "ऑफ़लाइन",
+  "rail_widgets.worlds.title": "हाल की दुनियाएँ",
+  "rail_widgets.worlds.empty": "अभी कोई दुनिया नहीं",
   "rail_widgets.friends.title": "ऑनलाइन दोस्त",
   "rail_widgets.friends.empty": "कोई ऑनलाइन नहीं",
   "rail_widgets.clips.title": "नवीनतम क्लिप्स",

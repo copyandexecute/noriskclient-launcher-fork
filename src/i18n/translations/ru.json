@@ -3438,6 +3438,8 @@
   "rail_widgets.quick_join.title": "Быстрый вход",
   "rail_widgets.quick_join.empty": "Нет сохранённых серверов",
   "rail_widgets.quick_join.offline": "офлайн",
+  "rail_widgets.worlds.title": "Недавние миры",
+  "rail_widgets.worlds.empty": "Миров пока нет",
   "rail_widgets.friends.title": "Друзья в сети",
   "rail_widgets.friends.empty": "Никого нет в сети",
   "rail_widgets.clips.title": "Последние клипы",
