@@ -65,6 +65,7 @@ pub enum ExportFormat {
     Noriskpack,
     Mrpack,
     Curseforge,
+    Server,
 }
 
 impl ExportFormat {
@@ -73,6 +74,7 @@ impl ExportFormat {
             Self::Noriskpack => "noriskpack",
             Self::Mrpack => "mrpack",
             Self::Curseforge => "zip",
+            Self::Server => "server.zip",
         }
     }
 }
@@ -88,6 +90,8 @@ pub struct ExportProfileParams {
     format: ExportFormat,
     #[serde(default)]
     pub allow_missing_mods: bool,
+    #[serde(default)]
+    pub left_out_mods: Option<Vec<String>>,
 }
 
 // DTO for the new command
@@ -1302,6 +1306,16 @@ pub async fn export_profile(
                 params.include_files,
                 None,
                 params.allow_missing_mods,
+            )
+            .await?
+        }
+        ExportFormat::Server => {
+            crate::integrations::server_export::export_profile_to_server_zip(
+                params.profile_id,
+                export_path.clone(),
+                params.include_files,
+                params.allow_missing_mods,
+                params.left_out_mods,
             )
             .await?
         }
