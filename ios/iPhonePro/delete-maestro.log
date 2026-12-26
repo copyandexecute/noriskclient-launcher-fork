@@ -1,0 +1,12 @@
+16:17:32.282 [ INFO] maestro.cli.report.TestDebugReporter.logSystemInfo: Debug output path: /tmp/debug-iPhonePro-delete/.maestro/tests/2026-12-26_161724
+16:17:34.209 [ INFO] MAESTRO.logSystemInfo: ---- System Info ----
+16:17:34.244 [ INFO] MAESTRO.logSystemInfo: Maestro Version: 2.14.0
+16:17:35.314 [ INFO] MAESTRO.logSystemInfo: CI: github
+16:17:35.315 [ INFO] MAESTRO.logSystemInfo: OS Name: Mac OS X
+16:17:35.316 [ INFO] MAESTRO.logSystemInfo: OS Version: 26.7.3
+16:17:35.317 [ INFO] MAESTRO.logSystemInfo: Architecture: x86_64
+16:17:35.393 [ INFO] MAESTRO.logSystemInfo: Java Version: 21
+16:18:03.681 [ INFO] MAESTRO.logSystemInfo: Xcode Version: 26.6
+16:18:04.414 [ INFO] MAESTRO.logSystemInfo: Flutter Version: Undefined
+16:18:05.901 [ INFO] MAESTRO.logSystemInfo: Flutter Channel: Undefined
+16:18:05.901 [ INFO] MAESTRO.logSystemInfo: ---------------------

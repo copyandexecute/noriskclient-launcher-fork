@@ -1,0 +1,100 @@
+/Users/runner/Library/Developer/Xcode/DerivedData/noriskclient-launcher-v3-emstgbidaxeapaextlucpzgozzng/Build/Products/debug-iphonesimulator/NoRisk Launcher.app
+__preview.dylib
+_CodeSignature
+assets
+Assets.car
+Info.plist
+LaunchScreen.storyboardc
+NoRisk Launcher
+NoRisk Launcher.debug.dylib
+NoRiskLauncher60x60@2x.png
+NoRiskLauncher76x76@2x~ipad.png
+PkgInfo
+PrivacyInfo.xcprivacy
+
+/Users/runner/Library/Developer/Xcode/DerivedData/noriskclient-launcher-v3-emstgbidaxeapaextlucpzgozzng/Build/Products/debug-iphonesimulator/NoRisk Launcher.app/_CodeSignature:
+CodeResources
+
+/Users/runner/Library/Developer/Xcode/DerivedData/noriskclient-launcher-v3-emstgbidaxeapaextlucpzgozzng/Build/Products/debug-iphonesimulator/NoRisk Launcher.app/assets:
+
+/Users/runner/Library/Developer/Xcode/DerivedData/noriskclient-launcher-v3-emstgbidaxeapaextlucpzgozzng/Build/Products/debug-iphonesimulator/NoRisk Launcher.app/LaunchScreen.storyboardc:
+Info.plist
+UIViewController-Y6W-OH-hqX.nib
+Y6W-OH-hqX-view-5EZ-qb-Rvc.nib
+{
+  "BuildMachineOSBuild" => "25G342"
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleExecutable" => "NoRisk Launcher"
+  "CFBundleIconName" => "NoRiskLauncher"
+  "CFBundleIcons" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "NoRiskLauncher60x60"
+      ]
+      "CFBundleIconName" => "NoRiskLauncher"
+    }
+  }
+  "CFBundleIcons~ipad" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "NoRiskLauncher60x60"
+        1 => "NoRiskLauncher76x76"
+      ]
+      "CFBundleIconName" => "NoRiskLauncher"
+    }
+  }
+  "CFBundleIdentifier" => "gg.norisk.mcreal"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "NoRisk Launcher"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "0.6.33"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneSimulator"
+  ]
+  "CFBundleVersion" => "0.6.32.15"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "23F81a"
+  "DTPlatformName" => "iphonesimulator"
+  "DTPlatformVersion" => "26.5"
+  "DTSDKBuild" => "23F81a"
+  "DTSDKName" => "iphonesimulator26.5"
+  "DTXcode" => "2660"
+  "DTXcodeBuild" => "17F113"
+  "ITSAppUsesNonExemptEncryption" => false
+  "LSRequiresIPhoneOS" => true
+  "MinimumOSVersion" => "16.0"
+  "NSAppTransportSecurity" => {
+    "NSExceptionDomains" => {
+      "minecraft.net" => {
+        "NSExceptionAllowsInsecureHTTPLoads" => true
+        "NSExceptionRequiresForwardSecrecy" => false
+        "NSIncludesSubdomains" => true
+      }
+    }
+  }
+  "NSCameraUsageDescription" => "NoRisk Launcher does not use the camera on its own. Access is only requested if content inside the app asks for it, and you can decline."
+  "NSMicrophoneUsageDescription" => "NoRisk Launcher does not use the microphone on its own. Access is only requested if content inside the app asks for it, and you can decline."
+  "UIApplicationSceneManifest" => {
+    "UIApplicationSupportsMultipleScenes" => true
+  }
+  "UIDeviceFamily" => [
+    0 => 1
+    1 => 2
+  ]
+  "UILaunchStoryboardName" => "LaunchScreen"
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+    1 => "metal"
+  ]
+  "UIStatusBarStyle" => "UIStatusBarStyleLightContent"
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+  ]
+  "UISupportedInterfaceOrientations~ipad" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationPortraitUpsideDown"
+    2 => "UIInterfaceOrientationLandscapeLeft"
+    3 => "UIInterfaceOrientationLandscapeRight"
+  ]
+  "UIViewControllerBasedStatusBarAppearance" => false
+}

@@ -1,0 +1,8 @@
+Running on iPhone 17 Pro - iOS 26.2 - CDF303BA-CCBD-4A0B-B61C-30FBBF502EE2
+ > Flow flow
+Launch app "gg.norisk.mcreal"... COMPLETED
+Assert that "(?i)accept" is visible... COMPLETED
+Take screenshot 01-legal... COMPLETED
+Wait for animation to end within 4000 ms... COMPLETED
+Repeat while "(?i)accept" is visible (up to 4 times)...
+  Tap on (Optional) "(?i)accept"...simtest/ios.sh: line 4: 25817 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV' "$s" "$@"
