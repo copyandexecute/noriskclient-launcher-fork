@@ -1,0 +1,32 @@
+Running on normal
+ > Flow flow
+Launch app "gg.norisk.noriskclient"... COMPLETED
+Assert that "(?i)accept" is visible... COMPLETED
+Take screenshot 01-legal... COMPLETED
+Tap on "(?i)accept"... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED
+Take screenshot 02-first-start... COMPLETED
+Tap on (Optional) "(?i)no thanks"... WARNED
+
+
+ Warning: Element not found: Text matching regex: (?i)no thanks
+Tap on "(?i)mcreal"... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED
+Take screenshot 03-mcreal-signed-out... COMPLETED
+Tap on "(?i)me"... COMPLETED
+Wait for animation to end within 3000 ms... COMPLETED
+Take screenshot 04-me-signed-out... COMPLETED
+Long press on "(?i)add"... FAILED
+
+Element not found: Text matching regex: (?i)add
+
+Element with Text matching regex: (?i)add not found. Check the UI hierarchy in debug artifacts to verify if the element exists.
+
+Possible causes:
+- Element selector may be incorrect - check if there are similar elements with slightly different names/properties.
+- Element may be temporarily unavailable due to loading state.
+- This could be a real regression that needs to be addressed.
+
+==== Debug output (logs & screenshots) ====
+
+/tmp/debug-maestro-flow/.maestro/tests/2026-12-26_124434

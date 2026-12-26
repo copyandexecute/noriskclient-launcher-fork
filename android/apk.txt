@@ -1,0 +1,19 @@
+package: gg.norisk.noriskclient
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.ACCESS_LOCAL_NETWORK'
+permission: gg.norisk.noriskclient.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='gg.norisk.noriskclient.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+package: name='gg.norisk.noriskclient' versionCode='6033' versionName='0.6.33-beta.8' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+minSdkVersion:'24'
+targetSdkVersion:'37'
+launchable-activity: name='gg.norisk.NoRiskClientLauncherV3.MainActivity'  label='NoRisk Launcher' icon=''
+feature-group: label=''
+  uses-feature: name='android.hardware.faketouch'
+  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
+ 6193152 lib/x86_64/libnoriskclient_launcher_v3_lib.so (OK)
+so/lib/x86_64/libnoriskclient_launcher_v3_lib.so
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x123ad9c 0x123ad9c R   0x4000
+  LOAD           0x123adc0 0x000000000123edc0 0x000000000123edc0 0x2984de0 0x2984de0 R E 0x4000
+  LOAD           0x3bbfba0 0x0000000003bc7ba0 0x0000000003bc7ba0 0x2db7d0 0x2dc460 RW  0x4000
+  LOAD           0x3e9b370 0x0000000003ea7370 0x0000000003ea7370 0x00b1e8 0x00e1e0 RW  0x4000

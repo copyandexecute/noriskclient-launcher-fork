@@ -1,0 +1,300 @@
+12-26 12:42:39.700  4261  4291 I RustStdoutStderr: 12:42:39 | INFO  | Starting NoRiskClient Launcher...
+12-26 12:42:39.863   584   604 W ziparchive: Unable to open '/data/app/~~kEie9RCcYl0_8AVe9aEfzQ==/gg.norisk.noriskclient-EA__CM3xfpx5vM08FYhK-Q==/base.dm': No such file or directory
+12-26 12:42:39.867   584   604 I ActivityTaskManager: Displayed gg.norisk.noriskclient/gg.norisk.NoRiskClientLauncherV3.MainActivity for user 0: +1s544ms
+12-26 12:42:39.900   584  1806 W InputManager-JNI: Input channel object 'dee52ba Splash Screen gg.norisk.noriskclient (client)' was disposed without first being removed with the input manager!
+12-26 12:42:39.900   584  1107 D CoreBackPreview: Window{dee52ba u0 Splash Screen gg.norisk.noriskclient EXITING}: Setting back callback null
+12-26 12:42:39.901   584   715 I ImeTracker: gg.norisk.noriskclient:d29d3131: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-26 12:42:39.903   584   715 I ImeTracker: gg.norisk.noriskclient:d29d3131: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:42:39.958  1414  1414 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=gg.norisk.noriskclient, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-26 12:42:39.986  4261  4291 I RustStdoutStderr: 12:42:39 | INFO  | Successfully saved launcher configuration to: "/data/data/gg.norisk.noriskclient/files/.local/share/noriskclientv3/launcher_config.json"
+12-26 12:42:40.154   584  1806 W PackageConfigPersister: App-specific configuration not found for packageName: gg.norisk.noriskclient and userId: 0
+12-26 12:42:40.173  4261  4261 W sk.noriskclient: Entry not found
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{52f18cf com.android.cts.priv.ctsshim/10187} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{4752a38 com.google.android.youtube/10167} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{db6d25c com.android.internal.display.cutout.emulation.corner/10003} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{a17c965 com.android.internal.display.cutout.emulation.double/10082} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{8103a11 com.google.android.googlequicksearchbox/10144} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{49bb63a com.google.android.onetimeinitializer/10128} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{2ae72eb com.google.android.ext.shared/10117} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{80cb848 com.android.virtualmachine.res/10205} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{d4096e1 com.android.managedprovisioning.auto_generated_rro_product__/10023} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{57efc06 com.android.carrierconfig.auto_generated_rro_vendor__/10089} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{a7f52c7 com.google.android.server.deviceconfig.resources/10186} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{5910f4 com.android.systemui.emulation.pixel_3_xl/10048} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{9cec01d com.android.systemui.emulation.pixel_4_xl/10068} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{efed292 com.android.systemui.emulation.pixel_fold/10019} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{5945463 com.android.providers.telephony.auto_generated_characteristics_rro/10018} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{9704860 com.android.simappdialog.auto_generated_rro_product__/10011} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{51c4119 com.android.htmlviewer/10116} BLOCKED
+12-26 12:42:40.184   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{b3385de com.google.android.health.connect.backuprestore/10195} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{f6dd3bf com.android.systemui.auto_generated_rro_product__/10043} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{fe24def com.google.android.apps.messaging/10134} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{d018a8c com.google.android.soundpicker/10162} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{626d5d5 com.google.android.marvin.talkbackoverlay/10085} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{b6e21ea com.google.android.configupdater/10136} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{135ecdb com.android.internal.emulation.pixel_3a_xl/10022} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{e82c378 com.android.internal.emulation.pixel_6_pro/10067} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{c0bfa51 com.android.internal.emulation.pixel_7_pro/10074} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{30472b6 com.android.internal.emulation.pixel_8_pro/10050} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{29c7bb7 com.android.internal.emulation.pixel_9_pro/10013} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{dc9f24 com.android.internal.emulation.pixel_3a/10008} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{44ea8d com.android.internal.emulation.pixel_4a/10040} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{2dd0442 com.android.internal.emulation.pixel_6a/10078} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{c731c53 com.android.internal.emulation.pixel_7a/10073} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{ad68990 com.android.internal.emulation.pixel_8a/10012} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{a2a289 com.google.android.overlay.googlewebview/10046} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{6342177 com.google.android.apps.safetyhub/10129} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{1bb228e com.google.android.hotspot2.osulogin/10199} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{9092aaf com.android.simappdialog/10120} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{642aebc com.android.internal.display.cutout.emulation.hole/10052} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{d09de45 com.android.internal.display.cutout.emulation.tall/10006} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{d4ad99a com.android.internal.systemui.navbar.threebutton/10064} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{e47c2cb com.android.camera2/10156} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{5e9faa8 com.android.internal.ranchu.commonoverlay/10051} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{4ef19c1 com.android.systemui.auto_generated_rro_vendor__/10088} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{fecf566 com.google.android.deskclock/10148} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{d8dc0a7 com.android.internal.systemui.navbar.twobutton/10001} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{776264c com.google.android.as/10138} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{e381954 com.google.android.gm/10158} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{9290fd com.android.compos.payload/10190} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{74301f2 com.android.systemui.emulation.pixel_3/10025} BLOCKED
+12-26 12:42:40.185   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{54bc043 com.android.systemui.emulation.pixel_4/10035} BLOCKED
+12-26 12:42:40.186   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{ca776c0 com.android.systemui.emulation.pixel_5/10071} BLOCKED
+12-26 12:42:40.186   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{1fc3ff9 com.android.systemui.emulation.pixel_6/10041} BLOCKED
+12-26 12:42:40.186   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{77b4b3e com.android.systemui.emulation.pixel_7/10034} BLOCKED
+12-26 12:42:40.186   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{601d9f com.android.systemui.emulation.pixel_8/10054} BLOCKED
+12-26 12:42:40.186   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{9ed3eec com.android.systemui.emulation.pixel_9/10038} BLOCKED
+12-26 12:42:40.186   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{9b7e2b5 com.android.printspooler/10127} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{75cdd4a com.google.android.connectivity.resources.goldfish.overlay/10086} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{f32f4bb com.android.dreams.basic/10114} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{2e55dd8 com.google.android.networkstack.tethering.emulator/10033} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{b50f531 com.android.providers.settings.auto_generated_rro_product__/10080} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{1138416 com.google.android.as.oss/10130} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{6922197 com.android.traceur.auto_generated_rro_product__/10029} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{43e7f84 com.android.internal.emulation.pixel_9_pro_fold/10056} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{a535f53 com.google.android.devicelockcontroller/10191} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{d8eb36d com.google.android.dialer/10131} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{3bbcba2 com.android.internal.emulation.pixel_3/10017} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{4d4033 com.android.internal.emulation.pixel_4/10058} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{4e60ff0 com.android.internal.emulation.pixel_5/10061} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{2701969 com.android.internal.emulation.pixel_6/10031} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{1aeffee com.android.internal.emulation.pixel_7/10016} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{991ac8f com.android.internal.emulation.pixel_8/10030} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{b343b1c com.android.internal.emulation.pixel_9/10062} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{2e7e325 com.google.android.captiveportallogin/10121} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{78f2cfa android.auto_generated_characteristics_rro/10053} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{b0682ab com.google.android.appsearch.apk/10196} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{8d7ed08 com.android.musicfx/10094} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{a588ca1 com.google.android.apps.docs/10160} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{cc909d2 com.google.android.apps.maps/10150} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{8131ec6 com.google.android.markup/10152} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{6ad664d com.google.android.rkpdapp/10200} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{6a89e87 com.google.android.contacts/10163} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{982d1b4 com.android.server.telecom.auto_generated_rro_product__/10039} BLOCKED
+12-26 12:42:40.189   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{dd051dd com.android.phone.auto_generated_characteristics_rro/10021} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{8926152 com.google.android.overlay.googleconfig/10079} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{7669c23 com.android.chrome/10145} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{555520 com.android.bips.auto_generated_rro_product__/10055} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{b052ed9 com.google.android.apps.customization.pixel/10149} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{a51409e com.google.android.tag/10099} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{e7cd77f com.google.android.overlay.permissioncontroller/10060} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{aa34c com.google.android.partnersetup/10133} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{b10df95 com.google.android.apps.wallpaper.nexus/10159} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{c8cc8aa com.google.android.apps.nexuslauncher/10179} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{a916c9b com.android.theme.font.notoserifsource/10045} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{9e4a838 com.google.android.safetycenter.resources/10201} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{4ece011 com.android.internal.display.cutout.emulation.waterfall/10026} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{346c576 com.android.internal.systemui.navbar.transparent/10069} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{4903777 com.google.android.connectivity.resources/10189} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{f580fe4 com.android.providers.contacts.auto_generated_rro_product__/10010} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{bae6c4d com.google.android.feedback/10174} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{ed1c302 com.google.android.printservice.recommendation/10119} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{e46d413 com.google.android.apps.photos/10168} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{1daa9ab com.google.android.calendar/10164} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{2784650 com.google.android.documentsui/10096} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{4828049 com.android.systemui.emulation.pixel_3a_xl/10081} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{1d0d4e com.android.systemui.emulation.pixel_6_pro/10037} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{ec09e6f com.android.systemui.emulation.pixel_7_pro/10063} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{123777c com.android.systemui.emulation.pixel_8_pro/10075} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{69d805 com.android.systemui.emulation.pixel_9_pro/10024} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{5c0b05a com.android.carrierconfig.auto_generated_rro_product__/10007} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{862b28b com.android.devicediagnostics.auto_generated_rro_product__/10065} BLOCKED
+12-26 12:42:40.190   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{6ee8f68 com.android.providers.partnerbookmarks/10113} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{5b4ef81 com.android.wallpaper.livepicker/10097} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{dc97826 com.android.providers.telephony.auto_generated_rro_product__/10036} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{4c7ec67 com.android.phone.auto_generated_rro_vendor__/10090} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{1d13a14 com.android.imsserviceentitlement/10137} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{54002bd com.android.internal.emulation.pixel_9_pro_xl/10027} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{4dba261 com.google.android.healthconnect.controller/10194} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{844f0b2 com.android.internal.emulation.pixel_2_xl/10000} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{25ce803 com.android.internal.emulation.pixel_3_xl/10083} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{591e380 com.android.internal.emulation.pixel_4_xl/10042} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{76f0db9 com.android.internal.emulation.pixel_fold/10015} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{68d65fe com.android.bookmarkprovider/10112} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{fbc015f com.google.android.overlay.pixelconfigcommon/10004} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{9f1b7ac com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10044} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{ce9cc75 com.android.systemui.emulation.pixel_3a/10077} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{355e40a com.android.systemui.emulation.pixel_4a/10047} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{c9547b com.android.systemui.emulation.pixel_6a/10076} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{f98a298 com.android.systemui.emulation.pixel_7a/10084} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{f17baf1 com.android.systemui.emulation.pixel_8a/10072} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{b2c837b com.google.android.settings.intelligence/10140} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{e56598b com.google.android.projection.gearhead/10135} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{f7636d6 com.google.android.uwb.resources/10193} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{68eaa68 com.android.cts.ctsshim/10188} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{98ebd57 com.google.android.wifi.resources/10197} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{7c15044 com.google.android.wifi.dialog/10198} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{c5c152d com.android.wallpaper/10177} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{bc7adb1 com.android.microdroid.empty_payload/10206} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{f76ea62 com.google.android.apps.wallpaper/10176} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{ad7d7f3 com.google.android.odad/10132} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{aa52cb0 com.android.settings.auto_generated_rro_product__/10059} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{c11d729 com.android.systemui.emulation.pixel_9_pro_xl/10032} BLOCKED
+12-26 12:42:40.191   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{5dd4aae com.android.companiondevicemanager.auto_generated_characteristics_rro/10057} BLOCKED
+12-26 12:42:40.192   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{c8e004f com.android.internal.systemui.navbar.gestural/10014} BLOCKED
+12-26 12:42:40.192   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{8a863dc com.google.android.apps.youtube.music/10157} BLOCKED
+12-26 12:42:40.192   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{647bce5 com.android.bluetoothmidiservice/10115} BLOCKED
+12-26 12:42:40.192   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{63763ba com.android.storagemanager.auto_generated_rro_product__/10020} BLOCKED
+12-26 12:42:40.192   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{1d4526b com.google.android.cellbroadcastreceiver/10207} BLOCKED
+12-26 12:42:40.192   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{245e1c8 com.android.phone.auto_generated_rro_product__/10009} BLOCKED
+12-26 12:42:40.192   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{b3c4261 com.android.systemui.emulation.pixel_9_pro_fold/10028} BLOCKED
+12-26 12:42:40.192   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{ce80186 android.auto_generated_rro_product__/10005} BLOCKED
+12-26 12:42:40.192   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{2e3aa47 com.google.android.inputmethod.latin/10154} BLOCKED
+12-26 12:42:40.192   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{2bb5274 android.auto_generated_rro_vendor__/10087} BLOCKED
+12-26 12:42:40.192   584  2159 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{699a39d com.google.android.apps.restore/10139} BLOCKED
+12-26 12:42:40.321  4261  4261 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~ZTtxcOhsXmO_5veJNCMTkg==/com.google.android.webview-hsOu0tTPj1aNZ-SsylQZtg==/WebViewGoogle.apk): ok
+12-26 12:42:40.336  4261  4332 I chromium: [1226/124240.336471:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-26 12:42:40.345  4261  4332 I cr_VariationsUtils: Failed reading seed file "/data/user/0/gg.norisk.noriskclient/app_webview/variations_seed_new"
+12-26 12:42:40.345  4261  4332 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-26 12:42:40.346  4261  4332 I cr_VariationsUtils: Failed reading seed file "/data/user/0/gg.norisk.noriskclient/app_webview/variations_seed"
+12-26 12:42:40.443   584  1111 W ProcessStats: Tracking association SourceState{3dfed6f gg.norisk.noriskclient/10209 BTop #6010} whose proc state 2 is better than process ProcessState{1d6315c com.google.android.webview:webview_service/10151 pkg=com.google.android.webview} proc state 14 (0 skipped)
+12-26 12:42:40.474  4261  4339 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-26 12:42:40.474   584  1112 I ActivityManager: Start proc 4346:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {gg.norisk.noriskclient/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 12:42:40.501  4261  4291 I RustStdoutStderr: 12:42:40 | INFO  | Opened app.db (WAL) at "/data/data/gg.norisk.noriskclient/files/.local/share/noriskclientv3/meta/app.db"
+12-26 12:42:40.501  4261  4291 I RustStdoutStderr: 12:42:40 | INFO  | Successfully saved skins database to: "/data/data/gg.norisk.noriskclient/files/.local/share/noriskclientv3/minecraft_skins.json"
+12-26 12:42:40.508  4261  4291 I RustStdoutStderr: 12:42:40 | DEBUG | Saved active skins database to: "/data/data/gg.norisk.noriskclient/files/.local/share/noriskclientv3/active_skins.json"
+12-26 12:42:40.538  4346  4346 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 12:42:41.045  4346  4371 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-26 12:42:41.045  4346  4371 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-26 12:42:41.176  1584  1591 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~kEie9RCcYl0_8AVe9aEfzQ==/gg.norisk.noriskclient-EA__CM3xfpx5vM08FYhK-Q==/base.apk' with 1 weak references
+12-26 12:42:41.281  4346  4371 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-26 12:42:41.407  4261  4267 I sk.noriskclient: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-26 12:42:41.839  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:42:41.877  4261  4291 I RustStdoutStderr: 12:42:41 | DEBUG | [HTTP] GET /api/v1/launcher/pack/norisk-prod -> 404 (3ms, Cosmetic pack index)
+12-26 12:42:41.899  4346  4397 E chromium: [ERROR:tile_manager.cc(982)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 12:42:41.899  4346  4397 E chromium: [ERROR:tile_manager.cc(982)] WARNING: tile memory limits exceeded, some content may not draw
+12-26 12:42:47.295  4261  4446 D ProfileInstaller: Installing profile for gg.norisk.noriskclient
+12-26 12:42:49.520  4261  4268 I sk.noriskclient: Background concurrent mark compact GC freed 4329KB AllocSpace bytes, 21(3648KB) LOS objects, 49% free, 4382KB/8765KB, paused 76us,2.444ms total 184.309ms
+12-26 12:42:49.521  4261  4270 W sk.noriskclient: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ZTtxcOhsXmO_5veJNCMTkg==/com.google.android.webview-hsOu0tTPj1aNZ-SsylQZtg==/WebViewGoogle.apk' with 2 weak references
+12-26 12:42:54.196   584   694 D ActivityManager: freezing 2938 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 12:43:11.969  1414  1414 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=gg.norisk.noriskclient, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-26 12:43:11.970   584  1108 W PackageConfigPersister: App-specific configuration not found for packageName: gg.norisk.noriskclient and userId: 0
+12-26 12:43:18.009  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:24.566  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:28.372  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:28.468  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:28.468  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:32.430   584   679 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{2e3aa47 com.google.android.inputmethod.latin/10154} BLOCKED
+12-26 12:43:32.436  4261  4261 I ImeTracker: gg.norisk.noriskclient:1f3e787b: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-26 12:43:32.437  4261  4261 D InputMethodManager: showSoftInput() view=gg.norisk.NoRiskClientLauncherV3.RustWebView{d731b4c VFEDHVC.. .F...... 0,136-1080,2337 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-26 12:43:32.446   584  1788 D ContentCapturePerUserService: Notified activity assist data for activity: Token{dc78c4e ActivityRecord{7e8ed50 u0 gg.norisk.noriskclient/gg.norisk.NoRiskClientLauncherV3.MainActivity t8}} without a session Id
+12-26 12:43:32.456  1414  1414 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=gg.norisk.noriskclient, inputType=e1, inputTypeString=WebPassword, enableLearning=false, autoCorrection=false, autoComplete=true, imeOptions=12000002, privateImeOptions=null, actionName=GO, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-26 12:43:32.457   584   679 W PackageConfigPersister: App-specific configuration not found for packageName: gg.norisk.noriskclient and userId: 0
+12-26 12:43:32.459  1414  1414 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():2098 onStartInputView(EditorInfo{EditorInfo{packageName=gg.norisk.noriskclient, inputType=e1, inputTypeString=WebPassword, enableLearning=false, autoCorrection=false, autoComplete=true, imeOptions=12000002, privateImeOptions=null, actionName=GO, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-26 12:43:32.475  1414  1414 I AndroidIME: AbstractIme.onActivate():89 PasswordIme.onActivate() : EditorInfo = EditorInfo{packageName=gg.norisk.noriskclient, inputType=e1, inputTypeString=WebPassword, enableLearning=false, autoCorrection=false, autoComplete=true, imeOptions=12000002, privateImeOptions=null, actionName=GO, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=null, hintText=null, hintLocales=[]}, IncognitoMode = false, DeviceLocked = false
+12-26 12:43:33.519  4261  4538 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=gg.norisk.noriskclient
+12-26 12:43:33.579  4261  4261 I ImeTracker: gg.norisk.noriskclient:1f3e787b: onShown
+12-26 12:43:36.074  4261  4291 I RustStdoutStderr: 12:43:36 | DEBUG | [HTTP] POST /api/v1/launcher/auth/review -> 200 (17ms, NoRisk review login)
+12-26 12:43:36.080  4261  4291 I RustStdoutStderr: 12:43:36 | DEBUG | [Storage] Saving AccountStore with 1 accounts to: /data/data/gg.norisk.noriskclient/files/.local/share/noriskclientv3/accounts.json
+12-26 12:43:36.131  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:36.140  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:36.145  4261  4261 I ImeTracker: gg.norisk.noriskclient:1066812b: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+12-26 12:43:36.158  1414  1414 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=gg.norisk.noriskclient, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-26 12:43:36.162   584   896 W PackageConfigPersister: App-specific configuration not found for packageName: gg.norisk.noriskclient and userId: 0
+12-26 12:43:36.187  4261  4291 I RustStdoutStderr: 12:43:36 | DEBUG | [HTTP] GET /api/v1/core/permissions -> 404 (30ms, NoRisk permissions)
+12-26 12:43:36.188  4261  4291 I RustStdoutStderr: 12:43:36 | ERROR | [API Utils] NoRisk permissions error response: 404 Not Found - {"error": "stub"}
+12-26 12:43:37.579  4261  4261 I ImeTracker: gg.norisk.noriskclient:ff0b7aa4: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+12-26 12:43:37.580   584   715 I ImeTracker: gg.norisk.noriskclient:ff0b7aa4: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:43:37.580  4261  4261 I ImeTracker: gg.norisk.noriskclient:1066812b: onHidden
+12-26 12:43:37.618  4261  4291 I RustStdoutStderr: 12:43:37 | DEBUG | [HTTP] GET /api/v1/launcher/themes/owned -> 404 (5ms, NoRisk owned themes)
+12-26 12:43:37.619  4261  4291 I RustStdoutStderr: 12:43:37 | ERROR | [API Utils] NoRisk owned themes error response: 404 Not Found - {"error": "stub"}
+12-26 12:43:43.272  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.274  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.279  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.302   584   896 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{2e3aa47 com.google.android.inputmethod.latin/10154} BLOCKED
+12-26 12:43:43.307   584   896 D ContentCapturePerUserService: Notified activity assist data for activity: Token{dc78c4e ActivityRecord{7e8ed50 u0 gg.norisk.noriskclient/gg.norisk.NoRiskClientLauncherV3.MainActivity t8}} without a session Id
+12-26 12:43:43.681  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.684  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.686  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.687  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.688  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.688  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.690  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.690  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.734  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.735  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.736  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.737  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.739  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.740  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.757  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:43.758  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:44.419  4261  4261 E FrameTracker: force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@0@gg.norisk.noriskclient>
+12-26 12:43:44.419  4261  4261 W FrameTracker: Missed App frame:UNKNOWN: 264, 9163, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@0@gg.norisk.noriskclient>
+12-26 12:43:45.204   584   686 D ActivityManager: sync unfroze 2938 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 6
+12-26 12:43:50.570  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:50.599  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:50.599  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:50.665  4261  4291 I RustStdoutStderr: 12:43:50 | DEBUG | [MC Utils] Extracting skin info from profile: NoRiskk
+12-26 12:43:50.665  4261  4291 I RustStdoutStderr: 12:43:50 | DEBUG | [MC Utils] Extracted info for profile NoRiskk: URL=http://textures.minecraft.net/texture/2f708cc12a71d3119df9bf2145cf5bb67ec80d655ae022ec53e8435eea8b15b3, Variant=slim, Name=NoRiskk
+12-26 12:43:50.753  4261  4291 I RustStdoutStderr: 12:43:50 | DEBUG | Command completed: get_face_avatar, path: "/data/data/gg.norisk.noriskclient/files/.local/share/noriskclientv3/meta/face_cache/26a4fcdede394ff08ea1786582b7d8ee_64_true.png"
+12-26 12:43:50.757  4261  4291 I RustStdoutStderr: 12:43:50 | DEBUG | Command completed: get_face_avatar, path: "/data/data/gg.norisk.noriskclient/files/.local/share/noriskclientv3/meta/face_cache/61699b2ed3274a019f1e0ea8c3f06bc6_64_true.png"
+12-26 12:43:54.853  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:54.853  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:55.294   584   694 D ActivityManager: freezing 2938 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 12:43:56.854  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:43:56.942  4261  4291 I RustStdoutStderr: 12:43:56 | DEBUG | Command completed: get_face_avatar, path: "/data/data/gg.norisk.noriskclient/files/.local/share/noriskclientv3/meta/face_cache/069a79f444e94726a5befca90e38aaf5_64_true.png"
+12-26 12:43:56.944  4261  4291 I RustStdoutStderr: 12:43:56 | DEBUG | Command completed: get_face_avatar, path: "/data/data/gg.norisk.noriskclient/files/.local/share/noriskclientv3/meta/face_cache/069a79f444e94726a5befca90e38aaf5_64_true.png"
+12-26 12:43:56.954  4261  4291 I RustStdoutStderr: 12:43:56 | DEBUG | Command completed: get_face_avatar, path: "/data/data/gg.norisk.noriskclient/files/.local/share/noriskclientv3/meta/face_cache/853c80ef3c3749fdaa49938b674adae6_64_true.png"
+12-26 12:44:02.255  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:44:02.263  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:44:02.277  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:44:02.277  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:44:02.300  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:44:02.324  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:44:02.609  4261  4291 I RustStdoutStderr: 12:44:02 | DEBUG | [MC Utils] Extracting skin info from profile: NoRiskk
+12-26 12:44:02.615  4261  4291 I RustStdoutStderr: 12:44:02 | DEBUG | [MC Utils] Extracted info for profile NoRiskk: URL=http://textures.minecraft.net/texture/2f708cc12a71d3119df9bf2145cf5bb67ec80d655ae022ec53e8435eea8b15b3, Variant=slim, Name=NoRiskk
+12-26 12:44:07.647  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:44:07.653  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:44:07.659   584  1112 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{2e3aa47 com.google.android.inputmethod.latin/10154} BLOCKED
+12-26 12:44:07.665  4261  4261 I ImeTracker: gg.norisk.noriskclient:b7e1c789: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-26 12:44:07.665  4261  4261 D InputMethodManager: showSoftInput() view=gg.norisk.NoRiskClientLauncherV3.RustWebView{d731b4c VFEDHVC.. .F...... 0,136-1080,2337 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-26 12:44:07.670   584  1112 D ContentCapturePerUserService: Notified activity assist data for activity: Token{dc78c4e ActivityRecord{7e8ed50 u0 gg.norisk.noriskclient/gg.norisk.NoRiskClientLauncherV3.MainActivity t8}} without a session Id
+12-26 12:44:07.674  1414  1414 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=gg.norisk.noriskclient, inputType=2c0a1, inputTypeString=WebEditText, enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=12000001, privateImeOptions=null, actionName=NONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-26 12:44:07.677   584  1112 W PackageConfigPersister: App-specific configuration not found for packageName: gg.norisk.noriskclient and userId: 0
+12-26 12:44:07.680  1414  1414 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():2098 onStartInputView(EditorInfo{EditorInfo{packageName=gg.norisk.noriskclient, inputType=2c0a1, inputTypeString=WebEditText, enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=12000001, privateImeOptions=null, actionName=NONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-26 12:44:07.710  1414  1414 I AndroidIME: AbstractIme.onActivate():89 LatinIme.onActivate() : EditorInfo = EditorInfo{packageName=gg.norisk.noriskclient, inputType=2c0a1, inputTypeString=WebEditText, enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=12000001, privateImeOptions=null, actionName=NONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=null, hintText=null, hintLocales=[]}, IncognitoMode = false, DeviceLocked = false
+12-26 12:44:08.119  4261  4261 I ImeTracker: gg.norisk.noriskclient:b7e1c789: onShown
+12-26 12:44:12.104  4261  4261 I ImeTracker: gg.norisk.noriskclient:98f13a33: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+12-26 12:44:12.104   584   715 I ImeTracker: gg.norisk.noriskclient:98f13a33: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:44:14.133  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:44:14.133  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:44:14.134  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:44:14.529  4261  4261 I ImeTracker: gg.norisk.noriskclient:b11b80ff: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+12-26 12:44:14.530   584   715 I ImeTracker: gg.norisk.noriskclient:b11b80ff: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:44:14.594  1414  1414 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=gg.norisk.noriskclient, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=12000000, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-26 12:44:14.602   584  1108 W PackageConfigPersister: App-specific configuration not found for packageName: gg.norisk.noriskclient and userId: 0
+12-26 12:44:16.144  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:44:18.901  4261  4261 E FrameTracker: force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@0@gg.norisk.noriskclient>
+12-26 12:44:19.540  4346  4371 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-26 12:44:19.773   990  1001 W ndroid.systemui: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~kEie9RCcYl0_8AVe9aEfzQ==/gg.norisk.noriskclient-EA__CM3xfpx5vM08FYhK-Q==/base.apk' with 2 weak references
+12-26 12:44:22.699  4261  4261 E FrameTracker: force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@0@gg.norisk.noriskclient>
+12-26 12:44:25.926   584  1117 I AppsFilter: interaction: PackageSetting{864d726 gg.norisk.noriskclient/10209} -> PackageSetting{2e3aa47 com.google.android.inputmethod.latin/10154} BLOCKED
+12-26 12:44:25.929  4261  4261 I ImeTracker: gg.norisk.noriskclient:e57372cf: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-26 12:44:25.929  4261  4261 D InputMethodManager: showSoftInput() view=gg.norisk.NoRiskClientLauncherV3.RustWebView{d731b4c VFEDHVC.. .F...... 0,136-1080,2337 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-26 12:44:25.931   584  1117 D ContentCapturePerUserService: Notified activity assist data for activity: Token{dc78c4e ActivityRecord{7e8ed50 u0 gg.norisk.noriskclient/gg.norisk.NoRiskClientLauncherV3.MainActivity t8}} without a session Id
+12-26 12:44:25.936  1414  1414 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=gg.norisk.noriskclient, inputType=8c0a1, inputTypeString=WebEditText, enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=12000002, privateImeOptions=null, actionName=GO, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-26 12:44:25.939   584  1117 W PackageConfigPersister: App-specific configuration not found for packageName: gg.norisk.noriskclient and userId: 0
+12-26 12:44:25.942  1414  1414 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():2098 onStartInputView(EditorInfo{EditorInfo{packageName=gg.norisk.noriskclient, inputType=8c0a1, inputTypeString=WebEditText, enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=12000002, privateImeOptions=null, actionName=GO, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-26 12:44:25.953  1414  1414 I AndroidIME: AbstractIme.onActivate():89 LatinIme.onActivate() : EditorInfo = EditorInfo{packageName=gg.norisk.noriskclient, inputType=8c0a1, inputTypeString=WebEditText, enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=12000002, privateImeOptions=null, actionName=GO, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=null, hintText=null, hintLocales=[]}, IncognitoMode = false, DeviceLocked = false
+12-26 12:44:26.772  4261  4261 I ImeTracker: gg.norisk.noriskclient:e57372cf: onShown
