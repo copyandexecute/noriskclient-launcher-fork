@@ -32,6 +32,7 @@ import { useKeyboardMotion } from "./hooks/useKeyboardMotion";
 import { MobileApp } from "./mobile/MobileApp";
 import { isMobile } from "./lib/platform";
 import { useLaunchStateStore } from "./store/launch-state-store";
+import { useProfileStore } from "./store/profile-store";
 import { useGlobalModal } from "./hooks/useGlobalModal";
 import { refreshNrcDataOnMount } from "./services/nrc-service";
 import * as ConfigService from "./services/launcher-config-service";
@@ -212,6 +213,7 @@ export function App() {
           if (
               event.payload.event_type === FrontendEventType.MinecraftProcessExited
           ) {
+            void useProfileStore.getState().fetchProfiles();
             try {
               const exitPayload: MinecraftProcessExitedPayload = JSON.parse(
                   event.payload.message,
@@ -511,7 +513,7 @@ export function App() {
       <DragDropOverlay />
       <LegalAcceptanceModal />
       <ClipNotifier />
-      {showWelcome && <WelcomeScreen />}
+      {showWelcome && !isMobile && <WelcomeScreen />}
       <GlobalModalPortal />
       {!isMobile && <MacCapturePermissionMonitor />}
       <ChildProtectionModal />

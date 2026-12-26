@@ -62,7 +62,7 @@ import { Tooltip } from "../../ui/Tooltip";
 import { ProfileLeftRailV3, type NavKey, contentTabOf } from "./ProfileLeftRailV3";
 import { RailHeader, RailPanel } from "../../ads/AdRail";
 import { EditableChipV3 } from "./chips/EditableChipV3";
-import { VersionChangeModal } from "../../modals/VersionChangeModal";
+import { useVersionChangeDialog } from "./chips/useVersionChangeDialog";
 import { GameVersionPickerV3 } from "./chips/GameVersionPickerV3";
 import { LoaderBadgeV3 } from "./chips/LoaderBadgeV3";
 import { LoaderVersionPickerV3 } from "./chips/LoaderVersionPickerV3";
@@ -129,6 +129,8 @@ export function ProfileDetailViewV3({
   const { showModal, hideModal } = useGlobalModal();
   const { openContextMenuId, setOpenContextMenuId } = useThemeStore();
   const { fetchProfiles } = useProfileStore();
+  const storedProfile = useProfileStore((s) => s.profiles.find((p) => p.id === profile.id));
+  const { last_played: lastPlayed, playtime_seconds: playtimeSeconds } = storedProfile ?? currentProfile;
   const setOpenProfileId = useAppDragDropStore((state) => state.setOpenProfileId);
   const { openModal: openDuplicateModal } = useProfileDuplicateStore();
 
@@ -223,25 +225,18 @@ export function ProfileDetailViewV3({
     ));
   }, [currentProfile, showModal, hideModal, modpackVersions, fetchProfiles]);
 
+  const { isChecking: isCheckingVersion, openVersionChange } = useVersionChangeDialog({
+    profile: currentProfile,
+    saveGameVersion: chipEditors.saveGameVersion,
+    onModsChanged: () => {
+      useContentCacheStore.getState().invalidate(contentCacheKey(currentProfile.id, "Mod"));
+      setContentRevision((revision) => revision + 1);
+    },
+  });
+
   const changeGameVersion = (version: string) => {
     if (version === currentProfile.game_version) return;
-    if (isVanillaLoader) {
-      void chipEditors.saveGameVersion(version);
-      return;
-    }
-    const id = `version-change-${currentProfile.id}`;
-    showModal(id, (
-      <VersionChangeModal
-        profile={currentProfile}
-        gameVersion={version}
-        saveGameVersion={chipEditors.saveGameVersion}
-        onModsChanged={() => {
-          useContentCacheStore.getState().invalidate(contentCacheKey(currentProfile.id, "Mod"));
-          setContentRevision((revision) => revision + 1);
-        }}
-        onClose={() => hideModal(id)}
-      />
-    ));
+    void (isVanillaLoader ? chipEditors.saveGameVersion(version) : openVersionChange(version));
   };
 
   // ── Context menu items ────────────────────────────────────────────────────
@@ -429,9 +424,9 @@ export function ProfileDetailViewV3({
                 </span>
               ) : (
                 <span className="flex items-center gap-3 shrink-0 text-sm font-minecraft text-white/45 whitespace-nowrap">
-                  <Stat icon="solar:clock-circle-bold" label={t('profiles.sort.lastPlayed')} value={formatRelativeTime(currentProfile.last_played)} />
-                  {!!currentProfile.playtime_seconds && (
-                    <Stat icon="solar:hourglass-bold" label={t("profiles.v3.stats.playtime")} value={formatPlaytime(currentProfile.playtime_seconds)} />
+                  <Stat icon="solar:clock-circle-bold" label={t('profiles.sort.lastPlayed')} value={formatRelativeTime(lastPlayed)} />
+                  {!!playtimeSeconds && (
+                    <Stat icon="solar:hourglass-bold" label={t("profiles.v3.stats.playtime")} value={formatPlaytime(playtimeSeconds)} />
                   )}
                 </span>
               )}
@@ -443,6 +438,7 @@ export function ProfileDetailViewV3({
                 width="w-64"
                 disabled={chipEditors.isLocked}
                 disabledReason={chipEditors.lockReason}
+                busyReason={isCheckingVersion ? t("profiles.versionChange.checking") : undefined}
                 onOpen={() => { void chipEditors.loadMinecraftVersions(); }}
                 renderEditor={({ close }) => (
                   <GameVersionPickerV3
@@ -537,7 +533,7 @@ export function ProfileDetailViewV3({
                     type="button"
                     disabled={!versionsReady}
                     onClick={() => versionsReady && handleOpenModpackVersionsModal()}
-                    className={`group inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-sm font-minecraft transition-colors max-w-[280px] ${
+                    className={`group relative inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-sm font-minecraft transition-colors max-w-[280px] ${
                       !versionsReady
                         ? "bg-black/20 border-white/5 text-white/30 cursor-wait"
                         : "bg-black/30 border-white/10 text-white/75 hover:bg-black/40 hover:border-white/20 hover:text-white cursor-pointer"
@@ -546,14 +542,12 @@ export function ProfileDetailViewV3({
                     <Icon icon="solar:widget-bold" className="w-4 h-4 flex-shrink-0" />
                     <span className="truncate">{modpackLabel}</span>
                     {modpackVersions?.updates_available && (
-                      <span title={t("modpack_versions.updates_available")} className="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0" />
+                      <span title={t("modpack_versions.updates_available")} className="absolute -right-1 -top-1 w-2 h-2 rounded-full bg-emerald-400" />
                     )}
-                    {versionsReady && (
-                      <Icon
-                        icon="solar:pen-linear"
-                        className="w-3.5 h-3.5 ml-0.5 flex-shrink-0 opacity-40 group-hover:opacity-80 transition-opacity"
-                      />
-                    )}
+                    <Icon
+                      icon="solar:pen-linear"
+                      className="w-3.5 h-3.5 ml-0.5 flex-shrink-0 opacity-40 group-hover:opacity-80 transition-opacity"
+                    />
                   </button>
                 );
               })()}
@@ -641,7 +635,8 @@ export function ProfileDetailViewV3({
         <main className="flex-1 min-w-0 flex flex-col min-h-0">
           {contentTab && (
             <LocalContentTabV3<LocalContentItem>
-              key={`${contentTab.key}-${contentRevision}`}
+              key={contentTab.key}
+              revision={contentRevision}
               profile={currentProfile}
               contentType={contentTab.contentType}
               getDisplayFileName={getGenericDisplayFileName}

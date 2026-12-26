@@ -16,7 +16,7 @@ import { handleIconImgLoad } from "../../../lib/texture-image";
 import { getRandomBlockIcon } from "../../../data/block-icons";
 import { getDefaultMemoryMaxMb, getSystemRamMb } from "../../../services/profile-service";
 import { getSharedMemorySettings } from "../../../services/launcher-config-service";
-import { formatGb } from "../../../lib/format-memory";
+import { formatGb } from "../../../lib/memory";
 import { logError } from "../../../utils/logging-utils";
 import { finalProfileName } from "../../../lib/profile-name";
 import { loaderLabel } from "../../../lib/loader-icons";
@@ -337,7 +337,7 @@ export function ProfileWizardV2Step3({
 
     return (
         <Modal
-            title={t('profiles.wizard.step3Title')}
+            title={t('profiles.wizard.detailsTitle')}
             onClose={onClose}
             width="lg"
             footer={renderFooter()}

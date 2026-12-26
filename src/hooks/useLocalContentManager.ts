@@ -3,7 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'react-hot-toast';
 import i18n from '../i18n/i18n';
 import type { Profile, LocalContentItem as ProfileLocalContentItem, LoadItemsParams, CacheBehaviour } from '../types/profile';
-import type { UnifiedUpdateCheckRequest, UnifiedUpdateCheckResponse, UnifiedVersion } from '../types/unified';
+import type { InstalledFileInfo, UnifiedUpdateCheckRequest, UnifiedUpdateCheckResponse, UnifiedVersion } from '../types/unified';
 import { ModPlatform } from '../types/unified';
 import { ContentType as NrContentType } from '../types/content';
 import type { ToggleContentPayload, UninstallContentPayload } from '../types/content';
@@ -12,7 +12,7 @@ import { getLocalContent } from '../services/profile-service';
 import { type BatchToggleResult, toggleContentFromProfile, toggleContentsFromProfile, uninstallContentFromProfile, uninstallContentsFromProfile, toggleModUpdates, bulkToggleModUpdates } from '../services/content-service';
 import { openPath } from '@tauri-apps/plugin-opener';
 import { revealItemInDir } from '../utils/opener-utils';
-import { getUpdateIdentifier, getContentPlatform } from '../utils/update-identifier-utils';
+import { getUpdateIdentifier, getContentPlatform, getInstalledCurseForgeFile } from '../utils/update-identifier-utils';
 import { versionLoadersForContent } from '../utils/mod-install';
 import { parseErrorMessage } from "../utils/error-utils";
 import { warnAboutModConflicts } from "../utils/mod-conflict-warning";
@@ -87,7 +87,7 @@ interface UseLocalContentManagerReturn<T extends LocalContentItem> {
   // Anzahl der tatsächlich aktualisierbaren Updates (nur mods mit enabled updates)
   updatableContentCount: number;
 
-  fetchData: (initialFetch?: boolean) => Promise<void>;
+  fetchData: (initialFetch?: boolean, behaviour?: CacheBehaviour) => Promise<void>;
   handleToggleItemEnabled: (item: T) => Promise<void>;
   handleDeleteItem: (item: T) => void;
   handleBatchToggleSelected: () => Promise<void>;
@@ -510,7 +510,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
     }
   }, [profile?.id, contentType, getDisplayFileName]);
 
-  const fetchData = useCallback(async (initialFetch = true): Promise<void> => {
+  const fetchData = useCallback(async (initialFetch = true, behaviour: CacheBehaviour = 'must_revalidate'): Promise<void> => {
     if (profile?.id) {
       useContentCacheStore.getState().invalidate(contentCacheKey(profile.id, contentType));
     }
@@ -521,7 +521,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
       setSearchQuery(""); // Clear search query on refresh
     }
     setIsInitialLoadProcessComplete(false); // Reset flag for new load process
-    await fetchBasicInfo('must_revalidate');
+    await fetchBasicInfo(behaviour);
   }, [fetchBasicInfo, profile?.id, contentType, setSearchQuery]);
 
   // Initial data fetch (Phase 1)
@@ -969,6 +969,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
     // Sammle Plattform-Informationen für jeden Identifier
     const hashPlatforms: Record<string, ModPlatform> = {};
     const hashFingerprints: Record<string, number> = {};
+    const hashInstalledInfo: Record<string, InstalledFileInfo> = {};
 
     for (const { identifier, platform, item } of itemIdentifiers) {
       hashPlatforms[identifier] = platform;
@@ -976,6 +977,8 @@ export function useLocalContentManager<T extends LocalContentItem>({
       // Sammle CurseForge Fingerprints wenn verfügbar
       if (platform === ModPlatform.CurseForge && item.curseforge_info?.fingerprint) {
         hashFingerprints[identifier] = item.curseforge_info.fingerprint;
+        const installedFile = getInstalledCurseForgeFile(item);
+        if (installedFile) hashInstalledInfo[identifier] = installedFile;
       }
     }
 
@@ -992,6 +995,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
         game_versions: [currentProfile.game_version],
         hash_platforms: hashPlatforms, // Neue Plattform-Mapping
         hash_fingerprints: Object.keys(hashFingerprints).length > 0 ? hashFingerprints : undefined,
+        hash_installed_info: hashInstalledInfo,
       };
 
       // Verwende den UnifiedService
@@ -1073,7 +1077,8 @@ export function useLocalContentManager<T extends LocalContentItem>({
     const oldPath = item.path;
     const pathSeparator = oldPath.includes('/') ? '/' : '\\';
     const dirPath = oldPath.substring(0, oldPath.lastIndexOf(pathSeparator));
-    const newPath = `${dirPath}${pathSeparator}${newFilename}`;
+    const disabledSuffix = oldPath.endsWith(".disabled") ? ".disabled" : "";
+    const newPath = `${dirPath}${pathSeparator}${newFilename}${disabledSuffix}`;
 
     // Plattform-spezifische Info-Updates
     const platform = newVersion.source;
@@ -1090,6 +1095,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
         download_url: primaryFile.url,
       };
     } else if (platform === 'CurseForge') {
+      updatedModrinthInfo = item.modrinth_info && { ...item.modrinth_info, version_id: '', version_number: '' };
       updatedCurseForgeInfo = {
         ...(item.curseforge_info || {}),
         project_id: newVersion.project_id,
@@ -1105,7 +1111,6 @@ export function useLocalContentManager<T extends LocalContentItem>({
       filename: newFilename,
       path: newPath,
       path_str: newPath,
-      is_disabled: false,
       sha1_hash: newSha1,
       fallback_version: newVersion.version_number,
       modrinth_info: updatedModrinthInfo,

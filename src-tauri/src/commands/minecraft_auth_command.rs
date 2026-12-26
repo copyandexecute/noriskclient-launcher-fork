@@ -1,8 +1,11 @@
 use crate::commands::oauth_error_html::ERROR_HTML;
 use crate::commands::oauth_success_html::SUCCESS_HTML;
 use crate::error::{AppError, CommandError};
+use crate::friends::chat::history;
 use crate::minecraft::minecraft_auth::{Credentials, UsernameAvailability};
+use crate::state::db::launcher_pool;
 use crate::state::event_state::{EventPayload, EventType};
+use crate::state::offline_snapshot;
 use crate::state::state_manager::State;
 use crate::utils::referral_utils;
 #[cfg(desktop)]
@@ -330,14 +333,20 @@ async fn find_available_port(start_port: u16) -> Option<u16> {
 #[tauri::command]
 pub async fn remove_account(account_id: Uuid) -> Result<(), CommandError> {
     let state = State::get().await?;
-    state
+    let removed = state
         .minecraft_account_manager_v2
         .remove_account(account_id)
         .await?;
+    if removed.is_some_and(|account| account.is_review()) {
+        state.config_manager.set_experimental_mode(false).await?;
+    }
     state
         .content_cache
         .forget_player(&account_id)
         .await;
+    let pool = launcher_pool().await?;
+    history::forget_account(&pool, &account_id).await?;
+    offline_snapshot::forget_account(&pool, &account_id).await?;
     Ok(())
 }
 
@@ -464,9 +473,7 @@ pub async fn review_login(code: String) -> Result<Credentials, CommandError> {
         return Err(AppError::AccountError("Wrong review code.".to_string()).into());
     }
     let state = State::get().await?;
-    let experimental = state.config_manager.is_experimental_mode().await;
-    Ok(state
-        .minecraft_account_manager_v2
-        .login_review(code, experimental)
-        .await?)
+    let account = state.minecraft_account_manager_v2.login_review(code).await?;
+    state.config_manager.set_experimental_mode(true).await?;
+    Ok(account)
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { formatGb } from "../../../lib/format-memory";
+import { formatGb } from "../../../lib/memory";
 import { getSystemRamMb } from "../../../services/profile-service";
 import { logError } from "../../../utils/logging-utils";
 import { RangeSlider } from "../../ui/RangeSlider";
