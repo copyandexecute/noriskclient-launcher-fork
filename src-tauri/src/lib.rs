@@ -1304,7 +1304,13 @@ pub fn run() {
                     utils::startup_failure::startup_finished();
                 }
                 #[cfg(desktop)]
-                if matches!(event, tauri::RunEvent::ExitRequested { .. }) {
+                if let tauri::RunEvent::ExitRequested { api, code, .. } = &event {
+                    if *code != Some(tauri::RESTART_EXIT_CODE)
+                        && utils::main_window::hide_until_games_end(app_handle)
+                    {
+                        api.prevent_exit();
+                        return;
+                    }
                     utils::exit_guard::begin(app_handle);
                     utils::exit_guard::step("Closing the ad view", || ads::shut_down(app_handle));
                     utils::exit_guard::step("Hanging up voice", voice::service::shut_down);

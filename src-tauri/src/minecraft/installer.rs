@@ -37,7 +37,7 @@ use crate::utils::mc_utils;
 use crate::utils::system_info::{OperatingSystem, ARCHITECTURE, OS};
 use tokio::fs as async_fs;
 
-async fn emit_progress_event(
+pub(crate) async fn emit_progress_event(
     state: &State,
     event_type: EventType,
     profile_id: Uuid,
