@@ -3883,7 +3883,7 @@
   "advent_calendar.title": "Zimowa chatka",
   "advent_calendar.subtitle": "Prezent każdego dnia",
   "sandbox.title": "Piaskownica",
-  "sandbox.global.description": "Uruchamia Minecrafta w odizolowanym środowisku. Mody widzą wtedy tylko folder gry, a nie Twoje inne pliki, konta czy dane przeglądarki. Niektóre mody mogą w niej nie działać.",
+  "sandbox.global.description": "Uruchamia Minecrafta w odizolowanym środowisku. Mody widzą wtedy tylko folder gry, a nie Twoje inne pliki, konta czy dane przeglądarki. Niektóre mody mogą w niej nie działać. Jeśli zamkniesz launcher, pozostanie otwarty w tle do zakończenia gry.",
   "sandbox.profile.description": "Zastępuje globalne ustawienie piaskownicy dla tego profilu.",
   "sandbox.mode.never": "Wyłączona",
   "sandbox.mode.always": "Zawsze",

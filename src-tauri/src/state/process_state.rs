@@ -10,6 +10,8 @@ use crate::state::event_state::{
 };
 use crate::state::{self, post_init::PostInitializationHandler, State};
 use crate::utils::file_utils::read_file_content_lossy;
+#[cfg(desktop)]
+use crate::utils::quit_hold::SANDBOXED_GAMES;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use dashmap::{DashMap, Entry};
@@ -877,7 +879,7 @@ impl ProcessManager {
             #[cfg(desktop)]
             if let Ok(global_state) = State::get().await {
                 let launcher_config = global_state.config_manager.get_config().await;
-                if launcher_config.hide_on_process_start {
+                if launcher_config.hide_on_process_start && !SANDBOXED_GAMES.is_quitting() {
                     log::info!("Showing main window after process exit (hide_on_process_start = true)");
                     crate::utils::main_window::show(&app_handle_clone_for_monitor);
                 }

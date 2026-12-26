@@ -3824,7 +3824,7 @@
   "advent_calendar.title": "Baita invernale",
   "advent_calendar.subtitle": "Un regalo ogni giorno",
   "sandbox.title": "Sandbox",
-  "sandbox.global.description": "Avvia Minecraft in un ambiente isolato. Le mod vedono solo la cartella del gioco, non i tuoi altri file, account o dati del browser. Alcune mod potrebbero non funzionare.",
+  "sandbox.global.description": "Avvia Minecraft in un ambiente isolato. Le mod vedono solo la cartella del gioco, non i tuoi altri file, account o dati del browser. Alcune mod potrebbero non funzionare. Se chiudi il launcher, resta aperto in background finché il gioco non termina.",
   "sandbox.profile.description": "Sostituisce l'impostazione globale della sandbox per questo profilo.",
   "sandbox.mode.never": "Disattivata",
   "sandbox.mode.always": "Sempre",

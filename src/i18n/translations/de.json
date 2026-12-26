@@ -3857,7 +3857,7 @@
   "advent_calendar.title": "Winterhütte",
   "advent_calendar.subtitle": "Jeden Tag ein Geschenk",
   "sandbox.title": "Sandbox",
-  "sandbox.global.description": "Startet Minecraft abgeschottet. Mods sehen dann nur den Spielordner, nicht deine anderen Dateien, Accounts oder Browserdaten. Manche Mods laufen darin eventuell nicht.",
+  "sandbox.global.description": "Startet Minecraft abgeschottet. Mods sehen dann nur den Spielordner, nicht deine anderen Dateien, Accounts oder Browserdaten. Manche Mods laufen darin eventuell nicht. Schließt du den Launcher, bleibt er im Hintergrund offen, bis das Spiel beendet ist.",
   "sandbox.profile.description": "Überschreibt die globale Sandbox-Einstellung für dieses Profil.",
   "sandbox.mode.never": "Aus",
   "sandbox.mode.always": "Immer",

@@ -3857,7 +3857,7 @@
   "advent_calendar.title": "Winter Cabin",
   "advent_calendar.subtitle": "A gift every day",
   "sandbox.title": "Sandbox",
-  "sandbox.global.description": "Runs Minecraft in an isolated environment. Mods can then only access the game folder, not your other files, accounts or browser data. Some mods may not work in it.",
+  "sandbox.global.description": "Runs Minecraft in an isolated environment. Mods can then only access the game folder, not your other files, accounts or browser data. Some mods may not work in it. If you close the launcher, it stays open in the background until the game has ended.",
   "sandbox.profile.description": "Overrides the global sandbox setting for this profile.",
   "sandbox.mode.never": "Off",
   "sandbox.mode.always": "Always",
