@@ -544,14 +544,12 @@ pub async fn install_minecraft_version(
 
     info!("Preparing launch parameters...");
 
-    // Get memory settings (global for standard profiles, profile-specific for custom)
-    let memory_max = if profile.is_standard_version {
-        let state = State::get().await?;
-        let config = state.config_manager.get_config().await;
-        config.global_memory_settings.max
-    } else {
-        profile.settings.memory.max
-    };
+    let memory_max = State::get()
+        .await?
+        .config_manager
+        .get_config()
+        .await
+        .memory_max_for(&profile);
 
     let mut launch_params = MinecraftLaunchParameters::new(profile.id, memory_max)
         .with_old_minecraft_arguments(piston_meta.minecraft_arguments.clone())

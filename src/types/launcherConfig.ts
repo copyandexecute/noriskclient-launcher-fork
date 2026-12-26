@@ -188,6 +188,7 @@ export interface LauncherConfig {
   close_to_tray: boolean;
   sandbox: SandboxSettings;
   global_memory_settings: MemorySettings;
+  use_global_memory: boolean;
   use_global_jvm_args: boolean;
   global_jvm_args: string;
   custom_game_directory: string | null; // Option<PathBuf>

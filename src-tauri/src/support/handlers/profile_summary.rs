@@ -108,11 +108,7 @@ impl SupportItemHandler for ProfileSummaryHandler {
             Err(e) => return PreparedItem::failed(e),
         };
 
-        let memory_max_mb = if profile.is_standard_version {
-            state.config_manager.get_config().await.global_memory_settings.max
-        } else {
-            profile.settings.memory.max
-        };
+        let memory_max_mb = state.config_manager.get_config().await.memory_max_for(&profile);
         let java = detect_profile_java(ctx).await;
         let mod_count = super::mod_list::collect_mods(ctx)
             .await

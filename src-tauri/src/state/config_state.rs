@@ -2,7 +2,7 @@ use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY, update_custom_game_dir};
 use crate::error::{AppError, Result};
 use crate::state::post_init::PostInitializationHandler;
 #[cfg(desktop)]
-use crate::state::profile_state::MemorySettings;
+use crate::state::profile_state::{MemorySettings, Profile};
 use crate::utils::api_base;
 use crate::utils::file_utils::read_file_content_lossy;
 use async_trait::async_trait;
@@ -367,6 +367,8 @@ pub struct LauncherConfig {
     #[cfg(desktop)]
     #[serde(default = "default_global_memory_settings")]
     pub global_memory_settings: MemorySettings,
+    #[serde(default)]
+    pub use_global_memory: bool,
     #[deprecated(note = "replaced by `global_jvm_args` + `use_global_jvm_args`; only read to migrate old configs")]
     #[serde(default, skip_serializing)]
     pub global_custom_jvm_args: Option<String>,
@@ -582,6 +584,15 @@ impl LauncherConfig {
         crate::state::profile_state::enabled_jvm_args(self.use_global_jvm_args, &self.global_jvm_args)
     }
 
+    #[cfg(desktop)]
+    pub fn memory_max_for(&self, profile: &Profile) -> u32 {
+        if profile.is_standard_version || self.use_global_memory {
+            self.global_memory_settings.max
+        } else {
+            profile.settings.memory.max
+        }
+    }
+
     pub fn upgrade(&mut self) -> bool {
         let start = self.version;
         if self.version < 2 {
@@ -613,6 +624,7 @@ impl Default for LauncherConfig {
             sandbox: Default::default(),
             #[cfg(desktop)]
             global_memory_settings: default_global_memory_settings(),
+            use_global_memory: false,
             global_custom_jvm_args: None,
             use_global_jvm_args: false,
             global_jvm_args: String::new(),
@@ -970,6 +982,12 @@ impl ConfigManager {
                         new_config.global_memory_settings.min, new_config.global_memory_settings.max
                     );
                 }
+                if current.use_global_memory != new_config.use_global_memory {
+                    info!(
+                        "Changing global memory for all profiles: {} -> {}",
+                        current.use_global_memory, new_config.use_global_memory
+                    );
+                }
                 if current.use_global_jvm_args != new_config.use_global_jvm_args
                     || current.global_jvm_args != new_config.global_jvm_args
                 {
@@ -1018,6 +1036,7 @@ impl ConfigManager {
                     sandbox: new_config.sandbox.clone(),
                     #[cfg(desktop)]
                     global_memory_settings: new_config.global_memory_settings,
+                    use_global_memory: new_config.use_global_memory,
                     global_custom_jvm_args: None,
                     use_global_jvm_args: new_config.use_global_jvm_args,
                     global_jvm_args: new_config.global_jvm_args.clone(),

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "@iconify/react";
 import { toast } from "react-hot-toast";
 import { formatGb, leavesLittleMemory, memoryAfterCrash } from "../../lib/memory";
-import { getGlobalMemorySettings, setGlobalMemorySettings } from "../../services/launcher-config-service";
+import { getSharedMemorySettings, setGlobalMemorySettings } from "../../services/launcher-config-service";
 import * as ProfileService from "../../services/profile-service";
 import { useProfileStore } from "../../store/profile-store";
 import type { FullMemory } from "../../types/crash-analysis";
@@ -19,7 +19,13 @@ interface Memory {
   before: MemorySettings;
   suggestedMb: number;
   systemMb: number;
-  forAllStandard: boolean;
+  isShared: boolean;
+  noteKey: string;
+}
+
+function noteKeyFor(isShared: boolean, isStandard: boolean): string {
+  if (!isShared) return "crash_analysis.applies_note";
+  return isStandard ? "profiles.settings.appliesToAllStandard" : "profiles.settings.appliesToAllProfiles";
 }
 
 async function loadMemory(profileId: string, full: FullMemory): Promise<Memory | null> {
@@ -28,9 +34,11 @@ async function loadMemory(profileId: string, full: FullMemory): Promise<Memory |
     ProfileService.getSystemRamMb(),
     ProfileService.getDefaultMemoryMaxMb(),
   ]);
-  const before = profile.is_standard_version ? await getGlobalMemorySettings() : profile.settings.memory;
+  const shared = await getSharedMemorySettings(profile.is_standard_version);
+  const before = shared ?? profile.settings.memory;
   const suggestedMb = memoryAfterCrash(full, before.max, defaultMb, systemMb);
-  return suggestedMb === null ? null : { before, suggestedMb, systemMb, forAllStandard: profile.is_standard_version };
+  if (suggestedMb === null) return null;
+  return { before, suggestedMb, systemMb, isShared: shared !== null, noteKey: noteKeyFor(shared !== null, profile.is_standard_version) };
 }
 
 export function CrashMemoryFix({ profileId, full }: { profileId: string; full: FullMemory }) {
@@ -63,7 +71,7 @@ export function CrashMemoryFix({ profileId, full }: { profileId: string; full: F
     const next = applied ? memory.before : { ...memory.before, max: selectedMb };
     setBusy(true);
     try {
-      if (memory.forAllStandard) await setGlobalMemorySettings(next);
+      if (memory.isShared) await setGlobalMemorySettings(next);
       else await patchProfile(profileId, { settings: { memory: next } });
       setApplied(!applied);
     } catch (e) {
@@ -107,7 +115,7 @@ export function CrashMemoryFix({ profileId, full }: { profileId: string; full: F
       )}
       <div className="flex items-center justify-between gap-3">
         <p className="font-sans text-xs text-white/40">
-          {memory.forAllStandard ? t("profiles.settings.appliesToAllStandard") : t("crash_analysis.applies_note")}
+          {t(memory.noteKey)}
         </p>
         <Button
           variant={applied ? "secondary" : "success"}

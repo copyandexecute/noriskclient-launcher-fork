@@ -60,20 +60,9 @@ export async function getAppVersion(): Promise<string> {
   }
 }
 
-/**
- * Gets the global memory settings from the launcher configuration.
- * @returns A promise that resolves with the global MemorySettings.
- */
-export async function getGlobalMemorySettings(): Promise<MemorySettings> {
-  console.log("[LauncherConfigService] Getting global memory settings");
-  try {
-    const config = await getLauncherConfig();
-    console.log("[LauncherConfigService] Retrieved global memory settings:", config.global_memory_settings);
-    return config.global_memory_settings;
-  } catch (error) {
-    console.error("[LauncherConfigService] Failed to get global memory settings:", error);
-    throw error;
-  }
+export async function getSharedMemorySettings(isStandardVersion = false): Promise<MemorySettings | null> {
+  const { global_memory_settings, use_global_memory } = await getLauncherConfig();
+  return isStandardVersion || use_global_memory ? global_memory_settings : null;
 }
 
 /**
