@@ -12,7 +12,7 @@ use crate::minecraft::ClasspathBuilder;
 use crate::minecraft::GameArguments;
 use crate::minecraft::JvmArguments;
 use crate::minecraft::{sets_gc, DEFAULT_GC_ARGS};
-use crate::state::profile_state::{ImageSource, Profile, ProfileBanner, WindowSize};
+use crate::state::profile_state::{ImageSource, ModLoader, Profile, ProfileBanner, WindowSize};
 use crate::state::state_manager::State;
 use crate::utils::api_base::{PROD_DOMAIN, STAGING_DOMAIN};
 use crate::utils::mod_cache_cleanup::remove_broken_jars;
@@ -631,6 +631,11 @@ impl MinecraftLauncher {
         let launcher_config = state.config_manager.get_config().await;
         let post_exit_hook = launcher_config.hooks.post_exit.clone();
 
+        let unpack_turn = if profile_loader.as_deref() == Some(ModLoader::Fabric.as_str()) {
+            Some(process_manager.unpack_turns.wait(&self.game_directory).await)
+        } else {
+            None
+        };
         remove_broken_jars(&self.game_directory.join(".fabric").join("processedMods")).await;
 
         // Clear latest.log before launch to avoid mixing logs from previous sessions
@@ -660,6 +665,7 @@ impl MinecraftLauncher {
                 params.memory_max_mb,
                 crash_mods,
                 crash_modpack,
+                unpack_turn,
             )
             .await?;
 

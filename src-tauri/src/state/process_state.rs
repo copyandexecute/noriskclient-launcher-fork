@@ -1,6 +1,7 @@
 use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
 use crate::error::{AppError, Result};
 use crate::minecraft::launch::sandbox_runtime::GameCommand;
+use crate::minecraft::launch::unpack_turn::{UnpackTurn, UnpackTurns, WatchedOutput, MAX_UNPACK_TIME};
 use crate::minecraft::downloads::mod_resolver::{
     ModOutcome, ModResolutionReport, ModResolutionStatus,
 };
@@ -37,6 +38,7 @@ pub struct ProcessManager {
     save_lock: Mutex<()>,
     loaded: OnceCell<()>,
     launching_processes: Arc<DashMap<Uuid, JoinHandle<()>>>,
+    pub unpack_turns: UnpackTurns,
 
     crash_report_contents: Arc<DashMap<Uuid, String>>,
 }
@@ -311,6 +313,7 @@ impl ProcessManager {
             save_lock,
             loaded: OnceCell::new(),
             launching_processes,
+            unpack_turns: UnpackTurns::default(),
             crash_report_contents,
         })
     }
@@ -457,6 +460,7 @@ impl ProcessManager {
         memory_max_mb: u32,
         mods: Vec<CrashModInfo>,
         modpack: Option<CrashModpackInfo>,
+        unpack_turn: Option<UnpackTurn>,
     ) -> Result<Uuid> {
         log::info!("Attempting to start process for profile {}", profile_id);
 
@@ -526,9 +530,14 @@ impl ProcessManager {
             log::error!("Failed to spawn the game process: {}", e);
         })?;
 
+        if let Some(turn) = &unpack_turn {
+            turn.end_after(MAX_UNPACK_TIME);
+        }
+
         let (stdout, stderr) = child.take_output();
         for (pipe, tag) in [(stdout, "stdout"), (stderr, "stderr")] {
-            let Some(mut pipe) = pipe else { continue };
+            let Some(pipe) = pipe else { continue };
+            let mut pipe = WatchedOutput::new(pipe, unpack_turn.clone());
             let writer = log_writer_handle.clone();
             tokio::spawn(async move {
                 match writer {
@@ -659,6 +668,9 @@ impl ProcessManager {
             );
 
             let exit_status_res = child.wait().await;
+            if let Some(turn) = unpack_turn {
+                turn.end();
+            }
 
             let exit_code: Option<i32> = match exit_status_res {
                 Ok(code) => {
