@@ -323,6 +323,10 @@ fn raw_file_name(source: &ModSource) -> Option<&str> {
     }
 }
 
+pub fn check_mod(mod_info: &Mod) -> std::result::Result<(), String> {
+    inspect_mod(mod_info, &mut ImportSecurityReport::default())
+}
+
 fn inspect_mod(mod_info: &Mod, report: &mut ImportSecurityReport) -> std::result::Result<(), String> {
     if let Some(name) = raw_file_name(&mod_info.source) {
         check_content_file_name(name)?;

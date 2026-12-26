@@ -10,3 +10,4 @@ pub mod report;
 pub mod resolution;
 pub mod shortcuts;
 pub mod subscribers;
+pub mod transfer;

@@ -29,6 +29,8 @@ import {
   needsDetachConfirm,
 } from "../../types/syncPacks";
 
+const SYNC_PACK_FILE = "norisksync";
+
 interface DragDropPayload {
   type: "enter" | "over" | "drop" | "leave";
   paths?: string[];
@@ -450,6 +452,45 @@ export function useSyncPacks() {
     [confirm, load, t],
   );
 
+  const exportPack = useCallback(
+    (pack: SyncPack) =>
+      busy(async () => {
+        try {
+          await SyncPackService.exportSyncPack(pack.id);
+          toast.success(t("syncPacks.exported", { name: pack.name }));
+        } catch (err) {
+          toast.error(t("syncPacks.exportError", { error: parseErrorMessage(err) }));
+        }
+      }),
+    [busy, t],
+  );
+
+  const importPack = useCallback(async () => {
+    const path = await openDialog({ filters: [{ name: "Sync Pack", extensions: [SYNC_PACK_FILE] }] });
+    if (typeof path !== "string") return;
+
+    const confirmed = await confirm({
+      title: t("syncPacks.importTitle"),
+      message: t("syncPacks.importConfirm"),
+      confirmText: t("syncPacks.import"),
+      cancelText: t("common.cancel"),
+      type: "warning",
+    });
+    if (!confirmed) return;
+
+    await busy(async () => {
+      try {
+        const { pack, rejected_mods } = await SyncPackService.importSyncPack(path);
+        await load();
+        setExpandedPack(pack.id);
+        toast.success(t("syncPacks.imported", { name: pack.name }));
+        if (rejected_mods.length > 0) toast(t("syncPacks.importRejected", { mods: rejected_mods.join(", ") }));
+      } catch (err) {
+        toast.error(t("syncPacks.importError", { error: parseErrorMessage(err) }));
+      }
+    });
+  }, [busy, confirm, load, t]);
+
   const renamePack = useCallback(
     (packId: string, name: string) => {
       const trimmed = name.trim();
@@ -695,6 +736,8 @@ export function useSyncPacks() {
     deletePack,
     openFolder,
     renamePack,
+    exportPack,
+    importPack,
     setPackIcon,
     removeTarget,
     removeMod,
