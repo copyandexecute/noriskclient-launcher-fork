@@ -20,6 +20,9 @@ import { Tooltip } from "../ui/Tooltip";
 import { getCapesByHashes, getCapeImageUrl, getCapeReviewImageUrl } from "../../services/cape-service";
 import { useThemeStore } from "../../store/useThemeStore";
 import { cn } from "../../lib/utils";
+import { capeTagLabelKey, knownCapeTags } from "../../lib/cape-tags";
+import { capeTagsEnabled } from "../../services/feature-flags-service";
+import { useFeatureFlagsStore } from "../../store/feature-flags-store";
 import { useMinecraftAuthStore } from "../../store/minecraft-auth-store";
 import { useCapeFavoritesStore } from "../../store/useCapeFavoritesStore";
 import type { CapeReviewState } from "../../types/noriskCapes";
@@ -74,6 +77,10 @@ const CapeItemDisplay = memo(function CapeItemDisplay({
   const isInReview = capeState === 'IN_REVIEW';
   const capeId = isVanilla ? (cape as VanillaCape).id : (cape as CosmeticCape)._id;
   const isNoCape = capeId === NO_CAPE_ID;
+  const tagsEnabled = useFeatureFlagsStore((state) => capeTagsEnabled(state.flags));
+  const tagLine = tagsEnabled && !isVanilla
+    ? knownCapeTags((cape as CosmeticCape).tags).map((tag) => t(capeTagLabelKey(tag))).join(", ")
+    : "";
 
   const handleCapeClick = () => {
     if (isCurrentlyEquipping || isDenied) return;
@@ -269,6 +276,11 @@ const CapeItemDisplay = memo(function CapeItemDisplay({
               title={(cape as CosmeticCape).creatorName}
             >
               {(cape as CosmeticCape).creatorName}
+            </p>
+          )}
+          {tagLine && (
+            <p className="font-minecraft normal-case text-white/60 text-xs truncate" title={tagLine}>
+              {tagLine}
             </p>
           )}
           {!isVanilla && !isNoCape && (
