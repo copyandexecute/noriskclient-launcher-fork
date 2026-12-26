@@ -1,5 +1,6 @@
-use noriskclient_launcher_v3_lib::commands::crash_fix_command::{pick_conflict_target, pick_update_target, SkipReason};
+use noriskclient_launcher_v3_lib::commands::crash_fix_command::{folder_mods_of, pick_conflict_target, pick_update_target, SkipReason};
 use noriskclient_launcher_v3_lib::integrations::unified_mod::{ModPlatform, UnifiedVersion, UnifiedVersionFile, UnifiedVersionType};
+use noriskclient_launcher_v3_lib::utils::mods_folder::FolderMod;
 
 fn version(number: &str, mc: &str, date: &str) -> UnifiedVersion {
     UnifiedVersion {
@@ -84,4 +85,25 @@ fn conflict_without_a_change_names_the_reason() {
     assert_eq!(pick_conflict_target(&versions, &id("2.0"), false).unwrap_err(), SkipReason::UpToDate);
     assert_eq!(pick_conflict_target(&versions, &id("1.0"), true).unwrap_err(), SkipReason::NoVersion);
     assert_eq!(pick_conflict_target(&[], &id("1.0"), false).unwrap_err(), SkipReason::NoVersion);
+}
+
+fn folder_mod(file: &str, ids: &[&str]) -> FolderMod {
+    FolderMod { path: file.into(), file_name: file.to_string(), ids: ids.iter().map(|id| id.to_string()).collect() }
+}
+
+#[test]
+fn a_mod_in_the_mods_folder_is_found_by_its_id() {
+    let mods = vec![
+        folder_mod("SomeClient-3.0.jar", &["some-client"]),
+        folder_mod("some-1.0.jar", &["some"]),
+        folder_mod("unreadable-1.0.jar", &[]),
+        folder_mod("other-1.0.jar", &["another"]),
+    ];
+    let files = |target: &str| folder_mods_of(mods.clone(), target).into_iter().map(|m| m.file_name).collect::<Vec<_>>();
+
+    assert_eq!(files("some_client"), ["SomeClient-3.0.jar"]);
+    assert_eq!(files("some"), ["some-1.0.jar"]);
+    assert_eq!(files("unreadable"), ["unreadable-1.0.jar"]);
+    assert!(files("other").is_empty());
+    assert!(files("").is_empty());
 }

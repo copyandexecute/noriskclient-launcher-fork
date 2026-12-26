@@ -263,7 +263,40 @@ pub async fn build_crash_mod_manifest(
         Err(e) => log::warn!("[CrashManifest] Could not list sync pack mods: {}", e),
     }
 
+    match state.profile_manager.mod_scan_dirs(profile) {
+        Ok(dirs) => match tokio::task::spawn_blocking(move || crate::utils::mods_folder::list(&dirs)).await {
+            Ok(mods) => {
+                let by_hand = hand_placed_mods(mods, &out);
+                out.extend(by_hand);
+            }
+            Err(e) => log::warn!("[CrashManifest] Could not read the mods folder: {}", e),
+        },
+        Err(e) => log::warn!("[CrashManifest] Could not find the mods folder: {}", e),
+    }
+
     out
+}
+
+pub fn hand_placed_mods(mods: Vec<crate::utils::mods_folder::FolderMod>, listed: &[CrashModInfo]) -> Vec<CrashModInfo> {
+    let is_listed = |file: &str| {
+        listed.iter().filter(|m| m.enabled).any(|m| {
+            m.filename.as_deref().is_some_and(|name| name.eq_ignore_ascii_case(file))
+                || jar_stem(file).is_some_and(|stem| m.id.eq_ignore_ascii_case(&stem))
+        })
+    };
+    mods.into_iter()
+        .filter(|m| !is_listed(&m.file_name))
+        .flat_map(|m| {
+            m.ids.into_iter().map(move |id| CrashModInfo {
+                name: Some(id.clone()),
+                id,
+                source: Some("mods_folder".to_string()),
+                enabled: true,
+                filename: Some(m.file_name.clone()),
+                ..Default::default()
+            })
+        })
+        .collect()
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

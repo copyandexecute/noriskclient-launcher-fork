@@ -10,6 +10,7 @@ mod clip_library;
 mod content_copy;
 mod mod_config;
 mod mod_icon;
+mod mods_folder;
 mod norisk_dependencies;
 #[cfg(target_os = "linux")]
 mod deep_link_entry_linux;
