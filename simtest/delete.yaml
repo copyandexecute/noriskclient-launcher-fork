@@ -1,0 +1,25 @@
+appId: ${APP}
+---
+- launchApp
+- waitForAnimationToEnd: {timeout: 8000}
+- extendedWaitUntil: {visible: "(?i)me", timeout: 60000}
+- tapOn: "(?i)me"
+- waitForAnimationToEnd: {timeout: 3000}
+- tapOn: "(?i)settings"
+- waitForAnimationToEnd: {timeout: 3000}
+- takeScreenshot: 20-settings
+- tapOn: "(?i)general"
+- waitForAnimationToEnd: {timeout: 3000}
+- takeScreenshot: 21-general
+- stopApp
+- launchApp
+- extendedWaitUntil: {visible: "(?i)me", timeout: 60000}
+- tapOn: "(?i)me"
+- waitForAnimationToEnd: {timeout: 3000}
+- scroll
+- tapOn: "(?i)delete account"
+- waitForAnimationToEnd: {timeout: 3000}
+- takeScreenshot: 22-delete
+- tapOn: "ReviewTester"
+- inputText: "ReviewTester"
+- takeScreenshot: 23-delete-typed

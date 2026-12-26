@@ -1,0 +1,39 @@
+appId: ${APP}
+---
+- launchApp
+- extendedWaitUntil: {visible: "(?i)accept", timeout: 120000}
+- takeScreenshot: 01-legal
+- tapOn: "(?i)accept"
+- waitForAnimationToEnd: {timeout: 3000}
+- takeScreenshot: 02-first-start
+- tapOn: {text: "(?i)no thanks", optional: true}
+- tapOn: "(?i)mcreal"
+- waitForAnimationToEnd: {timeout: 3000}
+- takeScreenshot: 03-mcreal-signed-out
+- tapOn: "(?i)me"
+- waitForAnimationToEnd: {timeout: 3000}
+- takeScreenshot: 04-me-signed-out
+- longPressOn: "(?i)add"
+- waitForAnimationToEnd: {timeout: 3000}
+- takeScreenshot: 05-review-sheet
+- tapOn: "(?i)review code"
+- inputText: "test-code"
+- takeScreenshot: 06-review-code
+- pressKey: Enter
+- extendedWaitUntil: {visible: "(?i)delete account", timeout: 30000}
+- takeScreenshot: 07-me-signed-in
+- tapOn: "(?i)home"
+- waitForAnimationToEnd: {timeout: 4000}
+- takeScreenshot: 08-home
+- tapOn: "(?i)mcreal"
+- waitForAnimationToEnd: {timeout: 4000}
+- takeScreenshot: 09-mcreal
+- tapOn: "(?i)(.* )?friends( .*)?"
+- waitForAnimationToEnd: {timeout: 4000}
+- takeScreenshot: 10-friends
+- tapOn: {text: ".*BauMeister.*", optional: true, index: 1}
+- waitForAnimationToEnd: {timeout: 4000}
+- takeScreenshot: 11-chat
+- tapOn: {text: "(?i).*message.*", optional: true}
+- waitForAnimationToEnd: {timeout: 3000}
+- takeScreenshot: 12-chat-keyboard

@@ -1,0 +1,94 @@
+name: Phone simulators
+on: {push: {branches: [test/mobile-simulators]}}
+permissions: {contents: read}
+concurrency: {group: simulators, cancel-in-progress: true}
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: lts/*, cache: yarn}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+      - id: ndk
+        uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779
+        with: {ndk-version: r27c, link-to-sdk: true}
+      - uses: dtolnay/rust-toolchain@stable
+        with: {targets: "x86_64-linux-android,aarch64-linux-android"}
+      - uses: swatinem/rust-cache@v2
+        with: {workspaces: './src-tauri -> target', cache-on-failure: true}
+      - run: yarn install --frozen-lockfile
+      - name: Build
+        env:
+          NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+          NRC_API_OVERRIDES: NRC_API_BASE=http://10.0.2.2:47190/api/v1
+          CARGO_PROFILE_DEV_DEBUG: 0
+        run: |
+          yarn tauri android build --debug --apk --target x86_64
+          mkdir -p out; cp $(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1) out/app.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          { $BT/aapt2 dump permissions out/app.apk; $BT/aapt2 dump badging out/app.apk | grep -iE "sdk|feature|launchable"; $BT/zipalign -c -P 16 -v 4 out/app.apk | grep "\.so"; } | tee out/apk.txt
+          rm -rf so; mkdir so; unzip -q out/app.apk 'lib/*' -d so; for f in so/lib/*/*.so; do echo $f; readelf -lW $f | grep LOAD; done | tee -a out/apk.txt
+      - run: curl -fsSL https://get.maestro.mobile.dev | bash
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          (setsid nohup python3 simtest/stub.py 47190 >/tmp/stub.log 2>&1 &)
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis_ps16k
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: |
+            adb install out/app.apk
+            adb shell getconf PAGE_SIZE | tee out/page.txt
+            bash simtest/run.sh android gg.norisk.noriskclient
+            adb logcat -d | grep -iE "noriskclient|FATAL|AndroidRuntime" | tail -300 > out/logcat.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: android, path: "out/**\n!out/*.apk", retention-days: 2}
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: lts/*, cache: yarn}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: dtolnay/rust-toolchain@stable
+        with: {targets: aarch64-apple-ios-sim}
+      - uses: swatinem/rust-cache@v2
+        with: {workspaces: './src-tauri -> target', cache-on-failure: true}
+      - run: yarn install --frozen-lockfile
+      - name: Build
+        env:
+          NRC_API_OVERRIDES: NRC_API_BASE=http://127.0.0.1:47190/api/v1
+          CARGO_PROFILE_DEV_DEBUG: 0
+        run: |
+          xcodebuild -version; xcrun simctl list devices available | grep -E "iPhone|iPad"
+          yarn tauri ios build --debug --target aarch64-sim
+          mkdir -p out; A=$(find src-tauri/gen/apple/build -name '*.app' -type d | head -1); echo "$A" > out/app.txt
+          ls -R "$A" | head -60 >> out/app.txt; plutil -p "$A/Info.plist" >> out/app.txt
+          echo "APPDIR=$A" >> $GITHUB_ENV
+      - run: curl -fsSL https://get.maestro.mobile.dev | bash
+      - name: Run
+        run: |
+          for d in "iPhone 17 Pro" "iPad Pro 13-inch (M5)"; do
+            n=$(echo $d | tr -dc 'a-zA-Z0-9')
+            pkill -f simtest/stub.py; (nohup python3 simtest/stub.py 47190 >/tmp/stub.log 2>&1 &)
+            id=$(xcrun simctl list devices available | grep -F "$d (" | head -1 | grep -oE '[0-9A-F-]{36}')
+            xcrun simctl boot $id; xcrun simctl bootstatus $id -b
+            xcrun simctl install $id "$APPDIR"
+            B=$(plutil -extract CFBundleIdentifier raw "$APPDIR/Info.plist")
+            bash simtest/run.sh $n $B
+            xcrun simctl shutdown $id
+          done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: ios, path: out, retention-days: 2}
