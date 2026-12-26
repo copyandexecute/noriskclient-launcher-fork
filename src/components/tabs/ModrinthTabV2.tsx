@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo } from "react";
-import { ModrinthSearchV2 } from "../modrinth/v2/ModrinthSearchV2";
+import { useSearchParams } from "react-router-dom";
+import { ContentTypeTabs, SERVERS_TAB } from "../modrinth/ContentTypeTabs";
+import { ServerBrowser } from "../modrinth/servers/ServerBrowser";
+import { ALL_MODRINTH_PROJECT_TYPES, ModrinthSearchV2 } from "../modrinth/v2/ModrinthSearchV2";
 import type { Profile } from "../../types/profile";
 import { useProfileStore } from "../../store/profile-store";
+import { useModSearchStore } from "../../store/useModSearchStore";
+import type { ModrinthProjectType } from "../../types/modrinth";
 import { ErrorMessage } from "../ui/ErrorMessage";
 import { setDiscordState } from "../../utils/discordRpc";
 import { traceStart, traceMark } from "../../utils/perf-trace";
@@ -20,9 +25,19 @@ export function ModrinthTabV2({
     fetchProfiles,
   } = useProfileStore();
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const showsServers = searchParams.get("view") === SERVERS_TAB;
+  const setProjectType = useModSearchStore((state) => state.setProjectType);
+  const showServers = useCallback(() => setSearchParams({ view: SERVERS_TAB }), [setSearchParams]);
+
+  const showContent = (type: ModrinthProjectType) => {
+    setProjectType(type);
+    setSearchParams({});
+  };
+
   const profiles = initialProfiles.length > 0 ? initialProfiles : storeProfiles;
 
-  useEffect(() => { setDiscordState("Browsing Mods"); }, []);
+  useEffect(() => { setDiscordState(showsServers ? "Browsing Servers" : "Browsing Mods"); }, [showsServers]);
 
   useEffect(() => { traceStart('modstab'); }, []);
 
@@ -46,9 +61,10 @@ export function ModrinthTabV2({
         className="h-full"
         traceScope="modstab"
         filtersInRail
+        onShowServers={showServers}
       />
     ),
-    [profiles, handleInstallSuccess],
+    [profiles, handleInstallSuccess, showServers],
   );
 
   return (
@@ -56,7 +72,19 @@ export function ModrinthTabV2({
       {error && <ErrorMessage message={error} />}
 
       <div className="flex-1 overflow-hidden flex space-x-4">
-        <div className="flex-1 overflow-hidden">{memoizedSearch}</div>
+        {showsServers ? (
+          <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
+            <ContentTypeTabs
+              types={ALL_MODRINTH_PROJECT_TYPES}
+              active={SERVERS_TAB}
+              onTypeChange={showContent}
+              onShowServers={showServers}
+            />
+            <ServerBrowser />
+          </div>
+        ) : (
+          <div className="flex-1 overflow-hidden">{memoizedSearch}</div>
+        )}
       </div>
     </div>
   );

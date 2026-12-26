@@ -14,6 +14,8 @@ pub mod mod_lookup;
 #[cfg(desktop)]
 pub mod modrinth;
 #[cfg(desktop)]
+pub mod modrinth_servers;
+#[cfg(desktop)]
 pub mod mrpack;
 #[cfg(desktop)]
 pub mod mrpack_export;

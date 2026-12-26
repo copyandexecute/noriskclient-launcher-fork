@@ -6,6 +6,7 @@ mod lenient;
 mod mod_dependencies;
 mod mod_lookup;
 mod modrinth;
+mod modrinth_servers;
 mod mrpack;
 mod norisk_packs;
 mod pack_preview;
