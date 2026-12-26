@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use zip::write::SimpleFileOptions;
 use zip::{ZipArchive, ZipWriter};
 
-const LEVEL_FILE: &str = "level.dat";
+pub const LEVEL_FILE: &str = "level.dat";
 const LOCK_FILE: &str = "session.lock";
 
 pub fn pack_world(world: &Path, archive: &Path) -> Result<()> {
@@ -80,14 +80,21 @@ pub fn unpacked_world_size(archive: &Path) -> Result<u64> {
     Ok(total)
 }
 
-fn world_root(zip: &ZipArchive<File>) -> Result<PathBuf> {
-    let roots: Vec<PathBuf> = zip
-        .file_names()
+pub fn contains_world(archive: &Path) -> Result<bool> {
+    let zip = ZipArchive::new(File::open(archive)?)?;
+    Ok(!world_folders(&zip).is_empty())
+}
+
+fn world_folders(zip: &ZipArchive<File>) -> Vec<PathBuf> {
+    zip.file_names()
         .filter_map(|name| safe_relative_path(name).ok())
         .filter(|path| path.file_name().is_some_and(|name| name == LEVEL_FILE))
         .filter_map(|path| path.parent().map(Path::to_path_buf))
-        .collect();
+        .collect()
+}
 
+fn world_root(zip: &ZipArchive<File>) -> Result<PathBuf> {
+    let roots = world_folders(zip);
     let Some(outermost) = roots.iter().min_by_key(|root| root.components().count()) else {
         return Err(AppError::InvalidInput("The zip file contains no Minecraft world.".to_string()));
     };

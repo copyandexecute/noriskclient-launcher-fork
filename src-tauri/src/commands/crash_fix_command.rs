@@ -1,12 +1,15 @@
+use crate::commands::content_command::InstallContentPayload;
 use crate::error::{AppError, CommandError};
 use crate::integrations::modrinth::{self, ModrinthVersion};
 use crate::integrations::unified_mod::{self, ModPlatform, UnifiedModVersionsParams, UnifiedVersion};
-use crate::state::profile_state::{mod_platform_ids, Mod, ModSource, NoriskModIdentifier, Profile};
+use crate::state::profile_state::{installed_dependency, mod_platform_ids, Mod, ModSource, NoriskModIdentifier, Profile};
 use crate::state::state_manager::State;
 use crate::sync::model::VersionOverride;
 use crate::sync::profile_mods::{self, ProfileSyncModStatus, ProfileSyncPackMod};
 use log::info;
 use serde::{Deserialize, Serialize};
+use std::cmp::Reverse;
+use std::collections::HashSet;
 use uuid::Uuid;
 
 // Apply / revert a crash-analysis fix on a profile. Returns an opaque AppliedFix token for undo.
@@ -68,6 +71,7 @@ pub enum AppliedFix {
         prev_map: Option<String>,
     },
     Modver { profile_id: Uuid, mod_id: Uuid, prev: UnifiedVersion },
+    Replace { profile_id: Uuid, prev: Mod },
     Conflict {
         profile_id: Uuid,
         mods: Vec<ConflictRevert>,
@@ -83,7 +87,25 @@ pub enum AppliedFix {
 #[serde(tag = "status", rename_all = "snake_case")]
 pub enum ApplyOutcome {
     Applied { fix: AppliedFix },
-    Skipped { reason: String },
+    Skipped { mods: Vec<SkippedTarget> },
+}
+
+#[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum SkipReason {
+    NotFound,
+    NoVersion,
+    ManualUpdate,
+    UpToDate,
+    AlreadyEnabled,
+    AlreadyDisabled,
+    Unsupported,
+}
+
+#[derive(Serialize, Debug, PartialEq, Eq)]
+pub struct SkippedTarget {
+    pub target: String,
+    pub reason: SkipReason,
 }
 
 fn norm(s: &str) -> String {
@@ -197,9 +219,41 @@ fn find_version<'a, T>(versions: &[&'a T], want: &str, number: impl Fn(&'a T) ->
     versions.iter().find(|v| number(v) == want).or_else(|| versions.iter().find(is_build_of)).copied()
 }
 
+const LOADER_NAMES: [&str; 4] = ["fabric", "forge", "neoforge", "quilt"];
+
+fn version_words(text: &str, mc: &str) -> HashSet<String> {
+    let after = |word: &str, prefix: &str| {
+        word.strip_prefix(prefix).filter(|rest| rest.starts_with(|c: char| c.is_ascii_digit())).map(str::to_string)
+    };
+    text.to_lowercase()
+        .trim_end_matches(".jar")
+        .split(|c: char| !c.is_alphanumeric() && c != '.')
+        .map(|word| word.trim_matches('.'))
+        .filter(|word| !word.is_empty() && *word != mc && after(word, "mc").is_none() && !LOADER_NAMES.contains(word))
+        .map(|word| after(word, "v").unwrap_or_else(|| word.to_string()))
+        .collect()
+}
+
+fn find_curseforge_version<'a>(versions: &[&'a UnifiedVersion], want: &str, mc: &str) -> Option<&'a UnifiedVersion> {
+    let wanted = version_words(want, mc);
+    if wanted.is_empty() {
+        return None;
+    }
+    let fewest_words = |v: &UnifiedVersion| {
+        let names = v.files.iter().map(|f| &f.filename).chain([&v.name]);
+        names.map(|name| version_words(name, mc)).filter(|words| wanted.is_subset(words)).map(|words| words.len()).min()
+    };
+    versions
+        .iter()
+        .filter(|v| v.source == ModPlatform::CurseForge)
+        .filter_map(|v| Some((*v, fewest_words(v)?)))
+        .min_by_key(|(v, words)| (*words, Reverse(v.date_published.as_str())))
+        .map(|(v, _)| v)
+}
+
 pub fn pick_update_target<'a>(versions: &'a [UnifiedVersion], want: Option<&str>, mc: &str) -> Option<&'a UnifiedVersion> {
     let playable: Vec<&UnifiedVersion> = versions.iter().filter(|v| v.game_versions.iter().any(|g| g == mc)).collect();
-    want.and_then(|w| find_version(&playable, w, |v| &v.version_number))
+    want.and_then(|w| find_curseforge_version(&playable, w, mc).or_else(|| find_version(&playable, w, |v| &v.version_number)))
         .or_else(|| playable.iter().copied().max_by(|a, b| a.date_published.cmp(&b.date_published)))
 }
 
@@ -221,8 +275,12 @@ async fn resolve_version(
     Ok(versions.into_iter().next())
 }
 
-fn skip(reason: &str) -> ApplyOutcome {
-    ApplyOutcome::Skipped { reason: reason.to_string() }
+fn skipped(target: &str, reason: SkipReason) -> SkippedTarget {
+    SkippedTarget { target: target.to_string(), reason }
+}
+
+fn skip(target: &str, reason: SkipReason) -> ApplyOutcome {
+    ApplyOutcome::Skipped { mods: vec![skipped(target, reason)] }
 }
 
 /// pick a version by direction, by publish date (order-independent across platforms):
@@ -238,6 +296,14 @@ fn pick_directional(versions: &[UnifiedVersion], current_id: &str, downgrade: bo
         .cloned()
 }
 
+pub fn pick_conflict_target(versions: &[UnifiedVersion], current_id: &str, downgrade: bool) -> Result<UnifiedVersion, SkipReason> {
+    match pick_directional(versions, current_id, downgrade) {
+        Some(v) if v.id != current_id => Ok(v),
+        Some(_) => Err(SkipReason::UpToDate),
+        None => Err(SkipReason::NoVersion),
+    }
+}
+
 /// loader-compatible versions for a project on its platform (game-version filtering is done by the caller).
 async fn unified_versions(platform: ModPlatform, project_id: &str, loader: &str) -> Result<Vec<UnifiedVersion>, CommandError> {
     let resp = unified_mod::get_mod_versions_unified(UnifiedModVersionsParams {
@@ -249,6 +315,80 @@ async fn unified_versions(platform: ModPlatform, project_id: &str, loader: &str)
         offset: None,
     }).await?;
     Ok(resp.versions)
+}
+
+async fn fitting_version(profile: &Profile, m: &Mod, want: Option<&str>) -> Result<Option<UnifiedVersion>, CommandError> {
+    let Some((platform, project_id, _)) = mod_platform_ids(&m.source) else {
+        return Ok(None);
+    };
+    let versions = unified_versions(platform, &project_id, profile.loader.as_str()).await?;
+    Ok(pick_update_target(&versions, want, &profile.game_version).cloned())
+}
+
+async fn switch_on(state: &State, profile: &Profile, m: &Mod, action: &CrashActionDto) -> Result<ApplyOutcome, CommandError> {
+    let pm = &state.profile_manager;
+    let (profile_id, mod_id) = (profile.id, m.id);
+    if !m.is_built_for(&profile.game_version) {
+        if let Some(version) = fitting_version(profile, m, action.target_version.as_deref()).await? {
+            pm.update_mod_to_unified_version(profile_id, mod_id, &version).await?;
+            pm.set_mod_enabled(profile_id, mod_id, true).await?;
+            return Ok(ApplyOutcome::Applied { fix: AppliedFix::Replace { profile_id, prev: m.clone() } });
+        }
+        if !m.targets_game_version(&profile.game_version) {
+            return Ok(skip(&action.target, SkipReason::NoVersion));
+        }
+    }
+    if m.enabled {
+        return Ok(skip(&action.target, SkipReason::AlreadyEnabled));
+    }
+    pm.set_mod_enabled(profile_id, mod_id, true).await?;
+    Ok(ApplyOutcome::Applied { fix: AppliedFix::Enable { profile_id, mod_id } })
+}
+
+enum VersionChange {
+    Profile(ConflictRevert),
+    Sync(SyncPinRevert),
+}
+
+async fn change_conflict_version(
+    state: &State,
+    profile: &Profile,
+    target: &str,
+    downgrade: bool,
+) -> Result<Result<VersionChange, SkipReason>, CommandError> {
+    let loader = profile.loader.as_str();
+    let playable = |versions: Vec<UnifiedVersion>| -> Vec<UnifiedVersion> {
+        versions.into_iter().filter(|v| v.game_versions.contains(&profile.game_version)).collect()
+    };
+    match find_target(state, profile, target).await? {
+        None => Ok(Err(SkipReason::NotFound)),
+        Some(Installed::Sync(entry)) => {
+            let Some(current_id) = entry.version_id.clone() else { return Ok(Err(SkipReason::ManualUpdate)) };
+            let Some((mod_id, versions)) = sync_mod_versions(&entry, loader).await? else {
+                return Ok(Err(SkipReason::ManualUpdate));
+            };
+            let version = match pick_conflict_target(&playable(versions), &current_id, downgrade) {
+                Ok(version) => version,
+                Err(reason) => return Ok(Err(reason)),
+            };
+            Ok(Ok(VersionChange::Sync(pin_sync_version(state, profile, &entry, mod_id, &version.id).await?)))
+        }
+        Some(Installed::Profile(m)) => {
+            let Some((platform, project_id, current_id)) = mod_platform_ids(&m.source) else {
+                return Ok(Err(SkipReason::ManualUpdate));
+            };
+            let versions = unified_versions(platform, &project_id, loader).await?;
+            let Some(prev) = versions.iter().find(|v| v.id == current_id).cloned() else {
+                return Ok(Err(SkipReason::ManualUpdate));
+            };
+            let version = match pick_conflict_target(&playable(versions), &current_id, downgrade) {
+                Ok(version) => version,
+                Err(reason) => return Ok(Err(reason)),
+            };
+            state.profile_manager.update_mod_to_unified_version(profile.id, m.id, &version).await?;
+            Ok(Ok(VersionChange::Profile(ConflictRevert { mod_id: m.id, prev })))
+        }
+    }
 }
 
 #[tauri::command]
@@ -270,25 +410,24 @@ pub async fn apply_crash_fix(profile_id: Uuid, action: CrashActionDto) -> Result
             Some(Installed::Sync(entry)) if entry.is_switched_on() => {
                 Ok(ApplyOutcome::Applied { fix: set_sync_exclusion(&state, profile_id, &entry, true).await? })
             }
-            _ => Ok(skip(&action.target)),
+            Some(Installed::Sync(_)) => Ok(skip(&action.target, SkipReason::AlreadyDisabled)),
+            None => Ok(skip(&action.target, SkipReason::NotFound)),
         },
 
         "enable_mod" => match find_target(&state, &profile, &action.target).await? {
-            Some(Installed::Profile(m)) if !m.enabled => {
-                let mod_id = m.id;
-                pm.set_mod_enabled(profile_id, mod_id, true).await?;
-                Ok(ApplyOutcome::Applied { fix: AppliedFix::Enable { profile_id, mod_id } })
-            }
+            Some(Installed::Profile(m)) => switch_on(&state, &profile, m, &action).await,
             Some(Installed::Sync(entry)) if entry.status == ProfileSyncModStatus::ExcludedHere => {
                 Ok(ApplyOutcome::Applied { fix: set_sync_exclusion(&state, profile_id, &entry, false).await? })
             }
-            _ => Ok(skip(&action.target)),
+            Some(Installed::Sync(entry)) if !entry.is_switched_on() => Ok(skip(&action.target, SkipReason::Unsupported)),
+            Some(_) => Ok(skip(&action.target, SkipReason::AlreadyEnabled)),
+            None => Ok(skip(&action.target, SkipReason::NotFound)),
         },
 
         "update_loader" => {
             let target = match &action.target_version {
                 Some(v) => v.clone(),
-                None => return Ok(skip(&action.target)),
+                None => return Ok(skip(&action.target, SkipReason::Unsupported)),
             };
             // Use the per-loader OVERRIDE (highest priority) — setting loader_version alone is
             // outranked by a pack policy or an existing override. Mirrors saveLoaderVersion.
@@ -313,34 +452,36 @@ pub async fn apply_crash_fix(profile_id: Uuid, action: CrashActionDto) -> Result
                 Some(Installed::Profile(m)) => m,
                 Some(Installed::Sync(entry)) => {
                     let Some((mod_id, versions)) = sync_mod_versions(&entry, &loader).await? else {
-                        return Ok(skip(&action.target));
+                        return Ok(skip(&action.target, SkipReason::ManualUpdate));
                     };
                     let target = match pick_update_target(&versions, action.target_version.as_deref(), &mc) {
                         Some(v) if entry.version_id.as_deref() != Some(v.id.as_str()) => v,
-                        _ => return Ok(skip(&action.target)),
+                        Some(_) => return Ok(skip(&action.target, SkipReason::UpToDate)),
+                        None => return Ok(skip(&action.target, SkipReason::NoVersion)),
                     };
                     let pin = pin_sync_version(&state, &profile, &entry, mod_id, &target.id).await?;
                     return Ok(ApplyOutcome::Applied {
                         fix: AppliedFix::Conflict { profile_id, mods: Vec::new(), sync_pins: vec![pin] },
                     });
                 }
-                None => return Ok(skip(&action.target)),
+                None => return Ok(skip(&action.target, SkipReason::NotFound)),
             };
             // platform from the installed mod's source (Modrinth or CurseForge); skip local/url mods
             let (platform, project_id, current_id) = match mod_platform_ids(&m.source) {
                 Some(t) => t,
-                None => return Ok(skip(&action.target)),
+                None => return Ok(skip(&action.target, SkipReason::ManualUpdate)),
             };
             let mod_id = m.id;
             let versions = unified_versions(platform, &project_id, &loader).await?;
+            let target = match pick_update_target(&versions, action.target_version.as_deref(), &mc) {
+                Some(v) if v.id != current_id => v.clone(),
+                Some(_) => return Ok(skip(&action.target, SkipReason::UpToDate)),
+                None => return Ok(skip(&action.target, SkipReason::NoVersion)),
+            };
             // capture the current version so the update stays reversible
             let prev = match versions.iter().find(|v| v.id == current_id) {
                 Some(v) => v.clone(),
-                None => return Ok(skip(&action.target)),
-            };
-            let target = match pick_update_target(&versions, action.target_version.as_deref(), &mc) {
-                Some(v) => v.clone(),
-                None => return Ok(skip(&action.target)),
+                None => return Ok(skip(&action.target, SkipReason::ManualUpdate)),
             };
             pm.update_mod_to_unified_version(profile_id, mod_id, &target).await?;
             Ok(ApplyOutcome::Applied { fix: AppliedFix::Modver { profile_id, mod_id, prev } })
@@ -349,15 +490,10 @@ pub async fn apply_crash_fix(profile_id: Uuid, action: CrashActionDto) -> Result
         "install_mod" => {
             // a "missing" dep may actually be present but disabled -> re-enable instead of duplicating
             match find_target(&state, &profile, &action.target).await? {
-                Some(Installed::Profile(existing)) => {
-                    let mod_id = existing.id;
-                    if existing.enabled {
-                        return Ok(skip(&action.target)); // already installed & active
-                    }
-                    pm.set_mod_enabled(profile_id, mod_id, true).await?;
-                    return Ok(ApplyOutcome::Applied { fix: AppliedFix::Enable { profile_id, mod_id } });
+                Some(Installed::Profile(m)) => return switch_on(&state, &profile, m, &action).await,
+                Some(Installed::Sync(entry)) if entry.is_switched_on() => {
+                    return Ok(skip(&action.target, SkipReason::AlreadyEnabled));
                 }
-                Some(Installed::Sync(entry)) if entry.is_switched_on() => return Ok(skip(&action.target)),
                 Some(Installed::Sync(entry)) if entry.status == ProfileSyncModStatus::ExcludedHere => {
                     return Ok(ApplyOutcome::Applied { fix: set_sync_exclusion(&state, profile_id, &entry, false).await? });
                 }
@@ -365,76 +501,43 @@ pub async fn apply_crash_fix(profile_id: Uuid, action: CrashActionDto) -> Result
             }
             let v = match resolve_version(&action.target, &mc, &loader, action.target_version.as_deref()).await? {
                 Some(v) => v,
-                None => return Ok(skip(&action.target)),
+                None => return Ok(skip(&action.target, SkipReason::NoVersion)),
             };
+            if let Some(m) = installed_dependency(&profile, &v.project_id) {
+                return switch_on(&state, &profile, m, &action).await;
+            }
             let f = v.files.iter().find(|f| f.primary).or_else(|| v.files.first())
                 .ok_or_else(|| AppError::Other(format!("Modrinth version {} has no file", v.id)))?;
-            pm.add_modrinth_mod(
-                profile_id,
-                v.project_id.clone(),
-                v.id.clone(),
-                f.filename.clone(),
-                f.url.clone(),
-                f.hashes.sha1.clone(),
-                Some(action.target.clone()),
-                Some(v.version_number.clone()),
-                Some(vec![loader.clone()]),
-                Some(vec![mc.clone()]),
-                true,
-            ).await?;
+            let payload = InstallContentPayload {
+                content_name: Some(action.target.clone()),
+                loaders: Some(vec![loader.clone()]),
+                game_versions: Some(vec![mc.clone()]),
+                ..InstallContentPayload::for_modrinth_mod(profile_id, &v, f)
+            };
+            pm.add_mod_from_payload(&payload, true).await?;
             // find the just-added instance to make the install reversible
             let fresh = pm.get_profile(profile_id).await?;
             match fresh.mods.iter().find(|m| matches!(&m.source, ModSource::Modrinth { version_id, .. } if *version_id == v.id)) {
                 Some(m) => Ok(ApplyOutcome::Applied { fix: AppliedFix::Install { profile_id, new_mod_id: m.id } }),
-                None => Ok(skip(&action.target)),
+                None => Ok(skip(&action.target, SkipReason::Unsupported)),
             }
         }
 
         "resolve_conflict" => {
-            let targets = action.targets.clone().unwrap_or_default();
+            let targets = action.targets.clone().filter(|t| !t.is_empty()).unwrap_or_else(|| vec![action.target.clone()]);
             let downgrade = action.direction.as_deref() == Some("downgrade");
             let mut reverts: Vec<ConflictRevert> = Vec::new();
             let mut sync_pins: Vec<SyncPinRevert> = Vec::new();
-            for tname in &targets {
-                let m = match find_target(&state, &profile, tname).await? {
-                    Some(Installed::Profile(m)) => m,
-                    Some(Installed::Sync(entry)) => {
-                        let Some(current_id) = entry.version_id.clone() else { continue };
-                        let Some((mod_id, versions)) = sync_mod_versions(&entry, &loader).await? else { continue };
-                        let mc_versions: Vec<UnifiedVersion> =
-                            versions.into_iter().filter(|v| v.game_versions.contains(&mc)).collect();
-                        let target_v = match pick_directional(&mc_versions, &current_id, downgrade) {
-                            Some(v) if v.id != current_id => v,
-                            _ => continue,
-                        };
-                        sync_pins.push(pin_sync_version(&state, &profile, &entry, mod_id, &target_v.id).await?);
-                        continue;
-                    }
-                    None => continue,
-                };
-                // platform from the installed mod's source; only managed Modrinth/CurseForge mods can be re-versioned
-                let (platform, project_id, current_id) = match mod_platform_ids(&m.source) {
-                    Some(t) => t,
-                    None => continue,
-                };
-                let mod_id = m.id;
-                let versions = unified_versions(platform, &project_id, &loader).await?;
-                let prev = match versions.iter().find(|v| v.id == current_id) {
-                    Some(v) => v.clone(),
-                    None => continue,
-                };
-                // only MC-compatible builds, else an upgrade could jump to a version that dropped this MC
-                let mc_versions: Vec<UnifiedVersion> =
-                    versions.into_iter().filter(|v| v.game_versions.contains(&mc)).collect();
-                let target_v = match pick_directional(&mc_versions, &current_id, downgrade) {
-                    Some(v) if v.id != current_id => v,
-                    _ => continue, // already at the edge / no change
-                };
-                pm.update_mod_to_unified_version(profile_id, mod_id, &target_v).await?;
-                reverts.push(ConflictRevert { mod_id, prev });
+            let mut unchanged: Vec<SkippedTarget> = Vec::new();
+            for target in &targets {
+                match change_conflict_version(&state, &profile, target, downgrade).await? {
+                    Ok(VersionChange::Profile(revert)) => reverts.push(revert),
+                    Ok(VersionChange::Sync(pin)) => sync_pins.push(pin),
+                    Err(reason) => unchanged.push(skipped(target, reason)),
+                }
             }
             if reverts.is_empty() && sync_pins.is_empty() {
-                return Ok(skip(&action.target));
+                return Ok(ApplyOutcome::Skipped { mods: unchanged });
             }
             Ok(ApplyOutcome::Applied { fix: AppliedFix::Conflict { profile_id, mods: reverts, sync_pins } })
         }
@@ -443,7 +546,7 @@ pub async fn apply_crash_fix(profile_id: Uuid, action: CrashActionDto) -> Result
             let disabled = action.action_type == "disable_norisk_mod";
             let pack_id = match &profile.selected_norisk_pack_id {
                 Some(p) => p.clone(),
-                None => return Ok(skip(&action.target)), // no NoRisk pack selected
+                None => return Ok(skip(&action.target, SkipReason::NotFound)),
             };
             let identifier = NoriskModIdentifier {
                 pack_id,
@@ -461,10 +564,11 @@ pub async fn apply_crash_fix(profile_id: Uuid, action: CrashActionDto) -> Result
         "switch_pack" => {
             let target = action.target.clone();
             let prev_pack_id = profile.selected_norisk_pack_id.clone();
-            if prev_pack_id.as_deref() == Some(target.as_str())
-                || !state.norisk_pack_manager.get_config().await.packs.contains_key(&target)
-            {
-                return Ok(skip(&target));
+            if prev_pack_id.as_deref() == Some(target.as_str()) {
+                return Ok(skip(&target, SkipReason::AlreadyEnabled));
+            }
+            if !state.norisk_pack_manager.get_config().await.packs.contains_key(&target) {
+                return Ok(skip(&target, SkipReason::Unsupported));
             }
             let mut p = profile.clone();
             p.selected_norisk_pack_id = Some(target);
@@ -479,7 +583,7 @@ pub async fn apply_crash_fix(profile_id: Uuid, action: CrashActionDto) -> Result
             Ok(ApplyOutcome::Applied { fix: AppliedFix::Repair { profile_id } })
         }
 
-        other => Ok(skip(other)),
+        other => Ok(skip(other, SkipReason::Unsupported)),
     }
 }
 
@@ -514,6 +618,13 @@ pub async fn revert_crash_fix(applied: AppliedFix) -> Result<(), CommandError> {
         }
         AppliedFix::Modver { profile_id, mod_id, prev } => {
             pm.update_mod_to_unified_version(profile_id, mod_id, &prev).await?;
+        }
+        AppliedFix::Replace { profile_id, prev } => {
+            let mut p = pm.get_profile(profile_id).await?;
+            if let Some(m) = p.mods.iter_mut().find(|m| m.id == prev.id) {
+                *m = prev;
+                pm.update_profile(profile_id, p).await?;
+            }
         }
         AppliedFix::Conflict { profile_id, mods, sync_pins } => {
             for r in mods {

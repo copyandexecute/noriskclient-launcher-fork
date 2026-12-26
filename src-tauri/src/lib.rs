@@ -128,7 +128,8 @@ use commands::profile_command::{
     create_profile, delete_profile, delete_world,
     export_profile, get_all_profiles_and_last_played, get_local_content,
     get_log_file_content,
-    get_norisk_packs_resolved, get_profile, get_profile_directory_level, add_profile_files,
+    get_norisk_packs_resolved, get_profile, get_profile_directory_level, get_profile_directory_size, add_profile_files,
+    delete_profile_entry, rename_profile_entry,
     get_profile_directory_structure, get_profile_log_files,
     get_servers_for_profile, edit_servers_for_profile,
     get_default_jvm_args, get_default_memory_max_mb, patch_profile, get_system_ram_mb, get_worlds_for_profile,
@@ -219,15 +220,21 @@ use commands::java_command::{
 };
 
 use commands::friends_command::{
-    get_friends, get_pending_requests, get_friends_user, send_friend_request,
+    get_friends, get_stored_friends, get_pending_requests, get_friends_user, send_friend_request,
     accept_friend_request, deny_friend_request, remove_friend, set_online_status,
     toggle_friend_ping, update_privacy_setting, get_or_create_chat,
-    get_private_chats, get_chat_messages, send_chat_message, edit_chat_message,
+    get_private_chats, get_chat_messages, get_stored_messages, sync_chat_messages, send_chat_message, send_chat_images, mark_chat_read,
+    chat_capabilities, edit_chat_message,
     delete_chat_message, add_message_reaction,
     remove_message_reaction,
 };
 #[cfg(desktop)]
 use commands::friends_command::{open_chat_window, open_friends_window};
+
+#[cfg(target_os = "macos")]
+pub fn restart_without_rosetta() {
+    utils::rosetta::restart_natively();
+}
 
 #[cfg(desktop)]
 pub fn handle_sandbox_helper() -> bool {
@@ -257,6 +264,9 @@ pub fn run() {
             eprintln!("FEHLER: Logging konnte nicht initialisiert werden: {}", e);
         }
     });
+
+    #[cfg(desktop)]
+    utils::startup_failure::watch_for_panics();
 
     info!("Starting NoRiskClient Launcher...");
     utils::api_base::log_active_overrides();
@@ -314,6 +324,8 @@ pub fn run() {
         })
         .plugin(tauri_plugin_deep_link::init())
         .plugin(ads::plugin());
+    #[cfg(windows)]
+    let builder = builder.plugin(utils::window_borders::plugin());
     #[cfg(mobile)]
     let builder = builder.plugin(tauri_plugin_haptics::init());
     builder
@@ -366,7 +378,7 @@ pub fn run() {
                             .dialog()
                             .message(utils::startup_failure::message(&e))
                             .kind(MessageDialogKind::Error)
-                            .title("NoRisk Launcher - Startup Failed")
+                            .title(utils::startup_failure::TITLE)
                             .buttons(buttons)
                             .blocking_show();
 
@@ -500,14 +512,18 @@ pub fn run() {
             });
 
             #[cfg(desktop)]
-            tauri::WebviewWindowBuilder::from_config(&app_handle, &app.config().app.windows[0])?
+            let main_window = tauri::WebviewWindowBuilder::from_config(&app_handle, &app.config().app.windows[0])?
                 .transparent(cfg!(not(target_os = "linux")))
                 .on_page_load(|webview, payload| {
                     if payload.event() == tauri::webview::PageLoadEvent::Started {
                         ads::launcher_page_reloaded(webview.app_handle());
                     }
                 })
-                .build()?;
+                .build();
+            #[cfg(desktop)]
+            if let Err(e) = main_window {
+                utils::startup_failure::quit(&utils::startup_failure::window_error(&app_handle, e));
+            }
             #[cfg(mobile)]
             if app.get_webview_window("main").is_none() {
                 tauri::WebviewWindowBuilder::from_config(&app_handle, &app.config().app.windows[0])?
@@ -792,6 +808,8 @@ pub fn run() {
             #[cfg(desktop)]
             get_profile_directory_level,
             #[cfg(desktop)]
+            get_profile_directory_size,
+            #[cfg(desktop)]
             commands::mod_config_command::list_mod_config_files,
             #[cfg(desktop)]
             commands::mod_config_command::read_mod_config_file,
@@ -799,6 +817,10 @@ pub fn run() {
             commands::mod_config_command::write_mod_config_file,
             #[cfg(desktop)]
             add_profile_files,
+            #[cfg(desktop)]
+            rename_profile_entry,
+            #[cfg(desktop)]
+            delete_profile_entry,
             #[cfg(desktop)]
             copy_profile,
             #[cfg(desktop)]
@@ -928,6 +950,7 @@ pub fn run() {
             commands::minecraft_command::get_base64_from_skin_source_command,
             #[cfg(desktop)]
             commands::file_command::get_image_thumbnail,
+            commands::file_command::get_icon_thumbnail,
             commands::file_command::import_background_media,
             download_template_and_open_explorer,
             #[cfg(desktop)]
@@ -1076,6 +1099,7 @@ pub fn run() {
             get_friends,
             get_pending_requests,
             get_friends_user,
+            get_stored_friends,
             send_friend_request,
             accept_friend_request,
             deny_friend_request,
@@ -1089,7 +1113,12 @@ pub fn run() {
             get_or_create_chat,
             get_private_chats,
             get_chat_messages,
+            get_stored_messages,
+            sync_chat_messages,
             send_chat_message,
+            send_chat_images,
+            mark_chat_read,
+            chat_capabilities,
             edit_chat_message,
             delete_chat_message,
             commands::live_commands::send_typing_indicator,
@@ -1270,6 +1299,10 @@ pub fn run() {
         .run(
             #[allow(unused_variables)]
             |app_handle, event| {
+                #[cfg(desktop)]
+                if matches!(event, tauri::RunEvent::Ready) {
+                    utils::startup_failure::startup_finished();
+                }
                 #[cfg(desktop)]
                 if matches!(event, tauri::RunEvent::ExitRequested { .. }) {
                     utils::exit_guard::begin(app_handle);
