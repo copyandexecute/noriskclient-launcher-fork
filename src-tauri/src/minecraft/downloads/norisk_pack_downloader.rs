@@ -1,4 +1,3 @@
-use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
 use crate::error::{AppError, Result};
 use crate::integrations::norisk_packs::{self, NoriskModSourceDefinition, NoriskModpacksConfig};
 use crate::minecraft::launch::launch_summary::DownloadStats;
@@ -6,11 +5,10 @@ use crate::utils::download_utils::{DownloadConfig, DownloadUtils};
 use crate::utils::verified_files;
 use futures::stream::{iter, StreamExt};
 use log::{error, info, trace, warn};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use tokio::fs;
 
-const MOD_CACHE_DIR_NAME: &str = "mod_cache"; // Reuse the same cache directory
 const MODRINTH_MAVEN_URL: &str = "https://api.modrinth.com/maven"; // Modrinth Maven repo
 
 #[derive(Clone)]
@@ -40,13 +38,13 @@ impl NoriskPackDownloadService {
         pack_id: &str,
         minecraft_version: &str,
         loader: &str,
+        mod_cache_dir: &Path,
     ) -> Result<()> {
         info!(
             "Checking/Downloading Norisk Pack mods to cache. Pack ID: '{}', MC: {}, Loader: {} (Concurrency: {})",
             pack_id, minecraft_version, loader, self.concurrent_downloads
         );
 
-        let mod_cache_dir = LAUNCHER_DIRECTORY.meta_dir().join(MOD_CACHE_DIR_NAME);
         if !mod_cache_dir.exists() {
             info!("Creating mod cache directory: {:?}", mod_cache_dir);
             fs::create_dir_all(&mod_cache_dir).await?;
@@ -75,7 +73,7 @@ impl NoriskPackDownloadService {
                 }
             };
 
-            let cache_dir_clone = mod_cache_dir.clone();
+            let cache_dir_clone = mod_cache_dir.to_path_buf();
             let source = mod_entry.source.clone();
             let mod_id = mod_entry.id.clone();
             let display_name_opt = mod_entry.display_name.clone();
@@ -268,6 +266,7 @@ impl NoriskPackDownloadService {
         let mut config = DownloadConfig::new()
             .with_streaming(true)  // Use streaming for potentially large mod files
             .with_retries(3)
+            .with_patient_retries()
             .with_stats(stats);
 
         if let Some(hash) = &resolved_sha1 {
