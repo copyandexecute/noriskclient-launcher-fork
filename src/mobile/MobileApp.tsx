@@ -46,7 +46,7 @@ function SignedInApp({ tab, setTab }: { tab: MobileTab; setTab: (tab: MobileTab)
   const pendingRequests = useFriendsStore((s) => s.pendingRequests.length);
   const unreadChats = useUnreadChatCount();
   const { refreshAll, refreshing } = useFriendsRefresh();
-  const hideTabBar = tab === "friends" && friendsViewOpen;
+  const hideTabBar = !!accountId && tab === "friends" && friendsViewOpen;
   useBackHandler(tab !== "home", () => setTab("home"));
 
   return (
@@ -60,7 +60,7 @@ function SignedInApp({ tab, setTab }: { tab: MobileTab; setTab: (tab: MobileTab)
         )}
         {tab === "me" && <MeScreen onOpenFriends={() => setTab("friends")} />}
       </main>
-      <MobileTabBar active={tab} onSelect={setTab} badges={{ friends: unreadChats + pendingRequests }} pushedAway={hideTabBar} />
+      <MobileTabBar active={tab} onSelect={setTab} badges={{ friends: accountId ? unreadChats + pendingRequests : 0 }} pushedAway={hideTabBar} />
       <SettingsModal />
     </>
   );
