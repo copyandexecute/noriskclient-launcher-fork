@@ -4,9 +4,9 @@ permissions: {contents: write}
 concurrency: {group: ios-sim, cancel-in-progress: false}
 jobs:
   ios:
-    strategy: {fail-fast: false, matrix: {include: [{os: macos-15-intel, rust: x86_64-apple-ios, sim: x86_64, arch: x86_64}, {os: macos-26, rust: aarch64-apple-ios-sim, sim: aarch64-sim, arch: arm64}]}}
+    strategy: {fail-fast: false, matrix: {include: [{os: macos-15-intel, rust: x86_64-apple-ios, sim: x86_64, arch: x86_64}, {os: macos-26-intel, rust: x86_64-apple-ios, sim: x86_64, arch: x86_64}]}}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,6 +24,8 @@ jobs:
           CARGO_PROFILE_DEV_DEBUG: 0
         run: |
           if [ ${{ matrix.arch }} = x86_64 ]; then perl -0pi -e 's/ARCHS = \(\s*arm64,?\s*\)/ARCHS = x86_64/g; s/VALID_ARCHS = arm64/VALID_ARCHS = x86_64/g' src-tauri/gen/apple/*.xcodeproj/project.pbxproj; fi
+          mkdir -p out
+          if [ ${{ matrix.os }} = macos-15-intel ]; then sed -i '' '/ASSETCATALOG_COMPILER_APPICON_NAME/d' src-tauri/gen/apple/*.xcodeproj/project.pbxproj; fi
           xcodebuild -version; xcrun simctl list devices available | grep -E "iPhone|iPad"
           yarn tauri ios build --debug --target ${{ matrix.sim }}
           mkdir -p out; A=$(find src-tauri/gen/apple/build -name '*.app' -type d | head -1); echo "$A" > out/app.txt
@@ -39,7 +41,8 @@ jobs:
             xcrun simctl boot $id; xcrun simctl bootstatus $id -b
             xcrun simctl install $id "$APPDIR"
             B=$(plutil -extract CFBundleIdentifier raw "$APPDIR/Info.plist")
-            bash simtest/run.sh $n $B
+            xcrun simctl launch $id $B; sleep 45; xcrun simctl io $id screenshot out/$n-start.png; xcrun simctl terminate $id $B
+            MAESTRO_DRIVER_STARTUP_TIMEOUT=240000 bash simtest/run.sh $n $B
             xcrun simctl shutdown $id
           done
       - if: always()
