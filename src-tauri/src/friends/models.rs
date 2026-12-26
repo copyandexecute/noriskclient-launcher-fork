@@ -66,6 +66,8 @@ pub struct OtherNoRiskUser {
     pub uuid: Uuid,
     #[serde(default = "default_true")]
     pub has_ping_notification: bool,
+    #[serde(default)]
+    pub is_favorite: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -160,6 +162,7 @@ pub struct FriendsFriendUser {
     pub clients: Vec<String>,
     pub server: Option<String>,
     pub ping_enabled: bool,
+    pub favorite: Option<bool>,
     pub last_seen_at: Option<i64>,
     pub rank: Option<String>,
     pub norisk_plus: bool,
@@ -235,6 +238,7 @@ impl From<ApiFriendsFriendUser> for FriendsFriendUser {
             clients: Vec::new(),
             server: api.server,
             ping_enabled: api.other_user.has_ping_notification,
+            favorite: api.other_user.is_favorite,
             last_seen_at: api.norisk_user.last_seen.as_deref().and_then(parse_last_seen),
             rank: api.norisk_user.rank,
             norisk_plus,

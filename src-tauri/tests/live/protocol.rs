@@ -15,6 +15,15 @@ fn the_live_connection_stays_off_outside_experimental_mode() {
 }
 
 #[test]
+fn a_changed_friend_reaches_the_app() {
+    let payload = json!({"noriskUser": {"uuid": player()}, "otherUser": {"isFavorite": true}});
+    assert_eq!(
+        app_event("nrc_friends:friend_update", payload.clone()),
+        Some(("friends:friend_updated", payload))
+    );
+}
+
+#[test]
 fn in_experimental_mode_the_launcher_connects_to_the_staging_gateway_as_a_launcher() {
     let url = gateway_url(true, GatewayClient::Launcher, &player()).unwrap();
     assert!(url.starts_with("wss://api.noriskclient.dev/"));

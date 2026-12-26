@@ -9,6 +9,7 @@ import { openChatWindow } from "../../../services/friends-window-service";
 export function useFriendActions() {
   const { t } = useTranslation();
   const togglePingAction = useFriendsStore((s) => s.togglePing);
+  const setFavoriteAction = useFriendsStore((s) => s.setFavorite);
   const removeFriendAction = useFriendsStore((s) => s.removeFriend);
   const [busy, setBusy] = useState(false);
   const { confirm, confirmDialog } = useConfirmDialog();
@@ -29,6 +30,8 @@ export function useFriendActions() {
       const enabled = await togglePingAction(friend.uuid);
       toast.info(t(enabled ? "friends.ping_on" : "friends.ping_off", { name: friend.username }));
     });
+
+  const toggleFavorite = (friend: FriendsFriendUser) => run(() => setFavoriteAction(friend.uuid, !friend.favorite));
 
   const remove = async (friend: FriendsFriendUser) => {
     const confirmed = await confirm({
@@ -55,5 +58,5 @@ export function useFriendActions() {
   const popOut = (friend: FriendsFriendUser) =>
     openChatWindow(friend.uuid).catch((e) => toast.error(translateApiError(e)));
 
-  return { busy, togglePing, remove, copy, popOut, confirmDialog };
+  return { busy, togglePing, toggleFavorite, remove, copy, popOut, confirmDialog };
 }

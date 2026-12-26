@@ -16,6 +16,7 @@ export interface FriendsFriendUser {
   clients: string[];
   server: string | null;
   pingEnabled: boolean | null;
+  favorite?: boolean | null;
   lastSeenAt?: number | null;
   rank?: string | null;
   noriskPlus?: boolean;
@@ -109,8 +110,10 @@ interface FriendsState {
 
   setStatus: (state: OnlineState) => Promise<void>;
   togglePing: (uuid: string) => Promise<boolean>;
+  setFavorite: (uuid: string, favorite: boolean) => Promise<void>;
 
 
+  updateFriendFavorite: (uuid: string, favorite: boolean | null) => void;
   updatePresence: (uuid: string, change: PresenceChange) => void;
   addFriend: (friend: FriendsFriendUser) => void;
   removeFriendFromList: (uuid: string) => void;
@@ -296,6 +299,23 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
       set({ error: translateApiError(e) });
       throw e;
     }
+  },
+
+  setFavorite: async (uuid: string, favorite: boolean) => {
+    try {
+      get().updateFriendFavorite(uuid, await invoke<boolean | null>('set_friend_favorite', { friendUuid: uuid, favorite }));
+    } catch (e) {
+      set({ error: translateApiError(e) });
+      throw e;
+    }
+  },
+
+  updateFriendFavorite: (uuid: string, favorite: boolean | null) => {
+    set((s) => ({
+      friends: s.friends.map((f) =>
+        sameUuid(f.uuid, uuid) ? { ...f, favorite } : f
+      ),
+    }));
   },
 
   updatePresence: (uuid: string, change: PresenceChange) => {

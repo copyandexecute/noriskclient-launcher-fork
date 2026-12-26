@@ -172,6 +172,15 @@ pub async fn toggle_friend_ping(friend_uuid: Uuid) -> Result<bool, CommandError>
     Ok(enabled)
 }
 
+#[tauri::command(rename_all = "camelCase")]
+pub async fn set_friend_favorite(friend_uuid: Uuid, favorite: bool) -> Result<Option<bool>, CommandError> {
+    let (token, _, _, is_experimental) = get_auth_info().await?;
+
+    FriendsApi::set_favorite(&token, friend_uuid, favorite, is_experimental)
+        .await
+        .map_err(CommandError::from)
+}
+
 #[tauri::command]
 pub async fn update_privacy_setting(
     setting: String,

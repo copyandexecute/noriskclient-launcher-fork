@@ -19,7 +19,7 @@ export function listenAll() {
 
 export function followFriends(): () => void {
   const { on, stop } = listenAll();
-  const { updatePresence, loadCurrentUser } = useFriendsStore.getState();
+  const { updatePresence, updateFriendFavorite, loadCurrentUser } = useFriendsStore.getState();
   const typing = useTypingStore.getState();
 
   on("live:connected", () => void loadCurrentUser());
@@ -37,6 +37,9 @@ export function followFriends(): () => void {
   on<{ noriskUser?: { uuid: string }; server: string | null }>("friends:server_changed", ({ payload }) => {
     if (payload.noriskUser) updatePresence(payload.noriskUser.uuid, { server: payload.server });
   });
+  on<{ noriskUser: { uuid: string }; otherUser: { isFavorite: boolean } }>("friends:friend_updated", ({ payload }) =>
+    updateFriendFavorite(payload.noriskUser.uuid, payload.otherUser.isFavorite),
+  );
   on<{ userId: string; clients: string[] }>("friends:clients", ({ payload }) =>
     updatePresence(payload.userId, { clients: payload.clients }),
   );
