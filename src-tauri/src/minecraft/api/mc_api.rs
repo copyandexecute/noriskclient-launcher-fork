@@ -113,6 +113,17 @@ impl MinecraftApiService {
         Self::fetch_and_cache_manifest(&cache_path).await
     }
 
+    pub async fn get_fresh_version_manifest(&self) -> Result<VersionManifest> {
+        let cache_path = self.cache_dir.join("version_manifest.json");
+        match Self::fetch_and_cache_manifest(&cache_path).await {
+            Ok(manifest) => Ok(manifest),
+            Err(e) => {
+                error!("Failed to refresh the Minecraft version manifest, using the cache: {}", e);
+                self.get_version_manifest().await
+            }
+        }
+    }
+
     async fn fetch_and_cache_piston_meta(cache_path: &PathBuf, url: &str) -> Result<PistonMeta> {
         debug!("Fetching Piston Meta from: {}", url);
         
