@@ -56,6 +56,7 @@ interface ProfileCardV2Props {
   onSettings?: (profile: Profile) => void;
   onMods?: (profile: Profile) => void;
   onDelete?: (profileId: string, profileName: string) => void;
+  onSelect?: (profile: Profile) => void;
   layoutMode?: "list" | "grid" | "compact";
   variant?: "default" | "3d";
 }
@@ -82,13 +83,15 @@ interface ProfileContextMenuProps {
   profile: Profile;
   position: { x: number; y: number };
   onDelete?: (profileId: string, profileName: string) => void;
+  onSelect?: (profile: Profile) => void;
   onClose: () => void;
   triggerButtonRef: RefObject<HTMLElement>;
 }
 
-function ProfileContextMenu({ profile, position, onDelete, onClose, triggerButtonRef }: ProfileContextMenuProps) {
+function ProfileContextMenu({ profile, position, onDelete, onSelect, onClose, triggerButtonRef }: ProfileContextMenuProps) {
   const items = useProfileMenuItems(profile, {
     onDelete: (p) => onDelete?.(p.id, p.name),
+    onSelect,
   });
 
   return (
@@ -119,6 +122,7 @@ export function ProfileCardV2({
   onSettings,
   onMods,
   onDelete,
+  onSelect,
   layoutMode = "list",
   variant = "default",
 }: ProfileCardV2Props) {
@@ -309,6 +313,7 @@ export function ProfileCardV2({
       profile={profile}
       position={contextMenuPosition}
       onDelete={onDelete}
+      onSelect={onSelect}
       onClose={() => {
         setIsContextMenuOpen(false);
         setOpenContextMenuId(null);
