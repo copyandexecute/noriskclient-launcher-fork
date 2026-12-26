@@ -16,7 +16,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with: {targets: "${{ matrix.rust }}"}
       - uses: swatinem/rust-cache@v2
-        with: {workspaces: './src-tauri -> target', cache-on-failure: true}
+        with: {workspaces: './src-tauri -> target', cache-on-failure: true, key: '${{ matrix.os }}', prefix-key: 'sim-${{ matrix.os }}'}
       - run: yarn install --frozen-lockfile
       - name: Build
         env:
