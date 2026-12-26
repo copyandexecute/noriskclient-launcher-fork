@@ -17,7 +17,7 @@ use crate::state::event_state::EventType;
 use crate::state::profile_state::{ImageSource, ModLoader, Profile, ProfileBanner, WindowSize};
 use crate::state::state_manager::State;
 use crate::utils::api_base::{PROD_DOMAIN, STAGING_DOMAIN};
-use crate::utils::mod_cache_cleanup::remove_broken_jars;
+use crate::utils::mod_cache_cleanup::remove_broken_fabric_files;
 use log::{info, warn};
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -646,11 +646,12 @@ impl MinecraftLauncher {
                 .await
                 .ok();
             };
-            Some(process_manager.unpack_turns.wait(&self.game_directory, say_waiting).await)
+            let turn = process_manager.unpack_turns.wait(&self.game_directory, say_waiting).await;
+            remove_broken_fabric_files(&self.game_directory, &piston_meta.id).await;
+            Some(turn)
         } else {
             None
         };
-        remove_broken_jars(&self.game_directory.join(".fabric").join("processedMods")).await;
 
         // Clear latest.log before launch to avoid mixing logs from previous sessions
         let latest_log = self.game_directory.join("logs").join("latest.log");
