@@ -20,9 +20,9 @@ stop(){ pkill -x java; pkill -f "NoRisk Launcher.app/Contents/MacOS"; sleep 4; }
 shot(){ screencapture -x $R/$1.png; }
 up(){ for i in $(seq 40); do launcher >/dev/null && break; sleep 1; done; sleep 12; log "  launcher: $(arch_of "$(launcher)")"; shot $1; }
 mc(){ log "- Minecraft $1"; mark=$(wc -l < $D/logs/launcher.log 2>/dev/null || echo 0); "$BIN" temp --mc $1 --loader vanilla >/tmp/cli.txt 2>&1 & c=$!
-  J=""; for i in $(seq 480); do J=$(pgrep -x java | head -1); [ -n "$J" ] && break; sleep 1; done
-  [ -z "${J:-}" ] && { log "  no java after ${i}s"; kill $c 2>/dev/null; shot $2; grep -E "ERROR|WARN" $D/logs/launcher.log | tail -8 | tee -a $R/summary.txt; return; }
-  log "  java: $(arch_of $J) $(ps -o args= -p $J | cut -d' ' -f1 | sed "s#$D/##")"
+  J=""; for i in $(seq 900); do J=""; for p in $(pgrep -x java); do ps -ww -o args= -p $p | grep -qF -- "--version $1" && J=$p; done; [ -n "$J" ] && break; sleep 1; done
+  [ -z "${J:-}" ] && { log "  no java after ${i}s"; kill $c 2>/dev/null; shot $2; grep -E "ERROR|WARN" $D/logs/launcher.log | tail -8 | tee -a $R/summary.txt; tail -30 $D/logs/launcher.log; pgrep -lf java | cut -c1-300; tail -5 /tmp/cli.txt; pkill -x java; return; }
+  log "  java: $(ps -ww -o args= -p $J | grep -oE -- "--version [^ ]+" | head -1) $(arch_of $J) $(ps -o args= -p $J | cut -d' ' -f1 | sed "s#$D/##")"
   log "  started after ${i}s"; sleep 35; pgrep -x java >/dev/null && log "  still running after 35s" || log "  GAME ENDED"
   shot $2; grep -hE "LWJGL Version|Backend library|UnsatisfiedLink|incompatible architecture|OpenGL" $(find $D -name latest.log -newer /tmp/cli.txt 2>/dev/null) /dev/null | head -4 | cut -c1-200 | tee -a $R/summary.txt
   pkill -x java; kill $c 2>/dev/null; sleep 4; }
@@ -43,6 +43,6 @@ if [ $1 = apple ]; then
   log "== 4 opened normally"; open -n "${E[@]}" "$APP"; up 4-normal; stop
 else
   ditto "$SRC" "$APP"; bin; log "== 5 Intel Mac"
-  open -n "${E[@]}" "$APP"; up 5-intel-mac; mc 1.21.8 5-intel-mac-mc1.21.8; mc 1.18.2 5-intel-mac-mc1.18.2; dirs; stop
+  open -n "${E[@]}" "$APP"; up 5-intel-mac; mc $2 5-intel-mac-mc$2; dirs; stop
 fi
 cp $D/logs/launcher.log $R/launcher.log; cat $R/summary.txt; ls ~/Library/Logs/DiagnosticReports | head | tee -a $R/summary.txt
