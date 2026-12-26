@@ -17,6 +17,7 @@ import { ModrinthQuickInstallProfilesModal } from "../modrinth/v2/ModrinthQuickI
 import UnifiedService from "../../services/unified-service";
 import { ModrinthService } from "../../services/modrinth-service";
 import { CurseForgeService } from "../../services/curseforge-service";
+import { addModpackModsToProfile } from "../../utils/modpack-install";
 import { parseErrorMessage } from "../../utils/error-utils";
 import { installContentToProfile, installContentToTarget } from "../../services/content-service";
 import { ContentType, type ContentInstallTarget, type InstallContentPayload } from "../../types/content";
@@ -261,9 +262,15 @@ export function ModDetailHeader({ project, accentColor, showVersions, onToggleVe
     }
   };
 
+  const handleAddModpack = async (profile: Profile) => {
+    setIsInstalling(true);
+    await addModpackModsToProfile(project, profile);
+    setIsInstalling(false);
+  };
+
   const handleInstallClick = async () => {
     if (isModpack) {
-      handleModpackInstall();
+      void (targetProfile ? handleAddModpack(targetProfile) : handleModpackInstall());
       return;
     }
 

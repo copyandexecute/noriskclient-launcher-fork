@@ -9,6 +9,7 @@ import {
   type UnifiedVersion,
   type ModpackSwitchRequest,
   type ModpackSwitchResponse,
+  type AddModpackResult,
 } from "../types/unified";
 import type { CacheBehaviour, ModPackSource } from "../types/profile";
 import type { SwitchContentVersionPayload, ContentType } from "../types/content";
@@ -91,6 +92,10 @@ class UnifiedService {
         console.log("Switching modpack version", request);
 
         return invoke("switch_modpack_version_command", { request });
+    }
+
+    static async addModpackToProfile(request: ModpackSwitchRequest): Promise<AddModpackResult> {
+        return invoke("add_modpack_to_profile_command", { request });
     }
 
     static async getCurseForgeFileChangelog(modId: number, fileId: number): Promise<string> {

@@ -152,7 +152,7 @@ use commands::modrinth_commands::{
     get_modrinth_mod_versions,
     get_modpack_versions_unified_command, get_modrinth_project_details, get_modrinth_project_members,
     search_modrinth_projects, search_mods_unified_command, get_mod_versions_unified_command,
-    switch_modpack_version_command
+    switch_modpack_version_command, add_modpack_to_profile_command
 };
 
 use commands::file_command::{get_icons_for_archives, list_launcher_logs, open_file_directory};
@@ -926,6 +926,8 @@ pub fn run() {
             clear_content_cache_command,
             #[cfg(desktop)]
             switch_modpack_version_command,
+            #[cfg(desktop)]
+            add_modpack_to_profile_command,
             #[cfg(desktop)]
             uninstall_content_from_profile,
             #[cfg(desktop)]
