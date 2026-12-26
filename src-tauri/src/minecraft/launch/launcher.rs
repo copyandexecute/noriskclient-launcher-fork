@@ -302,6 +302,16 @@ impl MinecraftLauncher {
         crate::utils::appimage_env::restore_host_std(&mut command);
 
         #[cfg(target_os = "linux")]
+        if launcher_config.prefer_high_performance_gpu {
+            crate::utils::gpu_preference::apply(&mut command);
+        }
+
+        #[cfg(windows)]
+        if let Err(e) = crate::utils::gpu_preference::apply(&self.java_path, launcher_config.prefer_high_performance_gpu) {
+            warn!("Could not set the graphics card for {}: {}", self.java_path.display(), e);
+        }
+
+        #[cfg(target_os = "linux")]
         if launcher_config.clips.enabled {
             let hook = crate::utils::capture_runtime::gl_hook_env();
             if !hook.is_empty() {

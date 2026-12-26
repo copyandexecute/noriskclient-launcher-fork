@@ -27,6 +27,7 @@ mod game_detect;
 #[cfg(target_os = "linux")]
 mod game_detect_linux;
 mod game_sessions;
+mod gpu_preference;
 mod hash_utils;
 #[cfg(windows)]
 mod hotkey_hook;

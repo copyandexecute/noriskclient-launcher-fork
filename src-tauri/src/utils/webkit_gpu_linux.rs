@@ -1,6 +1,7 @@
 use std::ffi::OsStr;
 use std::path::Path;
 
+use super::gpu_preference::RenderDevice;
 use webkit2gtk::{HardwareAccelerationPolicy, SettingsExt, WebViewExt};
 
 const NVIDIA_DRIVER_VERSION: &str = "/proc/driver/nvidia/version";
@@ -31,16 +32,31 @@ pub fn can_force_gpu(driver_branch: u32, wayland: bool, render_drivers: &[String
         && render_drivers.iter().all(|driver| driver == "nvidia")
 }
 
-fn render_drivers() -> Vec<String> {
+pub fn render_devices() -> Vec<RenderDevice> {
     let Ok(devices) = Path::new(DRM_DEVICES).read_dir() else {
         return Vec::new();
     };
     devices
         .flatten()
         .filter(|device| device.file_name().to_string_lossy().starts_with("renderD"))
-        .filter_map(|device| std::fs::read_link(device.path().join("device/driver")).ok())
-        .filter_map(|driver| Some(driver.file_name()?.to_string_lossy().into_owned()))
+        .filter_map(|device| render_device(&device.path().join("device")))
         .collect()
+}
+
+fn render_device(device: &Path) -> Option<RenderDevice> {
+    let name_behind = |link: &Path| Some(link.canonicalize().ok()?.file_name()?.to_string_lossy().into_owned());
+    Some(RenderDevice {
+        driver: name_behind(&device.join("driver"))?,
+        pci_address: name_behind(device)?,
+        video_memory: std::fs::read_to_string(device.join("mem_info_vram_total"))
+            .ok()
+            .and_then(|bytes| bytes.trim().parse().ok())
+            .unwrap_or(0),
+    })
+}
+
+fn render_drivers() -> Vec<String> {
+    render_devices().into_iter().map(|device| device.driver).collect()
 }
 
 fn on_wayland() -> bool {
