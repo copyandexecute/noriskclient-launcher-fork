@@ -20,14 +20,14 @@ stop(){ pkill -x java; pkill -f "NoRisk Launcher.app/Contents/MacOS"; sleep 4; }
 shot(){ screencapture -x $R/$1.png; }
 up(){ for i in $(seq 40); do launcher >/dev/null && break; sleep 1; done; sleep 12; log "  launcher: $(arch_of "$(launcher)")"; shot $1; }
 mc(){ log "- Minecraft $1"; mark=$(wc -l < $D/logs/launcher.log 2>/dev/null || echo 0); "$BIN" temp --mc $1 --loader vanilla >/tmp/cli.txt 2>&1 & c=$!
-  for i in $(seq 150); do J=$(pgrep -x java | head -1); [ -n "$J" ] && break; sleep 1; done
-  [ -z "${J:-}" ] && { log "  no java after ${i}s"; shot $2; grep -E "ERROR|WARN" $D/logs/launcher.log | tail -8 | tee -a $R/summary.txt; return; }
+  J=""; for i in $(seq 480); do J=$(pgrep -x java | head -1); [ -n "$J" ] && break; sleep 1; done
+  [ -z "${J:-}" ] && { log "  no java after ${i}s"; kill $c 2>/dev/null; shot $2; grep -E "ERROR|WARN" $D/logs/launcher.log | tail -8 | tee -a $R/summary.txt; return; }
   log "  java: $(arch_of $J) $(ps -o args= -p $J | cut -d' ' -f1 | sed "s#$D/##")"
-  sleep 35; pgrep -x java >/dev/null && log "  still running after 35s" || log "  GAME ENDED"
+  log "  started after ${i}s"; sleep 35; pgrep -x java >/dev/null && log "  still running after 35s" || log "  GAME ENDED"
   shot $2; grep -hE "LWJGL Version|Backend library|UnsatisfiedLink|incompatible architecture|OpenGL" $(find $D -name latest.log -newer /tmp/cli.txt 2>/dev/null) /dev/null | head -4 | cut -c1-200 | tee -a $R/summary.txt
   pkill -x java; kill $c 2>/dev/null; sleep 4; }
 dirs(){ for d in $D/meta/java/*/; do log "  $(basename $d): $(find $d -path '*bin/java' -type f | head -1 | xargs lipo -archs)"; done; }
-log "$(sw_vers -productVersion) $(uname -m)"
+log "macOS $(sw_vers -productVersion) $(uname -m)"
 lipo -archs "$SRC/Contents/MacOS/"* 2>&1; for f in "$SRC/Contents/MacOS/"*; do log "$(basename "$f"): $(lipo -archs "$f")"; done
 if [ $1 = apple ]; then
   sudo softwareupdate --install-rosetta --agree-to-license >/dev/null 2>&1
