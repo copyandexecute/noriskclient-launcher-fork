@@ -38,21 +38,6 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           (setsid nohup python3 simtest/stub.py 47190 >/tmp/stub.log 2>&1 &)
       - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis_ps16k
-          arch: x86_64
-          profile: pixel_7
-          ram-size: 6144M
-          cores: 4
-          script: |
-            adb install out/app.apk
-            adb shell getconf PAGE_SIZE | tee out/page.txt
-            adb shell am start -W gg.norisk.noriskclient/gg.norisk.NoRiskClientLauncherV3.MainActivity
-            sleep 35
-            adb exec-out screencap -p > out/start-16k.png
-            adb shell pidof gg.norisk.noriskclient | tee out/pid-16k.txt
-      - uses: reactivecircus/android-emulator-runner@v2
         if: always()
         with:
           api-level: 35
@@ -65,7 +50,10 @@ jobs:
           disable-animations: true
           script: |
             adb install out/app.apk
-            bash simtest/run.sh android gg.norisk.noriskclient
+            sleep 60
+            bash simtest/adb.sh
+            adb shell pm clear gg.norisk.noriskclient
+            bash simtest/run.sh maestro gg.norisk.noriskclient
             adb exec-out screencap -p > out/end.png
             adb logcat -d | grep -iE "noriskclient|FATAL|AndroidRuntime" | tail -300 > out/logcat.txt
       - if: always()
