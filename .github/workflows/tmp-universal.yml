@@ -4,7 +4,7 @@ permissions: { contents: read, actions: read }
 concurrency: { group: 'tmp-${{ github.ref }}', cancel-in-progress: true }
 jobs:
   test:
-    strategy: { fail-fast: false, matrix: { include: [ { os: macos-26, script: tmp-diag.sh }, { os: macos-15, script: tmp-diag.sh }, { os: macos-15-intel, script: tmp-mac-test.sh intel 1.18.2 }, { os: macos-15-intel, script: tmp-mac-test.sh intel 1.21.8 } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-26, script: tmp-cold.sh }, { os: macos-15, script: tmp-cold.sh }, { os: macos-15-intel, script: tmp-cold.sh } ] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
