@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { modName, type VersionChangePlan } from "../../lib/version-change-plan";
+import { namesOf, type VersionChangePlan } from "../../lib/version-change-plan";
 import { copyProfile } from "../../services/profile-service";
 import { disableMods, updateMods } from "../../services/version-change-service";
 import { useProfileStore } from "../../store/profile-store";
-import type { LocalContentItem, Profile } from "../../types/profile";
+import type { Profile } from "../../types/profile";
 import { parseErrorMessage } from "../../utils/error-utils";
 import { warnAboutModConflicts } from "../../utils/mod-conflict-warning";
 import { CheckboxV2 } from "../ui/CheckboxV2";
@@ -34,9 +34,6 @@ interface OptionProps {
   disabled: boolean;
   onChange: (checked: boolean) => void;
 }
-
-const namesOf = (mods: LocalContentItem[]) =>
-  mods.map(modName).sort((a, b) => a.localeCompare(b)).join(", ");
 
 function Option({ label, hint, checked, disabled, onChange }: OptionProps) {
   return (
