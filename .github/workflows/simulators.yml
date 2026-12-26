@@ -33,23 +33,7 @@ jobs:
           echo "APPDIR=$A" >> $GITHUB_ENV
       - run: curl -fsSL https://get.maestro.mobile.dev | bash
       - name: Run
-        run: |
-          set +e
-          for d in "iPhone 1[67] Pro" "iPad Pro 13-inch (M.)"; do
-            n=$(echo $d | tr -dc 'a-zA-Z0-9')
-            pkill -f simtest/stub.py; (nohup python3 simtest/stub.py 47190 >/tmp/stub.log 2>&1 &)
-            id=$(xcrun simctl list devices available | grep -E "$(echo "$d" | sed "s/(/\\\\(/;s/)/\\\\)/") \\(" | head -1 | grep -oE '[0-9A-F-]{36}')
-            xcrun simctl boot $id; xcrun simctl bootstatus $id -b
-            xcrun simctl install $id "$APPDIR"; curl -s -o /dev/null -w 'stub %{http_code}\n' http://127.0.0.1:47190/api/v1/payback/flags
-            B=$(plutil -extract CFBundleIdentifier raw "$APPDIR/Info.plist")
-            xcrun simctl launch $id $B; sleep 45; xcrun simctl io $id screenshot out/$n-start.png; xcrun simctl terminate $id $B
-            MAESTRO_DRIVER_STARTUP_TIMEOUT=240000 bash simtest/run.sh $n $B
-            xcrun simctl spawn $id log show --last 15m --style compact --predicate 'process == "NoRisk Launcher"' | grep -iE 'error|fault|panic' | tail -150 > out/$n/app.log
-            ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | head -5
-            xcrun simctl shutdown $id
-          done
-      - if: always()
-        run: |
-          rm -f out/*.apk; T=$(mktemp -d); cp -R out "$T/ios"; cd "$T"; git init -q; git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -qm "simulator results"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/test/simulator-results-${{ matrix.os }}
+        timeout-minutes: 50
+        run: bash simtest/ios.sh ${{ matrix.os }}
+        env:
+          TOKEN: ${{ github.token }}
