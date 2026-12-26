@@ -53,7 +53,7 @@ export function ModrinthQuickInstallProfilesModal({
   const { t } = useTranslation();
   const lastPlayedProfileId = useProfileStore((state) => state.lastPlayedProfileId);
   const sortedProfiles = useMemo(() => sortRecentFirst(profiles, lastPlayedProfileId), [profiles, lastPlayedProfileId]);
-  const detectedInstalled = useProfileInstallStatus(project, version, sortedProfiles);
+  const detected = useProfileInstallStatus(project, version, sortedProfiles);
   const [installedOverride, setInstalledOverride] = useState<Record<string, boolean>>({});
   const [removing, setRemoving] = useState<Record<string, boolean>>({});
 
@@ -215,8 +215,15 @@ export function ModrinthQuickInstallProfilesModal({
                 lastPlayedProfileId={lastPlayedProfileId}
                 listClassName="max-h-[360px]"
                 onSelect={onProfileClick}
+                renderBadge={(profile) =>
+                  detected[profile.id]?.inNoriskPack && (
+                    <span className="block w-fit mt-0.5 rounded px-1.5 text-xs font-minecraft tracking-wide bg-blue-500/20 text-blue-300 border border-blue-500/40">
+                      {t('modrinth.in_norisk_pack')}
+                    </span>
+                  )
+                }
                 renderAction={(profile) => {
-                  const installed = installedOverride[profile.id] ?? !!detectedInstalled[profile.id];
+                  const installed = installedOverride[profile.id] ?? !!detected[profile.id]?.installed;
                   const busy = installingProfiles[profile.id] || uninstallingProfiles[profile.id] || removing[profile.id];
                   if (busy) {
                     return <span className="w-9 h-9 shrink-0 flex items-center justify-center"><Icon icon="svg-spinners:ring-resize" className="w-5 h-5 text-white/60" /></span>;
