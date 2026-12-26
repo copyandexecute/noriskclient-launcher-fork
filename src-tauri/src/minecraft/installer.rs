@@ -732,6 +732,9 @@ pub async fn install_minecraft_version(
         }).await?;
     }
 
+    let mod_cache_dir = LAUNCHER_DIRECTORY.meta_dir().join("mod_cache");
+    let mut pack_download_error = None;
+
     // --- Step: Download mods from selected Norisk Pack (if any) ---
     if let Some(selected_pack_id) = profile.effective_norisk_pack_id().await {
         // Use the already loaded config
@@ -766,6 +769,7 @@ pub async fn install_minecraft_version(
                         &selected_pack_id,
                         version_id,
                         loader_str,
+                        &mod_cache_dir,
                     )
                     .await
             })
@@ -802,6 +806,7 @@ pub async fn install_minecraft_version(
                         Some(e.to_string()),
                     )
                     .await?;
+                    pack_download_error = Some(e);
                 }
             }
         } else {
@@ -828,8 +833,6 @@ pub async fn install_minecraft_version(
         None,
     )
     .await?;
-
-    let mod_cache_dir = LAUNCHER_DIRECTORY.meta_dir().join("mod_cache");
 
     let instance_path = state
         .profile_manager
@@ -905,6 +908,14 @@ pub async fn install_minecraft_version(
         )
         .await?
     });
+
+    let missing_pack_mods = mod_resolution.missing_pack_mods();
+    if modloader_enum != ModLoader::Vanilla && !missing_pack_mods.is_empty() {
+        return Err(AppError::PackFilesMissing {
+            mods: missing_pack_mods,
+            reason: pack_download_error.map_or_else(|| "not found in the mod cache".to_string(), |e| e.to_string()),
+        });
+    }
 
     let jar_loaders = mod_resolution.jar_loaders();
     if !jar_loaders.is_empty() {
