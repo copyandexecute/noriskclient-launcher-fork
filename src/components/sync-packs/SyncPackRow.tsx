@@ -6,6 +6,7 @@ import { useIsTruncated } from "../../hooks/useIsTruncated";
 import { CheckboxV2 } from "../ui/CheckboxV2";
 import { useThemeStore } from "../../store/useThemeStore";
 
+import type { SyncPackContent } from "../../lib/sync-pack-search";
 import type { SyncTargetKind } from "../../types/syncPacks";
 
 export type SyncSelectionKind = "target" | "mod" | "jar";
@@ -16,6 +17,14 @@ export function selectionKey(
   id: string,
 ): string {
   return `${packId}|${kind}|${id}`;
+}
+
+export function contentKeys(packId: string, content: SyncPackContent): string[] {
+  return [
+    ...content.targets.map((target) => selectionKey(packId, "target", target.path)),
+    ...content.mods.map((entry) => selectionKey(packId, "mod", entry.id)),
+    ...content.jars.map((jar) => selectionKey(packId, "jar", jar)),
+  ];
 }
 
 export function parseSelectionKey(key: string): {

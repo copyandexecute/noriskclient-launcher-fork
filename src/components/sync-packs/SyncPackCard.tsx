@@ -4,6 +4,8 @@ import { Icon } from "@iconify/react";
 
 import { useThemeStore } from "../../store/useThemeStore";
 import type { SyncPack, SyncPackModEntry } from "../../types/syncPacks";
+import { searchPackContent } from "../../lib/sync-pack-search";
+import { SearchWithFilters } from "../ui/SearchWithFilters";
 import { ToggleSwitch } from "../ui/ToggleSwitch";
 import { Tooltip } from "../ui/Tooltip";
 import { RowAction, SyncPackRow, prettyPath, selectionKey, targetIcon } from "./SyncPackRow";
@@ -25,7 +27,11 @@ export interface SyncPackCardProps {
   iconFor: (entry: SyncPackModEntry) => string | null;
   selection: Set<string>;
   onToggleSelect: (key: string) => void;
+  query: string;
+  onQueryChange: (query: string) => void;
 }
+
+const SEARCH_FROM_ENTRIES = 8;
 
 export function SyncPackCard({
   pack,
@@ -33,6 +39,8 @@ export function SyncPackCard({
   iconFor,
   selection,
   onToggleSelect,
+  query,
+  onQueryChange,
 }: SyncPackCardProps) {
   const { t } = useTranslation();
   const accentColor = useThemeStore((state) => state.accentColor);
@@ -90,8 +98,11 @@ export function SyncPackCard({
   };
   const jars = localJars[pack.id] ?? [];
   const packMatrix = matrix[pack.id] ?? [];
-  const isEmpty =
-    pack.targets.length === 0 && pack.mods.length === 0 && jars.length === 0;
+  const entryCount = pack.targets.length + pack.mods.length + jars.length;
+  const isEmpty = entryCount === 0;
+  const showSearch = entryCount >= SEARCH_FROM_ENTRIES || query !== "";
+  const shown = searchPackContent(pack, jars, query);
+  const nothingFound = shown.targets.length + shown.mods.length + shown.jars.length === 0;
 
   const summary = [
     pack.targets.length > 0 &&
@@ -250,7 +261,21 @@ export function SyncPackCard({
         <div className="border-t border-white/[0.07]">
           {!isEmpty && (
             <div className="space-y-2 p-2">
-              {pack.targets.map((target) => (
+              {showSearch && (
+                <SearchWithFilters
+                  compact
+                  searchValue={query}
+                  onSearchChange={onQueryChange}
+                />
+              )}
+
+              {nothingFound && (
+                <div className="py-4 text-center font-minecraft text-sm text-white/45">
+                  {t("empty_states.no_results_for", { query: query.trim() })}
+                </div>
+              )}
+
+              {shown.targets.map((target) => (
                 <SyncPackRow
                   key={target.id}
                   selectable
@@ -288,7 +313,7 @@ export function SyncPackCard({
                 />
               ))}
 
-              {pack.mods.map((entry) => (
+              {shown.mods.map((entry) => (
                 <SyncPackModRow
                   key={entry.id}
                   selectable
@@ -313,7 +338,7 @@ export function SyncPackCard({
                 />
               ))}
 
-              {jars.map((fileName) => (
+              {shown.jars.map((fileName) => (
                 <SyncPackRow
                   key={fileName}
                   selectable
