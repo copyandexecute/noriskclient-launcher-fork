@@ -1,0 +1,44 @@
+name: tmp universal mac test
+on: { push: { branches: ['test/universal-mac-build'] } }
+permissions: { contents: read }
+concurrency: { group: 'tmp-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: lts/*, cache: yarn }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: 'aarch64-apple-darwin,x86_64-apple-darwin' }
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: './src-tauri -> target', cache-on-failure: true }
+      - run: yarn install --frozen-lockfile
+      - run: node scripts/stage-native-deps.mjs --debug --target universal-apple-darwin
+      - name: build
+        run: |
+          yarn tauri signer generate --ci -p "" -w "$RUNNER_TEMP/k" >/dev/null
+          export TAURI_SIGNING_PRIVATE_KEY="$(cat "$RUNNER_TEMP/k")" TAURI_SIGNING_PRIVATE_KEY_PASSWORD=""
+          yarn tauri build --debug --target universal-apple-darwin --config '{"build":{"beforeBuildCommand":"yarn build"}}'
+      - name: rename step of build.yml
+        run: bash .github/tmp-rename.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: app, path: 'src-tauri/target/universal-apple-darwin/debug/bundle/macos/renamed/*-x86_64.dmg' }
+  test:
+    needs: build
+    strategy: { fail-fast: false, matrix: { include: [ { os: macos-15-intel, kind: intel }, { os: macos-15, kind: apple } ] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: dl }
+      - run: |
+          mkdir -p src-tauri/target/universal-apple-darwin/debug/bundle/macos
+          hdiutil attach -nobrowse -mountpoint /tmp/dmg dl/*.dmg
+          ditto "/tmp/dmg/NoRisk Launcher.app" "src-tauri/target/universal-apple-darwin/debug/bundle/macos/NoRisk Launcher.app"
+          bash .github/tmp-mac-test.sh ${{ matrix.kind }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'result-${{ matrix.kind }}', path: /tmp/result }
