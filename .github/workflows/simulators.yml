@@ -4,7 +4,7 @@ permissions: {contents: write}
 concurrency: {group: ios-sim, cancel-in-progress: false}
 jobs:
   ios:
-    strategy: {fail-fast: false, matrix: {os: [macos-26, macos-15]}}
+    strategy: {fail-fast: false, matrix: {include: [{os: macos-15-intel, rust: x86_64-apple-ios, sim: x86_64, arch: x86_64}, {os: macos-26, rust: aarch64-apple-ios-sim, sim: aarch64-sim, arch: arm64}]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     steps:
@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '21'}
       - uses: dtolnay/rust-toolchain@stable
-        with: {targets: aarch64-apple-ios-sim}
+        with: {targets: "${{ matrix.rust }}"}
       - uses: swatinem/rust-cache@v2
         with: {workspaces: './src-tauri -> target', cache-on-failure: true}
       - run: yarn install --frozen-lockfile
@@ -23,8 +23,9 @@ jobs:
           NRC_API_OVERRIDES: NRC_API_BASE=http://127.0.0.1:47190/api/v1
           CARGO_PROFILE_DEV_DEBUG: 0
         run: |
+          if [ ${{ matrix.arch }} = x86_64 ]; then perl -0pi -e 's/ARCHS = \(\s*arm64,?\s*\)/ARCHS = x86_64/g; s/VALID_ARCHS = arm64/VALID_ARCHS = x86_64/g' src-tauri/gen/apple/*.xcodeproj/project.pbxproj; fi
           xcodebuild -version; xcrun simctl list devices available | grep -E "iPhone|iPad"
-          yarn tauri ios build --debug --target aarch64-sim
+          yarn tauri ios build --debug --target ${{ matrix.sim }}
           mkdir -p out; A=$(find src-tauri/gen/apple/build -name '*.app' -type d | head -1); echo "$A" > out/app.txt
           ls -R "$A" | head -60 >> out/app.txt; plutil -p "$A/Info.plist" >> out/app.txt
           echo "APPDIR=$A" >> $GITHUB_ENV

@@ -3,7 +3,13 @@ appId: ${APP}
 - launchApp
 - extendedWaitUntil: {visible: "(?i)accept", timeout: 120000}
 - takeScreenshot: 01-legal
-- tapOn: "(?i)accept"
+- waitForAnimationToEnd: {timeout: 4000}
+- repeat:
+    times: 4
+    while: {visible: "(?i)accept"}
+    commands:
+      - tapOn: {text: "(?i)accept", optional: true}
+      - waitForAnimationToEnd: {timeout: 3000}
 - waitForAnimationToEnd: {timeout: 3000}
 - takeScreenshot: 02-first-start
 - tapOn: {text: "(?i)no thanks", optional: true}
