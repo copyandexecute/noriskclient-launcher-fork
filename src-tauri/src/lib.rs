@@ -1201,6 +1201,9 @@ pub fn run() {
             commands::moderation_commands::block_player,
             commands::moderation_commands::unblock_player,
             commands::moderation_commands::get_blocked_players,
+            commands::account_deletion_commands::get_account_deletion,
+            commands::account_deletion_commands::request_account_deletion,
+            commands::account_deletion_commands::cancel_account_deletion,
             commands::mcreal_commands::mcreal_get_profile,
             #[cfg(desktop)]
             commands::support_command::support_request_fetch,
