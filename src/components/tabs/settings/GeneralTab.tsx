@@ -10,6 +10,7 @@ import { ColorPicker } from "../../ColorPicker";
 import { ColorPickerModal } from "../../modals/ColorPickerModal";
 import { SettingsSection } from "../../ui/settings/SettingsSection";
 import { SettingRow } from "../../ui/settings/SettingRow";
+import { useMinecraftAuthStore } from "../../../store/minecraft-auth-store";
 import { useThemeStore } from "../../../store/useThemeStore";
 import { useGlobalModal } from "../../../hooks/useGlobalModal";
 import { useConfirmDialog } from "../../../hooks/useConfirmDialog";
@@ -28,8 +29,17 @@ export function GeneralTab() {
   const { t } = useTranslation();
   const kw = useSettingsKeywords();
   const { config, tempConfig, setTempConfig, saving } = useSettingsConfig();
-  const { language, setLanguage, accentColor, borderRadius, setBorderRadius, setAnalyticsConsent } =
-    useThemeStore();
+  const {
+    language,
+    setLanguage,
+    accentColor,
+    accentPerAccount,
+    toggleAccentPerAccount,
+    borderRadius,
+    setBorderRadius,
+    setAnalyticsConsent,
+  } = useThemeStore();
+  const hasSeveralAccounts = useMinecraftAuthStore((s) => s.accounts.length > 1);
   const { showModal, hideModal } = useGlobalModal();
   const { confirm, confirmDialog } = useConfirmDialog();
   const clipPermissionsReady = useCapturePermissionsReady();
@@ -155,6 +165,15 @@ export function GeneralTab() {
             />
           </button>
         </div>
+        {hasSeveralAccounts && (
+          <SettingRow
+            label={t("settings.accent_color.per_account")}
+            description={t("settings.accent_color.per_account.description")}
+            searchKeywords={kw("settings.accent_color.per_account", "account", "accounts", "konto", "farbe", "color")}
+          >
+            <ToggleSwitch checked={accentPerAccount} onChange={toggleAccentPerAccount} size="md" />
+          </SettingRow>
+        )}
       </SettingsSection>
 
       <SettingsSection id="settings-section-behaviour" title={t("settings.sections.behaviour")} icon="solar:tuning-2-bold" keywords={kw("settings.sections.behaviour", "behaviour", "behavior", "verhalten")}>

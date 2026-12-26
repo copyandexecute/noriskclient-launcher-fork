@@ -75,6 +75,8 @@
   "settings.accent_color.custom": "Personalizado",
   "settings.accent_color.custom_tooltip_disabled": "Desactivado mientras un tema está activo",
   "settings.accent_color.custom_tooltip": "Haz clic para abrir el selector de color avanzado",
+  "settings.accent_color.per_account": "Color propio para cada cuenta",
+  "settings.accent_color.per_account.description": "El color de acento cambia con la cuenta activa",
   "settings.auto_updates": "Actualizaciones Automáticas",
   "settings.auto_updates.tooltip": "Buscar y descargar automáticamente actualizaciones del launcher cuando estén disponibles.",
   "settings.auto_updates.disable_title": "¿Desactivar las actualizaciones automáticas?",

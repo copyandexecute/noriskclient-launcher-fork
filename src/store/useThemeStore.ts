@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { ModPlatform } from "../types/unified";
 import type { SupportedLanguage } from "../i18n";
+import { NO_ACCOUNT_ACCENTS, type AccountAccents } from "../lib/account-accent";
 
 export type AccentColor = {
   name: string;
@@ -210,6 +211,9 @@ interface ThemeState {
   setAccentColor: (color: AccentColor) => void;
   setCustomAccentColor: (hexColor: string) => void;
   applyAccentColorToDOM: () => void;
+  accentPerAccount: boolean;
+  accountAccents: AccountAccents<AccentColor>;
+  toggleAccentPerAccount: () => void;
   customColorHistory: string[];
   addToCustomColorHistory: (hexColor: string) => void;
   isBackgroundAnimationEnabled: boolean;
@@ -272,6 +276,8 @@ export const useThemeStore = create<ThemeState>()(
       staticBackground: true,
       hasAcceptedTermsOfService: false,
       hasAcceptedCapeGuidelines: false,
+      accentPerAccount: false,
+      accountAccents: NO_ACCOUNT_ACCENTS,
       customColorHistory: [],
       borderRadius: DEFAULT_BORDER_RADIUS,
       // ProfilesTabV2 persistent filters - defaults
@@ -333,6 +339,13 @@ export const useThemeStore = create<ThemeState>()(
         set({ accentColor: customColor });
         get().applyAccentColorToDOM();
         get().addToCustomColorHistory(hexColor);
+      },
+
+      toggleAccentPerAccount: () => {
+        set((state) => ({
+          accentPerAccount: !state.accentPerAccount,
+          accountAccents: { ...state.accountAccents, ownerId: null },
+        }));
       },
 
       addToCustomColorHistory: (hexColor: string) => {
