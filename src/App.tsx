@@ -59,6 +59,7 @@ import { useWelcomeStore } from "./store/welcome-store";
 import { useTwitchDeepLinkRequests } from "./components/account/TwitchLinkCard";
 import { useDeepLinkHandler } from "./hooks/useDeepLinkHandler";
 import { drainPendingDeepLinks } from "./services/deep-link-service";
+import { OPEN_PACK_EVENT, useImportConfirmStore } from "./store/import-confirm-store";
 import { DEEP_LINK_SUPPORT_REQUEST_EVENT } from "./services/support-request-service";
 import { openSupportRequestDialog } from "./components/support/SupportRequestDialog";
 import { WelcomeScreen } from "./components/welcome/WelcomeScreen";
@@ -274,6 +275,10 @@ export function App() {
     DEEP_LINK_SUPPORT_REQUEST_EVENT,
     (payload) => openSupportRequestDialog(payload?.code),
   );
+
+  useDeepLinkHandler<string>(OPEN_PACK_EVENT, (path) => {
+    void useImportConfirmStore.getState().requestImport(path);
+  });
 
   useTwitchDeepLinkRequests();
 
