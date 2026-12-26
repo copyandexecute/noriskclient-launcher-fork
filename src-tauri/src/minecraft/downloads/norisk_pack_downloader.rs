@@ -250,7 +250,10 @@ impl NoriskPackDownloadService {
         expected_sha1: Option<&str>,
         stats: Option<Arc<DownloadStats>>,
     ) -> Result<()> {
-        if expected_sha1.is_none() && verified_files::is_verified(target_path, None).await {
+        if expected_sha1.is_none()
+            && verified_files::is_verified(target_path, None).await
+            && !DownloadUtils::is_broken_jar(target_path, target_path).await
+        {
             if let Some(stats) = &stats {
                 stats.record_cached();
             }

@@ -202,18 +202,31 @@ async fn answer(State(maven): State<Arc<Maven>>, UrlPath(path): UrlPath<String>)
     jar_bytes(id).into_response()
 }
 
-async fn download_while_busy_for(busy_answers: usize) -> (bool, Vec<String>) {
+async fn download_into(cache: &Path, busy_answers: usize) -> (bool, Vec<String>) {
     let maven = Arc::new(Maven { busy_answers, compat_requests: AtomicUsize::new(0) });
     let app = Router::new().route("/*path", get(answer)).with_state(maven);
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let repository = format!("http://{}", listener.local_addr().unwrap());
     tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
 
-    let cache = tempfile::tempdir().unwrap();
     let downloaded = NoriskPackDownloadService::with_concurrency(5)
-        .download_pack_mods_to_cache(&pack(&repository), "norisk-prod", "1.21.11", "fabric", cache.path())
+        .download_pack_mods_to_cache(&pack(&repository), "norisk-prod", "1.21.11", "fabric", cache)
         .await;
-    (downloaded.is_ok(), missing(cache.path(), &profile(), HashMap::new(), &[]).await)
+    (downloaded.is_ok(), missing(cache, &profile(), HashMap::new(), &[]).await)
+}
+
+async fn download_while_busy_for(busy_answers: usize) -> (bool, Vec<String>) {
+    download_into(tempfile::tempdir().unwrap().path(), busy_answers).await
+}
+
+#[tokio::test]
+async fn a_cut_off_pack_file_in_the_cache_is_loaded_again() {
+    let cache = tempfile::tempdir().unwrap();
+    let path = cached(cache.path(), "nrc-compat");
+    let whole = std::fs::read(&path).unwrap();
+    std::fs::write(&path, &whole[..whole.len() / 2]).unwrap();
+    assert_eq!(download_into(cache.path(), 0).await, (true, Vec::new()));
+    assert_eq!(std::fs::read(&path).unwrap(), whole);
 }
 
 #[tokio::test]
