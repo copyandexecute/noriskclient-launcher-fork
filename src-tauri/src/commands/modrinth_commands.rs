@@ -8,7 +8,7 @@ use crate::integrations::modrinth::{
 };
 use crate::integrations::mrpack;
 use crate::integrations::unified_mod::{
-    get_mod_versions_unified, search_mods_unified, switch_modpack_version,
+    add_modpack_to_profile, get_mod_versions_unified, search_mods_unified, switch_modpack_version, AddModpackResult,
     UnifiedModSearchParams, UnifiedModSearchResponse, UnifiedModVersionsParams, UnifiedModpackVersionsResponse, UnifiedUpdateCheckRequest, UnifiedUpdateCheckResponse, UnifiedVersionResponse,
     ModpackSwitchRequest, ModpackSwitchResponse,
 };
@@ -337,6 +337,13 @@ pub async fn get_modpack_versions_unified_command(
         result.updates_available
     );
     Ok(result)
+}
+
+#[tauri::command]
+pub async fn add_modpack_to_profile_command(
+    request: ModpackSwitchRequest,
+) -> Result<AddModpackResult, CommandError> {
+    Ok(add_modpack_to_profile(request).await?)
 }
 
 /// Unified command to switch a modpack version

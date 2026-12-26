@@ -169,6 +169,11 @@ export interface UnifiedModpackVersionsResponse {
   updates_available?: boolean;
 }
 
+export interface AddModpackResult {
+  added: number;
+  already_there: number;
+}
+
 /// Request structure for switching modpack versions
 export interface ModpackSwitchRequest {
   /// Download URL for the modpack file

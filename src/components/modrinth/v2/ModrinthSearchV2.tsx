@@ -85,6 +85,7 @@ import { useGlobalModal } from '../../../hooks/useGlobalModal';
 import { useThemeStore } from '../../../store/useThemeStore';
 import { handleIrisCheckAndShowModal } from '../../../utils/iris-detection.tsx';
 import { parseErrorMessage } from "../../../utils/error-utils";
+import { addModpackModsToProfile } from "../../../utils/modpack-install";
 import { useTranslation } from "react-i18next";
 
 // Remove any other stray imports of uninstallContentFromProfile below this point
@@ -2043,7 +2044,39 @@ export function ModrinthSearchV2({
     }));
   };
 
+  const modpackTargetProfile = overrideDisplayContext === "detail" ? selectedProfile : null;
+
+  const addModpackToTarget = async (
+    project: UnifiedModSearchResult,
+    profile: Profile,
+    version?: UnifiedVersion,
+  ) => {
+    const { project_id: id, source, title } = project;
+    const added = await addModpackModsToProfile({ id, source, title }, profile, version);
+    if (added) onInstallSuccess?.();
+  };
+
+  const handleAddModpack = async (project: UnifiedModSearchResult, profile: Profile) => {
+    setInstallingModpackAsProfile(prev => ({ ...prev, [project.project_id]: true }));
+    await addModpackToTarget(project, profile);
+    setInstallingModpackAsProfile(prev => ({ ...prev, [project.project_id]: false }));
+  };
+
+  const handleAddModpackVersion = async (
+    project: UnifiedModSearchResult,
+    profile: Profile,
+    version: UnifiedVersion,
+  ) => {
+    setInstallingModpackVersion(prev => ({ ...prev, [version.id]: true }));
+    await addModpackToTarget(project, profile, version);
+    setInstallingModpackVersion(prev => ({ ...prev, [version.id]: false }));
+  };
+
   const handleInstallModpackAsProfile = async (project: UnifiedModSearchResult | any) => {
+    if (modpackTargetProfile) {
+      await handleAddModpack(project, modpackTargetProfile);
+      return;
+    }
     if (project.project_type !== 'modpack') {
       toast.error(t('content.install.modpack_handler_warning'));
       if (onInstallSuccess) {
@@ -2181,6 +2214,10 @@ export function ModrinthSearchV2({
   };
 
   const handleInstallModpackVersionAsProfile = async (project: UnifiedModSearchResult | any, version: UnifiedVersion) => {
+    if (modpackTargetProfile) {
+      await handleAddModpackVersion(project, modpackTargetProfile, version);
+      return;
+    }
     if (project.project_type !== 'modpack') {
       toast.error(t('content.install.modpack_version_handler_warning'));
       if (onInstallSuccess) {

@@ -238,7 +238,7 @@ export function BrowseContentSideSheetV3({
               allowedProjectTypes={
                 isPackTarget
                   ? ["mod"]
-                  : ["mod", "resourcepack", "shader", "datapack"]
+                  : ["mod", "resourcepack", "shader", "datapack", "modpack"]
               }
               // Sidebar on by default — at 82vw the filter rail fits
               // without eating into the grid, and it's the first thing

@@ -1,8 +1,10 @@
 use crate::integrations::curseforge;
 use crate::integrations::curseforge::ModpackManifest;
 use crate::integrations::modrinth;
-use crate::state::profile_state::ModPackSource;
+use crate::state::profile_state::{find_mod_by_project, Mod, ModLoader, ModPackSource, ModSource};
+use crate::state::content_cache_state::CacheBehaviour;
 use crate::state::state_manager::State;
+use crate::utils::content_copy::copied_mod;
 use uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -1441,5 +1443,152 @@ pub async fn switch_modpack_version(request: ModpackSwitchRequest) -> Result<Mod
         loader,
         loader_version,
         mods,
+    })
+}
+
+async fn read_modpack_mods(
+    pack_path: &std::path::Path,
+    source: &ModPackSource,
+) -> Result<(String, Option<ModLoader>, Vec<Mod>), crate::error::AppError> {
+    let (game_version, loader, _, mods) = match source {
+        ModPackSource::Modrinth { .. } => {
+            let (_, manifest) =
+                crate::integrations::mrpack::process_mrpack(pack_path.to_path_buf()).await?;
+            extract_modpack_info(&manifest, &manifest.name).await?
+        }
+        ModPackSource::CurseForge { .. } => {
+            let (_, manifest) =
+                crate::integrations::curseforge::process_curseforge_pack_from_zip(pack_path).await?;
+            extract_modpack_info(&manifest, &manifest.name).await?
+        }
+    };
+    Ok((game_version, loader, mods))
+}
+
+async fn modrinth_projects_by_hash(mods: impl Iterator<Item = &Mod>) -> HashMap<String, String> {
+    let hashes: Vec<String> = mods
+        .filter(|entry| matches!(entry.source, ModSource::CurseForge { .. }))
+        .filter_map(|entry| entry.source.sha1().map(str::to_string))
+        .collect();
+    if hashes.is_empty() {
+        return HashMap::new();
+    }
+
+    let versions = match State::get().await {
+        Ok(state) => {
+            state
+                .content_cache
+                .get_modrinth_versions_by_hashes(hashes, CacheBehaviour::StaleWhileRevalidate)
+                .await
+        }
+        Err(e) => Err(e),
+    };
+    match versions {
+        Ok(versions) => versions
+            .into_iter()
+            .map(|(hash, version)| (hash, version.project_id))
+            .collect(),
+        Err(e) => {
+            warn!("Could not match CurseForge mods with Modrinth: {}", e);
+            HashMap::new()
+        }
+    }
+}
+
+pub fn split_modpack_mods(
+    installed: &[Mod],
+    pack_mods: Vec<Mod>,
+    modrinth_projects: &HashMap<String, String>,
+) -> (Vec<Mod>, usize) {
+    let total = pack_mods.len();
+    let missing: Vec<Mod> = pack_mods
+        .into_iter()
+        .filter(|entry| !is_installed(installed, entry, modrinth_projects))
+        .map(|entry| Mod {
+            updates_enabled: true,
+            ..copied_mod(&entry)
+        })
+        .collect();
+    let already_there = total - missing.len();
+    (missing, already_there)
+}
+
+fn is_installed(
+    installed: &[Mod],
+    entry: &Mod,
+    modrinth_projects: &HashMap<String, String>,
+) -> bool {
+    let sha1 = entry.source.sha1();
+    let project = modrinth_project(&entry.source, modrinth_projects);
+    find_mod_by_project(installed, &entry.source).is_some()
+        || installed.iter().any(|existing| {
+            existing.source == entry.source
+                || (sha1.is_some() && existing.source.sha1() == sha1)
+                || (project.is_some()
+                    && modrinth_project(&existing.source, modrinth_projects) == project)
+        })
+}
+
+fn modrinth_project<'a>(
+    source: &'a ModSource,
+    modrinth_projects: &'a HashMap<String, String>,
+) -> Option<&'a str> {
+    match source {
+        ModSource::Modrinth { project_id, .. } => Some(project_id),
+        _ => modrinth_projects.get(source.sha1()?).map(String::as_str),
+    }
+}
+
+#[derive(Serialize, Debug, Clone)]
+pub struct AddModpackResult {
+    pub added: usize,
+    pub already_there: usize,
+}
+
+pub async fn add_modpack_to_profile(
+    request: ModpackSwitchRequest,
+) -> Result<AddModpackResult, crate::error::AppError> {
+    let temp_dir = tempfile::tempdir()?;
+    let pack_path = temp_dir.path().join("modpack_download.zip");
+    crate::utils::download_utils::DownloadUtils::download_file(
+        &request.download_url,
+        &pack_path,
+        crate::utils::download_utils::DownloadConfig::default().with_disk_space_check(true),
+    )
+    .await?;
+
+    let (game_version, loader, pack_mods) =
+        read_modpack_mods(&pack_path, &request.modpack_source).await?;
+
+    let state = State::get().await?;
+    let profile = state.profile_manager.get_profile(request.profile_id).await?;
+    let loader = loader.unwrap_or(ModLoader::Vanilla);
+    if game_version != profile.game_version || loader != profile.loader {
+        return Err(crate::error::AppError::Other(format!(
+            "This modpack is made for {} {}, the profile uses {} {}",
+            loader.as_str(),
+            game_version,
+            profile.loader.as_str(),
+            profile.game_version
+        )));
+    }
+
+    let modrinth_projects =
+        modrinth_projects_by_hash(profile.mods.iter().chain(&pack_mods)).await;
+    let (missing, already_there) =
+        split_modpack_mods(&profile.mods, pack_mods, &modrinth_projects);
+    let added = missing.len();
+    state
+        .profile_manager
+        .add_copied_mods(request.profile_id, missing)
+        .await?;
+
+    info!(
+        "Added {} mods from a modpack to profile '{}', {} were already there",
+        added, profile.name, already_there
+    );
+    Ok(AddModpackResult {
+        added,
+        already_there,
     })
 }
