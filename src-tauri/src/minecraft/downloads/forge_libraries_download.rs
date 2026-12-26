@@ -23,6 +23,13 @@ pub fn has_forgeloader(minecraft_version: &str) -> bool {
     compare_versions(minecraft_version, OLDEST_FORGELOADER_VERSION) != Ordering::Less
 }
 
+pub fn forgeloader_minecraft_version<'a>(loader: &str, minecraft_version: &'a str) -> &'a str {
+    match (loader, minecraft_version) {
+        ("forge", "1.18" | "1.18.1") => "1.17.1",
+        _ => minecraft_version,
+    }
+}
+
 fn is_bundled_forge(library_name: &str) -> bool {
     library_name.starts_with("net.minecraftforge:minecraftforge:")
 }
@@ -386,6 +393,7 @@ impl ForgeLibrariesDownload {
         if !has_forgeloader(minecraft_version) {
             return Ok(None);
         }
+        let minecraft_version = forgeloader_minecraft_version(loader, minecraft_version);
         match fetch_forgeloader_resolution(FORGELOADER_URL, loader, minecraft_version).await {
             Ok(None) => {
                 info!("There is no forgeloader for {} {}", loader, minecraft_version);

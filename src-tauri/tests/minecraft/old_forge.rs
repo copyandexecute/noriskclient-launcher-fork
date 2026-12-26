@@ -3,7 +3,7 @@ use axum::routing::get;
 use axum::Router;
 use noriskclient_launcher_v3_lib::minecraft::downloads::copied_mods;
 use noriskclient_launcher_v3_lib::minecraft::downloads::forge_libraries_download::{
-    fetch_forgeloader_resolution, has_forgeloader, legacy_library_path,
+    fetch_forgeloader_resolution, forgeloader_minecraft_version, has_forgeloader, legacy_library_path,
 };
 use noriskclient_launcher_v3_lib::minecraft::downloads::mod_resolver::TargetMod;
 use noriskclient_launcher_v3_lib::minecraft::dto::forge_meta::ForgeVersion;
@@ -69,6 +69,14 @@ fn the_forge_jar_is_found_where_the_installer_is_unpacked() {
 fn only_versions_before_1_7_10_run_without_the_forgeloader() {
     assert!(!has_forgeloader("1.5.2") && !has_forgeloader("1.6.4") && !has_forgeloader("1.7.2"));
     assert!(has_forgeloader("1.7.10") && has_forgeloader("1.8.9") && has_forgeloader("26.4.1"));
+}
+
+#[test]
+fn forge_1_18_and_1_18_1_use_the_forgeloader_of_1_17_1() {
+    assert_eq!(forgeloader_minecraft_version("forge", "1.18"), "1.17.1");
+    assert_eq!(forgeloader_minecraft_version("forge", "1.18.1"), "1.17.1");
+    assert_eq!(forgeloader_minecraft_version("forge", "1.18.2"), "1.18.2");
+    assert_eq!(forgeloader_minecraft_version("neoforge", "1.21.1"), "1.21.1");
 }
 
 async fn forgeloader_service_answering(status: StatusCode, body: &'static str) -> String {
