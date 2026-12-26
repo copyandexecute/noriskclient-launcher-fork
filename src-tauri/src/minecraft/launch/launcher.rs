@@ -12,6 +12,8 @@ use crate::minecraft::ClasspathBuilder;
 use crate::minecraft::GameArguments;
 use crate::minecraft::JvmArguments;
 use crate::minecraft::{sets_gc, DEFAULT_GC_ARGS};
+use crate::minecraft::installer::emit_progress_event;
+use crate::state::event_state::EventType;
 use crate::state::profile_state::{ImageSource, ModLoader, Profile, ProfileBanner, WindowSize};
 use crate::state::state_manager::State;
 use crate::utils::api_base::{PROD_DOMAIN, STAGING_DOMAIN};
@@ -632,7 +634,19 @@ impl MinecraftLauncher {
         let post_exit_hook = launcher_config.hooks.post_exit.clone();
 
         let unpack_turn = if profile_loader.as_deref() == Some(ModLoader::Fabric.as_str()) {
-            Some(process_manager.unpack_turns.wait(&self.game_directory).await)
+            let say_waiting = async {
+                emit_progress_event(
+                    &state,
+                    EventType::LaunchingMinecraft,
+                    params.profile_id,
+                    "Waiting for another game in this folder to finish loading its mods...",
+                    0.0,
+                    None,
+                )
+                .await
+                .ok();
+            };
+            Some(process_manager.unpack_turns.wait(&self.game_directory, say_waiting).await)
         } else {
             None
         };

@@ -1,7 +1,7 @@
 use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
 use crate::error::{AppError, Result};
 use crate::minecraft::launch::sandbox_runtime::GameCommand;
-use crate::minecraft::launch::unpack_turn::{UnpackTurn, UnpackTurns, WatchedOutput, MAX_UNPACK_TIME};
+use crate::minecraft::launch::unpack_turn::{hold_until_unpacked, UnpackTurn, UnpackTurns, MAX_UNPACK_TIME};
 use crate::minecraft::downloads::mod_resolver::{
     ModOutcome, ModResolutionReport, ModResolutionStatus,
 };
@@ -479,6 +479,7 @@ impl ProcessManager {
         let session_start = Utc::now();
 
         let mut log_session_id: Option<String> = None;
+        let mut game_log: Option<PathBuf> = None;
         let mut log_writer_handle: Option<
             Arc<Mutex<crate::utils::bounded_log_writer::BoundedLogWriter>>,
         > = None;
@@ -514,6 +515,7 @@ impl ProcessManager {
                                 log_path,
                                 crate::utils::bounded_log_writer::MAX_LOG_BYTES / (1024 * 1024)
                             );
+                            game_log = Some(log_path);
                         }
                         Err(e) => log::warn!(
                             "Could not open {:?} for bounded stdout/stderr capture: {}",
@@ -530,14 +532,9 @@ impl ProcessManager {
             log::error!("Failed to spawn the game process: {}", e);
         })?;
 
-        if let Some(turn) = &unpack_turn {
-            turn.end_after(MAX_UNPACK_TIME);
-        }
-
         let (stdout, stderr) = child.take_output();
         for (pipe, tag) in [(stdout, "stdout"), (stderr, "stderr")] {
-            let Some(pipe) = pipe else { continue };
-            let mut pipe = WatchedOutput::new(pipe, unpack_turn.clone());
+            let Some(mut pipe) = pipe else { continue };
             let writer = log_writer_handle.clone();
             tokio::spawn(async move {
                 match writer {
@@ -553,6 +550,10 @@ impl ProcessManager {
             log::error!("Failed to get PID immediately after spawning process.");
             AppError::ProcessSpawnFailed("Could not get PID".to_string())
         })?;
+
+        let unpacking = unpack_turn
+            .zip(game_log)
+            .map(|(turn, game_log)| tokio::spawn(hold_until_unpacked(turn, game_log, MAX_UNPACK_TIME)));
 
         let metadata = ProcessMetadata {
             id: process_id,
@@ -668,8 +669,8 @@ impl ProcessManager {
             );
 
             let exit_status_res = child.wait().await;
-            if let Some(turn) = unpack_turn {
-                turn.end();
+            if let Some(unpacking) = unpacking {
+                unpacking.abort();
             }
 
             let exit_code: Option<i32> = match exit_status_res {
