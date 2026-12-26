@@ -110,6 +110,34 @@ impl Share {
     }
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct SharedMedium {
+    pub kind: String,
+    pub url: String,
+    #[serde(default)]
+    pub preview_url: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct OwnShare {
+    pub slug: String,
+    #[serde(default)]
+    pub title: Option<String>,
+    pub page_url: String,
+    pub created_at: i64,
+    #[serde(default)]
+    pub expires_at: Option<i64>,
+    #[serde(default)]
+    pub media: Vec<SharedMedium>,
+}
+
+#[derive(Deserialize, Debug)]
+pub struct OwnShares {
+    pub items: Vec<OwnShare>,
+}
+
 pub struct ShareApi;
 
 impl ShareApi {
@@ -171,6 +199,14 @@ impl ShareApi {
             .timeout(LIMITS_TIMEOUT)
             .json::<ShareChoices>("Share limits")
             .await
+    }
+
+    pub async fn mine(token: &str, is_experimental: bool) -> Result<Vec<OwnShare>> {
+        nrc_get(format!("{}/mine", Self::shares_url(is_experimental)))
+            .bearer(token)
+            .json::<OwnShares>("Own shares")
+            .await
+            .map(|shares| shares.items)
     }
 
     pub async fn create_share(

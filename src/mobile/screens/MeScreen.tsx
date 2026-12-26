@@ -20,6 +20,7 @@ import { glassSurface } from "../glass";
 import { MobileProfilePage } from "../MobileProfilePage";
 import { AccountDeletion } from "./AccountDeletion";
 import { MobileStack } from "../MobileStack";
+import { SharedScreenshotsPage } from "./me/SharedScreenshotsPage";
 import { useLongPress } from "../../hooks/useLongPress";
 import { SearchStyleInput } from "../../components/ui/Input";
 import { Button } from "../../components/ui/buttons/Button";
@@ -33,7 +34,14 @@ export function MeScreen({ onOpenFriends }: { onOpenFriends: () => void }) {
   const removeAccount = useMinecraftAuthStore((s) => s.removeAccount);
   const openSettings = useSettingsModalStore((s) => s.open);
   const [choosingStatus, setChoosingStatus] = useState(false);
-  const [showingProfile, setShowingProfile] = useState(false);
+  const [subpage, setSubpage] = useState<"profile" | "screenshots">("profile");
+  const [showingSubpage, setShowingSubpage] = useState(false);
+
+  const openSubpage = (next: typeof subpage) => {
+    setSubpage(next);
+    setShowingSubpage(true);
+  };
+  const closeSubpage = () => setShowingSubpage(false);
 
   const page = (
     <div
@@ -44,13 +52,21 @@ export function MeScreen({ onOpenFriends }: { onOpenFriends: () => void }) {
         accent={accent}
         onChooseStatus={() => setChoosingStatus(true)}
         onOpenFriends={onOpenFriends}
-        onOpenProfile={() => setShowingProfile(true)}
+        onOpenProfile={() => openSubpage("profile")}
       />
 
       <div className="space-y-5 px-4 pt-2">
         <AccountSwitcher accent={accent} />
 
         <GlassGroup accent={accent}>
+          {activeAccount && (
+            <GlassRow
+              icon="solar:gallery-bold"
+              label={t("mobile.screenshots.title")}
+              accent={accent}
+              onClick={() => openSubpage("screenshots")}
+            />
+          )}
           <GlassRow icon="solar:settings-bold" label={t("nav.settings")} accent={accent} onClick={() => openSettings()} />
         </GlassGroup>
 
@@ -78,13 +94,16 @@ export function MeScreen({ onOpenFriends }: { onOpenFriends: () => void }) {
   );
 
   return (
-    <MobileStack open={showingProfile && !!activeAccount} base={page} onClose={() => setShowingProfile(false)}>
-      {activeAccount && (
-        <MobileProfilePage
-          target={{ uuid: activeAccount.id, username: accountDisplayName(activeAccount) }}
-          onBack={() => setShowingProfile(false)}
-        />
-      )}
+    <MobileStack open={showingSubpage && !!activeAccount} base={page} onClose={closeSubpage}>
+      {activeAccount &&
+        (subpage === "profile" ? (
+          <MobileProfilePage
+            target={{ uuid: activeAccount.id, username: accountDisplayName(activeAccount) }}
+            onBack={closeSubpage}
+          />
+        ) : (
+          <SharedScreenshotsPage accountId={activeAccount.id} onBack={closeSubpage} />
+        ))}
     </MobileStack>
   );
 }
