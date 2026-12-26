@@ -15,6 +15,7 @@ import { CallCardLine } from "../../../voice/CallCardLine";
 import { messageActions, type MessageActionId } from "../../../../lib/chat-messages";
 import type { Delivery } from "../../../../lib/outbox";
 import { DeliveryNote } from "./DeliveryNote";
+import { JoinWorldButton } from "./JoinWorldButton";
 import { MessageActionBar, MessageQuote, MessageReactions } from "./MessageExtras";
 
 export function ConversationStart({ friend }: { friend: FriendsFriendUser }) {
@@ -145,6 +146,7 @@ export const MessageRow = memo(function MessageRow({
               </>
             )}
           </div>
+          {!own && !deleted && !isMobile && <JoinWorldButton content={message.content} />}
           {reactions}
           {bar}
         </div>
