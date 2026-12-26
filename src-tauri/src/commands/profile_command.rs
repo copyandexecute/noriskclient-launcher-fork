@@ -562,6 +562,12 @@ pub async fn patch_profile(
 }
 
 #[tauri::command]
+pub async fn rename_profile_group(from: String, to: String) -> Result<(), CommandError> {
+    let state = State::get().await?;
+    Ok(state.profile_manager.rename_group(&from, &to).await?)
+}
+
+#[tauri::command]
 pub async fn delete_profile(id: Uuid) -> Result<(), CommandError> {
     let state = State::get().await?;
     state.profile_manager.delete_profile(id).await?;

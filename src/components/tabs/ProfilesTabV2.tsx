@@ -14,6 +14,7 @@ import { GroupTabs, type GroupTab } from "../ui/GroupTabs";
 import { ActionButtons, type ActionButton } from "../ui/ActionButtons";
 import { useNavigate } from "react-router-dom";
 import { useDeleteProfile } from "../../hooks/useDeleteProfile";
+import { useRenameGroup } from "../../hooks/useRenameGroup";
 import { useProfileWizardStore } from "../../store/profile-wizard-store";
 import { useThemeStore } from "../../store/useThemeStore";
 import { Icon } from "@iconify/react";
@@ -152,12 +153,17 @@ export function ProfilesTabV2() {
         id: group,
         name: group,
         count: countInGroup(group),
+        canRename: !profiles.some(p => p.is_standard_version && p.group?.toLowerCase() === group),
       }));
 
     return [...defaultGroups, ...dynamicGroups];
   };
 
   const groups = createGroups();
+
+  const isGroupNameTaken = (name: string): boolean =>
+    isNrcGroup(name) || groups.some(group => group.id === name.toLowerCase());
+  const { requestRename, renameDialog } = useRenameGroup(isGroupNameTaken);
 
   useEffect(() => {
     fetchProfiles();
@@ -311,6 +317,8 @@ export function ProfilesTabV2() {
           activeGroup={activeGroup}
           onGroupChange={setProfilesTabActiveGroup}
           showAddButton={false}
+          onRenameGroup={(group) => requestRename(group.id)}
+          renameLabel={t('profiles.renameGroup.title')}
         />
       </RailPanel>
 
@@ -417,6 +425,7 @@ export function ProfilesTabV2() {
 
       {/* Modals from ProfilesTab.tsx */}
       {deleteDialog}
+      {renameDialog}
     </div>
   );
 }
