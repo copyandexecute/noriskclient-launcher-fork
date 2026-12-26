@@ -1,5 +1,8 @@
-use noriskclient_launcher_v3_lib::commands::crash_fix_command::{pick_conflict_target, pick_update_target, SkipReason};
+use noriskclient_launcher_v3_lib::commands::crash_fix_command::{enabled_copies, pick_conflict_target, pick_update_target, ModCopies, SkipReason};
 use noriskclient_launcher_v3_lib::integrations::unified_mod::{ModPlatform, UnifiedVersion, UnifiedVersionFile, UnifiedVersionType};
+use noriskclient_launcher_v3_lib::state::profile_state::{Mod, Profile};
+use noriskclient_launcher_v3_lib::sync::profile_mods::{ProfileSyncModStatus, ProfileSyncPackMod};
+use uuid::Uuid;
 
 fn version(number: &str, mc: &str, date: &str) -> UnifiedVersion {
     UnifiedVersion {
@@ -84,4 +87,117 @@ fn conflict_without_a_change_names_the_reason() {
     assert_eq!(pick_conflict_target(&versions, &id("2.0"), false).unwrap_err(), SkipReason::UpToDate);
     assert_eq!(pick_conflict_target(&versions, &id("1.0"), true).unwrap_err(), SkipReason::NoVersion);
     assert_eq!(pick_conflict_target(&[], &id("1.0"), false).unwrap_err(), SkipReason::NoVersion);
+}
+
+fn profile(mods: Vec<Mod>) -> Profile {
+    let mut profile: Profile = serde_json::from_value(serde_json::json!({
+        "id": Uuid::new_v4(),
+        "name": "Test",
+        "path": "Test",
+        "game_version": "1.20.1",
+        "loader": "fabric",
+    }))
+    .unwrap();
+    profile.mods = mods;
+    profile
+}
+
+fn profile_mod(name: &str, source: serde_json::Value, enabled: bool) -> Mod {
+    serde_json::from_value(serde_json::json!({
+        "id": Uuid::new_v4(),
+        "display_name": name,
+        "enabled": enabled,
+        "source": source,
+    }))
+    .unwrap()
+}
+
+fn local(file: &str) -> serde_json::Value {
+    serde_json::json!({ "type": "local", "file_name": file })
+}
+
+fn curseforge(file: &str) -> serde_json::Value {
+    serde_json::json!({
+        "type": "curse_forge",
+        "project_id": "1",
+        "file_id": "2",
+        "file_name": file,
+        "download_url": "https://example.invalid/mod.jar",
+    })
+}
+
+fn sync_mod(name: &str, project_id: Option<&str>, filename: &str, status: ProfileSyncModStatus) -> ProfileSyncPackMod {
+    ProfileSyncPackMod {
+        pack_id: Uuid::new_v4(),
+        pack_name: "Pack".to_string(),
+        pack_icon: None,
+        mod_id: None,
+        mod_key: format!("jar:{filename}"),
+        display_name: name.to_string(),
+        platform: project_id.map(|_| "modrinth".to_string()),
+        project_id: project_id.map(str::to_string),
+        version_id: None,
+        version_name: None,
+        filename: Some(filename.to_string()),
+        pinned: false,
+        status,
+        shadowed_by_pack: None,
+    }
+}
+
+fn sync_keys(mods: &[&ProfileSyncPackMod]) -> Vec<(Uuid, String)> {
+    mods.iter().map(|entry| (entry.pack_id, entry.mod_key.clone())).collect()
+}
+
+#[test]
+fn disabling_a_mod_covers_every_sync_pack_that_brings_it() {
+    use ProfileSyncModStatus::{Active, ExcludedHere, Shadowed};
+    let packs = [
+        sync_mod("veinminer-fabric-1.2.jar", None, "veinminer-fabric-1.2.jar", Active),
+        sync_mod("veinminer-fabric-1.2.jar", None, "veinminer-fabric-1.2.jar", Active),
+        sync_mod("VeinMiner", Some("vein"), "VeinMiner-1.3.jar", Shadowed),
+        sync_mod("veinminer-fabric-1.1.jar", None, "veinminer-fabric-1.1.jar", ExcludedHere),
+        sync_mod("Lithium", Some("lithium"), "lithium-fabric-0.11.jar", Active),
+    ];
+
+    let copies = enabled_copies(&profile(Vec::new()), &packs, "veinminer").unwrap();
+
+    assert!(copies.mod_ids.is_empty());
+    assert_eq!(copies.sync_mods, sync_keys(&[&packs[0], &packs[1], &packs[2]]));
+}
+
+#[test]
+fn disabling_a_mod_covers_the_profile_and_its_sync_packs() {
+    let mods = vec![
+        profile_mod("Sodium", local("sodium-fabric-0.5.jar"), true),
+        profile_mod("Sodium", curseforge("renamed.jar"), true),
+        profile_mod("Sodium", local("sodium-fabric-0.4.jar"), false),
+        profile_mod("Sodium Extra", local("sodium-extra-0.5.jar"), true),
+    ];
+    let ids = vec![mods[0].id, mods[1].id];
+    let pack = [sync_mod("Sodium", Some("AANobbMI"), "sodium-fabric-0.5.jar", ProfileSyncModStatus::Active)];
+
+    let copies = enabled_copies(&profile(mods), &pack, "sodium").unwrap();
+
+    assert_eq!(copies, ModCopies { mod_ids: ids, sync_mods: sync_keys(&[&pack[0]]) });
+}
+
+#[test]
+fn disabling_a_mod_keeps_its_addons() {
+    let mods = vec![
+        profile_mod("Create", local("create-1.20.1-6.0.jar"), true),
+        profile_mod("Create Confectionery", local("create-confectionery1.20.1_v1.1.jar"), true),
+        profile_mod("Create Enchantment Industry", local("create_enchantment_industry-1.2.jar"), true),
+    ];
+    let create = mods[0].id;
+
+    assert_eq!(enabled_copies(&profile(mods), &[], "create").unwrap().mod_ids, vec![create]);
+}
+
+#[test]
+fn disabling_tells_a_missing_mod_from_one_that_is_off() {
+    let off = profile(vec![profile_mod("Sodium", local("sodium-fabric-0.5.jar"), false)]);
+
+    assert_eq!(enabled_copies(&off, &[], "sodium"), Some(ModCopies::default()));
+    assert_eq!(enabled_copies(&off, &[], "lithium"), None);
 }
