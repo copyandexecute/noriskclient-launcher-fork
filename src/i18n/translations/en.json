@@ -45,6 +45,8 @@
   "settings.dev_server.unusual": "Unusual dev server address, please double-check it.",
   "settings.open_logs": "Open Logs After Starting",
   "settings.open_logs.tooltip": "Automatically open the game logs window when launching Minecraft. Useful for debugging issues.",
+  "settings.crash_windows": "Show Windows After a Crash",
+  "settings.crash_windows.tooltip": "Bring the launcher and the game log to the front when Minecraft crashes. When off, the crash report waits in the launcher.",
   "settings.hide_window": "Hide Window on Launch",
   "settings.hide_window.tooltip": "Automatically hide the launcher window when Minecraft starts. Reduces desktop clutter during gameplay.",
   "settings.close_to_tray": "Keep Running in the Background",

@@ -45,6 +45,8 @@
   "settings.dev_server.unusual": "Ungewöhnliche Dev-Server-Adresse, bitte prüfen.",
   "settings.open_logs": "Logs nach Start öffnen",
   "settings.open_logs.tooltip": "Automatisch das Spiellog-Fenster beim Starten von Minecraft öffnen. Nützlich zur Fehlersuche.",
+  "settings.crash_windows": "Fenster nach Absturz zeigen",
+  "settings.crash_windows.tooltip": "Launcher und Spiellog in den Vordergrund holen, wenn Minecraft abstürzt. Ist es aus, wartet der Absturzbericht im Launcher.",
   "settings.hide_window": "Fenster beim Start ausblenden",
   "settings.hide_window.tooltip": "Automatisch das Launcher-Fenster ausblenden wenn Minecraft startet. Reduziert Unordnung auf dem Desktop.",
   "settings.close_to_tray": "Im Hintergrund weiterlaufen",
