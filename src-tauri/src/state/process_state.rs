@@ -263,21 +263,18 @@ pub async fn build_crash_mod_manifest(
         Err(e) => log::warn!("[CrashManifest] Could not list sync pack mods: {}", e),
     }
 
-    match state.profile_manager.mod_scan_dirs(profile) {
-        Ok(dirs) => match tokio::task::spawn_blocking(move || crate::utils::mods_folder::list(&dirs)).await {
-            Ok(mods) => {
-                let by_hand = hand_placed_mods(mods, &out);
-                out.extend(by_hand);
-            }
-            Err(e) => log::warn!("[CrashManifest] Could not read the mods folder: {}", e),
-        },
-        Err(e) => log::warn!("[CrashManifest] Could not find the mods folder: {}", e),
+    match crate::utils::local_mods::switched_on(profile.id).await {
+        Ok(mods) => {
+            let unlisted = unlisted_local_mods(mods, &out);
+            out.extend(unlisted);
+        }
+        Err(e) => log::warn!("[CrashManifest] Could not list local mods: {}", e),
     }
 
     out
 }
 
-pub fn hand_placed_mods(mods: Vec<crate::utils::mods_folder::FolderMod>, listed: &[CrashModInfo]) -> Vec<CrashModInfo> {
+pub fn unlisted_local_mods(mods: Vec<crate::utils::local_mods::LocalMod>, listed: &[CrashModInfo]) -> Vec<CrashModInfo> {
     let is_listed = |file: &str| {
         listed.iter().filter(|m| m.enabled).any(|m| {
             m.filename.as_deref().is_some_and(|name| name.eq_ignore_ascii_case(file))
@@ -290,7 +287,7 @@ pub fn hand_placed_mods(mods: Vec<crate::utils::mods_folder::FolderMod>, listed:
             m.ids.into_iter().map(move |id| CrashModInfo {
                 name: Some(id.clone()),
                 id,
-                source: Some("mods_folder".to_string()),
+                source: Some("local".to_string()),
                 enabled: true,
                 filename: Some(m.file_name.clone()),
                 ..Default::default()

@@ -17,10 +17,10 @@ fn a_remembered_game_is_only_its_own_process() {
 }
 
 #[test]
-fn only_files_the_launcher_does_not_manage_count_as_placed_by_hand() {
-    use noriskclient_launcher_v3_lib::state::process_state::{hand_placed_mods, CrashModInfo};
-    use noriskclient_launcher_v3_lib::utils::mods_folder::FolderMod;
-    let file = |name: &str, ids: &[&str]| FolderMod {
+fn only_files_the_launcher_does_not_manage_are_added_as_local_mods() {
+    use noriskclient_launcher_v3_lib::state::process_state::{unlisted_local_mods, CrashModInfo};
+    use noriskclient_launcher_v3_lib::utils::local_mods::LocalMod;
+    let file = |name: &str, ids: &[&str]| LocalMod {
         path: name.into(),
         file_name: name.to_string(),
         ids: ids.iter().map(|id| id.to_string()).collect(),
@@ -37,9 +37,9 @@ fn only_files_the_launcher_does_not_manage_count_as_placed_by_hand() {
         file("broken.jar", &[]),
     ];
 
-    let found = hand_placed_mods(mods, &listed);
+    let found = unlisted_local_mods(mods, &listed);
 
     let ids: Vec<_> = found.iter().map(|m| (m.id.as_str(), m.filename.as_deref(), m.enabled, m.source.as_deref())).collect();
-    let expected = |id| (id, Some("coolmod-1.2.jar"), true, Some("mods_folder"));
+    let expected = |id| (id, Some("coolmod-1.2.jar"), true, Some("local"));
     assert_eq!(ids, [expected("coolmod"), expected("coolmod_addon")]);
 }
