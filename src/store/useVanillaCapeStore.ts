@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { equipVanillaCape, findEquipped, getOwnedVanillaCapes } from "../services/vanilla-cape-service";
 import { invalidateVanillaCape } from "../services/cosmetic-cache";
+import { accountScope } from "../lib/account-scope";
 import type { VanillaCape } from "../types/vanillaCapes";
 
 interface VanillaCapeState {
@@ -38,9 +39,11 @@ export const useVanillaCapeStore = create<VanillaCapeState>()((set, get) => ({
       return;
     }
 
+    const isCurrent = accountScope.guard();
     set({ isLoading: true, error: null, lastFetchTime: now });
     try {
       const ownedCapes = await getOwnedVanillaCapes(accountId);
+      if (!isCurrent()) return;
       
       set({ 
         ownedCapes, 
@@ -48,6 +51,7 @@ export const useVanillaCapeStore = create<VanillaCapeState>()((set, get) => ({
         isLoading: false 
       });
     } catch (error) {
+      if (!isCurrent()) return;
       const errorMessage = error instanceof Error ? error.message : "Failed to fetch owned capes";
       set({ error: errorMessage, isLoading: false });
       console.error("Failed to fetch owned vanilla capes:", error);
@@ -94,3 +98,7 @@ export const useVanillaCapeStore = create<VanillaCapeState>()((set, get) => ({
     set({ error });
   },
 }));
+
+accountScope.onChange(() =>
+  useVanillaCapeStore.setState({ ownedCapes: [], equippedCape: null, isLoading: false, error: null, lastFetchTime: null }),
+);

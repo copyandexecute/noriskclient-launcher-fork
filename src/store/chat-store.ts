@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { getPrivateChats } from '../services/chat-service';
 import type { CallCard } from '../lib/voice-call';
+import { accountScope } from '../lib/account-scope';
 
 export interface ChatReaction {
   emoji: string;
@@ -126,11 +127,12 @@ export const useChatStore = create<ChatState>((set, get) => ({
   readUpTo: loadReadUpTo(),
 
   loadChats: async () => {
+    const isCurrent = accountScope.guard();
     try {
       const chats = await getPrivateChats();
-      set({ chats });
+      if (isCurrent()) set({ chats });
     } catch (e) {
-      set({ error: String(e) });
+      if (isCurrent()) set({ error: String(e) });
     }
   },
 
@@ -156,6 +158,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
     }));
   },
 }));
+
+accountScope.onChange(() => useChatStore.setState({ chats: [], error: null }));
 
 window.addEventListener('storage', (event) => {
   if (event.key === READ_KEY) useChatStore.setState({ readUpTo: loadReadUpTo() });

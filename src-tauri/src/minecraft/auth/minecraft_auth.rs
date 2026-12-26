@@ -279,6 +279,7 @@ pub struct MinecraftAuthStore {
     token: Arc<RwLock<Option<SaveDeviceToken>>>,
     awaiting_username: Arc<RwLock<Option<MicrosoftSignIn>>>,
     save_lock: Arc<Mutex<()>>,
+    switch_lock: Arc<Mutex<()>>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -302,6 +303,7 @@ impl MinecraftAuthStore {
             token: Arc::new(RwLock::new(None)),
             awaiting_username: Arc::new(RwLock::new(None)),
             save_lock: Arc::new(Mutex::new(())),
+            switch_lock: Arc::new(Mutex::new(())),
         };
 
         manager.load().await?;
@@ -1176,7 +1178,21 @@ impl MinecraftAuthStore {
         Ok(stored)
     }
 
+    async fn uses_review_account(&self) -> bool {
+        self.accounts.read().await.iter().any(|account| account.active && account.is_review())
+    }
+
+    async fn follow_review_account(&self, was_review: bool) -> Result<()> {
+        let is_review = self.uses_review_account().await;
+        if was_review != is_review {
+            State::get().await?.config_manager.set_experimental_mode(is_review).await?;
+        }
+        Ok(())
+    }
+
     pub async fn update_or_insert(&self, credentials: Credentials) -> Result<()> {
+        let _switching = self.switch_lock.lock().await;
+        let was_review = self.uses_review_account().await;
         debug!("[Account Manager] Starting account update/insert operation");
         debug!("[Account Manager] Account ID: {}", credentials.id);
         debug!("[Account Manager] Username: {}", credentials.username);
@@ -1211,7 +1227,7 @@ impl MinecraftAuthStore {
         self.save().await?;
         debug!("[Account Manager] Account changes successfully saved");
 
-        Ok(())
+        self.follow_review_account(was_review).await
     }
 
     pub async fn set_twitch_token(&self, id: Uuid, token: Option<TwitchToken>) -> Result<()> {
@@ -1392,6 +1408,7 @@ impl MinecraftAuthStore {
             }
         } else {
             debug!("[Account Manager] No active account found, checking for any accounts");
+            let _switching = self.switch_lock.lock().await;
 
             // Wenn kein Account aktiv ist, aber Accounts existieren, setze den ersten als aktiv
             let first_account = {
@@ -1412,6 +1429,7 @@ impl MinecraftAuthStore {
                 debug!("[Account Manager] Saving changes");
                 self.save().await?;
                 debug!("[Account Manager] Successfully saved changes");
+                self.follow_review_account(false).await?;
                 Ok(Some(account))
             } else {
                 info!("[Account Manager] No accounts found at all");
@@ -1420,30 +1438,33 @@ impl MinecraftAuthStore {
         }
     }
 
-    pub async fn remove_account(&self, id: Uuid) -> Result<Option<Credentials>> {
+    pub async fn remove_account(&self, id: Uuid) -> Result<()> {
         debug!("[Account Manager] Starting account removal for ID: {}", id);
 
-        let removed = {
+        let _switching = self.switch_lock.lock().await;
+        let was_review = self.uses_review_account().await;
+        {
             debug!("[Account Manager] Acquiring write lock for account removal");
             let mut accounts = self.accounts.write().await;
             debug!("[Account Manager] Successfully acquired write lock");
 
-            let removed = accounts.iter().position(|acc| acc.id == id).map(|index| accounts.remove(index));
+            let initial_count = accounts.len();
+            accounts.retain(|acc| acc.id != id);
+            let final_count = accounts.len();
 
-            if removed.is_none() {
+            if initial_count == final_count {
                 info!("[Account Manager] Warning: No account found with ID {}", id);
             } else {
                 info!("[Account Manager] Successfully removed account");
             }
             debug!("[Account Manager] Releasing write lock");
-            removed
-        };
+        } // Write-Lock wird hier freigegeben
 
         debug!("[Account Manager] Saving changes after account removal");
         self.save().await?;
         debug!("[Account Manager] Successfully saved changes");
 
-        Ok(removed)
+        self.follow_review_account(was_review).await
     }
 
     pub async fn move_account(&self, id: Uuid, to_index: usize) -> Result<()> {
@@ -1479,6 +1500,8 @@ impl MinecraftAuthStore {
     pub async fn set_active_account(&self, account_id: Uuid) -> Result<()> {
         debug!("[Account Manager] Starting set_active_account operation");
         info!("[Account Manager] Setting account {} as active", account_id);
+        let _switching = self.switch_lock.lock().await;
+        let was_review = self.uses_review_account().await;
 
         {
             debug!("[Account Manager] Acquiring write lock");
@@ -1510,7 +1533,7 @@ impl MinecraftAuthStore {
         self.save().await?;
         debug!("[Account Manager] Successfully saved changes");
 
-        Ok(())
+        self.follow_review_account(was_review).await
     }
 }
 
