@@ -3450,6 +3450,8 @@
   "rail_widgets.notes.placeholder": "Координаты, сиды, дела...",
   "rail_widgets.calculator.title": "Калькулятор",
   "rail_widgets.calculator.stacks": "{{stacks}} стаков + {{rest}} · {{shulkers}} шалкеров",
+  "rail_widgets.whats_new.title": "Что нового",
+  "rail_widgets.whats_new.empty": "Нет описания для этой версии",
   "mobile.tabs.home": "Главная",
   "mobile.tabs.friends": "Друзья",
   "mobile.tabs.me": "Я",

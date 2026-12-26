@@ -3408,6 +3408,8 @@
   "rail_widgets.notes.placeholder": "कोऑर्डिनेट्स, सीड्स, टू-डू...",
   "rail_widgets.calculator.title": "कैलकुलेटर",
   "rail_widgets.calculator.stacks": "{{stacks}} स्टैक + {{rest}} · {{shulkers}} शल्कर बॉक्स",
+  "rail_widgets.whats_new.title": "नया क्या है",
+  "rail_widgets.whats_new.empty": "इस संस्करण के लिए कोई जानकारी नहीं",
   "mobile.tabs.home": "होम",
   "mobile.tabs.friends": "दोस्त",
   "mobile.tabs.me": "मैं",

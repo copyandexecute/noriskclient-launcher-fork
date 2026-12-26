@@ -3409,6 +3409,8 @@
   "rail_widgets.notes.placeholder": "Coordenadas, seeds, tarefas...",
   "rail_widgets.calculator.title": "Calculadora",
   "rail_widgets.calculator.stacks": "{{stacks}} pacotes + {{rest}} · {{shulkers}} caixas de shulker",
+  "rail_widgets.whats_new.title": "Novidades",
+  "rail_widgets.whats_new.empty": "Sem notas para esta versão",
   "mobile.tabs.home": "Início",
   "mobile.tabs.friends": "Amigos",
   "mobile.tabs.me": "Eu",

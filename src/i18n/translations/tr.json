@@ -3406,6 +3406,8 @@
   "rail_widgets.notes.placeholder": "Koordinatlar, seed'ler, yapılacaklar...",
   "rail_widgets.calculator.title": "Hesap makinesi",
   "rail_widgets.calculator.stacks": "{{stacks}} deste + {{rest}} · {{shulkers}} shulker kutusu",
+  "rail_widgets.whats_new.title": "Yenilikler",
+  "rail_widgets.whats_new.empty": "Bu sürüm için not yok",
   "mobile.tabs.home": "Ana Sayfa",
   "mobile.tabs.friends": "Arkadaşlar",
   "mobile.tabs.me": "Ben",
