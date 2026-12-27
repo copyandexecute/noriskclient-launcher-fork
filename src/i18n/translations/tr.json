@@ -2989,6 +2989,7 @@
   "syncPacks.drop.modsIdentified_other": "{{count}} mod tanindi: {{names}}",
   "syncPacks.drop.localJars": "{{count}} jar yerel dosya olarak eklendi",
   "syncPacks.drop.localJars_other": "{{count}} jar yerel dosya olarak eklendi",
+  "syncPacks.drop.modpackAdded": "{{name}} modları: {{added}} eklendi, {{existing}} zaten vardı",
   "syncPacks.entries.mod": "Mod",
   "syncPacks.entries.autoVersion": "en yeni uyumlu surum",
   "syncPacks.entries.overridesTitle": "Surumler",

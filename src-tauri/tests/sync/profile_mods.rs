@@ -1,4 +1,5 @@
 use noriskclient_launcher_v3_lib::state::profile_state::{Mod, ModLoader, ModSource};
+use noriskclient_launcher_v3_lib::sync::ingest::missing_mods;
 use noriskclient_launcher_v3_lib::sync::model::{
     jar_exclusion_key, mod_exclusion_key, SyncPack, SyncPackModEntry,
 };
@@ -155,4 +156,19 @@ fn local_jars_are_listed_and_can_be_turned_off_here() {
     assert_eq!(out[0].mod_id, None);
     assert_eq!(out[1].status, ProfileSyncModStatus::ExcludedHere);
     assert_eq!(out[1].mod_key, jar_exclusion_key("b.jar"));
+}
+
+#[test]
+fn a_modpack_adds_only_the_mods_a_sync_pack_is_missing() {
+    let existing = [modrinth_mod("sodium", true)];
+    let candidates = vec![
+        modrinth_mod("sodium", true),
+        modrinth_mod("lithium", true),
+        modrinth_mod("lithium", true),
+    ];
+
+    let missing = missing_mods(&existing, candidates);
+
+    let names: Vec<_> = missing.iter().filter_map(|m| m.display_name.as_deref()).collect();
+    assert_eq!(names, ["lithium"]);
 }

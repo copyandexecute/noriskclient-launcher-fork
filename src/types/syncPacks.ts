@@ -50,6 +50,13 @@ export interface DroppedSyncResult {
   target: SyncTarget | null;
   identified_mods: string[];
   local_jars: string[];
+  modpack: DroppedModpack | null;
+}
+
+export interface DroppedModpack {
+  name: string;
+  added: number;
+  already_present: number;
 }
 
 export interface SeedCandidate {

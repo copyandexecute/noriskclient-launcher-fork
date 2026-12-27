@@ -196,6 +196,14 @@ export function useSyncPacks() {
               toast.success(
                 t("syncPacks.targets.addSuccess", { path: outcome.target.path }),
               );
+            } else if (outcome.modpack) {
+              toast.success(
+                t("syncPacks.drop.modpackAdded", {
+                  name: outcome.modpack.name,
+                  added: outcome.modpack.added,
+                  existing: outcome.modpack.already_present,
+                }),
+              );
             } else if (outcome.identified_mods.length > 0) {
               toast.success(
                 t("syncPacks.drop.modsIdentified", {

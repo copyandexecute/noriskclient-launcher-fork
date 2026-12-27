@@ -25,6 +25,8 @@ use uuid::Uuid;
 
 // Import the ModpackManifest trait from curseforge integration
 use crate::integrations::curseforge::ModpackManifest;
+use crate::integrations::pack_preview::open_archive;
+use crate::utils::import_safety::safe_file_component;
 
 /// Represents the overall structure of a modrinth.index.json file.
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -555,6 +557,46 @@ pub async fn resolve_manifest_files(manifest: &ModrinthIndex) -> Result<Vec<Mod>
         from_manifest
     );
     Ok(mods_to_add)
+}
+
+fn bundled_mod_file_name(entry_name: &str) -> Option<String> {
+    let relative = entry_name
+        .strip_prefix("overrides/mods/")
+        .or_else(|| entry_name.strip_prefix("client-overrides/mods/"))?;
+    if !relative.to_ascii_lowercase().ends_with(".jar") {
+        return None;
+    }
+    safe_file_component(relative).ok()
+}
+
+pub async fn extract_bundled_mods(pack_path: &Path, target_dir: &Path) -> Result<Vec<PathBuf>> {
+    let mut zip = open_archive(pack_path).await?;
+    let bundled: Vec<(usize, String)> = zip
+        .file()
+        .entries()
+        .iter()
+        .enumerate()
+        .filter_map(|(index, entry)| {
+            bundled_mod_file_name(entry.filename().as_str().ok()?).map(|name| (index, name))
+        })
+        .collect();
+
+    let mut extracted = Vec::with_capacity(bundled.len());
+    for (index, name) in bundled {
+        let mut reader = zip
+            .reader_without_entry(index)
+            .await
+            .map_err(|e| AppError::Other(format!("Could not read '{}': {}", name, e)))?
+            .compat();
+        let destination = target_dir.join(&name);
+        let mut file = File::create(&destination).await?;
+        tokio::io::copy(&mut reader, &mut file).await?;
+        file.flush().await?;
+        if !extracted.contains(&destination) {
+            extracted.push(destination);
+        }
+    }
+    Ok(extracted)
 }
 
 /// Extracts files from the "overrides" or "client-overrides" directory within a .mrpack archive
