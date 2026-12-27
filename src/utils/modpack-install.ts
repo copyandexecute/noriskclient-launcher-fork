@@ -4,6 +4,7 @@ import UnifiedService from "../services/unified-service";
 import type { ModPackSource, Profile } from "../types/profile";
 import { ModPlatform, type UnifiedVersion } from "../types/unified";
 import { parseErrorMessage } from "./error-utils";
+import { findVersionsForProfile } from "./mod-install";
 import { findModpackVersionForProfile } from "./modpack-version-match";
 
 interface ModpackProject {
@@ -18,18 +19,6 @@ function modpackSource(project: ModpackProject, version: UnifiedVersion): ModPac
     : { source: "modrinth", project_id: project.id, version_id: version.id };
 }
 
-async function loadVersionsForProfile(
-  project: ModpackProject,
-  profile: Profile,
-): Promise<UnifiedVersion[]> {
-  const { versions } = await UnifiedService.getModVersions({
-    source: project.source,
-    project_id: project.id,
-    game_versions: [profile.game_version],
-  });
-  return versions;
-}
-
 async function resolveVersion(
   project: ModpackProject,
   profile: Profile,
@@ -37,7 +26,10 @@ async function resolveVersion(
 ): Promise<UnifiedVersion> {
   const versions = chosenVersion
     ? [chosenVersion]
-    : await loadVersionsForProfile(project, profile);
+    : await findVersionsForProfile(
+        { source: project.source, project_id: project.id },
+        profile,
+      );
   const version = findModpackVersionForProfile(profile, versions);
   if (version) return version;
 
