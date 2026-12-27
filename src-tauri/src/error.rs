@@ -1,5 +1,7 @@
+use crate::minecraft::minecraft_auth::{MinecraftAuthStep, MinecraftAuthenticationError};
 use fastnbt::error::Error as FastNbtError;
 use fs_extra::error::Error as FsExtraError;
+use reqwest::StatusCode;
 use serde::Serialize;
 use std::io;
 use thiserror::Error;
@@ -13,8 +15,20 @@ pub enum AppError {
     #[error("IO error: {0}")]
     Io(#[from] io::Error),
 
+    #[error("Could not access {}: {source}", .path.display())]
+    FileAccess {
+        path: std::path::PathBuf,
+        source: io::Error,
+    },
+
+    #[error("The main window could not be created: {0}")]
+    MainWindow(tauri::Error),
+
     #[error("Download error: {0}")]
     Download(String),
+
+    #[error("Could not reach {host}: {reason}")]
+    ServerUnreachable { host: String, reason: String },
 
     #[error("JSON error: {0}")]
     Json(#[from] serde_json::Error),
@@ -61,6 +75,9 @@ pub enum AppError {
     #[error("File is in use by another program: {}", .0.display())]
     FileInUse(std::path::PathBuf),
 
+    #[error("{0} only offers its source code in this version. Minecraft cannot start with it, choose another version.")]
+    SourcesJar(String),
+
     #[error("Other error: {0}")]
     Other(String),
 
@@ -89,9 +106,7 @@ pub enum AppError {
     DiscordError(String),
 
     #[error("Minecraft authentication error: {0}")]
-    MinecraftAuthenticationError(
-        #[from] crate::minecraft::minecraft_auth::MinecraftAuthenticationError,
-    ),
+    MinecraftAuthenticationError(#[from] MinecraftAuthenticationError),
 
     #[error("User is not logged in, no credentials available!")]
     NoCredentialsError,
@@ -179,6 +194,53 @@ pub enum AppError {
     },
 }
 
+impl AppError {
+    pub fn file_access(path: &std::path::Path) -> impl FnOnce(io::Error) -> Self + '_ {
+        move |source| Self::FileAccess {
+            path: path.to_path_buf(),
+            source,
+        }
+    }
+
+    pub fn from_request(url: &str, error: &reqwest::Error) -> Self {
+        let reason = root_cause(error);
+        if !error.is_connect() && !error.is_timeout() {
+            return Self::Download(format!("HTTP request failed for {}: {}", url, reason));
+        }
+        let host = error.url().and_then(|url| url.host_str()).unwrap_or(url);
+        Self::ServerUnreachable {
+            host: host.to_string(),
+            reason,
+        }
+    }
+
+    pub fn wrap_unless_unreachable(self, wrap: impl FnOnce(Self) -> Self) -> Self {
+        match self {
+            Self::ServerUnreachable { .. } => self,
+            other => wrap(other),
+        }
+    }
+
+    pub fn unreachable_or(errors: Vec<Self>, fallback: Self) -> Self {
+        errors
+            .into_iter()
+            .find(|error| matches!(error, Self::ServerUnreachable { .. }))
+            .unwrap_or(fallback)
+    }
+
+    pub fn is_database_failure(&self) -> bool {
+        matches!(self, Self::Database(_) | Self::DatabaseUnavailable(_))
+    }
+}
+
+fn root_cause(error: &dyn std::error::Error) -> String {
+    let mut cause = error;
+    while let Some(source) = cause.source() {
+        cause = source;
+    }
+    cause.to_string()
+}
+
 #[derive(Serialize, Debug, Default)]
 pub struct CommandError {
     pub message: String,
@@ -189,6 +251,19 @@ pub struct CommandError {
     pub args: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<u16>,
+}
+
+impl CommandError {
+    pub fn event_message(self) -> String {
+        match self.translatable_key {
+            Some(key) => serde_json::json!({
+                "translatableKey": key,
+                "args": self.args.unwrap_or_default(),
+            })
+            .to_string(),
+            None => self.message,
+        }
+    }
 }
 
 impl From<AppError> for CommandError {
@@ -205,12 +280,37 @@ impl From<AppError> for CommandError {
                 args: Some(args.clone()),
                 status: Some(*status),
             },
+            AppError::ServerUnreachable { host, reason } => CommandError {
+                message: error.to_string(),
+                kind: "ServerUnreachable".to_string(),
+                translatable_key: Some("errors.server_unreachable".to_string()),
+                args: Some(vec![host.clone(), reason.clone()]),
+                status: None,
+            },
             AppError::FileInUse(path) => CommandError {
                 message: error.to_string(),
                 kind: "FileInUse".to_string(),
                 translatable_key: Some("errors.file_in_use".to_string()),
                 args: Some(vec![path.display().to_string()]),
                 status: None,
+            },
+            AppError::SourcesJar(mod_name) => CommandError {
+                message: error.to_string(),
+                kind: "SourcesJar".to_string(),
+                translatable_key: Some("errors.sources_jar".to_string()),
+                args: Some(vec![mod_name.clone()]),
+                status: None,
+            },
+            AppError::MinecraftAuthenticationError(MinecraftAuthenticationError::DeserializeResponse {
+                step: MinecraftAuthStep::MinecraftToken,
+                status_code: StatusCode::FORBIDDEN,
+                ..
+            }) => CommandError {
+                message: error.to_string(),
+                kind: "MinecraftSignInRefused".to_string(),
+                translatable_key: Some("auth.errors.minecraft_refused".to_string()),
+                args: None,
+                status: Some(StatusCode::FORBIDDEN.as_u16()),
             },
             AppError::InvalidSkinImage => CommandError {
                 message: error.to_string(),

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-hot-toast";
@@ -6,25 +6,38 @@ import { open } from "@tauri-apps/plugin-dialog";
 
 import type { FileNode } from "../../../../types/fileSystem";
 import type { Profile } from "../../../../types/profile";
-import { addProfileFiles, getProfileDirectoryLevel } from "../../../../services/profile-service";
+import { isImageFile } from "../../../../lib/image-files";
+import { addProfileFiles, getProfileDirectoryLevel, getProfileDirectorySize } from "../../../../services/profile-service";
 import { parseErrorMessage } from "../../../../utils/error-utils";
 import { formatBytes, formatRelativeTime } from "../../../../utils/format-relative-time";
 import { openProfileFolder } from "../../../../utils/open-profile-folder";
 import { ContentActionButtons } from "../../../ui/ContentActionButtons";
+import { Tooltip } from "../../../ui/Tooltip";
 import { EmptyStateV3 } from "../shared/EmptyStateV3";
+import { FileImageViewer } from "./FileImageViewer";
+import { useFileEntryMenu } from "./useFileEntryMenu";
 
 interface FilesTabV3Props {
   profile: Profile;
+}
+
+function entryIcon(entry: FileNode): string {
+  if (entry.is_dir) return "solar:folder-bold";
+  return isImageFile(entry.name) ? "solar:gallery-bold" : "solar:file-text-linear";
 }
 
 export function FilesTabV3({ profile }: FilesTabV3Props) {
   const { t } = useTranslation();
   const [folders, setFolders] = useState<string[]>([]);
   const [entries, setEntries] = useState<FileNode[] | null>(null);
+  const [folderSize, setFolderSize] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reloads, setReloads] = useState(0);
   const [adding, setAdding] = useState(false);
+  const [shownImage, setShownImage] = useState<string | null>(null);
   const subPath = folders.join("/");
+  const images = useMemo(() => (entries ?? []).filter((entry) => !entry.is_dir && isImageFile(entry.name)), [entries]);
+  const shownIndex = images.findIndex((image) => image.path === shownImage);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,12 +56,39 @@ export function FilesTabV3({ profile }: FilesTabV3Props) {
     };
   }, [profile.id, subPath, reloads]);
 
+  useEffect(() => {
+    let cancelled = false;
+    setFolderSize(null);
+    getProfileDirectorySize(profile.id, subPath)
+      .then((size) => {
+        if (!cancelled) setFolderSize(size);
+      })
+      .catch((err) => console.warn("Could not read the folder size:", err));
+    return () => {
+      cancelled = true;
+    };
+  }, [profile.id, subPath, reloads]);
+
   const refresh = useCallback(() => setReloads((count) => count + 1), []);
 
   const openFolder = (next: string[]) => {
     setEntries(null);
     setFolders(next);
   };
+
+  const showInLauncher = (entry: FileNode): boolean => {
+    if (entry.is_dir) openFolder([...folders, entry.name]);
+    else if (isImageFile(entry.name)) setShownImage(entry.path);
+    else return false;
+    return true;
+  };
+
+  const entryMenu = useFileEntryMenu({
+    profileId: profile.id,
+    subPath,
+    showInLauncher,
+    onChanged: refresh,
+  });
 
   const addFiles = async () => {
     setAdding(true);
@@ -84,6 +124,14 @@ export function FilesTabV3({ profile }: FilesTabV3Props) {
             </span>
           ))}
         </div>
+        {!!folderSize && (
+          <Tooltip content={t("profiles.v3.files.size")}>
+            <span className="flex items-center gap-1.5 flex-shrink-0 font-minecraft text-sm text-white/60 whitespace-nowrap">
+              <Icon icon="solar:ssd-round-bold" className="w-3.5 h-3.5" />
+              {formatBytes(folderSize)}
+            </span>
+          </Tooltip>
+        )}
         <ContentActionButtons
           size="sm"
           actions={[
@@ -120,12 +168,12 @@ export function FilesTabV3({ profile }: FilesTabV3Props) {
           <button
             key={entry.name}
             type="button"
-            disabled={!entry.is_dir}
-            onClick={() => openFolder([...folders, entry.name])}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded text-left font-minecraft text-sm border-b border-white/5 text-white/80 enabled:hover:bg-white/5 enabled:hover:text-white transition-colors"
+            onClick={() => showInLauncher(entry)}
+            onContextMenu={(event) => entryMenu.openMenu(entry, event)}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded text-left font-minecraft text-sm border-b border-white/5 text-white/80 hover:bg-white/5 hover:text-white transition-colors ${entry.is_dir || isImageFile(entry.name) ? "" : "cursor-default"}`}
           >
             <Icon
-              icon={entry.is_dir ? "solar:folder-bold" : "solar:file-text-linear"}
+              icon={entryIcon(entry)}
               className="w-4 h-4 flex-shrink-0 text-white/50"
             />
             <span className="flex-1 min-w-0 truncate" title={entry.name}>{entry.name}</span>
@@ -138,6 +186,15 @@ export function FilesTabV3({ profile }: FilesTabV3Props) {
           </button>
         ))}
       </div>
+      {entryMenu.element}
+      {shownIndex >= 0 && (
+        <FileImageViewer
+          images={images}
+          index={shownIndex}
+          onShow={(image) => setShownImage(image.path)}
+          onClose={() => setShownImage(null)}
+        />
+      )}
     </div>
   );
 }
