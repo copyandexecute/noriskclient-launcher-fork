@@ -780,6 +780,7 @@
   "profiles.pin": "Üste sabitle",
   "profiles.unpin": "Sabitlemeyi kaldır",
   "profiles.groups_title": "Gruplar",
+  "profiles.moreNoriskProfiles": "Diğer NoRisk profilleri",
   "profiles.no_profiles_in_group": "Bu grupta profil yok.",
   "profiles.searchProfiles": "Profillerde ara...",
   "profiles.sort.name": "Ad",

@@ -786,6 +786,7 @@
   "profiles.pin": "ऊपर पिन करें",
   "profiles.unpin": "अनपिन करें",
   "profiles.groups_title": "समूह",
+  "profiles.moreNoriskProfiles": "और NoRisk प्रोफ़ाइलें",
   "profiles.no_profiles_in_group": "इस समूह में कोई प्रोफ़ाइल नहीं।",
   "profiles.searchProfiles": "प्रोफ़ाइल खोजें...",
   "profiles.sort.name": "नाम",

@@ -783,6 +783,7 @@
   "profiles.pin": "Fixar no topo",
   "profiles.unpin": "Desafixar",
   "profiles.groups_title": "Grupos",
+  "profiles.moreNoriskProfiles": "Mais perfis NoRisk",
   "profiles.no_profiles_in_group": "Nenhum perfil neste grupo.",
   "profiles.searchProfiles": "Buscar perfis...",
   "profiles.sort.name": "Nome",

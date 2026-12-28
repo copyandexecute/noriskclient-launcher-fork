@@ -753,6 +753,7 @@
   "profiles.pin": "Oben anheften",
   "profiles.unpin": "Lösen",
   "profiles.groups_title": "Gruppen",
+  "profiles.moreNoriskProfiles": "Weitere NoRisk Profile",
   "profiles.no_profiles_in_group": "Keine Profile in dieser Gruppe.",
   "profiles.searchProfiles": "Profile durchsuchen...",
   "profiles.sort.name": "Name",
