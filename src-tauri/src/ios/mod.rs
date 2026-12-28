@@ -4,7 +4,7 @@ mod objc;
 mod page_scroll;
 
 use objc2::msg_send;
-use objc2::runtime::AnyObject;
+use objc2::runtime::{AnyClass, AnyObject};
 use tauri::{AppHandle, Manager, Runtime};
 
 const INSET_ADJUSTMENT_NEVER: isize = 2;
@@ -23,5 +23,15 @@ pub fn prepare_webviews_for_app_layout<R: Runtime>(app: &AppHandle<R>) {
             let _: () = msg_send![scroll, setBounces: false];
             let _: () = msg_send![view, setAllowsBackForwardNavigationGestures: true];
         });
+    }
+}
+
+pub fn keep_screen_on(on: bool) {
+    let Some(class) = AnyClass::get(c"UIApplication") else {
+        return;
+    };
+    unsafe {
+        let application: *mut AnyObject = msg_send![class, sharedApplication];
+        let _: () = msg_send![application, setIdleTimerDisabled: on];
     }
 }

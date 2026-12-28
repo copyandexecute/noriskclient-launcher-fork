@@ -1,42 +1,49 @@
 use std::collections::HashMap;
 
-use noriskclient_launcher_v3_lib::console_play::{joinable_worlds, world_address, FriendWorld, HostedWorld, WorldInfo};
+use noriskclient_launcher_v3_lib::console_play::{joinable_worlds, server_address, FriendWorld, HostedWorld, WorldInfo};
 use norisk_console::WorldCard;
 use serde_json::json;
 use uuid::Uuid;
 
 const PUBLIC: Uuid = Uuid::from_u128(1);
 
+fn server(input: &str) -> Option<(String, u16)> {
+    server_address(input).map(|destination| (destination.host, destination.port))
+}
+
 #[test]
-fn hosted_worlds_are_accepted_in_every_spelling() {
-    for (input, address) in [
-        ("abcde.alpha.norisk.space", "abcde.alpha.norisk.space"),
-        ("  ABCDE.Omega.NoRisk.Space\n", "abcde.omega.norisk.space"),
-        ("abcde.eu-1.edge.norisk.space", "abcde.eu-1.edge.norisk.space"),
-        ("abcde.eu1.hw.norisk.space", "abcde.eu1.hw.norisk.space"),
+fn every_server_can_be_entered_with_or_without_a_port() {
+    for (input, host, port) in [
+        ("abcde.alpha.norisk.space", "abcde.alpha.norisk.space", 19132),
+        ("  Play.Example.COM\n", "play.example.com", 19132),
+        ("play.example.com:19140", "play.example.com", 19140),
+        ("203.0.113.7", "203.0.113.7", 19132),
+        ("192.168.0.20:25565", "192.168.0.20", 25565),
     ] {
-        assert_eq!(world_address(input).as_deref(), Some(address), "{input}");
+        assert_eq!(server(input), Some((host.to_string(), port)), "{input}");
     }
 }
 
 #[test]
-fn every_other_target_is_refused() {
+fn anything_else_is_not_an_address() {
     for input in [
         "",
-        "192.168.0.1",
+        ":19132",
         "localhost",
-        "play.example.com",
-        "norisk.space",
-        "alpha.norisk.space",
-        "api.norisk.space",
-        "abcde.alpha.norisk.space.example.com",
-        "abcde.alpha.norisk.space:80",
-        "abcde.alpha.norisk.space/v1",
-        "user@abcde.alpha.norisk.space",
-        "https://abcde.alpha.norisk.space",
-        "example.com#abcde.alpha.norisk.space",
+        "127.0.0.1",
+        "0.0.0.0",
+        "192.168.1",
+        "300.1.1.1",
+        "play..example.com",
+        "play.example.com:",
+        "play.example.com:0",
+        "play.example.com:70000",
+        "play.example.com/v1",
+        "user@play.example.com",
+        "https://play.example.com",
+        "play example.com",
     ] {
-        assert_eq!(world_address(input), None, "{input}");
+        assert_eq!(server(input), None, "{input}");
     }
 }
 
@@ -47,7 +54,6 @@ fn only_public_worlds_of_friends_are_offered() {
         PUBLIC.to_string(): world("abcde", "alpha.norisk.space", "PUBLIC"),
         Uuid::from_u128(2).to_string(): world("fghij", "alpha.norisk.space", "INVITE_ONLY"),
         Uuid::from_u128(3).to_string(): world("klmno", "alpha.norisk.space", "CLOSED"),
-        Uuid::from_u128(4).to_string(): world("pqrst", "example.com", "PUBLIC"),
         Uuid::from_u128(5).to_string(): json!({ "subdomain": "uvwxy", "domain": "alpha.norisk.space" }),
     }))
     .unwrap();

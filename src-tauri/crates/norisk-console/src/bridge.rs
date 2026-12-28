@@ -22,7 +22,7 @@ const MAX_DATAGRAM: usize = 4096;
 const MAX_VISITS: usize = 4;
 const REMEMBERED_OFFERS: usize = 64;
 const FIRST_SEQUENCE: u64 = 1;
-const PAUSE_AFTER_ERROR: Duration = Duration::from_millis(50);
+const PAUSE_AFTER_ERROR: Duration = Duration::from_secs(1);
 const RESEND_AFTER_MS: [u64; 7] = [100, 200, 400, 500, 500, 500, 500];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -114,6 +114,7 @@ impl Host {
             while visits.try_join_next().is_some() {}
             let (length, address) = match self.mailbox.socket.recv_from(&mut buffer).await {
                 Ok(received) => received,
+                Err(e) if e.kind() == io::ErrorKind::ConnectionReset => continue,
                 Err(e) => {
                     log::debug!("[Console] LAN port: {e}");
                     sleep(PAUSE_AFTER_ERROR).await;

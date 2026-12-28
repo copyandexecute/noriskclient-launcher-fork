@@ -2,8 +2,11 @@ import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
 import { useConsolePlay } from "../../hooks/useConsolePlay";
 import { useGlobalModal } from "../../hooks/useGlobalModal";
-import { Button } from "../ui/buttons/Button";
-import { ConsolePlayDialog } from "./ConsolePlayDialog";
+import { cn } from "../../lib/utils";
+import { IconButton } from "../ui/buttons/IconButton";
+import { Modal } from "../ui/Modal";
+import { Tooltip } from "../ui/Tooltip";
+import { ConsolePlayPanel } from "./ConsolePlayPanel";
 
 const MODAL_ID = "console-play";
 
@@ -11,15 +14,24 @@ export function ConsolePlayButton() {
   const { t } = useTranslation();
   const { showModal, hideModal } = useGlobalModal();
   const running = useConsolePlay() !== null;
+  const title = t("console_play.title");
 
   return (
-    <Button
-      variant={running ? "success" : "flat"}
-      size="xs"
-      icon={<Icon icon="solar:gamepad-bold" className="h-4 w-4" />}
-      onClick={() => showModal(MODAL_ID, <ConsolePlayDialog onClose={() => hideModal(MODAL_ID)} />)}
-    >
-      {t(running ? "console_play.running" : "console_play.title")}
-    </Button>
+    <Tooltip content={title}>
+      <IconButton
+        variant="ghost"
+        size="sm"
+        aria-label={title}
+        icon={<Icon icon="solar:gamepad-bold" className={cn("h-5 w-5", running ? "text-green-400" : "text-white/60")} />}
+        onClick={() =>
+          showModal(
+            MODAL_ID,
+            <Modal title={title} onClose={() => hideModal(MODAL_ID)} width="sm" contentClassName="p-6">
+              <ConsolePlayPanel />
+            </Modal>,
+          )
+        }
+      />
+    </Tooltip>
   );
 }

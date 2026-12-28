@@ -12,7 +12,6 @@ import { PlayRetroGrid } from "../effects/PlayRetroGrid";
 // import { SnowEffectToggle } from "../ui/SnowEffectToggle";
 import { ReferralBanner } from "../ui/ReferralBanner";
 import { ConsolePlayButton } from "../console-play/ConsolePlayButton";
-import { isMobile } from "../../lib/platform";
 import { setDiscordState } from "../../utils/discordRpc";
 import { useTranslation } from "react-i18next";
 
@@ -62,7 +61,7 @@ export function PlayTab() {
         {/* Referral Banner - Top Left */}
         <div className="absolute top-3 left-3 z-20 flex flex-col items-start gap-2">
           <ReferralBanner />
-          {!isMobile && <ConsolePlayButton />}
+          <ConsolePlayButton />
         </div>
 
         {/* <VersionInfo
