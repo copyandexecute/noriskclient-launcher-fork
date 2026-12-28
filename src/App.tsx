@@ -33,6 +33,7 @@ import { MobileApp } from "./mobile/MobileApp";
 import { isMobile } from "./lib/platform";
 import { useLaunchStateStore } from "./store/launch-state-store";
 import { useProfileStore } from "./store/profile-store";
+import { useAccountScope } from "./hooks/useAccountScope";
 import { useGlobalModal } from "./hooks/useGlobalModal";
 import { refreshNrcDataOnMount } from "./services/nrc-service";
 import * as ConfigService from "./services/launcher-config-service";
@@ -87,6 +88,7 @@ export function App() {
   const { showModal, hideModal } = useGlobalModal();
   const { activeAccount } = useMinecraftAuthStore();
   const { fetchNotifications } = useNotificationStore();
+  const scope = useAccountScope();
 
   const initializeAccounts = useMinecraftAuthStore((s) => s.initializeAccounts);
   const accountsLoaded = useMinecraftAuthStore((s) => s.accountsLoaded);
@@ -210,6 +212,10 @@ export function App() {
             }
             return;
           }
+          if (event.payload.event_type === FrontendEventType.LaunchSuccessful) {
+            void useProfileStore.getState().fetchProfiles();
+            return;
+          }
           if (
               event.payload.event_type === FrontendEventType.MinecraftProcessExited
           ) {
@@ -331,7 +337,7 @@ export function App() {
         console.error("[App.tsx] Failed to fetch notifications:", error);
       });
     }
-  }, [activeAccount, fetchNotifications]);
+  }, [activeAccount, fetchNotifications, scope]);
 
   // Icons beim App-Start vorladen
   useEffect(() => {

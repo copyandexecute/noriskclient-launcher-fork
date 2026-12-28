@@ -342,6 +342,7 @@ pub async fn launch_profile(
             Vec::new(),
             Vec::new(),
             false,
+            false,
         )
             .await;
 
@@ -387,29 +388,7 @@ pub async fn launch_profile(
                     }
                 }
                 Err(e) => {
-                    let error_message = e.to_string();
-                    info!(
-                        "Error installing/launching Minecraft for profile {}: {}",
-                        profile_id, error_message
-                    );
-                    let event_message = CommandError::from(e).event_message();
-
-                    // Emit an error event to the frontend
-                    let event_payload = EventPayload {
-                        event_id: uuid::Uuid::new_v4(), // A new UUID for this specific error event
-                        event_type: EventType::Error,   // Use the existing Error type
-                        target_id: Some(profile_id),
-                        message: event_message,
-                        progress: None, // Progress is not relevant for a final error
-                        error: Some(error_message), // The error message for the 'error' field
-                    };
-
-                    if let Err(emit_err) = state.emit_event(event_payload).await {
-                        error!(
-                            "Failed to emit error event to frontend for profile {}: {}",
-                            profile_id, emit_err
-                        );
-                    }
+                    emit_launch_error(&state, profile_id, e).await;
                 }
             }
         } else {
@@ -1330,16 +1309,22 @@ pub async fn is_profile_launching(profile_id: Uuid) -> Result<bool, CommandError
     Ok(state.process_manager.has_launching_process(profile_id))
 }
 
+#[tauri::command]
+pub async fn accept_missing_pack_files(profile_id: Uuid, mods: Vec<String>) -> Result<(), CommandError> {
+    State::get().await?.process_manager.accepted_missing_files.accept(profile_id, mods);
+    Ok(())
+}
+
 /// Fetches the latest Norisk packs configuration from the API and updates the local cache.
 #[tauri::command]
 pub async fn refresh_norisk_packs() -> Result<(), CommandError> {
     info!("Refreshing Norisk packs via command...");
     let state = State::get().await?;
-    let config = state.config_manager.get_config().await;
+    let is_experimental = state.config_manager.is_experimental_mode().await;
 
     match state
         .norisk_pack_manager
-        .fetch_and_update_config(&"", config.is_experimental)
+        .fetch_and_update_config(&"", is_experimental)
         .await
     {
         Ok(_) => {
@@ -1359,11 +1344,11 @@ pub async fn refresh_norisk_packs() -> Result<(), CommandError> {
 pub async fn refresh_standard_versions() -> Result<Vec<Profile>, CommandError> {
     info!("Refreshing standard versions via command...");
     let state = State::get().await?;
-    let config = state.config_manager.get_config().await;
+    let is_experimental = state.config_manager.is_experimental_mode().await;
 
     match state
         .norisk_version_manager
-        .fetch_and_update_config(&"", config.is_experimental)
+        .fetch_and_update_config(&"", is_experimental)
         .await
     {
         Ok(_) => {
@@ -1541,9 +1526,9 @@ pub async fn copy_world(params: CopyWorldParams) -> Result<String, CommandError>
     Ok(generated_folder_name) // Return the actual folder name created
 }
 
-/// Imports a Minecraft world from an external path into a profile's saves directory.
+/// Imports the Minecraft worlds of an external folder or zip file into a profile's saves directory.
 #[tauri::command]
-pub async fn import_world(params: ImportWorldParams) -> Result<String, CommandError> {
+pub async fn import_world(params: ImportWorldParams) -> Result<Vec<String>, CommandError> {
     info!(
         "Executing import_world command: importing world from '{}' to profile {} with name '{}'",
         params.source_world_path,
@@ -1551,12 +1536,9 @@ pub async fn import_world(params: ImportWorldParams) -> Result<String, CommandEr
         params.target_world_name
     );
 
-    let source_world_path = std::path::PathBuf::from(&params.source_world_path);
-
-    // Call the utility function
-    let generated_folder_name = world_utils::import_world_from_external_path(
+    let imported = world_utils::import_worlds(
         params.profile_id,
-        source_world_path,
+        std::path::Path::new(&params.source_world_path),
         &params.target_world_name,
     )
     .await?;
@@ -1578,10 +1560,10 @@ pub async fn import_world(params: ImportWorldParams) -> Result<String, CommandEr
     }
 
     info!(
-        "Successfully executed import_world command. New folder name: {}",
-        generated_folder_name
+        "Successfully executed import_world command. New folders: {:?}",
+        imported
     );
-    Ok(generated_folder_name) // Return the actual folder name created
+    Ok(imported)
 }
 
 #[tauri::command]
@@ -1953,6 +1935,30 @@ pub async fn get_default_profile_path() -> Result<String, CommandError> {
 // CLI / runtime-override launch
 // ---------------------------------------------------------------------------
 
+async fn emit_launch_error(state: &State, profile_id: Uuid, e: AppError) {
+    let error_message = e.to_string();
+    info!(
+        "Error installing/launching Minecraft for profile {}: {}",
+        profile_id, error_message
+    );
+    let event_message = CommandError::from(e).event_message();
+    let event_payload = EventPayload {
+        event_id: uuid::Uuid::new_v4(),
+        event_type: EventType::Error,
+        target_id: Some(profile_id),
+        message: event_message,
+        progress: None,
+        error: Some(error_message),
+    };
+
+    if let Err(emit_err) = state.emit_event(event_payload).await {
+        error!(
+            "Failed to emit error event to frontend for profile {}: {}",
+            profile_id, emit_err
+        );
+    }
+}
+
 /// Runtime-only overrides applied to a cloned Profile right before launch.
 /// None fields fall through to the persisted profile values.
 #[derive(Deserialize, Debug, Default, Clone)]
@@ -1961,6 +1967,8 @@ pub struct LaunchOverrides {
     pub loader: Option<String>,
     pub loader_version: Option<String>,
     pub pack: Option<String>,
+    #[serde(skip)]
+    pub start_without_missing_files: bool,
 }
 
 /// Resolve `--mods` CLI entries to a flat list of existing `.jar` files: a file
@@ -2017,6 +2025,7 @@ pub async fn launch_profile_with_overrides(
     let state = State::get().await?;
     let mut profile = resolve_profile_ref(&state, &profile_ref).await?;
     let jvm_args = jvm_args.unwrap_or_default();
+    let start_without_missing_files = overrides.start_without_missing_files;
     apply_overrides(&mut profile, overrides)?;
 
     // Quick-play: explicit CLI value wins; otherwise fall back to the profile's
@@ -2062,6 +2071,7 @@ pub async fn launch_profile_with_overrides(
     let profile_id = profile.id;
     let profile_clone = profile.clone();
 
+    let launch_state = state.clone();
     state.process_manager.launch_once(profile_id, async move {
         let install_result = installer::install_minecraft_version(
             &version,
@@ -2074,13 +2084,11 @@ pub async fn launch_profile_with_overrides(
             local_mod_paths,
             jvm_args,
             true,
+            start_without_missing_files,
         )
         .await;
 
-        if let Ok(state) = State::get().await {
-            state.process_manager.remove_launching_process(profile_id);
-        }
-
+        launch_state.process_manager.remove_launching_process(profile_id);
         match install_result {
             Ok(_) => log::info!(
                 "[CLI launch] Profile {} started ({} {}).",
@@ -2088,11 +2096,7 @@ pub async fn launch_profile_with_overrides(
                 version,
                 modloader.as_str()
             ),
-            Err(e) => log::error!(
-                "[CLI launch] install_minecraft_version failed for {}: {}",
-                profile_id,
-                e
-            ),
+            Err(e) => emit_launch_error(&launch_state, profile_id, e).await,
         }
     });
 

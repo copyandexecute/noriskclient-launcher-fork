@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@iconify/react";
 import { toast } from "react-hot-toast";
-import { formatGb, leavesLittleMemory, memoryAfterCrash } from "../../lib/memory";
-import { getSharedMemorySettings, setGlobalMemorySettings } from "../../services/launcher-config-service";
+import { formatGb, leavesLittleMemory, maxHeapOf, memoryAfterCrash, withMaxHeap } from "../../lib/memory";
+import { getGlobalJvmArgs, getSharedMemorySettings, setGlobalJvmArgs, setGlobalMemorySettings } from "../../services/launcher-config-service";
 import * as ProfileService from "../../services/profile-service";
 import { useProfileStore } from "../../store/profile-store";
 import type { FullMemory } from "../../types/crash-analysis";
 import type { MemorySettings } from "../../types/launcherConfig";
+import type { ProfileSettings } from "../../types/profile";
 import { logError } from "../../utils/logging-utils";
 import { Button } from "../ui/buttons/Button";
 import { RangeSlider } from "../ui/RangeSlider";
@@ -15,18 +16,36 @@ import { RangeSlider } from "../ui/RangeSlider";
 const STEP_MB = 512;
 const LEAST_MB = 2048;
 
-interface Memory {
-  before: MemorySettings;
-  suggestedMb: number;
-  systemMb: number;
-  isShared: boolean;
-  noteKey: string;
+interface MemorySetup {
+  memory: MemorySettings;
+  ownArgs: string | null;
 }
 
-function noteKeyFor(isShared: boolean, isStandard: boolean): string {
+interface Memory {
+  before: MemorySetup;
+  currentMb: number;
+  suggestedMb: number;
+  systemMb: number;
+  isStandard: boolean;
+  isShared: boolean;
+}
+
+function noteKeyFor({ isShared, isStandard }: Memory): string {
   if (!isShared) return "crash_analysis.applies_note";
   return isStandard ? "profiles.settings.appliesToAllStandard" : "profiles.settings.appliesToAllProfiles";
 }
+
+async function loadGlobalArgs(): Promise<string | null> {
+  const { use_global_jvm_args, global_jvm_args } = await getGlobalJvmArgs();
+  return use_global_jvm_args ? global_jvm_args : null;
+}
+
+const profileArgs = ({ use_custom_jvm_args, jvm_args }: ProfileSettings): string | null => (use_custom_jvm_args ? jvm_args : null);
+
+const withMax = ({ memory, ownArgs }: MemorySetup, max: number): MemorySetup => ({
+  memory: { ...memory, max },
+  ownArgs: ownArgs && withMaxHeap(ownArgs, max),
+});
 
 async function loadMemory(profileId: string, full: FullMemory): Promise<Memory | null> {
   const [profile, systemMb, defaultMb] = await Promise.all([
@@ -34,11 +53,15 @@ async function loadMemory(profileId: string, full: FullMemory): Promise<Memory |
     ProfileService.getSystemRamMb(),
     ProfileService.getDefaultMemoryMaxMb(),
   ]);
-  const shared = await getSharedMemorySettings(profile.is_standard_version);
-  const before = shared ?? profile.settings.memory;
-  const suggestedMb = memoryAfterCrash(full, before.max, defaultMb, systemMb);
+  const isStandard = profile.is_standard_version;
+  const ownArgs = isStandard ? await loadGlobalArgs() : profileArgs(profile.settings);
+  const heapInArgs = maxHeapOf(ownArgs ?? "");
+  const shared = isStandard || heapInArgs === null ? await getSharedMemorySettings(isStandard) : null;
+  const before = { memory: shared ?? profile.settings.memory, ownArgs };
+  const currentMb = heapInArgs ?? before.memory.max;
+  const suggestedMb = memoryAfterCrash(full, currentMb, defaultMb, systemMb);
   if (suggestedMb === null) return null;
-  return { before, suggestedMb, systemMb, isShared: shared !== null, noteKey: noteKeyFor(shared !== null, profile.is_standard_version) };
+  return { before, currentMb, suggestedMb, systemMb, isStandard, isShared: shared !== null };
 }
 
 export function CrashMemoryFix({ profileId, full }: { profileId: string; full: FullMemory }) {
@@ -65,14 +88,22 @@ export function CrashMemoryFix({ profileId, full }: { profileId: string; full: F
 
   if (!memory) return null;
 
-  const [min, max] = full === "game" ? [memory.before.max, memory.systemMb] : [Math.min(LEAST_MB, memory.suggestedMb), memory.before.max];
+  const [min, max] = full === "game" ? [memory.currentMb, memory.systemMb] : [Math.min(LEAST_MB, memory.suggestedMb), memory.currentMb];
+
+  const save = async ({ memory: settings, ownArgs }: MemorySetup) => {
+    if (memory.isShared) await setGlobalMemorySettings(settings);
+    if (memory.isStandard) {
+      if (ownArgs !== null) await setGlobalJvmArgs({ global_jvm_args: ownArgs });
+      return;
+    }
+    const patch = { ...(!memory.isShared && { memory: settings }), ...(ownArgs !== null && { jvm_args: ownArgs }) };
+    if (Object.keys(patch).length > 0) await patchProfile(profileId, { settings: patch });
+  };
 
   const toggle = async () => {
-    const next = applied ? memory.before : { ...memory.before, max: selectedMb };
     setBusy(true);
     try {
-      if (memory.isShared) await setGlobalMemorySettings(next);
-      else await patchProfile(profileId, { settings: { memory: next } });
+      await save(applied ? memory.before : withMax(memory.before, selectedMb));
       setApplied(!applied);
     } catch (e) {
       logError(`Could not change the memory after a crash: ${e}`);
@@ -87,7 +118,7 @@ export function CrashMemoryFix({ profileId, full }: { profileId: string; full: F
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-base text-white/90">{t(`crash_analysis.memory.${full}_title`)}</p>
-          <p className="text-sm text-white/50">{t(`crash_analysis.memory.${full}_text`, { current: formatGb(memory.before.max) })}</p>
+          <p className="text-sm text-white/50">{t(`crash_analysis.memory.${full}_text`, { current: formatGb(memory.currentMb) })}</p>
         </div>
         <span className="shrink-0 text-2xl text-white">{formatGb(selectedMb)}</span>
       </div>
@@ -115,12 +146,12 @@ export function CrashMemoryFix({ profileId, full }: { profileId: string; full: F
       )}
       <div className="flex items-center justify-between gap-3">
         <p className="font-sans text-xs text-white/40">
-          {t(memory.noteKey)}
+          {t(noteKeyFor(memory))}
         </p>
         <Button
           variant={applied ? "secondary" : "success"}
           size="xs"
-          disabled={busy || (!applied && selectedMb === memory.before.max)}
+          disabled={busy || (!applied && selectedMb === memory.currentMb)}
           icon={<Icon icon={busy ? "svg-spinners:ring-resize" : applied ? "solar:check-circle-bold" : "solar:arrow-right-bold"} className="h-4 w-4" />}
           iconPosition="right"
           onClick={toggle}

@@ -133,7 +133,7 @@ use commands::profile_command::{
     get_profile_directory_structure, get_profile_log_files,
     get_servers_for_profile, edit_servers_for_profile,
     get_default_jvm_args, get_default_memory_max_mb, patch_profile, get_system_ram_mb, get_worlds_for_profile,
-    export_world, import_profile, import_world, is_content_installed, is_profile_launching,
+    export_world, import_profile, import_world, is_content_installed, is_profile_launching, accept_missing_pack_files,
     launch_profile, list_profile_backups, list_profile_screenshots, rename_profile_screenshot, open_profile_folder,
     preview_import_pack, refresh_norisk_packs, refresh_standard_versions,
     repair_profile,
@@ -160,7 +160,7 @@ use commands::file_command::{get_icons_for_archives, list_launcher_logs, open_fi
 use commands::file_command::{delete_file, list_all_mc_logs, list_crash_reports, list_process_logs};
 
 // Import config commands
-use commands::config_commands::{get_app_version, get_launcher_config, get_sandbox_unavailable_reason, is_streaming_detected, set_launcher_config};
+use commands::config_commands::{get_app_version, get_launcher_config, get_sandbox_unavailable_reason, is_experimental_mode, is_streaming_detected, set_launcher_config};
 use commands::legal_commands::{acknowledge_legal_documents, acknowledge_legal_notice, get_legal_status};
 #[cfg(desktop)]
 use tauri::{
@@ -713,6 +713,8 @@ pub fn run() {
             #[cfg(desktop)]
             is_profile_launching,
             #[cfg(desktop)]
+            accept_missing_pack_files,
+            #[cfg(desktop)]
             get_processes,
             #[cfg(desktop)]
             get_process,
@@ -826,6 +828,7 @@ pub fn run() {
             #[cfg(desktop)]
             export_profile,
             get_launcher_config,
+            is_experimental_mode,
             get_sandbox_unavailable_reason,
             is_streaming_detected,
             get_legal_status,
