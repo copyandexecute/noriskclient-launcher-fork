@@ -1,4 +1,4 @@
-use noriskclient_launcher_v3_lib::utils::world_archive::{export_world, unpack_world};
+use noriskclient_launcher_v3_lib::utils::world_archive::{export_world, unpack_world, unpack_worlds, unpacked_worlds_size};
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -52,6 +52,20 @@ fn a_world_is_found_at_the_top_and_inside_folders() {
 }
 
 #[test]
+fn a_world_that_contains_a_backup_of_itself_is_unpacked_as_one_world() {
+    let temp = tempfile::tempdir().unwrap();
+    let target = temp.path().join("target");
+    let names = ["Castle/backup/level.dat", "Castle/level.dat", "readme.txt"];
+    let archive = archive_with(temp.path(), &names);
+    unpack_world(&archive, &target).unwrap();
+
+    assert_eq!(fs::read_to_string(target.join("level.dat")).unwrap(), "Castle/level.dat");
+    assert!(target.join("backup/level.dat").is_file());
+    let unpacked = "Castle/backup/level.dat".len() + "Castle/level.dat".len();
+    assert_eq!(unpacked_worlds_size(&archive).unwrap(), unpacked as u64);
+}
+
+#[test]
 fn archives_without_exactly_one_world_are_refused() {
     for names in [vec!["readme.txt"], vec!["a/level.dat", "b/level.dat"]] {
         let temp = tempfile::tempdir().unwrap();
@@ -59,6 +73,38 @@ fn archives_without_exactly_one_world_are_refused() {
         assert!(unpack_world(&archive_with(temp.path(), &names), &target).is_err());
         assert!(!target.exists());
     }
+}
+
+#[test]
+fn every_world_of_an_archive_is_unpacked_under_its_own_name() {
+    let temp = tempfile::tempdir().unwrap();
+    let names = [
+        "saves/Castle/level.dat",
+        "saves/Castle/backup/level.dat",
+        "saves/Castle 2/level.dat",
+        "saves/Castle 2/region/r.0.0.mca",
+        "saves/notes.txt",
+        "old/Castle/level.dat",
+    ];
+    let archive = archive_with(temp.path(), &names);
+    let worlds = unpack_worlds(&archive, &temp.path().join("target")).unwrap();
+
+    let found: Vec<_> = worlds
+        .iter()
+        .map(|world| (world.name.as_str(), fs::read_to_string(world.path.join("level.dat")).unwrap()))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            ("Castle", "old/Castle/level.dat".to_string()),
+            ("Castle", "saves/Castle/level.dat".to_string()),
+            ("Castle 2", "saves/Castle 2/level.dat".to_string()),
+        ]
+    );
+    assert!(worlds[1].path.join("backup/level.dat").is_file());
+    assert!(worlds[2].path.join("region/r.0.0.mca").is_file());
+    let unpacked: usize = names.iter().filter(|name| !name.ends_with("notes.txt")).map(|name| name.len()).sum();
+    assert_eq!(unpacked_worlds_size(&archive).unwrap(), unpacked as u64);
 }
 
 #[test]

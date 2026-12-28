@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { listen, Event as TauriEvent } from "@tauri-apps/api/event";
 import { EventPayload as FrontendEventPayload, EventType as FrontendEventType } from "../types/events";
 import { invoke } from "@tauri-apps/api/core";
 import { LaunchState } from "../store/launch-state-store";
@@ -9,6 +8,7 @@ import type { LaunchOverrides } from "../services/process-service";
 import { toast } from "react-hot-toast";
 import i18n from "../i18n/i18n";
 import { useGlobalModal } from "./useGlobalModal";
+import { useTauriEvent } from "./useTauriEvent";
 import { GroupMigrationModal } from "../components/modals/GroupMigrationModal";
 import { checkForGroupMigration, getProfile } from "../services/profile-service";
 import { MigrationInfo } from "../types/profile";
@@ -18,6 +18,7 @@ import { AdoptPreviewModal } from "../components/sync-packs/AdoptPreviewModal";
 import { openLoginRequiredPrompt, requireMinecraftAccount } from "../lib/require-account";
 import { useProfileStore } from "../store/profile-store";
 import { launchFailureAction } from "../lib/launch-failure";
+import { openPackFilesMissingPrompt } from "../lib/pack-files-missing";
 import { translateApiError } from "../utils/nrc-error-translations";
 
 const DOUBLE_CLICK_MS = 500;
@@ -53,54 +54,31 @@ export function useProfileLaunch(options: UseProfileLaunchOptions) {
     initializeProfile(profileId);
   }, [profileId, initializeProfile]);
 
-  // Event listener for detailed launch status
-  useEffect(() => {
-    let unlistenStateEvent: (() => void) | undefined;
+  useTauriEvent<FrontendEventPayload>(
+    "state_event",
+    ({ target_id, event_type, message }) => {
+      if (target_id !== profileId) return;
 
-    const setupDetailedListener = async () => {
-      console.log(`[useProfileLaunch] Setting up detailed status listener for ${profileId}`);
-      unlistenStateEvent = await listen<FrontendEventPayload>(
-        "state_event",
-        (event: TauriEvent<FrontendEventPayload>) => {
-          if (event.payload.target_id === profileId) {
-            const eventTypeFromPayload = event.payload.event_type;
-            const eventMessage = event.payload.message;
-
-            if (eventTypeFromPayload === FrontendEventType.LaunchSuccessful) {
-              console.log(`[useProfileLaunch] LaunchSuccessful event for ${profileId}`);
-              finalizeButtonLaunch(profileId);
-              setButtonStatusMessage(profileId, i18n.t('launch.starting'));
-              setTimeout(() => {
-                setButtonStatusMessage(profileId, null);
-              }, 3000);
-              void useProfileStore.getState().fetchProfiles();
-              onLaunchSuccess?.();
-            } else if (eventTypeFromPayload === FrontendEventType.Error) {
-              console.log(`[useProfileLaunch] Error event via state_event for ${profileId}`);
-              const eventErrorMsg = eventMessage ? translateApiError(eventMessage) : i18n.t('launch.error.unknown');
-              toast.error(i18n.t('launch.error', { error: eventErrorMsg }), { id: `launch-error-${profileId}`, duration: 10000 });
-              setLaunchError(profileId, eventErrorMsg);
-              onLaunchError?.(eventErrorMsg);
-            } else {
-              if (eventMessage) {
-                setButtonStatusMessage(profileId, eventMessage);
-              }
-            }
-          }
+      if (event_type === FrontendEventType.LaunchSuccessful) {
+        finalizeButtonLaunch(profileId);
+        setButtonStatusMessage(profileId, i18n.t('launch.starting'));
+        setTimeout(() => {
+          setButtonStatusMessage(profileId, null);
+        }, 3000);
+        onLaunchSuccess?.();
+      } else if (event_type === FrontendEventType.Error) {
+        const errorText = message ? translateApiError(message) : i18n.t('launch.error.unknown');
+        if (!openPackFilesMissingPrompt(profileId, message)) {
+          toast.error(i18n.t('launch.error', { error: errorText }), { id: `launch-error-${profileId}`, duration: 10000 });
         }
-      );
-    };
-
-    if (isButtonLaunching) {
-      setupDetailedListener();
-    }
-
-    return () => {
-      if (unlistenStateEvent) {
-        unlistenStateEvent();
+        setLaunchError(profileId, errorText);
+        onLaunchError?.(errorText);
+      } else if (message) {
+        setButtonStatusMessage(profileId, message);
       }
-    };
-  }, [profileId, isButtonLaunching, finalizeButtonLaunch, setButtonStatusMessage, setLaunchError, onLaunchSuccess, onLaunchError, quickPlaySingleplayer, quickPlayMultiplayer]);
+    },
+    isButtonLaunching,
+  );
 
   // Polling for launch status
   useEffect(() => {
@@ -228,7 +206,7 @@ export function useProfileLaunch(options: UseProfileLaunchOptions) {
 
   // Actual launch function
   const performLaunch = async (migrationInfo?: MigrationInfo) => {
-    initiateButtonLaunch(profileId);
+    initiateButtonLaunch(profileId, () => handleLaunch());
 
     try {
       await ProcessService.launch(profileId, quickPlaySingleplayer, quickPlayMultiplayer, migrationInfo, skipLastPlayedUpdate);
@@ -326,7 +304,7 @@ export function useProfileLaunch(options: UseProfileLaunchOptions) {
       if (!(await ensureSyncConfirmed())) return;
 
       if (overrides) {
-        initiateButtonLaunch(profileId);
+        initiateButtonLaunch(profileId, retry);
         try {
           await ProcessService.launch(
             profileId,
@@ -348,7 +326,7 @@ export function useProfileLaunch(options: UseProfileLaunchOptions) {
 
         if (migrationInfo.direction === 'None') {
           // No migration needed, launch directly
-          initiateButtonLaunch(profileId);
+          initiateButtonLaunch(profileId, retry);
           try {
             await ProcessService.launch(profileId, singleplayer, multiplayer, undefined, skipLastPlayedUpdate);
           } catch (err: any) {
@@ -365,7 +343,7 @@ export function useProfileLaunch(options: UseProfileLaunchOptions) {
             onClose={() => hideModal(`group-migration-${profileId}-quickplay`)}
             onLaunch={() => {
               hideModal(`group-migration-${profileId}-quickplay`);
-              initiateButtonLaunch(profileId);
+              initiateButtonLaunch(profileId, retry);
               ProcessService.launch(profileId, singleplayer, multiplayer, undefined, skipLastPlayedUpdate)
                 .catch((err) => handleLaunchFailure(err, retry));
             }}
@@ -377,7 +355,7 @@ export function useProfileLaunch(options: UseProfileLaunchOptions) {
 
               // Launch with migration info (will handle migration in install_minecraft_version)
               const performQuickPlayLaunch = async () => {
-                initiateButtonLaunch(profileId);
+                initiateButtonLaunch(profileId, retry);
                 await ProcessService.launch(profileId, singleplayer, multiplayer, migrationInfo, skipLastPlayedUpdate);
               };
               performQuickPlayLaunch().catch((err) => handleLaunchFailure(err, retry));
@@ -388,7 +366,7 @@ export function useProfileLaunch(options: UseProfileLaunchOptions) {
       } catch (err: any) {
         console.error("Failed to check migration status:", err);
         // If migration check fails, proceed with normal launch
-        initiateButtonLaunch(profileId);
+        initiateButtonLaunch(profileId, retry);
         try {
           await ProcessService.launch(profileId, singleplayer, multiplayer, undefined, skipLastPlayedUpdate);
         } catch (err: any) {
