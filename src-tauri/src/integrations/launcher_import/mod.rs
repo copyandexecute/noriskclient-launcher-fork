@@ -10,6 +10,7 @@ pub mod loader_map;
 pub mod model;
 pub mod pipeline;
 pub mod preview;
+pub mod releases;
 pub mod resolve;
 pub mod scan;
 pub mod staging;

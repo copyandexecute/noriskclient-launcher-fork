@@ -3244,7 +3244,7 @@
   "profiles.import.source_file_title": "Depuis un fichier",
   "profiles.import.source_file_description": "Un modpack .noriskpack, .mrpack ou .zip sur ton pc",
   "profiles.import.source_launcher_title": "Depuis un autre launcher",
-  "profiles.import.source_launcher_description": "Récupère des instances de CurseForge, Prism, MultiMC et d'autres",
+  "profiles.import.source_launcher_description": "Récupère des instances de CurseForge, Prism, LabyMod et d'autres",
   "profiles.launcherImport.title": "Importer depuis un autre launcher",
   "profiles.launcherImport.rescan": "Chercher à nouveau",
   "profiles.launcherImport.privacy_note": "Rien ne quitte ton pc. Nous lisons seulement les dossiers des launchers que tu as déjà.",

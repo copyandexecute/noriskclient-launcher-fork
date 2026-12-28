@@ -3281,7 +3281,7 @@
   "profiles.import.source_file_title": "Z pliku",
   "profiles.import.source_file_description": "Modpack .noriskpack, .mrpack lub .zip na twoim pc",
   "profiles.import.source_launcher_title": "Z innego launchera",
-  "profiles.import.source_launcher_description": "Przenieś instancje z CurseForge, Prism, MultiMC i innych",
+  "profiles.import.source_launcher_description": "Przenieś instancje z CurseForge, Prism, LabyMod i innych",
   "profiles.launcherImport.title": "Importuj z innego launchera",
   "profiles.launcherImport.rescan": "Szukaj ponownie",
   "profiles.launcherImport.privacy_note": "Nic nie opuszcza twojego pc. Czytamy tylko foldery launcherów, które już masz.",

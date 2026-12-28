@@ -137,7 +137,42 @@ pub fn loader_from_vanilla_version_id(version_id: &str) -> LoaderPick {
     }
 }
 
-#[cfg(feature = "test-api")]
+fn word_after<'a>(text: &'a str, marker: &str) -> Option<&'a str> {
+    let (_, rest) = text.split_once(marker)?;
+    rest.split(|c: char| c.is_whitespace() || matches!(c, ',' | ']'))
+        .next()
+        .filter(|word| is_version_like(word))
+}
+
+pub fn loader_from_game_log(log: &str) -> Option<LoaderPick> {
+    log.lines().find_map(|line| {
+        if let Some(game_version) = word_after(line, "Loading Minecraft ") {
+            let (loader, version) = [
+                (ModLoader::Fabric, " with Fabric Loader "),
+                (ModLoader::Quilt, " with Quilt Loader "),
+            ]
+            .into_iter()
+            .find_map(|(loader, marker)| Some((loader, word_after(line, marker)?)))?;
+            return Some(LoaderPick {
+                game_version: Some(game_version.to_string()),
+                ..LoaderPick::known(loader, Some(version.to_string()))
+            });
+        }
+
+        let game_version = word_after(line, "--fml.mcVersion, ")?;
+        let (loader, version) = [
+            (ModLoader::NeoForge, "--fml.neoForgeVersion, "),
+            (ModLoader::Forge, "--fml.forgeVersion, "),
+        ]
+        .into_iter()
+        .find_map(|(loader, marker)| Some((loader, word_after(line, marker)?)))?;
+        Some(LoaderPick {
+            game_version: Some(game_version.to_string()),
+            ..LoaderPick::known(loader, Some(version.to_string()))
+        })
+    })
+}
+
 pub fn is_version_like(value: &str) -> bool {
     let trimmed = value.trim();
     !trimmed.is_empty()

@@ -1,7 +1,7 @@
 use noriskclient_launcher_v3_lib::integrations::launcher_import::adapter::LauncherAdapter;
 use noriskclient_launcher_v3_lib::integrations::launcher_import::adapters::{
-    atlauncher::AtLauncherAdapter, curseforge_app::CurseForgeAppAdapter, mmc::MmcAdapter,
-    modrinth_app::ModrinthAppAdapter,
+    atlauncher::AtLauncherAdapter, curseforge_app::CurseForgeAppAdapter, labymod::LabyModAdapter,
+    mmc::MmcAdapter, modrinth_app::ModrinthAppAdapter,
 };
 use noriskclient_launcher_v3_lib::integrations::launcher_import::cfg::{decode_text, CfgFile};
 use noriskclient_launcher_v3_lib::integrations::launcher_import::copy;
@@ -1144,4 +1144,326 @@ async fn modrinth_app_hands_over_hashes_and_project_ids_so_nothing_needs_hashing
     assert!(iris.sha1.is_some());
     assert!(iris.modrinth.is_none());
     assert!(!iris.enabled);
+}
+
+fn labymod_root(base: &Path, instances: &str) -> PathBuf {
+    let root = base.join("LabyMod");
+    write(&root.join("instances.json"), instances);
+    root
+}
+
+fn labymod_game(dir: &Path, options: &str) {
+    write(&dir.join("options.txt"), options);
+    write(&dir.join("servers.dat"), "servers");
+    write(&dir.join("labymod-neo").join("accounts.json"), "secret");
+    write(&dir.join("labymod-neo").join("tokens.json"), "secret");
+}
+
+fn shared_labymod_folder(base: &Path, options: &str) -> PathBuf {
+    let root = base.join(".minecraft");
+    labymod_game(&root, options);
+    root
+}
+
+async fn labymod_instances(root: &Path) -> Vec<ExternalInstanceRef> {
+    let resolved = LabyModAdapter.probe(root).await.expect("labymod root");
+    let refs = LabyModAdapter.list_instances(&resolved).await.unwrap();
+    assert_eq!(LabyModAdapter.count_instances(&resolved).await, refs.len());
+    refs
+}
+
+fn snapshot(dir: &Path) -> Vec<(PathBuf, Option<Vec<u8>>)> {
+    let mut found = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(current) = stack.pop() {
+        for entry in std::fs::read_dir(&current).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                stack.push(path.clone());
+                found.push((path, None));
+            } else {
+                let content = std::fs::read(&path).unwrap();
+                found.push((path, Some(content)));
+            }
+        }
+    }
+    found.sort();
+    found
+}
+
+#[test]
+fn a_game_log_names_version_and_loader() {
+    let cases = [
+        (
+            "[12:00:00] [main/INFO]: Loading Minecraft 1.21.4 with Fabric Loader 0.16.10",
+            ModLoader::Fabric,
+            "1.21.4",
+            "0.16.10",
+        ),
+        (
+            "[12:00:00] [main/INFO]: Loading Minecraft 1.20.1 with Quilt Loader 0.26.4",
+            ModLoader::Quilt,
+            "1.20.1",
+            "0.26.4",
+        ),
+        (
+            "ModLauncher running: args [--fml.forgeVersion, 47.2.0, --fml.mcVersion, 1.20.1, --fml.x, 1]",
+            ModLoader::Forge,
+            "1.20.1",
+            "47.2.0",
+        ),
+        (
+            "ModLauncher running: args [--fml.neoForgeVersion, 21.1.65, --fml.mcVersion, 1.21.1]",
+            ModLoader::NeoForge,
+            "1.21.1",
+            "21.1.65",
+        ),
+    ];
+
+    for (line, loader, game_version, loader_version) in cases {
+        let pick = loader_map::loader_from_game_log(&format!("first line\n{line}\n")).unwrap();
+        assert_eq!(pick.loader, loader);
+        assert_eq!(pick.game_version.as_deref(), Some(game_version));
+        assert_eq!(pick.loader_version.as_deref(), Some(loader_version));
+    }
+
+    assert!(loader_map::loader_from_game_log("Loading Minecraft ../x with Fabric Loader 1").is_none());
+    assert!(loader_map::loader_from_game_log("").is_none());
+}
+
+#[tokio::test]
+async fn labymod_instances_with_their_own_folder_are_listed() {
+    let temp = TempDir::new().unwrap();
+    let root = labymod_root(
+        temp.path(),
+        r#"{"instances":[
+            {"uid":"aaa","name":"PvP","separateGameDirectory":true},
+            {"uid":"bbb","name":"  ","separateGameDirectory":true},
+            {"uid":"ccc","name":"Shared","separateGameDirectory":false},
+            {"uid":"ddd","name":"Never started","separateGameDirectory":true},
+            {"uid":"aaa","name":"Twice","separateGameDirectory":true}
+        ]}"#,
+    );
+    let pvp = root.join("instances").join("aaa").join("game");
+    labymod_game(&pvp, "version:3955\n");
+    write(
+        &pvp.join("logs").join("latest.log"),
+        "[main/INFO]: Loading Minecraft 1.21.1 with Fabric Loader 0.16.10\n",
+    );
+    labymod_game(&root.join("instances").join("bbb"), "version:4189\n");
+
+    let refs = labymod_instances(&root).await;
+
+    assert_eq!(refs.len(), 2);
+    assert_eq!(refs[0].name, "PvP");
+    assert_eq!(refs[0].game_version.as_deref(), Some("1.21.1"));
+    assert_eq!(refs[0].loader(), ModLoader::Fabric);
+    assert_eq!(refs[0].loader_version.as_deref(), Some("0.16.10"));
+    assert!(refs[0].last_played.is_some());
+    assert_eq!(refs[1].name, "LabyMod 1.21.4");
+    assert_eq!(refs[1].loader(), ModLoader::Vanilla);
+    assert!(refs[1].unsupported.is_none());
+}
+
+#[tokio::test]
+async fn a_broken_labymod_instance_list_falls_back_to_the_folders() {
+    for broken in ["", "{\"instances\":[{", "[]", "{\"instances\":7}", "\0\u{1}"] {
+        let temp = TempDir::new().unwrap();
+        let root = labymod_root(temp.path(), broken);
+        labymod_game(
+            &root.join("instances").join("aaa").join("game"),
+            "version:4189\n",
+        );
+
+        let refs = labymod_instances(&root).await;
+
+        assert_eq!(refs.len(), 1, "{broken:?}");
+        assert_eq!(refs[0].game_version.as_deref(), Some("1.21.4"));
+    }
+}
+
+#[tokio::test]
+async fn an_empty_labymod_folder_lists_nothing() {
+    let temp = TempDir::new().unwrap();
+    std::fs::create_dir_all(temp.path().join("bare")).unwrap();
+    let root = labymod_root(temp.path(), r#"{"instances":[null,1,{"uid":5},{}]}"#);
+
+    assert!(LabyModAdapter.probe(&temp.path().join("bare")).await.is_none());
+    assert!(labymod_instances(&root).await.is_empty());
+    assert!(detect::identify_launcher_at(&root).await.is_none());
+}
+
+#[tokio::test]
+async fn a_labymod_instance_cannot_point_outside_its_root() {
+    let temp = TempDir::new().unwrap();
+    labymod_game(&temp.path().join("outside"), "version:4189\n");
+    let root = labymod_root(
+        temp.path(),
+        r#"{"instances":[
+            {"uid":"../../outside","separateGameDirectory":true},
+            {"uid":"..","separateGameDirectory":true},
+            {"uid":"linked","separateGameDirectory":true}
+        ]}"#,
+    );
+    std::fs::create_dir_all(root.join("instances")).unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(
+        temp.path().join("outside"),
+        root.join("instances").join("linked"),
+    )
+    .unwrap();
+
+    let resolved = LabyModAdapter.probe(&root).await.unwrap();
+
+    assert!(LabyModAdapter.list_instances(&resolved).await.unwrap().is_empty());
+    assert!(LabyModAdapter
+        .read_instance(&resolved, &temp.path().join("outside"))
+        .await
+        .is_err());
+}
+
+#[tokio::test]
+async fn labymod_in_the_minecraft_folder_offers_every_labymod_version() {
+    let temp = TempDir::new().unwrap();
+    let root = shared_labymod_folder(temp.path(), "version:4189\nlang:de_de\n");
+    for id in [
+        "1.21.4",
+        "LabyMod-4-1.21.4",
+        "LabyMod-3-1.8.9",
+        "1.20.1-LabyMod-4-abc1234",
+        "LabyMod-4-1.20.1",
+        "LabyMod-4-broken",
+        "fabric-loader-0.16.10-1.19.4",
+    ] {
+        std::fs::create_dir_all(root.join("versions").join(id)).unwrap();
+    }
+
+    let refs = labymod_instances(&root).await;
+
+    let mut versions: Vec<_> = refs
+        .iter()
+        .map(|reference| reference.game_version.clone().unwrap())
+        .collect();
+    assert_eq!(versions[0], "1.21.4");
+    versions.sort();
+    assert_eq!(versions, ["1.20.1", "1.21.4", "1.8.9"]);
+
+    let resolved = LabyModAdapter.probe(&root).await.unwrap();
+    for reference in refs {
+        let instance = LabyModAdapter
+            .read_instance(&resolved, Path::new(&reference.instance_dir))
+            .await
+            .unwrap();
+        assert_eq!(instance.game_dir, root);
+    }
+}
+
+#[tokio::test]
+async fn labymod_options_without_a_version_line_mean_1_8_9() {
+    let cases = [
+        ("invertYMouse:false\nkey_key.attack:-100\n", Some("1.8.9")),
+        ("version:99999\nkey_key.attack:-100\n", None),
+        ("version:abc\n", None),
+        ("\0garbage", None),
+        ("", None),
+    ];
+
+    for (options, expected) in cases {
+        let temp = TempDir::new().unwrap();
+        let root = shared_labymod_folder(temp.path(), options);
+
+        let refs = labymod_instances(&root).await;
+
+        assert_eq!(refs.len(), 1);
+        assert_eq!(refs[0].game_version.as_deref(), expected, "{options:?}");
+        assert_eq!(
+            refs[0].unsupported,
+            expected
+                .is_none()
+                .then_some(UnsupportedReason::NoGameVersion)
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_minecraft_folder_without_labymod_is_not_labymod() {
+    let temp = TempDir::new().unwrap();
+    write(&temp.path().join("options.txt"), "version:4189\n");
+
+    assert!(LabyModAdapter.probe(temp.path()).await.is_none());
+}
+
+#[tokio::test]
+async fn a_labymod_import_takes_the_setup_and_leaves_labymod_behind() {
+    let temp = TempDir::new().unwrap();
+    let root = shared_labymod_folder(temp.path(), "version:4189\nkey_key.attack:key.mouse.left\n");
+    write(&root.join("resourcepacks").join("pack.zip"), "pack");
+    write(&root.join("shaderpacks").join("shader.zip"), "shader");
+    write(&root.join("saves").join("World").join("level.dat"), "world");
+    write(&root.join("screenshots").join("shot.png"), "shot");
+    write(&root.join("LabyMod").join("addons").join("addon.jar"), "addon");
+    write(&root.join("launcher_accounts.json"), "secret");
+    write_jar(&root.join("mods").join("own.jar"));
+    write_jar(&root.join("mods").join("LabyMod-4.jar"));
+    write_jar(&temp.path().join("outside.jar"));
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(
+        temp.path().join("outside.jar"),
+        root.join("mods").join("linked.jar"),
+    )
+    .unwrap();
+    let before = snapshot(&root);
+
+    let resolved = LabyModAdapter.probe(&root).await.unwrap();
+    let instance = LabyModAdapter.read_instance(&resolved, &root).await.unwrap();
+    let selection = ImportSelection {
+        screenshots: true,
+        ..ImportSelection::default()
+    };
+    let mut plan = copy::build_plan(&instance.game_dir, &selection, &selection).await;
+    let staging = temp.path().join("staging");
+    copy::copy_planned(&plan, &staging, &AtomicBool::new(false), |_, _| async {})
+        .await
+        .unwrap();
+    let mods = resolve::resolve_instance_mods(&instance, "1.21.4").await;
+
+    let copied: Vec<String> = snapshot(&staging)
+        .into_iter()
+        .filter(|(_, content)| content.is_some())
+        .map(|(path, _)| path.strip_prefix(&staging).unwrap().display().to_string())
+        .map(|path| path.replace('\\', "/"))
+        .collect();
+    assert_eq!(
+        copied,
+        [
+            "options.txt",
+            "resourcepacks/pack.zip",
+            "saves/World/level.dat",
+            "screenshots/shot.png",
+            "servers.dat",
+            "shaderpacks/shader.zip",
+        ]
+    );
+    assert_eq!(mods.local.len(), 1);
+    assert_eq!(mods.local[0].file_name, "own.jar");
+    plan.count_mods(&mods.jars);
+    assert!(plan
+        .per_bucket
+        .iter()
+        .any(|bucket| bucket.key == "mods" && bucket.entry_count == 1));
+    assert_eq!(snapshot(&root), before);
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn linked_labymod_settings_are_not_read() {
+    let temp = TempDir::new().unwrap();
+    let root = shared_labymod_folder(temp.path(), "");
+    write(&temp.path().join("outside.txt"), "version:4189\n");
+    std::fs::remove_file(root.join("options.txt")).unwrap();
+    std::os::unix::fs::symlink(temp.path().join("outside.txt"), root.join("options.txt")).unwrap();
+
+    let refs = labymod_instances(&root).await;
+
+    assert_eq!(refs[0].unsupported, Some(UnsupportedReason::NoGameVersion));
 }
