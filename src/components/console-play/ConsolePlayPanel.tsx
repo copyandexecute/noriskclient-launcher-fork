@@ -52,13 +52,15 @@ function RunningServer({ running }: { running: ConsolePlay }) {
           <p className={STATUS_COLOR[running.status]}>{t(`console_play.status.${running.status}`)}</p>
           <p className="truncate text-base text-white/50">{running.address}</p>
         </div>
-        <Button size="xs" variant="flat-secondary" onClick={() => void stopConsolePlay()}>
+        <Button size="xs" variant="flat-secondary" className="shrink-0" onClick={() => void stopConsolePlay()}>
           {t("console_play.stop")}
         </Button>
       </div>
-      <p className="text-base text-white/50">
-        {t("console_play.hint")} {isMobile && t("console_play.hint_phone")}
-      </p>
+      {running.status !== "sent_on" && (
+        <p className="text-base text-white/50">
+          {t("console_play.hint")} {isMobile && t("console_play.hint_phone")}
+        </p>
+      )}
     </>
   );
 }
@@ -92,17 +94,19 @@ function ServerChoice() {
   return (
     <>
       <form onSubmit={submit} className="flex items-stretch gap-2">
-        <SearchStyleInput
-          value={address}
-          onChange={(event) => setAddress(event.target.value)}
-          placeholder={t("console_play.address")}
-          aria-label={t("console_play.address")}
-          inputMode="url"
-          autoCapitalize="off"
-          autoCorrect="off"
-          disabled={starting}
-        />
-        <Button type="submit" size="xs" variant="flat" heightClassName="h-auto" disabled={starting || !address.trim()}>
+        <div className="min-w-0 flex-1">
+          <SearchStyleInput
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+            placeholder={t("console_play.address")}
+            aria-label={t("console_play.address")}
+            inputMode="url"
+            autoCapitalize="off"
+            autoCorrect="off"
+            disabled={starting}
+          />
+        </div>
+        <Button type="submit" size="xs" variant="flat" className="shrink-0" heightClassName="h-auto" disabled={starting || !address.trim()}>
           {t("console_play.start")}
         </Button>
       </form>
