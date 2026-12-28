@@ -5,7 +5,7 @@ use crate::error::{AppError, Result};
 use crate::integrations::norisk_packs::NoriskModpacksConfig;
 use crate::minecraft::api::mc_api::MinecraftApiService;
 use crate::minecraft::api::NoRiskApi;
-use crate::minecraft::downloads::{copied_mods, switched_off_mods};
+use crate::minecraft::downloads::{copied_mods, leftover_mods, switched_off_mods};
 use crate::minecraft::downloads::forge_libraries_download::{required_java, ForgeLibrariesDownload};
 use crate::minecraft::downloads::java_download::{java_architecture, JavaDownloadService};
 use crate::minecraft::downloads::mc_assets_download::MinecraftAssetsDownloadService;
@@ -951,6 +951,9 @@ pub async fn install_minecraft_version(
     .await?;
 
     let is_forge_like = matches!(modloader_enum, ModLoader::Forge | ModLoader::NeoForge);
+    if is_forge_like {
+        leftover_mods::remove(&target_mods, &instance_mods_dir).await?;
+    }
     let forgeloader = if is_forge_like {
         ForgeLibrariesDownload::new()
             .resolve_forgeloader(version_id, modloader_enum.as_str())

@@ -11,6 +11,7 @@ mod java_runtime;
 mod jvm_security;
 mod launcher_news;
 mod legacy_nrc_assets;
+mod leftover_mods;
 mod loader_installer;
 mod loader_overwrite;
 mod logging_config_download;
