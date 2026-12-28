@@ -8,6 +8,8 @@
         <string>A Minecraft mod wants to access your camera.</string>
         <key>NSMicrophoneUsageDescription</key>
         <string>NoRiskClient uses your microphone for game clips when microphone recording is enabled. Minecraft mods may also request microphone access.</string>
+        <key>NSLocalNetworkUsageDescription</key>
+        <string>NoRiskClient shows a world to consoles in your home network when you use "Play on console".</string>
         <key>NSAppTransportSecurity</key>
         <dict>
             <key>NSExceptionDomains</key>

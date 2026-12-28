@@ -23,6 +23,10 @@ mod commands;
 pub mod config;
 #[cfg(not(feature = "test-api"))]
 mod config;
+#[cfg(all(desktop, feature = "test-api"))]
+pub mod console_play;
+#[cfg(all(desktop, not(feature = "test-api")))]
+mod console_play;
 #[cfg(feature = "test-api")]
 pub mod error;
 #[cfg(not(feature = "test-api"))]
@@ -1204,6 +1208,14 @@ pub fn run() {
             commands::moderation_commands::block_player,
             commands::moderation_commands::unblock_player,
             commands::moderation_commands::get_blocked_players,
+            #[cfg(desktop)]
+            commands::console_play_commands::get_console_play,
+            #[cfg(desktop)]
+            commands::console_play_commands::start_console_play,
+            #[cfg(desktop)]
+            commands::console_play_commands::stop_console_play,
+            #[cfg(desktop)]
+            commands::console_play_commands::get_console_play_worlds,
             commands::account_deletion_commands::get_account_deletion,
             commands::account_deletion_commands::request_account_deletion,
             commands::account_deletion_commands::cancel_account_deletion,

@@ -24,6 +24,8 @@ pub mod request_context;
 pub mod clip_commands;
 pub mod config_commands;
 #[cfg(desktop)]
+pub mod console_play_commands;
+#[cfg(desktop)]
 pub mod content_command;
 #[cfg(desktop)]
 pub mod crash_fix_command;

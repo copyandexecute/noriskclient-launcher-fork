@@ -7,7 +7,7 @@ edition = "2021"
 default-run = "noriskclient-launcher-v3"
 
 [workspace]
-members = ["crates/norisk-ipc", "crates/norisk-logging", "crates/norisk-capture", "crates/norisk-frameshm", "crates/norisk-glhook", "crates/norisk-voice", "crates/norisk-voice-jni", "crates/norisk-share", "crates/norisk-wgc"]
+members = ["crates/norisk-ipc", "crates/norisk-logging", "crates/norisk-capture", "crates/norisk-frameshm", "crates/norisk-glhook", "crates/norisk-voice", "crates/norisk-voice-jni", "crates/norisk-share", "crates/norisk-console", "crates/norisk-wgc"]
 
 [profile.release.package.norisk-capture]
 opt-level = 3
@@ -216,6 +216,7 @@ debug = "line-tables-only"
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 norisk-voice = { path = "crates/norisk-voice", features = ["desktop-audio"] }
 norisk-share = { path = "crates/norisk-share" }
+norisk-console = { path = "crates/norisk-console" }
 sysinfo = "0.35.2"
 tauri-plugin-updater = "2.14.1"
 
