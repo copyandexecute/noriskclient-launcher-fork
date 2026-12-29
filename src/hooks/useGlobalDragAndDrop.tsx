@@ -7,12 +7,18 @@ import { toast } from 'react-hot-toast';
 import { useAppDragDropStore, type DragHover } from '../store/appStore'; // Use the real store
 import { useProfileStore } from '../store/profile-store'; // Import useProfileStore
 import { useImportConfirmStore } from '../store/import-confirm-store';
-import { DROP_TARGET_LABELS, groupByTarget, isModpackFile, type DropTarget } from '../lib/dropped-content';
+import {
+  DROP_TARGET_LABELS,
+  fileNameOf,
+  groupByTarget,
+  isModpackFile,
+  type DropTarget,
+} from '../lib/dropped-content';
+import { importWorlds } from '../lib/import-worlds';
 import { parseErrorMessage } from '../utils/error-utils';
 import { logInfo } from '../utils/logging-utils';
 import i18n from '../i18n/i18n';
 import * as ContentService from '../services/content-service';
-import * as WorldService from '../services/world-service'; // Import WorldService
 import { ContentType as BackendContentType } from '../types/content';
 
 // Define the expected structure of the drag-drop event payload based on common Tauri patterns
@@ -32,8 +38,6 @@ const CONTENT_TYPES: Partial<Record<DropTarget, BackendContentType>> = {
   ShaderPack: BackendContentType.ShaderPack,
   DataPack: BackendContentType.DataPack,
 };
-
-const fileNameOf = (path: string) => path.split(/[/\\]/).pop() || path;
 
 async function groupDrop(paths: string[]): Promise<Map<DropTarget, string[]>> {
   const kinds = await ContentService.detectDroppedContent(paths);
@@ -58,26 +62,6 @@ async function requestModpackImport(path: string) {
     return;
   }
   await useImportConfirmStore.getState().requestImport(path);
-}
-
-async function importWorlds(profileId: string, paths: string[]) {
-  const id = toast.loading(i18n.t('dragdrop.importing_worlds', { count: paths.length }));
-  const results = await Promise.allSettled(
-    paths.map((path) => WorldService.importWorld(profileId, path, fileNameOf(path))),
-  );
-  const failed = results.filter((result) => result.status === 'rejected');
-  const imported = results.length - failed.length;
-
-  if (imported > 0) {
-    toast.success(i18n.t('dragdrop.worlds_imported_success', { count: imported }), { id, duration: 4000 });
-    useAppDragDropStore.getState().triggerWorldsRefresh();
-  }
-  if (failed.length > 0) {
-    toast.error(
-      i18n.t('dragdrop.worlds_import_failed', { error: parseErrorMessage(failed[0].reason) }),
-      imported > 0 ? undefined : { id },
-    );
-  }
 }
 
 async function importFiles(profileId: string, target: DropTarget, paths: string[]) {
