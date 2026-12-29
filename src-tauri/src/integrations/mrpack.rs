@@ -57,6 +57,9 @@ pub const FABRIC_LOADER_DEPENDENCY: &str = "fabric-loader";
 pub const QUILT_LOADER_DEPENDENCY: &str = "quilt-loader";
 pub const NEOFORGE_DEPENDENCY: &str = "neoforge";
 
+const OVERRIDES_PREFIX: &str = "overrides/";
+const CLIENT_OVERRIDES_PREFIX: &str = "client-overrides/";
+
 /// Determines the ModLoader and its version from the manifest dependencies.
 fn determine_loader_from_dependencies(
     dependencies: &HashMap<String, String>,
@@ -557,6 +560,11 @@ pub async fn resolve_manifest_files(manifest: &ModrinthIndex) -> Result<Vec<Mod>
     Ok(mods_to_add)
 }
 
+pub fn is_replaced_by_client_override(name: &str, archive_names: &HashSet<String>) -> bool {
+    name.strip_prefix(OVERRIDES_PREFIX)
+        .is_some_and(|path| !path.is_empty() && !path.ends_with('/') && archive_names.contains(&format!("{CLIENT_OVERRIDES_PREFIX}{path}")))
+}
+
 /// Extracts files from the "overrides" or "client-overrides" directory within a .mrpack archive
 /// into the specified target profile directory, using concurrent streaming operations.
 /// If event_id is provided with progress_offset and progress_scale, progress events will be emitted.
@@ -614,12 +622,20 @@ pub async fn extract_mrpack_overrides(
         num_entries
     );
 
+    let archive_names: HashSet<String> = zip_lister
+        .file()
+        .entries()
+        .iter()
+        .filter_map(|entry| entry.filename().as_str().ok().map(str::to_string))
+        .collect();
+
     // Count override files for progress tracking
     let mut override_file_count = 0usize;
     for index in 0..num_entries {
         if let Some(entry) = zip_lister.file().entries().get(index) {
             if let Ok(name) = entry.filename().as_str() {
-                if (name.starts_with("overrides/") || name.starts_with("client-overrides/")) && !name.ends_with('/') {
+                let is_override = name.starts_with(OVERRIDES_PREFIX) || name.starts_with(CLIENT_OVERRIDES_PREFIX);
+                if is_override && !name.ends_with('/') && !is_replaced_by_client_override(name, &archive_names) {
                     override_file_count += 1;
                 }
             }
@@ -662,11 +678,15 @@ pub async fn extract_mrpack_overrides(
             entry_uncompressed_size = entry.uncompressed_size();
         }
 
+        if is_replaced_by_client_override(&entry_filename_str, &archive_names) {
+            continue;
+        }
+
         let (is_override_type, path_prefix_to_strip) =
-            if entry_filename_str.starts_with("overrides/") {
-                (true, "overrides/")
-            } else if entry_filename_str.starts_with("client-overrides/") {
-                (true, "client-overrides/")
+            if entry_filename_str.starts_with(OVERRIDES_PREFIX) {
+                (true, OVERRIDES_PREFIX)
+            } else if entry_filename_str.starts_with(CLIENT_OVERRIDES_PREFIX) {
+                (true, CLIENT_OVERRIDES_PREFIX)
             } else {
                 (false, "")
             };
