@@ -237,6 +237,31 @@ pub async fn purge_expired(max_age_seconds: u64) -> Result<u64> {
     Ok(removed)
 }
 
+pub async fn empty_trash(trash_root: &Path) -> Result<u64> {
+    let mut failed = 0;
+    let mut categories = match fs::read_dir(trash_root).await {
+        Ok(categories) => categories,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(0),
+        Err(e) => return Err(AppError::Io(e)),
+    };
+    while let Some(category) = categories.next_entry().await? {
+        if !category.file_type().await?.is_dir() {
+            continue;
+        }
+        let mut items = fs::read_dir(category.path()).await?;
+        while let Some(item) = items.next_entry().await? {
+            if !item.file_type().await?.is_dir() {
+                continue;
+            }
+            if let Err(e) = fs::remove_dir_all(item.path()).await {
+                warn!("Could not delete trashed item '{}': {}", item.path().display(), e);
+                failed += 1;
+            }
+        }
+    }
+    Ok(failed)
+}
+
 /// Sweeps every entry under `<profiles>/noriskclient/temp/` into the trash
 /// (category `temp-profiles`). Called once at launcher startup.
 ///

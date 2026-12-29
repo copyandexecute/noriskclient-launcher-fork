@@ -793,12 +793,12 @@ pub async fn count_files_recursively(dir_path: &Path) -> Result<usize> {
 /// Unreadable entries are skipped silently to avoid aborting the whole walk on a permission hiccup.
 pub async fn calculate_dir_size_recursively(dir_path: &Path) -> Result<u64> {
     let root = dir_path.to_path_buf();
-    tokio::task::spawn_blocking(move || dir_size_sync(&root))
+    tokio::task::spawn_blocking(move || dir_size_without(&root, &[]))
         .await
         .map_err(|e| AppError::Other(format!("Dir size task failed: {e}")))
 }
 
-fn dir_size_sync(root: &Path) -> u64 {
+pub fn dir_size_without(root: &Path, skipped: &[PathBuf]) -> u64 {
     let mut total: u64 = 0;
     let mut dirs_to_check = vec![root.to_path_buf()];
 
@@ -815,7 +815,10 @@ fn dir_size_sync(root: &Path) -> u64 {
                     total = total.saturating_add(meta.len());
                 }
             } else if file_type.is_dir() {
-                dirs_to_check.push(entry.path());
+                let path = entry.path();
+                if !skipped.contains(&path) {
+                    dirs_to_check.push(path);
+                }
             }
         }
     }
