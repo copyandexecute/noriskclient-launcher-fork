@@ -3886,5 +3886,8 @@
   "console_play.hint_phone": "तब तक ऐप खुला रखें।",
   "console_play.error.invalid_address": "यह सर्वर का पता नहीं है।",
   "console_play.error.unreachable": "यह सर्वर जवाब नहीं दे रहा। क्या Bedrock खिलाड़ी जुड़ सकते हैं?",
-  "console_play.error.not_allowed": "सेटिंग्स में ऐप को आस-पास के डिवाइस की अनुमति दें।"
+  "console_play.error.not_allowed": "सेटिंग्स में ऐप को आस-पास के डिवाइस की अनुमति दें।",
+  "bedrock.edition": "Minecraft संस्करण चुनें",
+  "bedrock.get": "पाएँ",
+  "bedrock.join_server": "सर्वर से जुड़ें"
 }

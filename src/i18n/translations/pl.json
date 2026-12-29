@@ -3944,5 +3944,8 @@
   "console_play.hint_phone": "W tym czasie nie zamykaj aplikacji.",
   "console_play.error.invalid_address": "To nie jest adres serwera.",
   "console_play.error.unreachable": "Ten serwer nie odpowiada. Czy gracze Bedrock mogą dołączyć?",
-  "console_play.error.not_allowed": "Zezwól aplikacji w ustawieniach na dostęp do urządzeń w pobliżu."
+  "console_play.error.not_allowed": "Zezwól aplikacji w ustawieniach na dostęp do urządzeń w pobliżu.",
+  "bedrock.edition": "Wybierz edycję Minecrafta",
+  "bedrock.get": "Pobierz",
+  "bedrock.join_server": "Dołącz do serwera"
 }

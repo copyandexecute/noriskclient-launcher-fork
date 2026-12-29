@@ -23,6 +23,10 @@ mod commands;
 pub mod config;
 #[cfg(not(feature = "test-api"))]
 mod config;
+#[cfg(all(desktop, feature = "test-api"))]
+pub mod bedrock;
+#[cfg(all(desktop, not(feature = "test-api")))]
+mod bedrock;
 #[cfg(feature = "test-api")]
 pub mod console_play;
 #[cfg(not(feature = "test-api"))]
@@ -1210,6 +1214,10 @@ pub fn run() {
             commands::moderation_commands::block_player,
             commands::moderation_commands::unblock_player,
             commands::moderation_commands::get_blocked_players,
+            #[cfg(desktop)]
+            commands::bedrock_commands::is_bedrock_installed,
+            #[cfg(desktop)]
+            commands::bedrock_commands::start_bedrock,
             commands::console_play_commands::get_console_play,
             commands::console_play_commands::start_console_play,
             commands::console_play_commands::resume_console_play,

@@ -3918,5 +3918,8 @@
   "console_play.hint_phone": "Keep the app open meanwhile.",
   "console_play.error.invalid_address": "This is not a server address.",
   "console_play.error.unreachable": "This server does not answer. Can Bedrock players join it?",
-  "console_play.error.not_allowed": "Allow the app to access nearby devices in the settings."
+  "console_play.error.not_allowed": "Allow the app to access nearby devices in the settings.",
+  "bedrock.edition": "Choose the Minecraft edition",
+  "bedrock.get": "Get it",
+  "bedrock.join_server": "Join a server"
 }

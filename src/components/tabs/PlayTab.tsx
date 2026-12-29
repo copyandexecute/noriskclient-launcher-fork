@@ -11,13 +11,23 @@ import { PlayRetroGrid } from "../effects/PlayRetroGrid";
 // DISABLED: Snow effect (seasonal feature)
 // import { SnowEffectToggle } from "../ui/SnowEffectToggle";
 import { ReferralBanner } from "../ui/ReferralBanner";
+import { BedrockLaunchButton } from "../launcher/BedrockLaunchButton";
+import { SegmentedControl, type SegmentedOption } from "../ui/SegmentedControl";
+import { useEditionStore, type Edition } from "../../store/edition-store";
+import { isWindows } from "../../utils/platform";
 import { ConsolePlayButton } from "../console-play/ConsolePlayButton";
 import { setDiscordState } from "../../utils/discordRpc";
 import { useTranslation } from "react-i18next";
 
+const EDITIONS: SegmentedOption<Edition>[] = [
+  { value: "java", label: "Java" },
+  { value: "bedrock", label: "Bedrock" },
+];
 
 export function PlayTab() {
   const { t } = useTranslation();
+  const { edition, setEdition } = useEditionStore();
+  const canPlayBedrock = isWindows();
   const {
     profiles,
     selectedProfile: storeSelectedProfile,
@@ -61,7 +71,12 @@ export function PlayTab() {
         {/* Referral Banner - Top Left */}
         <div className="absolute top-3 left-3 z-20 flex flex-col items-start gap-2">
           <ReferralBanner />
-          <ConsolePlayButton />
+          <div className="flex items-center gap-1">
+            {canPlayBedrock && (
+              <SegmentedControl options={EDITIONS} value={edition} onChange={setEdition} ariaLabel={t("bedrock.edition")} />
+            )}
+            <ConsolePlayButton />
+          </div>
         </div>
 
         {/* <VersionInfo
@@ -86,6 +101,7 @@ export function PlayTab() {
             launchButtonVersions={versions}
             className=""
             outline={PLAY_RIG_OUTLINE}
+            launchArea={canPlayBedrock && edition === "bedrock" ? <BedrockLaunchButton /> : undefined}
           />
         </div>
       </div>

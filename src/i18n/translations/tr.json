@@ -3884,5 +3884,8 @@
   "console_play.hint_phone": "Bu sırada uygulamayı açık tut.",
   "console_play.error.invalid_address": "Bu bir sunucu adresi değil.",
   "console_play.error.unreachable": "Bu sunucu yanıt vermiyor. Bedrock oyuncuları katılabiliyor mu?",
-  "console_play.error.not_allowed": "Ayarlardan uygulamanın yakındaki cihazlara erişmesine izin ver."
+  "console_play.error.not_allowed": "Ayarlardan uygulamanın yakındaki cihazlara erişmesine izin ver.",
+  "bedrock.edition": "Minecraft sürümünü seç",
+  "bedrock.get": "Edin",
+  "bedrock.join_server": "Sunucuya katıl"
 }

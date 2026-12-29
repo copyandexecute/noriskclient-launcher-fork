@@ -3918,5 +3918,8 @@
   "console_play.hint_phone": "Lass die App dabei offen.",
   "console_play.error.invalid_address": "Das ist keine Server-Adresse.",
   "console_play.error.unreachable": "Dieser Server antwortet nicht. Dürfen Bedrock-Spieler beitreten?",
-  "console_play.error.not_allowed": "Erlaube der App in den Einstellungen den Zugriff auf Geräte in der Nähe."
+  "console_play.error.not_allowed": "Erlaube der App in den Einstellungen den Zugriff auf Geräte in der Nähe.",
+  "bedrock.edition": "Minecraft-Version wählen",
+  "bedrock.get": "Holen",
+  "bedrock.join_server": "Server beitreten"
 }

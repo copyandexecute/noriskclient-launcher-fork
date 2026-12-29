@@ -3887,5 +3887,8 @@
   "console_play.hint_phone": "Mantén la app abierta mientras tanto.",
   "console_play.error.invalid_address": "Esto no es una dirección de servidor.",
   "console_play.error.unreachable": "Este servidor no responde. ¿Pueden entrar jugadores de Bedrock?",
-  "console_play.error.not_allowed": "Permite a la app acceder a dispositivos cercanos en los ajustes."
+  "console_play.error.not_allowed": "Permite a la app acceder a dispositivos cercanos en los ajustes.",
+  "bedrock.edition": "Elegir la edición de Minecraft",
+  "bedrock.get": "Obtener",
+  "bedrock.join_server": "Entrar a un servidor"
 }

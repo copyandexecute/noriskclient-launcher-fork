@@ -3887,5 +3887,8 @@
   "console_play.hint_phone": "Garde l'appli ouverte pendant ce temps.",
   "console_play.error.invalid_address": "Ce n'est pas une adresse de serveur.",
   "console_play.error.unreachable": "Ce serveur ne répond pas. Les joueurs Bedrock peuvent-ils le rejoindre ?",
-  "console_play.error.not_allowed": "Autorise l'appli à accéder aux appareils à proximité dans les réglages."
+  "console_play.error.not_allowed": "Autorise l'appli à accéder aux appareils à proximité dans les réglages.",
+  "bedrock.edition": "Choisir l'édition de Minecraft",
+  "bedrock.get": "Obtenir",
+  "bedrock.join_server": "Rejoindre un serveur"
 }
