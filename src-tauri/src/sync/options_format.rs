@@ -1,5 +1,7 @@
 use crate::sync::model::MergeFormat;
 
+pub const LANGUAGE_KEY: &str = "lang";
+
 pub fn separator_for(format: MergeFormat) -> char {
     match format {
         MergeFormat::MinecraftOptions => ':',
@@ -122,13 +124,17 @@ impl OptionsDocument {
             if skip_keys.iter().any(|k| k == &key) {
                 continue;
             }
-            if self.get(&key) != Some(value.as_str()) {
+            if !self.get(&key).is_some_and(|own| is_same_value(&key, own, &value)) {
                 self.set(&key, &value);
                 changed = true;
             }
         }
         changed
     }
+}
+
+fn is_same_value(key: &str, own: &str, other: &str) -> bool {
+    own == other || (key == LANGUAGE_KEY && own.eq_ignore_ascii_case(other))
 }
 
 fn split_pair(line: &str, separator: char) -> Option<(&str, &str)> {

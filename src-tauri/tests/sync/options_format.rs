@@ -67,6 +67,16 @@ fn apply_skips_local_keys() {
 }
 
 #[test]
+fn apply_keeps_the_spelling_of_the_same_language() {
+    let mut newer = OptionsDocument::parse("lang:de_de\n", MC);
+    assert!(!newer.apply(&OptionsDocument::parse("lang:de_DE\n", MC), &[]));
+    assert_eq!(newer.get("lang"), Some("de_de"));
+
+    assert!(newer.apply(&OptionsDocument::parse("lang:fr_FR\n", MC), &[]));
+    assert_eq!(newer.get("lang"), Some("fr_FR"));
+}
+
+#[test]
 fn apply_without_differences_reports_no_change() {
     let mut target = OptionsDocument::parse("fov:0.5\n", MC);
     let source = OptionsDocument::parse("fov:0.5\n", MC);

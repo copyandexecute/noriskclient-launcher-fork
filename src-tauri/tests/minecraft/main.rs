@@ -23,6 +23,7 @@ mod norisk_asset_bucket;
 mod norisk_natives_download;
 mod norisk_pack_files;
 mod old_forge;
+mod old_language;
 mod pack_jvm_rules;
 mod piston_meta;
 mod review_account;
