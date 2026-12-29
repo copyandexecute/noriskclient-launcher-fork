@@ -300,9 +300,3 @@ impl NoriskPackDownloadService {
 
 
 }
-
-// Note: Syncing logic (like `sync_mods_to_profile` from ModDownloadService)
-// is not included here as it depends on a specific Profile's mod list,
-// not directly on the Norisk Pack definition. Syncing would still use
-// ModDownloadService after the Profile's mod list has been potentially
-// updated based on a selected Norisk Pack.
