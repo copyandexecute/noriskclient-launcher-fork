@@ -850,7 +850,7 @@ impl ConfigManager {
     }
 
     pub async fn is_experimental_mode(&self) -> bool {
-        self.config.read().await.is_experimental
+        api_base::account_needs_staging() || self.config.read().await.is_experimental
     }
 
     #[allow(deprecated)]

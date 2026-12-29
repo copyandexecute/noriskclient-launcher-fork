@@ -95,6 +95,10 @@ impl Credentials {
         self.auth_flow == Some(AuthFlow::Review)
     }
 
+    pub fn needs_staging(&self) -> bool {
+        self.is_review()
+    }
+
     pub fn apply_refresh(&mut self, refreshed: Credentials) {
         let username = std::mem::take(&mut self.username);
         let ignore_child_protection_warning =
@@ -272,6 +276,15 @@ fn publish_log_redactions(accounts: &[Credentials]) {
     crate::utils::security_utils::set_known_accounts(&pairs);
 }
 
+pub fn active_needs_staging(accounts: &[Credentials]) -> bool {
+    accounts.iter().any(|account| account.active && account.needs_staging())
+}
+
+fn publish_accounts(accounts: &[Credentials]) {
+    publish_log_redactions(accounts);
+    api_base::set_account_needs_staging(active_needs_staging(accounts));
+}
+
 #[derive(Clone)]
 pub struct MinecraftAuthStore {
     accounts: Arc<RwLock<Vec<Credentials>>>,
@@ -342,7 +355,7 @@ impl MinecraftAuthStore {
             let has_device_token = store.token.is_some();
             let mut accounts = self.accounts.write().await;
             *accounts = store.accounts;
-            publish_log_redactions(&accounts);
+            publish_accounts(&accounts);
 
             // Also restore saved device token
             {
@@ -374,7 +387,7 @@ impl MinecraftAuthStore {
                 token: device_token.clone(),
             }
         };
-        publish_log_redactions(&store.accounts);
+        publish_accounts(&store.accounts);
         debug!(
             "[Storage] Saving AccountStore with {} accounts to: {}",
             store.accounts.len(),
@@ -803,10 +816,10 @@ impl MinecraftAuthStore {
         Ok(())
     }
 
-    pub async fn login_review(&self, code: &str, experimental_mode: bool) -> Result<Credentials> {
+    pub async fn login_review(&self, code: &str) -> Result<Credentials> {
         let system_id = norisk_system_id().await?;
-        let login = NoRiskApi::review_login(code, &system_id, experimental_mode).await?;
-        let credentials = review_credentials(login, code, experimental_mode, Utc::now());
+        let login = NoRiskApi::review_login(code, &system_id, true).await?;
+        let credentials = review_credentials(login, code, true, Utc::now());
         self.update_or_insert(credentials.clone()).await?;
         info!("[Review Login] Review account signed in");
         Ok(credentials)
@@ -1428,17 +1441,16 @@ impl MinecraftAuthStore {
             let mut accounts = self.accounts.write().await;
             debug!("[Account Manager] Successfully acquired write lock");
 
-            let initial_count = accounts.len();
+            let known = accounts.len();
             accounts.retain(|acc| acc.id != id);
-            let final_count = accounts.len();
 
-            if initial_count == final_count {
+            if accounts.len() == known {
                 info!("[Account Manager] Warning: No account found with ID {}", id);
             } else {
                 info!("[Account Manager] Successfully removed account");
             }
             debug!("[Account Manager] Releasing write lock");
-        } // Write-Lock wird hier freigegeben
+        }
 
         debug!("[Account Manager] Saving changes after account removal");
         self.save().await?;
