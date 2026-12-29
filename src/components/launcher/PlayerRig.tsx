@@ -19,8 +19,10 @@ import { useQualitySettingsStore } from '../../store/quality-settings-store';
 import { useThemeStore } from '../../store/useThemeStore';
 import { paintsOnCpu } from '../../utils/platform';
 
-const NO_ACCOUNT_SKIN_URL = "/skins/steve.png";
+const FALLBACK_SKIN_URL = "/skins/steve.png";
 const RIG_SHADOW = 'drop-shadow(5px 10px 5px rgba(0,0,0,0.75))';
+const LIVE_RIG_SHADOW = { x: 5, y: 10, blur: 5, opacity: 0.75 };
+const LIVE_RIG_FPS = { low: 30, medium: 30, high: 60 };
 const NO_COSMETICS: SnapshotCosmetic[] = [];
 
 export const PLAY_RIG_OUTLINE = { strength: 4, thickness: 3, sensitivity: 0.1 };
@@ -40,7 +42,6 @@ const canvasStyle = (scale: number): React.CSSProperties => ({
   height: `${CANVAS_HEIGHT * scale}px`,
   maxWidth: "none",
   pointerEvents: "none",
-  filter: RIG_SHADOW,
 });
 
 const flatStyle: React.CSSProperties = {
@@ -91,6 +92,7 @@ export function PlayerRig({ playerName, playerId, outline, scale = 1, paused = f
   const selectedIcon = useSelectedIcon(shownId);
   const idleEmote = useIdleEmote();
   const wants3d = useQualitySettingsStore((s) => s.cosmeticRenderer3d);
+  const qualityLevel = useQualitySettingsStore((s) => s.qualityLevel);
   const webglOk = isWebGLAvailable();
   const animated = wants3d && webglOk && !paintsOnCpu();
   const isWindowFocused = useWindowFocus();
@@ -112,8 +114,9 @@ export function PlayerRig({ playerName, playerId, outline, scale = 1, paused = f
     [playerName, selectedIcon.url, selectedIcon.plus],
   );
 
-  const rigTextureUrl = hasAccount ? textureUrl : NO_ACCOUNT_SKIN_URL;
-  const rigVariant = hasAccount ? variant : "slim";
+  const ownsTexture = hasAccount && (textureUrl !== null || loading);
+  const rigTextureUrl = ownsTexture ? textureUrl : FALLBACK_SKIN_URL;
+  const rigVariant = ownsTexture ? variant : "slim";
   const rigCosmetics = hasAccount ? wornCosmetics : NO_COSMETICS;
   const rigNametag = hasAccount
     ? ownNametag
@@ -139,7 +142,7 @@ export function PlayerRig({ playerName, playerId, outline, scale = 1, paused = f
       width={webglOk ? CANVAS_WIDTH : PLAYER_RIG_WIDTH}
       height={webglOk ? CANVAS_HEIGHT : PLAYER_RIG_HEIGHT}
       className="bg-transparent"
-      style={webglOk ? canvasStyle(scale) : flatStyle}
+      style={webglOk ? { ...canvasStyle(scale), filter: RIG_SHADOW } : flatStyle}
     />
   );
 
@@ -163,10 +166,11 @@ export function PlayerRig({ playerName, playerId, outline, scale = 1, paused = f
           onEmoteEnd={idleEmote.onEnd}
           dragAxis="yaw"
           outline={outline}
+          shadow={LIVE_RIG_SHADOW}
           nametag={rigNametag}
           loading={loading}
           paused={paused || !isWindowFocused}
-          fps={60}
+          fps={LIVE_RIG_FPS[qualityLevel]}
           maxDpr={1.5}
           skeletonColor={accentColor.value}
           className="bg-transparent [&_canvas]:!h-full [&_canvas]:!w-full"

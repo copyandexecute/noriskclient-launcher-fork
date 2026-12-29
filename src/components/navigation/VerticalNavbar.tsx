@@ -131,7 +131,7 @@ export function VerticalNavbar({
       <div
         ref={navRef}
         className={cn(
-          "flex flex-col items-center py-6 w-24 backdrop-blur-lg",
+          "flex flex-col items-center py-6 w-24",
           crowded && "[@media(max-height:780px)]:py-3",
           className,
         )}
