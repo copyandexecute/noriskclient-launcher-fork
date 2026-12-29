@@ -16,7 +16,7 @@ use tokio::time::timeout;
 use url::Host;
 use uuid::Uuid;
 
-use crate::error::{CommandError, Result};
+use crate::error::{AppError, CommandError, Result};
 use crate::utils::api_base::api_url;
 use crate::utils::http_client::nrc_get;
 
@@ -24,7 +24,7 @@ const STATE_EVENT: &str = "console_play:state";
 const BEDROCK_PORT: u16 = 19132;
 const WORLD_TIMEOUT: Duration = Duration::from_secs(5);
 const AWAKE_LIMIT: Duration = Duration::from_secs(10 * 60);
-const MAX_NAME: usize = 64;
+const MAX_WORLD_INFO: usize = 64 * 1024;
 
 static RUNNING: Lazy<Mutex<Option<Running>>> = Lazy::new(Mutex::default);
 
@@ -67,7 +67,8 @@ pub struct ConsolePlay {
 }
 
 struct Running {
-    address: String,
+    card: WorldCard,
+    destination: Destination,
     bridge: Bridge,
     reporter: JoinHandle<()>,
 }
@@ -77,37 +78,11 @@ impl Running {
         self.reporter.abort();
         let _ = self.reporter.await;
         self.bridge.close().await;
-        info!("[ConsolePlay] {} is no longer shown", self.address);
+        info!("[ConsolePlay] {} is no longer shown", shown(&self.destination));
     }
 
     fn view(&self) -> ConsolePlay {
-        ConsolePlay { address: self.address.clone(), status: *self.bridge.status().borrow() }
-    }
-}
-
-#[derive(Deserialize, Debug)]
-#[serde(rename_all = "camelCase")]
-pub struct WorldInfo {
-    pub name: String,
-    pub level: String,
-    pub version: String,
-    pub protocol: i32,
-    pub players: i32,
-    pub max_players: i32,
-    pub game_type: i32,
-}
-
-impl From<WorldInfo> for WorldCard {
-    fn from(info: WorldInfo) -> Self {
-        Self {
-            name: info.name.chars().take(MAX_NAME).collect(),
-            level: info.level.chars().take(MAX_NAME).collect(),
-            version: info.version,
-            protocol: info.protocol,
-            players: info.players,
-            max_players: info.max_players,
-            game_type: info.game_type,
-        }
+        ConsolePlay { address: shown(&self.destination), status: *self.bridge.status().borrow() }
     }
 }
 
@@ -171,43 +146,57 @@ pub async fn current() -> Option<ConsolePlay> {
     RUNNING.lock().await.as_ref().map(Running::view)
 }
 
-pub async fn start(app: AppHandle, input: &str) -> std::result::Result<ConsolePlay, ConsolePlayError> {
+pub async fn start(app: AppHandle, input: &str) -> std::result::Result<(), ConsolePlayError> {
     let destination = server_address(input).ok_or(ConsolePlayError::InvalidAddress)?;
+    device::ask_for_local_network(&app).await?;
+    let card = world_card(&destination).await?;
     let mut running = RUNNING.lock().await;
-    if let Some(previous) = running.take() {
-        previous.close().await;
-        tell(&app, None);
-    }
-    device::prepare(&app).await?;
-    match show(&app, destination).await {
-        Ok(started) => {
-            let view = started.view();
-            *running = Some(started);
-            Ok(view)
-        }
-        Err(e) => {
-            device::rest(&app).await;
-            Err(e)
-        }
-    }
+    show(&app, &mut running, card, destination).await
 }
 
-async fn show(app: &AppHandle, destination: Destination) -> std::result::Result<Running, ConsolePlayError> {
-    let info = world_info(&destination).await?;
-    let address = shown(&destination);
-    let bridge = Bridge::open(info.into(), destination, DISCOVERY_PORT).await?;
-    info!("[ConsolePlay] {address} is shown to consoles in the local network");
-    tell(app, Some(&ConsolePlay { address: address.clone(), status: Status::Waiting }));
-    let reporter = tokio::spawn(report(app.clone(), address.clone(), bridge.status()));
-    Ok(Running { address, bridge, reporter })
+pub async fn resume(app: AppHandle) -> std::result::Result<(), ConsolePlayError> {
+    let mut running = RUNNING.lock().await;
+    match running.as_ref() {
+        Some(current) if !matches!(current.view().status, Status::Joining | Status::SentOn) => {
+            let (card, destination) = (current.card.clone(), current.destination.clone());
+            show(&app, &mut running, card, destination).await
+        }
+        _ => Ok(()),
+    }
 }
 
 pub async fn stop(app: AppHandle) {
     if let Some(running) = RUNNING.lock().await.take() {
         running.close().await;
-        device::rest(&app).await;
+        device::stay_awake(&app, false).await;
         tell(&app, None);
     }
+}
+
+async fn show(
+    app: &AppHandle,
+    running: &mut Option<Running>,
+    card: WorldCard,
+    destination: Destination,
+) -> std::result::Result<(), ConsolePlayError> {
+    if let Some(previous) = running.take() {
+        previous.close().await;
+    }
+    let bridge = match Bridge::open(card.clone(), destination.clone(), DISCOVERY_PORT).await {
+        Ok(bridge) => bridge,
+        Err(e) => {
+            device::stay_awake(app, false).await;
+            tell(app, None);
+            return Err(e.into());
+        }
+    };
+    device::stay_awake(app, true).await;
+    let address = shown(&destination);
+    info!("[ConsolePlay] {address} is shown to consoles in the local network");
+    tell(app, Some(&ConsolePlay { address: address.clone(), status: Status::Waiting }));
+    let reporter = tokio::spawn(report(app.clone(), address, bridge.status()));
+    *running = Some(Running { card, destination, bridge, reporter });
+    Ok(())
 }
 
 fn tell(app: &AppHandle, view: Option<&ConsolePlay>) {
@@ -220,7 +209,7 @@ async fn report(app: AppHandle, address: String, mut status: watch::Receiver<Sta
             Ok(Ok(())) => {}
             Ok(Err(_)) => return,
             Err(_) => {
-                device::rest(&app).await;
+                device::stay_awake(&app, false).await;
                 continue;
             }
         }
@@ -228,23 +217,34 @@ async fn report(app: AppHandle, address: String, mut status: watch::Receiver<Sta
         info!("[ConsolePlay] {address}: {status:?}");
         tell(&app, Some(&ConsolePlay { address: address.clone(), status }));
         if status == Status::SentOn {
-            device::rest(&app).await;
+            device::stay_awake(&app, false).await;
         }
     }
 }
 
-async fn world_info(server: &Destination) -> std::result::Result<WorldInfo, ConsolePlayError> {
+async fn world_card(server: &Destination) -> std::result::Result<WorldCard, ConsolePlayError> {
     for scheme in ["https", "http"] {
-        let url = format!("{scheme}://{}:{}/v1/join", server.host, server.port);
-        match nrc_get(url).timeout(WORLD_TIMEOUT).json("Bedrock world info").await {
-            Ok(info) => {
+        match read_world_card(format!("{scheme}://{}:{}/v1/join", server.host, server.port)).await {
+            Ok(card) => {
                 if scheme == "http" {
                     warn!("[ConsolePlay] {} answers without HTTPS, some consoles may refuse it", server.host);
                 }
-                return Ok(info);
+                return Ok(card);
             }
             Err(e) => info!("[ConsolePlay] {} by {scheme}: {e}", server.host),
         }
     }
     Err(ConsolePlayError::Unreachable)
+}
+
+async fn read_world_card(url: String) -> Result<WorldCard> {
+    let mut response = nrc_get(url).timeout(WORLD_TIMEOUT).send("Bedrock world info").await?;
+    let mut body = Vec::new();
+    while let Some(part) = response.chunk().await.map_err(|e| AppError::RequestError(e.to_string()))? {
+        body.extend_from_slice(&part);
+        if body.len() > MAX_WORLD_INFO {
+            return Err(AppError::ParseError("the world info is too long".into()));
+        }
+    }
+    serde_json::from_slice(&body).map_err(|e| AppError::ParseError(e.to_string()))
 }

@@ -2,24 +2,25 @@ use std::collections::{HashSet, VecDeque};
 use std::io;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 use std::time::Duration;
 
+use futures_util::stream::{FuturesUnordered, StreamExt};
 use serde::Serialize;
 use tokio::net::UdpSocket;
-use tokio::sync::{watch, Semaphore};
-use tokio::task::JoinSet;
+use tokio::sync::watch;
 use tokio::time::sleep;
 
 use crate::discovery::{Body, Delivery, Packet, WorldCard};
-use crate::signal::{Signal, SignalKind};
 use crate::visit::{Visit, VisitError};
 use crate::Destination;
 
 pub const DISCOVERY_PORT: u16 = 7551;
 
-const MAX_DATAGRAM: usize = 4096;
-const MAX_VISITS: usize = 4;
+const OFFER: &str = "CONNECTREQUEST";
+const ANSWER: &str = "CONNECTRESPONSE";
+const MAX_DATAGRAM: usize = u16::MAX as usize;
+const MAX_VISITS: usize = 8;
 const REMEMBERED_OFFERS: usize = 64;
 const FIRST_SEQUENCE: u64 = 1;
 const PAUSE_AFTER_ERROR: Duration = Duration::from_secs(1);
@@ -57,15 +58,12 @@ impl Bridge {
         })?;
         let port = socket.local_addr().map_err(BridgeError::Port)?.port();
         let (sender, status) = watch::channel(Status::Waiting);
-        let me = rand::random();
-        let host = Arc::new(Host {
-            me,
+        let host = Host {
             card: card.encode(&format!("{:016x}", rand::random::<u64>())),
             destination,
-            mailbox: Mailbox { socket, me, session: rand::random(), sequence: AtomicU64::new(FIRST_SEQUENCE), unconfirmed: Mutex::default() },
+            mailbox: Mailbox { socket, me: rand::random(), session: rand::random(), sequence: AtomicU64::new(FIRST_SEQUENCE), unconfirmed: Mutex::default() },
             status: sender,
-            seats: Arc::new(Semaphore::new(MAX_VISITS)),
-        });
+        };
         Ok(Self { task: tokio::spawn(host.run()), status, port })
     }
 
@@ -90,12 +88,22 @@ impl Drop for Bridge {
 }
 
 struct Host {
-    me: u64,
     card: Vec<u8>,
     destination: Destination,
     mailbox: Mailbox,
     status: watch::Sender<Status>,
-    seats: Arc<Semaphore>,
+}
+
+struct Offer {
+    connection: u64,
+    sdp: String,
+}
+
+impl Offer {
+    fn parse(text: &str) -> Option<Self> {
+        let (connection, sdp) = text.strip_prefix(OFFER)?.strip_prefix(' ')?.split_once(' ')?;
+        Some(Self { connection: connection.parse().ok()?, sdp: sdp.to_owned() })
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -106,13 +114,16 @@ struct Console {
 }
 
 impl Host {
-    async fn run(self: Arc<Self>) {
+    async fn run(self) {
         let mut buffer = vec![0; MAX_DATAGRAM];
         let mut answered = Answered::default();
-        let mut visits = JoinSet::new();
+        let mut visits = FuturesUnordered::new();
         loop {
-            while visits.try_join_next().is_some() {}
-            let (length, address) = match self.mailbox.socket.recv_from(&mut buffer).await {
+            let received = tokio::select! {
+                Some(()) = visits.next() => continue,
+                received = self.mailbox.socket.recv_from(&mut buffer) => received,
+            };
+            let (length, address) = match received {
                 Ok(received) => received,
                 Err(e) if e.kind() == io::ErrorKind::ConnectionReset => continue,
                 Err(e) => {
@@ -121,40 +132,39 @@ impl Host {
                     continue;
                 }
             };
-            if !is_local(address.ip()) {
-                continue;
-            }
-            let Ok(Packet { sender, body }) = Packet::open(&buffer[..length]) else {
+            let Some((console, offer)) = self.read(&buffer[..length], address).await else {
                 continue;
             };
-            if sender == self.me {
-                continue;
-            }
-            let (text, reliable) = match body {
-                Body::Request => {
-                    self.introduce(address).await;
-                    continue;
-                }
-                Body::Receipt(delivery) if delivery.recipient == self.me => {
-                    self.mailbox.confirmed(delivery);
-                    continue;
-                }
-                Body::Reliable { delivery, text } if delivery.recipient == self.me => {
-                    let receipt = Delivery { recipient: sender, ..delivery };
-                    self.mailbox.send(address, Body::Receipt(receipt)).await;
-                    (text, true)
-                }
-                Body::Message { recipient, text } if recipient == self.me => (text, false),
-                _ => continue,
-            };
-            let console = Console { id: sender, address, reliable };
-            match Signal::parse(&text) {
-                Ok(signal) if signal.kind == SignalKind::Offer && answered.is_new(sender, signal.connection) => {
-                    visits.spawn(self.clone().welcome(console, signal));
-                }
-                _ => {}
+            if visits.len() < MAX_VISITS && answered.is_new(console.id, offer.connection) {
+                visits.push(self.welcome(console, offer));
             }
         }
+    }
+
+    async fn read(&self, datagram: &[u8], address: SocketAddr) -> Option<(Console, Offer)> {
+        if !is_local(address.ip()) {
+            return None;
+        }
+        let me = self.mailbox.me;
+        let Packet { sender, body } = Packet::open(datagram).ok()?;
+        let (text, reliable) = match body {
+            Body::Request => {
+                self.introduce(address).await;
+                return None;
+            }
+            Body::Receipt(delivery) if delivery.recipient == me => {
+                self.mailbox.confirmed(delivery);
+                return None;
+            }
+            Body::Reliable { delivery, text } if delivery.recipient == me => {
+                let receipt = Delivery { recipient: sender, ..delivery };
+                self.mailbox.send(address, Body::Receipt(receipt)).await;
+                (text, true)
+            }
+            Body::Message { recipient, text } if recipient == me => (text, false),
+            _ => return None,
+        };
+        Some((Console { id: sender, address, reliable }, Offer::parse(&text)?))
     }
 
     async fn introduce(&self, address: SocketAddr) {
@@ -168,11 +178,7 @@ impl Host {
         });
     }
 
-    async fn welcome(self: Arc<Self>, console: Console, offer: Signal) {
-        let Ok(_seat) = self.seats.clone().try_acquire_owned() else {
-            log::warn!("[Console] Too many consoles join at once");
-            return;
-        };
+    async fn welcome(&self, console: Console, offer: Offer) {
         self.status.send_replace(Status::Joining);
         let status = match self.visit(console, offer).await {
             Ok(()) => Status::SentOn,
@@ -184,9 +190,9 @@ impl Host {
         self.status.send_replace(status);
     }
 
-    async fn visit(&self, console: Console, offer: Signal) -> Result<(), VisitError> {
-        let (visit, answer) = Visit::accept(console.address, &offer.data, self.destination.clone()).await?;
-        let answer = Signal { kind: SignalKind::Answer, data: answer, ..offer }.text();
+    async fn visit(&self, console: Console, offer: Offer) -> Result<(), VisitError> {
+        let (visit, answer) = Visit::accept(console.address, &offer.sdp, self.destination.clone()).await?;
+        let answer = format!("{ANSWER} {} {answer}", offer.connection);
         let ((), result) = tokio::join!(self.mailbox.deliver(console, answer), visit.send_on());
         result
     }

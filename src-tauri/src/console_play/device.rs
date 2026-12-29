@@ -5,7 +5,7 @@ use super::ConsolePlayError;
 
 #[cfg(target_os = "android")]
 mod android {
-    use serde_json::json;
+    use serde_json::{json, Value};
     use tauri::plugin::{Builder, PluginHandle, TauriPlugin};
     use tauri::{AppHandle, Manager, Wry};
 
@@ -22,47 +22,36 @@ mod android {
             .build()
     }
 
-    pub async fn prepare(app: &AppHandle) -> Result<(), ConsolePlayError> {
-        run(app, "prepare").await.map_err(|e| {
+    pub async fn ask_for_local_network(app: &AppHandle) -> Result<(), ConsolePlayError> {
+        run(app, "askForLocalNetwork", json!({})).await.map_err(|e| {
             log::warn!("[ConsolePlay] The local network is not available: {e}");
             ConsolePlayError::NotAllowed
         })
     }
 
-    pub async fn rest(app: &AppHandle) {
-        if let Err(e) = run(app, "rest").await {
-            log::warn!("[ConsolePlay] The screen may stay on: {e}");
+    pub async fn stay_awake(app: &AppHandle, awake: bool) {
+        if let Err(e) = run(app, "stayAwake", json!({ "awake": awake })).await {
+            log::warn!("[ConsolePlay] The screen did not follow: {e}");
         }
     }
 
-    async fn run(app: &AppHandle, command: &str) -> Result<(), tauri::plugin::mobile::PluginInvokeError> {
-        app.state::<Device>().0.run_mobile_plugin_async(command, json!({})).await
+    async fn run(app: &AppHandle, command: &str, args: Value) -> Result<(), tauri::plugin::mobile::PluginInvokeError> {
+        app.state::<Device>().0.run_mobile_plugin_async(command, args).await
     }
 }
 
 #[cfg(target_os = "android")]
-pub use android::{plugin, prepare, rest};
+pub use android::{ask_for_local_network, plugin, stay_awake};
 
-#[cfg(target_os = "ios")]
-pub async fn prepare(app: &AppHandle) -> Result<(), ConsolePlayError> {
-    keep_screen_on(app, true);
+#[cfg(not(target_os = "android"))]
+pub async fn ask_for_local_network(_app: &AppHandle) -> Result<(), ConsolePlayError> {
     Ok(())
 }
 
 #[cfg(target_os = "ios")]
-pub async fn rest(app: &AppHandle) {
-    keep_screen_on(app, false);
-}
-
-#[cfg(target_os = "ios")]
-fn keep_screen_on(app: &AppHandle, on: bool) {
-    let _ = app.run_on_main_thread(move || crate::ios::keep_screen_on(on));
+pub async fn stay_awake(app: &AppHandle, awake: bool) {
+    let _ = app.run_on_main_thread(move || crate::ios::keep_screen_on(awake));
 }
 
 #[cfg(desktop)]
-pub async fn prepare(_app: &AppHandle) -> Result<(), ConsolePlayError> {
-    Ok(())
-}
-
-#[cfg(desktop)]
-pub async fn rest(_app: &AppHandle) {}
+pub async fn stay_awake(_app: &AppHandle, _awake: bool) {}

@@ -10,8 +10,13 @@ pub async fn get_console_play() -> Option<ConsolePlay> {
 }
 
 #[tauri::command]
-pub async fn start_console_play(app: AppHandle, address: String) -> Result<ConsolePlay, CommandError> {
+pub async fn start_console_play(app: AppHandle, address: String) -> Result<(), CommandError> {
     Ok(console_play::start(app, &address).await?)
+}
+
+#[tauri::command]
+pub async fn resume_console_play(app: AppHandle) -> Result<(), CommandError> {
+    Ok(console_play::resume(app).await?)
 }
 
 #[tauri::command]

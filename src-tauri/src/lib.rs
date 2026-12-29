@@ -1212,6 +1212,7 @@ pub fn run() {
             commands::moderation_commands::get_blocked_players,
             commands::console_play_commands::get_console_play,
             commands::console_play_commands::start_console_play,
+            commands::console_play_commands::resume_console_play,
             commands::console_play_commands::stop_console_play,
             commands::console_play_commands::get_console_play_worlds,
             commands::account_deletion_commands::get_account_deletion,

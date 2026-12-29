@@ -15,7 +15,8 @@ use crate::Destination;
 const RELIABLE_CHANNEL: &str = "ReliableDataChannel";
 const MAX_DATAGRAM: usize = 2000;
 const MAX_MESSAGE: usize = 4 << 20;
-const VISIT_LIMIT: Duration = Duration::from_secs(45);
+const CONNECT_TIME: Duration = Duration::from_secs(10);
+const GREET_TIME: Duration = Duration::from_secs(45);
 const TRANSFER_TIME: Duration = Duration::from_secs(3);
 
 #[derive(Debug, thiserror::Error)]
@@ -67,14 +68,15 @@ impl Visit {
     }
 
     async fn talk(&mut self) -> Result<(), VisitError> {
-        let mut until = Instant::now() + VISIT_LIMIT;
-        let mut leaving = false;
+        let mut limit = CONNECT_TIME;
+        let mut until = Instant::now() + limit;
         let mut buffer = vec![0; MAX_DATAGRAM];
         loop {
             let wake = self.drain().await?;
-            if self.greeter.transferred() && !leaving {
-                leaving = true;
-                until = Instant::now() + TRANSFER_TIME;
+            let limit_now = self.limit();
+            if limit_now != limit {
+                limit = limit_now;
+                until = Instant::now() + limit;
             }
             if !self.rtc.is_alive() {
                 return Err(VisitError::Left);
@@ -84,6 +86,14 @@ impl Visit {
                 return Err(VisitError::TimedOut);
             }
             self.receive(&mut buffer, wake.min(until).saturating_duration_since(now)).await?;
+        }
+    }
+
+    fn limit(&self) -> Duration {
+        match self.channel {
+            _ if self.greeter.transferred() => TRANSFER_TIME,
+            Some(_) => GREET_TIME,
+            None => CONNECT_TIME,
         }
     }
 
@@ -141,8 +151,10 @@ impl Visit {
         };
         let mut only_segment = vec![0];
         only_segment.extend_from_slice(message);
-        channel.write(true, &only_segment)?;
-        Ok(())
+        match channel.write(true, &only_segment)? {
+            true => Ok(()),
+            false => Err(VisitError::TooMuch),
+        }
     }
 }
 

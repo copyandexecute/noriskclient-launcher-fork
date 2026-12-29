@@ -2,7 +2,6 @@ mod bridge;
 pub mod discovery;
 pub mod greeter;
 mod recorded;
-pub mod signal;
 mod visit;
 pub mod wire;
 

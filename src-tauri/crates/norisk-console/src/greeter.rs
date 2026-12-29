@@ -39,6 +39,7 @@ const COMPRESS_FROM: usize = 256;
 const DEFLATED: u8 = 0;
 const UNCOMPRESSED: u8 = 0xff;
 const MAX_BATCH: u64 = 4 << 20;
+const MAX_PACKETS: usize = 1600;
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum GreetError {
@@ -156,6 +157,9 @@ pub fn decode_batch(message: &[u8], compressed: bool) -> Result<Vec<(u32, Vec<u8
     let mut reader = Reader(&plain);
     let mut packets = Vec::new();
     while !reader.is_empty() {
+        if packets.len() == MAX_PACKETS {
+            return Err(WireError::Invalid("the batch has too many packets"));
+        }
         let length = reader.var_u32()? as usize;
         let mut packet = Reader(reader.take(length)?);
         packets.push((packet.var_u32()? & PACKET_ID, packet.rest().to_vec()));

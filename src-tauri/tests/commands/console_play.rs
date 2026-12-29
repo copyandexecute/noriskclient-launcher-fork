@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use noriskclient_launcher_v3_lib::console_play::{joinable_worlds, server_address, FriendWorld, HostedWorld, WorldInfo};
+use noriskclient_launcher_v3_lib::console_play::{joinable_worlds, server_address, FriendWorld, HostedWorld};
 use norisk_console::WorldCard;
 use serde_json::json;
 use uuid::Uuid;
@@ -41,6 +41,11 @@ fn anything_else_is_not_an_address() {
         "play.example.com/v1",
         "user@play.example.com",
         "https://play.example.com",
+        "::1",
+        "2001:db8::7",
+        "[2001:db8::7]:19132",
+        "play.example.com:-1",
+        "play.example.com:19132:1",
         "play example.com",
     ] {
         assert_eq!(server(input), None, "{input}");
@@ -62,11 +67,10 @@ fn only_public_worlds_of_friends_are_offered() {
 
 #[test]
 fn the_world_info_of_geyser_becomes_the_card_for_the_console() {
-    let info: WorldInfo = serde_json::from_str(
+    let card: WorldCard = serde_json::from_str(
         r#"{"dataVersion":7,"name":"Lenas Welt","protocol":2259,"version":"1.26.70","level":"NoRisk","players":2,"maxPlayers":8,"gameType":1,"editor":false,"hardcore":false,"onlineAuth":true,"selfSignedAuth":false,"nonce":"5e8847d28d66f877","transportLayer":2,"connection":4}"#,
     )
     .unwrap();
-    let card = WorldCard::from(info);
     assert_eq!((card.name.as_str(), card.level.as_str(), card.version.as_str()), ("Lenas Welt", "NoRisk", "1.26.70"));
     assert_eq!((card.protocol, card.players, card.max_players, card.game_type), (2259, 2, 8, 1));
 }

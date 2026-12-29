@@ -3,7 +3,6 @@ use std::time::{Duration, Instant};
 
 use norisk_console::discovery::{Body, Delivery, Packet, WorldCard};
 use norisk_console::greeter::{decode_batch, encode_batch, id};
-use norisk_console::signal::{Signal, SignalKind};
 use norisk_console::wire::Reader;
 use norisk_console::{Bridge, Destination};
 use str0m::change::SdpAnswer;
@@ -13,7 +12,6 @@ use str0m::{Candidate, Event, Input, Output, Rtc};
 
 pub const WORLD: &str = "abcde.alpha.norisk.space";
 pub const PORT: u16 = 19132;
-const ME: u64 = 77;
 const SESSION: u64 = 5;
 const CONNECTION: u64 = 4242;
 const PATIENCE: Duration = Duration::from_secs(15);
@@ -41,6 +39,7 @@ pub async fn open_bridge() -> Bridge {
 
 pub struct FakeConsole {
     discovery: UdpSocket,
+    id: u64,
     protocol: u32,
 }
 
@@ -49,11 +48,12 @@ impl FakeConsole {
         let discovery = UdpSocket::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
         discovery.connect((Ipv4Addr::LOCALHOST, bridge.port())).unwrap();
         discovery.set_read_timeout(Some(PATIENCE)).unwrap();
-        Self { discovery, protocol }
+        let id = discovery.local_addr().unwrap().port().into();
+        Self { discovery, id, protocol }
     }
 
     pub fn send(&self, body: Body) {
-        self.discovery.send(&Packet { sender: ME, body }.seal()).unwrap();
+        self.discovery.send(&Packet { sender: self.id, body }.seal()).unwrap();
     }
 
     pub fn send_raw(&self, bytes: &[u8]) {
@@ -82,6 +82,18 @@ impl FakeConsole {
         (packet.sender, card)
     }
 
+    pub fn offer_text(&self, connection: u64) -> String {
+        let mut rtc = Rtc::builder().clear_codecs().build(Instant::now());
+        let mut api = rtc.sdp_api();
+        api.add_channel("ReliableDataChannel".into());
+        let (offer, _) = api.apply().unwrap();
+        format!("CONNECTREQUEST {connection} {}", offer.to_sdp_string())
+    }
+
+    pub fn offer(&self, world: u64, connection: u64) {
+        self.send(Body::Message { recipient: world, text: self.offer_text(connection) });
+    }
+
     pub fn join(&self, world: u64) -> (String, u16) {
         let socket = UdpSocket::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
         let mut rtc = Rtc::builder().clear_codecs().build(Instant::now());
@@ -96,7 +108,7 @@ impl FakeConsole {
     }
 
     fn exchange(&self, world: u64, offer: String) -> String {
-        let text = Signal { kind: SignalKind::Offer, connection: CONNECTION, data: offer }.text();
+        let text = format!("CONNECTREQUEST {CONNECTION} {offer}");
         let is_new = self.protocol >= 2259;
         let delivery = Delivery { recipient: world, session: SESSION, sequence: 1 };
         let offer = if is_new { Body::Reliable { delivery, text } } else { Body::Message { recipient: world, text } };
@@ -106,7 +118,7 @@ impl FakeConsole {
         loop {
             let text = match self.receive().body {
                 Body::Receipt(receipt) => {
-                    assert_eq!(receipt, Delivery { recipient: ME, ..delivery });
+                    assert_eq!(receipt, Delivery { recipient: self.id, ..delivery });
                     confirmed = true;
                     continue;
                 }
@@ -118,17 +130,16 @@ impl FakeConsole {
                 }
                 Body::Message { recipient, text } => {
                     assert!(!is_new);
-                    assert_eq!(recipient, ME);
+                    assert_eq!(recipient, self.id);
                     text
                 }
                 other => panic!("unexpected {other:?}"),
             };
             assert_eq!(confirmed, is_new);
             assert!(text.len() < 1140, "consoles drop longer answers, this has {}", text.len());
-            let signal = Signal::parse(&text).unwrap();
-            assert_eq!((signal.kind, signal.connection), (SignalKind::Answer, CONNECTION));
-            assert!(!signal.data.contains("a=identity"));
-            return signal.data;
+            let answer = text.strip_prefix(&format!("CONNECTRESPONSE {CONNECTION} ")).unwrap();
+            assert!(!answer.contains("a=identity"));
+            return answer.to_owned();
         }
     }
 }

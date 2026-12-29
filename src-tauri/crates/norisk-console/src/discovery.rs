@@ -4,6 +4,7 @@ use aes::cipher::generic_array::GenericArray;
 use aes::cipher::{BlockDecrypt, BlockEncrypt, KeyInit};
 use aes::Aes256;
 use hmac::{Hmac, Mac};
+use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
 use crate::wire::{put_string, put_var_i32, Reader, WireError};
@@ -15,6 +16,7 @@ const VERSION: u64 = 1;
 const HEADER: usize = 20;
 const CARD_VERSION: u8 = 7;
 const CONNECTION_LAN: i32 = 4;
+const MAX_TEXT: usize = 64;
 
 const REQUEST: u16 = 0;
 const RESPONSE: u16 = 1;
@@ -195,7 +197,8 @@ fn decrypt(sealed: &[u8]) -> Result<Vec<u8>, WireError> {
     Ok(data)
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct WorldCard {
     pub name: String,
     pub level: String,
@@ -209,10 +212,10 @@ pub struct WorldCard {
 impl WorldCard {
     pub fn encode(&self, nonce: &str) -> Vec<u8> {
         let mut out = vec![CARD_VERSION];
-        put_string(&mut out, &self.name);
+        put_string(&mut out, &shortened(&self.name));
         put_var_i32(&mut out, self.protocol);
-        put_string(&mut out, &self.version);
-        put_string(&mut out, &self.level);
+        put_string(&mut out, &shortened(&self.version));
+        put_string(&mut out, &shortened(&self.level));
         put_var_i32(&mut out, self.players);
         put_var_i32(&mut out, self.max_players);
         put_var_i32(&mut out, self.game_type);
@@ -222,4 +225,8 @@ impl WorldCard {
         put_var_i32(&mut out, CONNECTION_LAN);
         out
     }
+}
+
+fn shortened(text: &str) -> String {
+    text.chars().take(MAX_TEXT).collect()
 }

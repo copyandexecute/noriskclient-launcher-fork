@@ -1,6 +1,6 @@
 mod support;
 
-use norisk_console::discovery::{Body, WorldCard};
+use norisk_console::discovery::{Body, Packet, WorldCard};
 use norisk_console::{Bridge, BridgeError, Status};
 use support::{card, destination, open_bridge, FakeConsole, PORT, WORLD};
 
@@ -80,4 +80,73 @@ async fn the_port_is_free_again_after_the_bridge_closed() {
         tokio::time::sleep(std::time::Duration::from_millis(20)).await;
     }
     panic!("the port stayed taken");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn closing_during_a_visit_frees_the_port_at_once() {
+    let bridge = open_bridge().await;
+    let port = bridge.port();
+    let console = FakeConsole::new(&bridge, 2225);
+    let (world, _) = console.find_world();
+    console.offer(world, 1);
+    bridge.status().wait_for(|status| *status == Status::Joining).await.unwrap();
+    bridge.close().await;
+    Bridge::open(card(), destination(), port).await.unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn consoles_that_left_do_not_block_the_next_one() {
+    let bridge = open_bridge().await;
+    let console = FakeConsole::new(&bridge, 2225);
+    let (world, _) = console.find_world();
+    for connection in 1..=3 {
+        console.offer(world, connection);
+        console.receive();
+    }
+    let target = tokio::task::spawn_blocking(move || console.join(world)).await.unwrap();
+    assert_eq!(target.0, WORLD);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn several_consoles_join_at_the_same_time() {
+    let bridge = open_bridge().await;
+    let joins: Vec<_> = (0..4)
+        .map(|_| {
+            let console = FakeConsole::new(&bridge, 2259);
+            tokio::task::spawn_blocking(move || {
+                let (world, _) = console.find_world();
+                console.join(world)
+            })
+        })
+        .collect();
+    for join in joins {
+        assert_eq!(join.await.unwrap().0, WORLD);
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn broken_packets_and_offers_change_nothing() {
+    let bridge = open_bridge().await;
+    let console = FakeConsole::new(&bridge, 2225);
+    let (world, _) = console.find_world();
+    let offer = console.offer_text(1);
+    let sealed = Packet { sender: 9, body: Body::Message { recipient: world, text: offer.clone() } }.seal();
+    console.send_raw(&vec![7; 60_000]);
+    for step in 0..400 {
+        let mut packet = sealed.clone();
+        packet.truncate(sealed.len() - step % sealed.len());
+        let middle = packet.len() / 2;
+        packet[middle] ^= step as u8;
+        console.send_raw(&packet);
+        let cut = offer.len() * step / 800;
+        let text = format!("CONNECTREQUEST {} {}", step + 2, &offer[..cut]);
+        console.send(Body::Message { recipient: world, text });
+        tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+    }
+    let next = FakeConsole::new(&bridge, 2225);
+    let target = tokio::task::spawn_blocking(move || {
+        let (world, _) = next.find_world();
+        next.join(world)
+    });
+    assert_eq!(target.await.unwrap().0, WORLD);
 }

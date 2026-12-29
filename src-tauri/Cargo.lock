@@ -4732,6 +4732,7 @@ version = "0.1.0"
 dependencies = [
  "aes 0.8.4",
  "flate2",
+ "futures-util",
  "hex",
  "hmac 0.12.1",
  "log",

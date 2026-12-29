@@ -8,6 +8,7 @@ description = "Shows a NoRisk world in the LAN list of Minecraft Bedrock console
 [dependencies]
 aes = "0.8.4"
 flate2 = "1.0"
+futures-util = "0.3"
 hex = "0.4"
 hmac = "0.12.1"
 log = "0.4"
