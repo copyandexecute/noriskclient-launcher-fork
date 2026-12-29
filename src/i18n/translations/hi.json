@@ -3889,5 +3889,7 @@
   "console_play.error.not_allowed": "सेटिंग्स में ऐप को आस-पास के डिवाइस की अनुमति दें।",
   "bedrock.edition": "Minecraft संस्करण चुनें",
   "bedrock.get": "पाएँ",
-  "bedrock.join_server": "सर्वर से जुड़ें"
+  "bedrock.join_server": "सर्वर से जुड़ें",
+  "bedrock.open": "Minecraft खोलें",
+  "bedrock.error.not_started": "Minecraft नहीं खुला। क्या यह इंस्टॉल है?"
 }

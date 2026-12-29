@@ -3,6 +3,7 @@ use tauri::AppHandle;
 use crate::bedrock;
 use crate::error::CommandError;
 
+#[cfg(desktop)]
 #[tauri::command]
 pub async fn is_bedrock_installed() -> bool {
     bedrock::is_installed()

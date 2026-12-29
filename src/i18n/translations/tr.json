@@ -3887,5 +3887,7 @@
   "console_play.error.not_allowed": "Ayarlardan uygulamanın yakındaki cihazlara erişmesine izin ver.",
   "bedrock.edition": "Minecraft sürümünü seç",
   "bedrock.get": "Edin",
-  "bedrock.join_server": "Sunucuya katıl"
+  "bedrock.join_server": "Sunucuya katıl",
+  "bedrock.open": "Minecraft'ı aç",
+  "bedrock.error.not_started": "Minecraft açılmadı. Yüklü mü?"
 }

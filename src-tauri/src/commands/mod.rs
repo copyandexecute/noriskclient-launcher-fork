@@ -20,7 +20,6 @@ pub mod live_commands;
 pub mod mcreal_commands;
 pub mod moderation_commands;
 pub mod request_context;
-#[cfg(desktop)]
 pub mod bedrock_commands;
 #[cfg(desktop)]
 pub mod clip_commands;

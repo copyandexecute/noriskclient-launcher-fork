@@ -3890,5 +3890,7 @@
   "console_play.error.not_allowed": "Autorise l'appli à accéder aux appareils à proximité dans les réglages.",
   "bedrock.edition": "Choisir l'édition de Minecraft",
   "bedrock.get": "Obtenir",
-  "bedrock.join_server": "Rejoindre un serveur"
+  "bedrock.join_server": "Rejoindre un serveur",
+  "bedrock.open": "Ouvrir Minecraft",
+  "bedrock.error.not_started": "Minecraft ne s'est pas ouvert. Est-il installé ?"
 }

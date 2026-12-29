@@ -3921,5 +3921,7 @@
   "console_play.error.not_allowed": "Allow the app to access nearby devices in the settings.",
   "bedrock.edition": "Choose the Minecraft edition",
   "bedrock.get": "Get it",
-  "bedrock.join_server": "Join a server"
+  "bedrock.join_server": "Join a server",
+  "bedrock.open": "Open Minecraft",
+  "bedrock.error.not_started": "Minecraft did not open. Is it installed?"
 }

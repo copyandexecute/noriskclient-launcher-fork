@@ -1,11 +1,11 @@
-use log::info;
+use log::{info, warn};
 use norisk_console::Destination;
 use tauri::AppHandle;
 use tauri_plugin_opener::OpenerExt;
 use url::Url;
 
 use crate::console_play::{server_address, ConsolePlayError};
-use crate::error::{AppError, CommandError};
+use crate::error::CommandError;
 
 const START: &str = "minecraft://";
 const CONNECT: &str = "minecraft://connect/";
@@ -25,7 +25,18 @@ pub fn start(app: &AppHandle, server: Option<&str>) -> Result<(), CommandError> 
     info!("[Bedrock] Starting, {}", if server.is_some() { "straight to a server" } else { "title screen" });
     app.opener()
         .open_url(start_link(server.as_ref()), None::<&str>)
-        .map_err(|e| AppError::Other(format!("Minecraft Bedrock did not start: {e}")).into())
+        .map_err(|e| did_not_start(&e.to_string()))
+}
+
+fn did_not_start(reason: &str) -> CommandError {
+    warn!("[Bedrock] Did not start: {reason}");
+    CommandError {
+        message: format!("Minecraft Bedrock did not start: {reason}"),
+        kind: "Bedrock".to_string(),
+        translatable_key: Some("bedrock.error.not_started".to_string()),
+        args: None,
+        status: None,
+    }
 }
 
 #[cfg(windows)]
@@ -46,7 +57,7 @@ pub fn is_installed() -> bool {
     packages > 0
 }
 
-#[cfg(not(windows))]
+#[cfg(all(desktop, not(windows)))]
 pub fn is_installed() -> bool {
     false
 }

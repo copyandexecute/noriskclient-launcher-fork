@@ -3890,5 +3890,7 @@
   "console_play.error.not_allowed": "Permite a la app acceder a dispositivos cercanos en los ajustes.",
   "bedrock.edition": "Elegir la edición de Minecraft",
   "bedrock.get": "Obtener",
-  "bedrock.join_server": "Entrar a un servidor"
+  "bedrock.join_server": "Entrar a un servidor",
+  "bedrock.open": "Abrir Minecraft",
+  "bedrock.error.not_started": "Minecraft no se abrió. ¿Está instalado?"
 }

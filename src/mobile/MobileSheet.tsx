@@ -96,7 +96,13 @@ export function MobileSheet({ title, onClose, children, tall = false }: MobileSh
           ) : (
             <div className="flex items-center justify-between">
               <h2 className="font-minecraft text-xl normal-case text-white">{title}</h2>
-              <button type="button" className="text-white/60" onClick={close} aria-label={t("common.close")}>
+              <button
+                type="button"
+                className="text-white/60"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={close}
+                aria-label={t("common.close")}
+              >
                 <Icon icon="solar:close-circle-bold" className="h-7 w-7" />
               </button>
             </div>

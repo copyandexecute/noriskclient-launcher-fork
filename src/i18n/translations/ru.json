@@ -3947,5 +3947,7 @@
   "console_play.error.not_allowed": "Разреши приложению доступ к устройствам поблизости в настройках.",
   "bedrock.edition": "Выбрать издание Minecraft",
   "bedrock.get": "Получить",
-  "bedrock.join_server": "Зайти на сервер"
+  "bedrock.join_server": "Зайти на сервер",
+  "bedrock.open": "Открыть Minecraft",
+  "bedrock.error.not_started": "Minecraft не открылся. Он установлен?"
 }

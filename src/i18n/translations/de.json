@@ -3921,5 +3921,7 @@
   "console_play.error.not_allowed": "Erlaube der App in den Einstellungen den Zugriff auf Geräte in der Nähe.",
   "bedrock.edition": "Minecraft-Version wählen",
   "bedrock.get": "Holen",
-  "bedrock.join_server": "Server beitreten"
+  "bedrock.join_server": "Server beitreten",
+  "bedrock.open": "Minecraft öffnen",
+  "bedrock.error.not_started": "Minecraft ließ sich nicht öffnen. Ist es installiert?"
 }
