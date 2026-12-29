@@ -11,6 +11,7 @@ import { useProfileStore } from "../../store/profile-store";
 import { useConfirmDialog } from "../../hooks/useConfirmDialog";
 import { useDelayedTrue } from "../../hooks/useDelayedTrue";
 import { parseErrorMessage } from "../../utils/error-utils";
+import { warnAboutMissingDependencies } from "../../utils/missing-dependency-warning";
 import * as SyncPackService from "../../services/sync-pack-service";
 import type {
   DetachMode,
@@ -218,6 +219,7 @@ export function useSyncPacks() {
                 }),
               );
             }
+            warnAboutMissingDependencies("syncPacks.mods.missingDependencies", outcome.missing_dependencies);
           } catch (err) {
             toast.error(
               t("syncPacks.drop.error", { name, error: parseErrorMessage(err) }),

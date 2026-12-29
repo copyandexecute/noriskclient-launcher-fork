@@ -51,6 +51,7 @@ export interface DroppedSyncResult {
   identified_mods: string[];
   local_jars: string[];
   modpack: DroppedModpack | null;
+  missing_dependencies: string[];
 }
 
 export interface DroppedModpack {
