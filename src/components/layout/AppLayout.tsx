@@ -38,6 +38,9 @@ import { parseErrorMessage } from "../../utils/error-utils";
 import { isMobile } from "../../lib/platform";
 import { McRealOverlay } from "../mcreal/McRealOverlay";
 import { useMcRealOverlayStore } from "../../store/mcreal-overlay-store";
+import { perAccount } from "../account/perAccount";
+
+const AccountSocialsModal = perAccount(SocialsModal);
 
 const updateTooltip = (update: LauncherUpdate) => {
   if (update.from_store) return 'header.update.tooltip_store';
@@ -138,7 +141,7 @@ export function AppLayout({
   return (
     <div
       ref={launcherRef}
-      className="relative flex h-screen w-full overflow-hidden border border-white/10"
+      className="relative isolate flex h-screen w-full overflow-hidden border border-white/10"
       style={surfaceStyle}
     >
       {mcRealOpen && <McRealOverlay onClose={closeMcReal} />}
@@ -162,7 +165,7 @@ export function AppLayout({
         </div>
       </div>
       {/* Global Modals Portal */}
-      <SocialsModal />
+      <AccountSocialsModal />
       <ProfileWizardV2Modal />
       <ProfileSettingsModal />
       <SettingsModal />
@@ -252,7 +255,7 @@ function HeaderBar() {
 
   return (
     <div
-      className="z-10 flex h-16 shrink-0 items-center justify-between gap-4 pl-3 pr-5"
+      className="flat-surface z-10 flex h-16 shrink-0 items-center justify-between gap-4 pl-3 pr-5"
       data-tauri-drag-region
     >
       <div className="flex shrink-0 items-center gap-3" data-tauri-drag-region>

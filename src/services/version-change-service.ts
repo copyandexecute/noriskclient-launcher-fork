@@ -1,31 +1,33 @@
 import { planVersionChange, type VersionChangePlan } from "../lib/version-change-plan";
 import { ContentType } from "../types/content";
 import type { LocalContentItem, Profile } from "../types/profile";
-import { ModPlatform } from "../types/unified";
+import { ModPlatform, type InstalledFileInfo } from "../types/unified";
 import { versionLoadersForContent } from "../utils/mod-install";
-import { getContentPlatform, getUpdateIdentifier } from "../utils/update-identifier-utils";
+import { getContentPlatform, getInstalledCurseForgeFile, getUpdateIdentifier } from "../utils/update-identifier-utils";
 import { toggleContentsFromProfile } from "./content-service";
 import { getLocalContent } from "./profile-service";
 import UnifiedService from "./unified-service";
 
 export async function loadVersionChangePlan(profile: Profile, gameVersion: string): Promise<VersionChangePlan> {
-  const content = await getLocalContent({
+  const mods = await getLocalContent({
     profile_id: profile.id,
     content_type: ContentType.Mod,
     calculate_hashes: true,
     fetch_modrinth_data: true,
     cache_behaviour: "stale_while_revalidate",
   });
-  const mods = content.filter((mod) => !mod.is_disabled);
   if (mods.length === 0) return planVersionChange([], () => undefined, true);
 
   const platforms: Record<string, ModPlatform> = {};
   const fingerprints: Record<string, number> = {};
+  const installedFiles: Record<string, InstalledFileInfo> = {};
   for (const mod of mods) {
     const identifier = getUpdateIdentifier(mod);
     if (!identifier) continue;
     platforms[identifier] = getContentPlatform(mod) === "CurseForge" ? ModPlatform.CurseForge : ModPlatform.Modrinth;
     if (mod.curseforge_info?.fingerprint != null) fingerprints[identifier] = mod.curseforge_info.fingerprint;
+    const installedFile = getInstalledCurseForgeFile(mod);
+    if (installedFile) installedFiles[identifier] = installedFile;
   }
 
   const { updates, failed_platforms = [] } = await UnifiedService.checkModUpdates(
@@ -36,6 +38,7 @@ export async function loadVersionChangePlan(profile: Profile, gameVersion: strin
       game_versions: [gameVersion],
       hash_platforms: platforms,
       hash_fingerprints: fingerprints,
+      hash_installed_info: installedFiles,
     },
     "stale_while_revalidate",
   );

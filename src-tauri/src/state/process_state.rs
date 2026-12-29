@@ -1,14 +1,21 @@
+use crate::minecraft::downloads::accepted_missing_files::AcceptedMissingFiles;
 use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
 use crate::error::{AppError, Result};
+use crate::minecraft::launch::game_start::GameStart;
 use crate::minecraft::launch::sandbox_runtime::GameCommand;
+use crate::minecraft::launch::unpack_turn::{hold_until_unpacked, UnpackTurn, UnpackTurns, MAX_UNPACK_TIME};
 use crate::minecraft::downloads::mod_resolver::{
     ModOutcome, ModResolutionReport, ModResolutionStatus,
 };
 use crate::state::event_state::{
     publish_process_exit, EventPayload, EventType, MinecraftProcessExitedPayload,
 };
+use crate::minecraft::downloads::mc_client_download::MinecraftClientDownloadService;
 use crate::state::{self, post_init::PostInitializationHandler, State};
 use crate::utils::file_utils::read_file_content_lossy;
+use crate::utils::mod_cache_cleanup::check_unpacked_mods_again;
+#[cfg(desktop)]
+use crate::utils::quit_hold::SANDBOXED_GAMES;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use dashmap::{DashMap, Entry};
@@ -18,6 +25,7 @@ use std::collections::HashMap;
 use std::future::Future;
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Instant;
 use sysinfo::{CpuRefreshKind, Pid, ProcessesToUpdate, System};
 use tokio::fs::{self as async_fs};
 use tokio::sync::Mutex;
@@ -37,6 +45,8 @@ pub struct ProcessManager {
     save_lock: Mutex<()>,
     loaded: OnceCell<()>,
     launching_processes: Arc<DashMap<Uuid, JoinHandle<()>>>,
+    pub unpack_turns: UnpackTurns,
+    pub accepted_missing_files: AcceptedMissingFiles,
 
     crash_report_contents: Arc<DashMap<Uuid, String>>,
 }
@@ -259,7 +269,37 @@ pub async fn build_crash_mod_manifest(
         Err(e) => log::warn!("[CrashManifest] Could not list sync pack mods: {}", e),
     }
 
+    match crate::utils::local_mods::switched_on(profile.id).await {
+        Ok(mods) => {
+            let unlisted = unlisted_local_mods(mods, &out);
+            out.extend(unlisted);
+        }
+        Err(e) => log::warn!("[CrashManifest] Could not list local mods: {}", e),
+    }
+
     out
+}
+
+pub fn unlisted_local_mods(mods: Vec<crate::utils::local_mods::LocalMod>, listed: &[CrashModInfo]) -> Vec<CrashModInfo> {
+    let is_listed = |file: &str| {
+        listed.iter().filter(|m| m.enabled).any(|m| {
+            m.filename.as_deref().is_some_and(|name| name.eq_ignore_ascii_case(file))
+                || jar_stem(file).is_some_and(|stem| m.id.eq_ignore_ascii_case(&stem))
+        })
+    };
+    mods.into_iter()
+        .filter(|m| !is_listed(&m.file_name))
+        .flat_map(|m| {
+            m.ids.into_iter().map(move |id| CrashModInfo {
+                name: Some(id.clone()),
+                id,
+                source: Some("local".to_string()),
+                enabled: true,
+                filename: Some(m.file_name.clone()),
+                ..Default::default()
+            })
+        })
+        .collect()
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -311,6 +351,8 @@ impl ProcessManager {
             save_lock,
             loaded: OnceCell::new(),
             launching_processes,
+            unpack_turns: UnpackTurns::default(),
+            accepted_missing_files: AcceptedMissingFiles::default(),
             crash_report_contents,
         })
     }
@@ -457,6 +499,7 @@ impl ProcessManager {
         memory_max_mb: u32,
         mods: Vec<CrashModInfo>,
         modpack: Option<CrashModpackInfo>,
+        unpack_turn: Option<UnpackTurn>,
     ) -> Result<Uuid> {
         log::info!("Attempting to start process for profile {}", profile_id);
 
@@ -475,6 +518,7 @@ impl ProcessManager {
         let session_start = Utc::now();
 
         let mut log_session_id: Option<String> = None;
+        let mut game_log: Option<PathBuf> = None;
         let mut log_writer_handle: Option<
             Arc<Mutex<crate::utils::bounded_log_writer::BoundedLogWriter>>,
         > = None;
@@ -510,6 +554,7 @@ impl ProcessManager {
                                 log_path,
                                 crate::utils::bounded_log_writer::MAX_LOG_BYTES / (1024 * 1024)
                             );
+                            game_log = Some(log_path);
                         }
                         Err(e) => log::warn!(
                             "Could not open {:?} for bounded stdout/stderr capture: {}",
@@ -522,17 +567,24 @@ impl ProcessManager {
             }
         }
 
+        let spawned_at = Instant::now();
         let mut child = command.spawn().await.inspect_err(|e| {
             log::error!("Failed to spawn the game process: {}", e);
         })?;
 
+        let pid = child.id().ok_or_else(|| {
+            log::error!("Failed to get PID immediately after spawning process.");
+            AppError::ProcessSpawnFailed("Could not get PID".to_string())
+        })?;
+
         let (stdout, stderr) = child.take_output();
-        for (pipe, tag) in [(stdout, "stdout"), (stderr, "stderr")] {
+        let game_start = GameStart::new(pid, spawned_at);
+        for (pipe, tag, game_start) in [(stdout, "stdout", Some(game_start)), (stderr, "stderr", None)] {
             let Some(mut pipe) = pipe else { continue };
             let writer = log_writer_handle.clone();
             tokio::spawn(async move {
                 match writer {
-                    Some(writer) => crate::utils::bounded_log_writer::forward_pipe(pipe, writer, tag).await,
+                    Some(writer) => crate::utils::bounded_log_writer::forward_pipe(pipe, writer, tag, game_start).await,
                     None => {
                         tokio::io::copy(&mut pipe, &mut tokio::io::sink()).await.ok();
                     }
@@ -540,10 +592,9 @@ impl ProcessManager {
             });
         }
 
-        let pid = child.id().ok_or_else(|| {
-            log::error!("Failed to get PID immediately after spawning process.");
-            AppError::ProcessSpawnFailed("Could not get PID".to_string())
-        })?;
+        let unpacking = unpack_turn
+            .zip(game_log)
+            .map(|(turn, game_log)| tokio::spawn(hold_until_unpacked(turn, game_log, MAX_UNPACK_TIME)));
 
         let metadata = ProcessMetadata {
             id: process_id,
@@ -659,6 +710,9 @@ impl ProcessManager {
             );
 
             let exit_status_res = child.wait().await;
+            if let Some(unpacking) = unpacking {
+                unpacking.abort();
+            }
 
             let exit_code: Option<i32> = match exit_status_res {
                 Ok(code) => {
@@ -698,6 +752,14 @@ impl ProcessManager {
                     process_id
                 );
                 success = true;
+            }
+            if !success {
+                MinecraftClientDownloadService::check_again_on_next_start().await;
+                if let Ok(state) = &state_for_monitor_res {
+                    if let Ok(folder) = state.profile_manager.get_profile_instance_path(profile_id).await {
+                        check_unpacked_mods_again(&folder).await;
+                    }
+                }
             }
 
             let exiting_process_metadata_clone: Option<ProcessMetadata> = {
@@ -864,7 +926,7 @@ impl ProcessManager {
             #[cfg(desktop)]
             if let Ok(global_state) = State::get().await {
                 let launcher_config = global_state.config_manager.get_config().await;
-                if launcher_config.hide_on_process_start {
+                if launcher_config.hide_on_process_start && !SANDBOXED_GAMES.is_quitting() {
                     log::info!("Showing main window after process exit (hide_on_process_start = true)");
                     crate::utils::main_window::show(&app_handle_clone_for_monitor);
                 }
