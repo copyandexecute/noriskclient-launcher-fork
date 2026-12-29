@@ -1,24 +1,16 @@
 use super::mod_resolver::TargetMod;
 use crate::error::Result;
+use crate::utils::mod_config::read_forge_mod_names;
 use crate::utils::trash_utils::move_path_to_trash;
 use log::{info, warn};
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use tokio::fs;
 
-const NORISK_PREFIX: &str = "nrc-";
+const OWN_MOD_PREFIX: &str = "nrc-";
 
 pub async fn find(target_mods: &[TargetMod], mods_dir: &Path) -> Result<Vec<PathBuf>> {
-    let mut leftovers = Vec::new();
-    if !fs::try_exists(mods_dir).await? {
-        return Ok(leftovers);
-    }
-    let mut entries = fs::read_dir(mods_dir).await?;
-    while let Some(entry) = entries.next_entry().await? {
-        let path = entry.path();
-        if path.is_file() && target_mods.iter().any(|target| is_leftover_of(&path, target)) {
-            leftovers.push(path);
-        }
-    }
+    let (target_mods, mods_dir) = (target_mods.to_vec(), mods_dir.to_path_buf());
+    let leftovers = tokio::task::spawn_blocking(move || find_in(&target_mods, &mods_dir)).await??;
     Ok(leftovers)
 }
 
@@ -32,23 +24,40 @@ pub async fn remove(target_mods: &[TargetMod], mods_dir: &Path) -> Result<()> {
     Ok(())
 }
 
-fn is_leftover_of(jar: &Path, target: &TargetMod) -> bool {
-    let Some(name) = jar.file_name().and_then(|name| name.to_str()) else {
-        return false;
-    };
-    if jar == target.cache_path {
-        return false;
+fn find_in(target_mods: &[TargetMod], mods_dir: &Path) -> std::io::Result<Vec<PathBuf>> {
+    let mut jars = jars_in(mods_dir)?;
+    jars.retain(|jar| target_mods.iter().all(|target| target.cache_path != *jar));
+    if jars.is_empty() {
+        return Ok(jars);
     }
-    let artifact = norisk_artifact(name);
-    name == target.filename || (artifact.is_some() && artifact == norisk_artifact(&target.filename))
+    let own_mods: HashSet<String> = target_mods
+        .iter()
+        .filter(|target| target.filename.starts_with(OWN_MOD_PREFIX))
+        .flat_map(|target| read_forge_mod_names(&target.cache_path).unwrap_or_default())
+        .collect();
+    jars.retain(|jar| {
+        target_mods.iter().any(|target| jar.ends_with(&target.filename)) || holds_only(jar, &own_mods)
+    });
+    Ok(jars)
 }
 
-fn norisk_artifact(filename: &str) -> Option<&str> {
-    let stem = filename.strip_suffix(".jar")?;
-    let version_start = stem
-        .match_indices('-')
-        .map(|(dash, _)| dash)
-        .find(|dash| stem[dash + 1..].starts_with(|c: char| c.is_ascii_digit()))?;
-    let artifact = &stem[..version_start];
-    artifact.starts_with(NORISK_PREFIX).then_some(artifact)
+fn jars_in(mods_dir: &Path) -> std::io::Result<Vec<PathBuf>> {
+    let entries = match std::fs::read_dir(mods_dir) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(e),
+    };
+    Ok(entries
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|extension| extension == "jar") && path.is_file())
+        .collect())
+}
+
+fn holds_only(jar: &Path, own_mods: &HashSet<String>) -> bool {
+    if own_mods.is_empty() {
+        return false;
+    }
+    let names = read_forge_mod_names(jar).unwrap_or_default();
+    !names.is_empty() && names.iter().all(|name| own_mods.contains(name))
 }

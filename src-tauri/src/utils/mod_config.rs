@@ -137,6 +137,49 @@ pub fn read_mod_ids(jar: &Path) -> Result<Vec<String>> {
     Ok(ids)
 }
 
+pub fn read_forge_mod_names(jar: &Path) -> Result<Vec<String>> {
+    let Some(mut archive) = open_jar(jar)? else {
+        return Ok(Vec::new());
+    };
+    let mut names = Vec::new();
+    let sources: [(&str, fn(&str) -> Vec<String>); 4] = [
+        ("META-INF/neoforge.mods.toml", toml_mod_ids),
+        ("META-INF/mods.toml", toml_mod_ids),
+        ("mcmod.info", mcmod_ids),
+        ("META-INF/MANIFEST.MF", core_plugin),
+    ];
+    for (metadata_file, names_in) in sources {
+        if let Some(content) = read_metadata(&mut archive, metadata_file)? {
+            names.extend(names_in(&content));
+        }
+    }
+    Ok(names)
+}
+
+fn mcmod_ids(content: &str) -> Vec<String> {
+    let Ok(root) = serde_json::from_str::<Value>(content) else {
+        return Vec::new();
+    };
+    root.get("modList")
+        .unwrap_or(&root)
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|declared| declared.get("modid")?.as_str())
+        .map(str::to_string)
+        .collect()
+}
+
+fn core_plugin(manifest: &str) -> Vec<String> {
+    manifest
+        .replace("\r\n", "\n")
+        .replace("\n ", "")
+        .lines()
+        .filter_map(|line| line.strip_prefix("FMLCorePlugin:"))
+        .map(|class| class.trim().to_string())
+        .collect()
+}
+
 pub fn read_toml_mods(jar: &Path, metadata_file: &str) -> Result<Vec<DeclaredMod>> {
     let Some(mut archive) = open_jar(jar)? else {
         return Ok(Vec::new());
