@@ -1,4 +1,5 @@
 pub mod cape_api;
+pub mod client_release_api;
 pub mod core_api;
 pub mod cosmetic_api;
 pub mod cosmetic_icons;

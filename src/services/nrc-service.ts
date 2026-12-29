@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
-import type { LauncherNewsPage } from '../types/launcherNews';
+import type { LauncherNewsPage, NewsLocale } from '../types/launcherNews';
+import type { ClientRelease } from '../types/clientRelease';
 import type { LauncherUpdate, UpdateInfo } from '../types/updater';
 import type { Profile } from '../types/profile';
 import type { AdventCalendarDay } from '../types/advent';
@@ -12,6 +13,10 @@ import { logInfo, logError } from '../utils/logging-utils';
 
 export const fetchLauncherNews = (page: number, limit: number): Promise<LauncherNewsPage> => {
   return invoke('get_launcher_news_command', { page, limit });
+};
+
+export const fetchLatestClientRelease = (locale: NewsLocale): Promise<ClientRelease | null> => {
+  return invoke('get_latest_client_release_command', { locale });
 };
 
 /**

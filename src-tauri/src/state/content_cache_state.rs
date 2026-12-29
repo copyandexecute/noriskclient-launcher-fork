@@ -360,6 +360,32 @@ impl ContentCacheManager {
         }
     }
 
+    pub async fn fresh_or_fetch<T, F, Fut>(&self, kind: &str, key: &str, ttl_ms: u64, fetch: F) -> Result<T>
+    where
+        T: Serialize + DeserializeOwned + Clone,
+        F: FnOnce() -> Fut,
+        Fut: std::future::Future<Output = Result<T>>,
+    {
+        let cached = self.get_entry::<T>(kind, key).await;
+        if let Some(fresh) = cached.as_ref().filter(|entry| entry.is_fresh()).and_then(|entry| entry.data.clone()) {
+            return Ok(fresh);
+        }
+
+        match fetch().await {
+            Ok(fetched) => {
+                self.put_entry(kind, key, None, Some(&fetched), ttl_ms).await;
+                Ok(fetched)
+            }
+            Err(err) => match cached.and_then(|entry| entry.data) {
+                Some(stale) => {
+                    warn!("[ContentCache] loading {kind} {key} failed, using the last answer: {err}");
+                    Ok(stale)
+                }
+                None => Err(err),
+            },
+        }
+    }
+
     pub async fn put_entry<T: Serialize>(
         &self,
         kind: &str,

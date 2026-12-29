@@ -3,7 +3,6 @@ use crate::error::Result;
 use crate::integrations::lenient;
 use crate::state::content_cache_state::ContentCacheManager;
 use crate::utils::http_client::nrc_get;
-use log::warn;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
@@ -59,23 +58,8 @@ impl LauncherNewsApi {
             return Self::get_page(true, page, limit).await;
         }
         let key = format!("{page}:{limit}");
-        let cached = cache.get_entry::<LauncherNewsPage>(NEWS_CACHE_KIND, &key).await;
-        if let Some(fresh) = cached.as_ref().filter(|entry| entry.is_fresh()).and_then(|entry| entry.data.clone()) {
-            return Ok(fresh);
-        }
-
-        match Self::get_page(false, page, limit).await {
-            Ok(fresh) => {
-                cache.put_entry(NEWS_CACHE_KIND, &key, None, Some(&fresh), NEWS_CACHE_TTL_MS).await;
-                Ok(fresh)
-            }
-            Err(err) => match cached.and_then(|entry| entry.data) {
-                Some(stale) => {
-                    warn!("[News] loading page {key} failed, showing the last answer: {err}");
-                    Ok(stale)
-                }
-                None => Err(err),
-            },
-        }
+        cache
+            .fresh_or_fetch(NEWS_CACHE_KIND, &key, NEWS_CACHE_TTL_MS, || Self::get_page(false, page, limit))
+            .await
     }
 }
