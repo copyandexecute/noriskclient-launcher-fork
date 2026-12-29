@@ -8,6 +8,7 @@ const argsPerKey: Record<string, number> = {
   "errors.file_in_use": 1,
   "errors.sources_jar": 1,
   "errors.pack_files_missing": 2,
+  "console_play.error.port": 1,
 };
 
 test("errors of the backend fill their numbered placeholders in every language", () => {

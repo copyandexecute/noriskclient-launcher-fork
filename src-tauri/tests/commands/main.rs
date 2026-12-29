@@ -1,3 +1,5 @@
+mod bedrock;
+mod console_play;
 mod content_command;
 mod crash_fix_command;
 mod oauth_link;

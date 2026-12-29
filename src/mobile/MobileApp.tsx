@@ -5,6 +5,7 @@ import { useMinecraftAuthStore } from "../store/minecraft-auth-store";
 import { useFriendsRefresh } from "../components/friends/window/FriendsPanel";
 import { SettingsModal } from "../components/modals/SettingsModal";
 import { LauncherBackdrop, useLauncherSurface } from "../components/layout/LauncherBackdrop";
+import { useConsolePlayResume } from "../hooks/useConsolePlay";
 import { useLiveConnection } from "../hooks/useLiveConnection";
 import { MobileTabBar, type MobileTab } from "./MobileTabBar";
 import { HomeScreen } from "./screens/HomeScreen";
@@ -27,6 +28,7 @@ export function MobileApp() {
   const activeAccountId = useMinecraftAuthStore((s) => s.activeAccount?.id);
   const [tab, setTab] = useState<MobileTab>("home");
   useSystemBackButton();
+  useConsolePlayResume();
   const { style, shouldShowEffects } = useLauncherSurface(backdropTab(tab));
 
   return (
