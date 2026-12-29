@@ -128,11 +128,12 @@ use commands::profile_command::{
     create_profile, delete_profile, delete_world,
     export_profile, get_all_profiles_and_last_played, get_local_content,
     get_log_file_content,
-    get_norisk_packs_resolved, get_profile, get_profile_directory_level, add_profile_files,
+    get_norisk_packs_resolved, get_profile, get_profile_directory_level, get_profile_directory_size, add_profile_files,
+    delete_profile_entry, rename_profile_entry,
     get_profile_directory_structure, get_profile_log_files,
     get_servers_for_profile, edit_servers_for_profile,
     get_default_jvm_args, get_default_memory_max_mb, patch_profile, get_system_ram_mb, get_worlds_for_profile,
-    export_world, import_profile, import_world, is_content_installed, is_profile_launching,
+    export_world, import_profile, import_world, is_content_installed, is_profile_launching, accept_missing_pack_files,
     launch_profile, list_profile_backups, list_profile_screenshots, rename_profile_screenshot, open_profile_folder,
     preview_import_pack, refresh_norisk_packs, refresh_standard_versions,
     rename_profile_group, repair_profile,
@@ -159,7 +160,7 @@ use commands::file_command::{get_icons_for_archives, list_launcher_logs, open_fi
 use commands::file_command::{delete_file, list_all_mc_logs, list_crash_reports, list_process_logs};
 
 // Import config commands
-use commands::config_commands::{get_app_version, get_launcher_config, get_sandbox_unavailable_reason, is_streaming_detected, set_launcher_config};
+use commands::config_commands::{get_app_version, get_launcher_config, get_sandbox_unavailable_reason, is_experimental_mode, is_streaming_detected, set_launcher_config};
 use commands::legal_commands::{acknowledge_legal_documents, acknowledge_legal_notice, get_legal_status};
 #[cfg(desktop)]
 use tauri::{
@@ -219,15 +220,21 @@ use commands::java_command::{
 };
 
 use commands::friends_command::{
-    get_friends, get_pending_requests, get_friends_user, send_friend_request,
+    get_friends, get_stored_friends, get_pending_requests, get_friends_user, send_friend_request,
     accept_friend_request, deny_friend_request, remove_friend, set_online_status,
     toggle_friend_ping, update_privacy_setting, get_or_create_chat,
-    get_private_chats, get_chat_messages, send_chat_message, edit_chat_message,
+    get_private_chats, get_chat_messages, get_stored_messages, sync_chat_messages, send_chat_message, send_chat_images, mark_chat_read,
+    chat_capabilities, edit_chat_message,
     delete_chat_message, add_message_reaction,
     remove_message_reaction,
 };
 #[cfg(desktop)]
 use commands::friends_command::{open_chat_window, open_friends_window};
+
+#[cfg(target_os = "macos")]
+pub fn restart_without_rosetta() {
+    utils::rosetta::restart_natively();
+}
 
 #[cfg(desktop)]
 pub fn handle_sandbox_helper() -> bool {
@@ -317,6 +324,8 @@ pub fn run() {
         })
         .plugin(tauri_plugin_deep_link::init())
         .plugin(ads::plugin());
+    #[cfg(windows)]
+    let builder = builder.plugin(utils::window_borders::plugin());
     #[cfg(mobile)]
     let builder = builder.plugin(tauri_plugin_haptics::init());
     builder
@@ -704,6 +713,8 @@ pub fn run() {
             #[cfg(desktop)]
             is_profile_launching,
             #[cfg(desktop)]
+            accept_missing_pack_files,
+            #[cfg(desktop)]
             get_processes,
             #[cfg(desktop)]
             get_process,
@@ -801,6 +812,8 @@ pub fn run() {
             #[cfg(desktop)]
             get_profile_directory_level,
             #[cfg(desktop)]
+            get_profile_directory_size,
+            #[cfg(desktop)]
             commands::mod_config_command::list_mod_config_files,
             #[cfg(desktop)]
             commands::mod_config_command::read_mod_config_file,
@@ -809,10 +822,15 @@ pub fn run() {
             #[cfg(desktop)]
             add_profile_files,
             #[cfg(desktop)]
+            rename_profile_entry,
+            #[cfg(desktop)]
+            delete_profile_entry,
+            #[cfg(desktop)]
             copy_profile,
             #[cfg(desktop)]
             export_profile,
             get_launcher_config,
+            is_experimental_mode,
             get_sandbox_unavailable_reason,
             is_streaming_detected,
             get_legal_status,
@@ -937,6 +955,7 @@ pub fn run() {
             commands::minecraft_command::get_base64_from_skin_source_command,
             #[cfg(desktop)]
             commands::file_command::get_image_thumbnail,
+            commands::file_command::get_icon_thumbnail,
             commands::file_command::import_background_media,
             download_template_and_open_explorer,
             #[cfg(desktop)]
@@ -1085,6 +1104,7 @@ pub fn run() {
             get_friends,
             get_pending_requests,
             get_friends_user,
+            get_stored_friends,
             send_friend_request,
             accept_friend_request,
             deny_friend_request,
@@ -1098,7 +1118,12 @@ pub fn run() {
             get_or_create_chat,
             get_private_chats,
             get_chat_messages,
+            get_stored_messages,
+            sync_chat_messages,
             send_chat_message,
+            send_chat_images,
+            mark_chat_read,
+            chat_capabilities,
             edit_chat_message,
             delete_chat_message,
             commands::live_commands::send_typing_indicator,
@@ -1181,6 +1206,9 @@ pub fn run() {
             commands::moderation_commands::block_player,
             commands::moderation_commands::unblock_player,
             commands::moderation_commands::get_blocked_players,
+            commands::account_deletion_commands::get_account_deletion,
+            commands::account_deletion_commands::request_account_deletion,
+            commands::account_deletion_commands::cancel_account_deletion,
             commands::mcreal_commands::mcreal_get_profile,
             #[cfg(desktop)]
             commands::support_command::support_request_fetch,
@@ -1284,7 +1312,13 @@ pub fn run() {
                     utils::startup_failure::startup_finished();
                 }
                 #[cfg(desktop)]
-                if matches!(event, tauri::RunEvent::ExitRequested { .. }) {
+                if let tauri::RunEvent::ExitRequested { api, code, .. } = &event {
+                    if *code != Some(tauri::RESTART_EXIT_CODE)
+                        && utils::main_window::hide_until_games_end(app_handle)
+                    {
+                        api.prevent_exit();
+                        return;
+                    }
                     utils::exit_guard::begin(app_handle);
                     utils::exit_guard::step("Closing the ad view", || ads::shut_down(app_handle));
                     utils::exit_guard::step("Hanging up voice", voice::service::shut_down);

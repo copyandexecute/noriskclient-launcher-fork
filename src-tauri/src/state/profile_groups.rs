@@ -82,15 +82,20 @@ impl ProfileManager {
             let Err(error) = self.set_group(*id, to).await else {
                 continue;
             };
+            if moves_folder {
+                move_group_folder(&to_folder, &from_folder).await?;
+            }
             for (id, group) in &members[..=index] {
                 if let Err(e) = self.set_group(*id, group).await {
                     warn!("Could not put profile {} back into group '{}': {}", id, group, e);
                 }
             }
-            if moves_folder {
-                move_group_folder(&to_folder, &from_folder).await?;
-            }
             return Err(error);
+        }
+        if moves_folder {
+            if let Err(e) = self.follow_moved_folder(&from_folder, &to_folder).await {
+                warn!("Could not save the new place of the group folder {:?}: {}", to_folder, e);
+            }
         }
         Ok(())
     }

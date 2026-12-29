@@ -16,13 +16,14 @@ use log::trace;
 use log::warn;
 #[cfg(desktop)]
 use machineid_rs::{Encryption, HWIDComponent, IdBuilder};
+use once_cell::sync::Lazy;
 use p256::ecdsa::signature::Signer;
 use p256::ecdsa::{Signature, SigningKey, VerifyingKey};
 use p256::pkcs8::{DecodePrivateKey, EncodePrivateKey, LineEnding};
 use rand::rngs::OsRng;
 use rand::Rng;
 use reqwest::header::HeaderMap;
-use reqwest::Response;
+use reqwest::{Response, StatusCode};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -93,6 +94,10 @@ pub struct Credentials {
 impl Credentials {
     pub fn is_review(&self) -> bool {
         self.auth_flow == Some(AuthFlow::Review)
+    }
+
+    pub fn needs_staging(&self) -> bool {
+        self.is_review()
     }
 
     pub fn apply_refresh(&mut self, refreshed: Credentials) {
@@ -272,6 +277,15 @@ fn publish_log_redactions(accounts: &[Credentials]) {
     crate::utils::security_utils::set_known_accounts(&pairs);
 }
 
+pub fn active_needs_staging(accounts: &[Credentials]) -> bool {
+    accounts.iter().any(|account| account.active && account.needs_staging())
+}
+
+fn publish_accounts(accounts: &[Credentials]) {
+    publish_log_redactions(accounts);
+    api_base::set_account_needs_staging(active_needs_staging(accounts));
+}
+
 #[derive(Clone)]
 pub struct MinecraftAuthStore {
     accounts: Arc<RwLock<Vec<Credentials>>>,
@@ -342,7 +356,7 @@ impl MinecraftAuthStore {
             let has_device_token = store.token.is_some();
             let mut accounts = self.accounts.write().await;
             *accounts = store.accounts;
-            publish_log_redactions(&accounts);
+            publish_accounts(&accounts);
 
             // Also restore saved device token
             {
@@ -374,7 +388,7 @@ impl MinecraftAuthStore {
                 token: device_token.clone(),
             }
         };
-        publish_log_redactions(&store.accounts);
+        publish_accounts(&store.accounts);
         debug!(
             "[Storage] Saving AccountStore with {} accounts to: {}",
             store.accounts.len(),
@@ -803,10 +817,10 @@ impl MinecraftAuthStore {
         Ok(())
     }
 
-    pub async fn login_review(&self, code: &str, experimental_mode: bool) -> Result<Credentials> {
+    pub async fn login_review(&self, code: &str) -> Result<Credentials> {
         let system_id = norisk_system_id().await?;
-        let login = NoRiskApi::review_login(code, &system_id, experimental_mode).await?;
-        let credentials = review_credentials(login, code, experimental_mode, Utc::now());
+        let login = NoRiskApi::review_login(code, &system_id, true).await?;
+        let credentials = review_credentials(login, code, true, Utc::now());
         self.update_or_insert(credentials.clone()).await?;
         info!("[Review Login] Review account signed in");
         Ok(credentials)
@@ -1288,7 +1302,7 @@ impl MinecraftAuthStore {
                     return Ok(Some(stored));
                 }
             }
-            if refresh_unreachable_recently(creds.id) {
+            if is_refresh_paused(creds.id) {
                 return Ok(None);
             }
 
@@ -1324,7 +1338,7 @@ impl MinecraftAuthStore {
                         if is_offline_error(&err) {
                             emit_offline_mode(&creds.username).await;
                         }
-                        remember_refresh_unreachable(creds.id);
+                        pause_refresh(creds.id, refresh_pause(&err));
                         return Ok(None);
                     }
                     info!("[Token Check] Error during token refresh: {:?}", err);
@@ -1428,17 +1442,16 @@ impl MinecraftAuthStore {
             let mut accounts = self.accounts.write().await;
             debug!("[Account Manager] Successfully acquired write lock");
 
-            let initial_count = accounts.len();
+            let known = accounts.len();
             accounts.retain(|acc| acc.id != id);
-            let final_count = accounts.len();
 
-            if initial_count == final_count {
+            if accounts.len() == known {
                 info!("[Account Manager] Warning: No account found with ID {}", id);
             } else {
                 info!("[Account Manager] Successfully removed account");
             }
             debug!("[Account Manager] Releasing write lock");
-        } // Write-Lock wird hier freigegeben
+        }
 
         debug!("[Account Manager] Saving changes after account removal");
         self.save().await?;
@@ -1526,11 +1539,12 @@ const DIRECT_OAUTH_TOKEN_URL: &str = "https://login.microsoftonline.com/consumer
 
 const AUTH_REQUEST_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(20);
 const REFRESH_RETRY_PAUSE: std::time::Duration = std::time::Duration::from_secs(5);
+const RATE_LIMIT_PAUSE: std::time::Duration = std::time::Duration::from_secs(5 * 60);
 
 static MC_TOKEN_REFRESH: Mutex<()> = Mutex::const_new(());
 static NORISK_TOKEN_REFRESH: Mutex<()> = Mutex::const_new(());
-static REFRESH_UNREACHABLE: std::sync::Mutex<Option<(Uuid, std::time::Instant)>> =
-    std::sync::Mutex::new(None);
+static REFRESH_PAUSED_UNTIL: Lazy<std::sync::Mutex<HashMap<Uuid, std::time::Instant>>> =
+    Lazy::new(Default::default);
 
 pub fn review_credentials(
     login: ReviewLogin,
@@ -1593,16 +1607,29 @@ async fn is_account_in_game(_id: Uuid) -> Result<bool> {
     Ok(false)
 }
 
-fn refresh_unreachable_recently(id: Uuid) -> bool {
-    REFRESH_UNREACHABLE
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-        .is_some_and(|(at_id, at)| at_id == id && at.elapsed() < REFRESH_RETRY_PAUSE)
+pub fn refresh_pause(err: &AppError) -> std::time::Duration {
+    match err {
+        AppError::MinecraftAuthenticationError(MinecraftAuthenticationError::DeserializeResponse {
+            status_code: StatusCode::TOO_MANY_REQUESTS,
+            ..
+        }) => RATE_LIMIT_PAUSE,
+        _ => REFRESH_RETRY_PAUSE,
+    }
 }
 
-fn remember_refresh_unreachable(id: Uuid) {
-    *REFRESH_UNREACHABLE.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) =
-        Some((id, std::time::Instant::now()));
+fn is_refresh_paused(id: Uuid) -> bool {
+    REFRESH_PAUSED_UNTIL
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .get(&id)
+        .is_some_and(|until| std::time::Instant::now() < *until)
+}
+
+fn pause_refresh(id: Uuid, pause: std::time::Duration) {
+    REFRESH_PAUSED_UNTIL
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .insert(id, std::time::Instant::now() + pause);
 }
 
 pub struct RequestWithDate<T> {

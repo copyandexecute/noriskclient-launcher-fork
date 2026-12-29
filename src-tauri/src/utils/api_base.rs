@@ -1,12 +1,23 @@
 use log::{info, warn};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::RwLock;
 
 pub const PROD_DOMAIN: &str = "norisk.gg";
 pub const STAGING_DOMAIN: &str = "noriskclient.dev";
+const MEDIA: &str = "media";
 const BASE_VAR: &str = "NRC_API_BASE";
 const WS_VAR: &str = "NRC_WS_BASE";
 
 static DEV_SERVER: RwLock<Option<String>> = RwLock::new(None);
+static ACCOUNT_NEEDS_STAGING: AtomicBool = AtomicBool::new(false);
+
+pub fn set_account_needs_staging(needed: bool) {
+    ACCOUNT_NEEDS_STAGING.store(needed, Ordering::SeqCst);
+}
+
+pub fn account_needs_staging() -> bool {
+    ACCOUNT_NEEDS_STAGING.load(Ordering::SeqCst)
+}
 
 pub fn set_dev_server(dev_server: Option<&str>) {
     let dev_server = dev_server.and_then(normalize_dev_server);
@@ -109,6 +120,21 @@ pub fn api_url(is_experimental: bool, path: &str) -> String {
         path,
         env_override(BASE_VAR).as_deref(),
         env_override(&service_env_var(path)).as_deref(),
+    )
+}
+
+pub fn resolve_media_url(is_experimental: bool, override_base: Option<&str>, service_override: Option<&str>) -> String {
+    match non_empty(service_override).or(non_empty(override_base)) {
+        Some(base) => join(base, MEDIA),
+        None => join(&service_base(is_experimental, "ugc"), MEDIA),
+    }
+}
+
+pub fn media_url(is_experimental: bool) -> String {
+    resolve_media_url(
+        is_experimental,
+        env_override(BASE_VAR).as_deref(),
+        env_override(&service_env_var(MEDIA)).as_deref(),
     )
 }
 

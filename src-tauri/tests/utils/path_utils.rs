@@ -45,6 +45,19 @@ async fn a_level_lists_only_the_direct_entries_folders_first() {
     assert_eq!(nested.children[0].path, assets);
 }
 
+#[tokio::test]
+async fn the_size_of_a_folder_counts_everything_below_it() {
+    let root = tempfile::tempdir().expect("temp dir");
+    let region = root.path().join("saves").join("World").join("region");
+    std::fs::create_dir_all(&region).expect("region");
+    std::fs::write(region.join("r.0.0.mca"), [0; 40]).expect("region file");
+    std::fs::write(root.path().join("options.txt"), b"abc").expect("options");
+
+    assert_eq!(calculate_dir_size_recursively(root.path()).await.expect("size"), 43);
+    assert_eq!(calculate_dir_size_recursively(&region).await.expect("size"), 40);
+    assert_eq!(calculate_dir_size_recursively(&root.path().join("missing")).await.expect("size"), 0);
+}
+
 #[cfg(windows)]
 fn junction(link: &std::path::Path, target: &std::path::Path) {
     let status = std::process::Command::new("cmd")
@@ -213,4 +226,31 @@ async fn a_file_that_cannot_be_copied_leaves_no_half_profile() {
 
     assert!(result.is_err());
     assert!(!copy.exists());
+}
+
+#[test]
+fn a_disabled_mod_file_stays_disabled_after_a_version_switch() {
+    let mods = std::path::Path::new("mods");
+    let replaced = |current: &str| replacement_path(&mods.join(current), "sodium-2.jar");
+    assert_eq!(replaced("sodium-1.jar.disabled"), mods.join("sodium-2.jar.disabled"));
+    assert_eq!(replaced("sodium-1.jar"), mods.join("sodium-2.jar"));
+}
+
+#[tokio::test]
+async fn a_mod_that_ends_in_zip_is_added_as_jar() {
+    let root = tempfile::tempdir().expect("tempdir");
+    let mods = root.path().join("mods");
+    std::fs::create_dir(&mods).expect("mods");
+    let (mut added, mut skipped) = (0, 0);
+
+    for name in ["minimap-1.2.ZIP", "sodium.jar", "notes.txt"] {
+        let source = root.path().join(name);
+        std::fs::write(&source, name).expect("source");
+        copy_local_mod(&source, &mods, uuid::Uuid::new_v4(), &mut added, &mut skipped).await;
+    }
+
+    assert_eq!((added, skipped), (2, 1));
+    assert_eq!(std::fs::read(mods.join("minimap-1.2.jar")).expect("jar"), b"minimap-1.2.ZIP");
+    assert!(mods.join("sodium.jar").is_file());
+    assert!(root.path().join("minimap-1.2.ZIP").is_file());
 }
