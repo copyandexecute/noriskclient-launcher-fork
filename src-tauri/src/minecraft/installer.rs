@@ -731,6 +731,12 @@ pub async fn install_minecraft_version(
         None
     };
 
+    let is_forge_like = matches!(modloader_enum, ModLoader::Forge | ModLoader::NeoForge);
+    let jars_in_mods_folder = is_forge_like.then(|| {
+        let mods_dir = game_directory.join("mods");
+        tokio::task::spawn_blocking(move || leftover_mods::read_jars(&mods_dir))
+    });
+
     // --- Step: Ensure profile-defined mods are downloaded/verified in cache ---
     let mod_downloader_service =
         ModDownloadService::with_concurrency(launcher_config.concurrent_downloads)
@@ -962,9 +968,8 @@ pub async fn install_minecraft_version(
     )
     .await?;
 
-    let is_forge_like = matches!(modloader_enum, ModLoader::Forge | ModLoader::NeoForge);
-    if is_forge_like {
-        leftover_mods::remove(&target_mods, &instance_mods_dir).await?;
+    if let Some(jars) = jars_in_mods_folder {
+        leftover_mods::remove(&target_mods, jars.await??).await?;
     }
     let forgeloader = if is_forge_like {
         ForgeLibrariesDownload::new()

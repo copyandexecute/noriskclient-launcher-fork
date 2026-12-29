@@ -1,4 +1,4 @@
-use noriskclient_launcher_v3_lib::minecraft::downloads::leftover_mods::find;
+use noriskclient_launcher_v3_lib::minecraft::downloads::leftover_mods::{find, read_jars};
 use noriskclient_launcher_v3_lib::minecraft::downloads::mod_resolver::TargetMod;
 use std::fs::File;
 use std::io::Write;
@@ -33,10 +33,8 @@ impl Folders {
         target(jar(&self.cache(), name, metadata))
     }
 
-    async fn leftovers(&self, pack: &[TargetMod]) -> Vec<String> {
-        let mut names: Vec<String> = find(pack, &self.mods())
-            .await
-            .unwrap()
+    fn leftovers(&self, pack: &[TargetMod]) -> Vec<String> {
+        let mut names: Vec<String> = find(pack, read_jars(&self.mods()).unwrap())
             .iter()
             .map(|path| path.file_name().unwrap().to_string_lossy().into_owned())
             .collect();
@@ -59,8 +57,8 @@ fn target(cache_path: PathBuf) -> TargetMod {
     TargetMod { filename, cache_path, sha1: None }
 }
 
-#[tokio::test]
-async fn another_copy_of_a_norisk_mod_is_a_leftover_whatever_the_file_is_called() {
+#[test]
+fn another_copy_of_a_norisk_mod_is_a_leftover_whatever_the_file_is_called() {
     let folders = Folders::new();
     let client = folders.pack_mod(CLIENT, CLIENT_INFO);
     for name in ["nrc-client-26.3.1-working+forge.1.8.9.jar", "10.jar", CLIENT] {
@@ -68,13 +66,13 @@ async fn another_copy_of_a_norisk_mod_is_a_leftover_whatever_the_file_is_called(
     }
 
     assert_eq!(
-        folders.leftovers(&[client]).await,
+        folders.leftovers(&[client]),
         ["10.jar", "nrc-client-26.3.1-working+forge.1.8.9.jar", CLIENT]
     );
 }
 
-#[tokio::test]
-async fn a_norisk_mod_without_an_id_is_known_by_its_core_plugin() {
+#[test]
+fn a_norisk_mod_without_an_id_is_known_by_its_core_plugin() {
     let folders = Folders::new();
     let manifest = (
         "META-INF/MANIFEST.MF",
@@ -83,30 +81,30 @@ async fn a_norisk_mod_without_an_id_is_known_by_its_core_plugin() {
     let bootstrap = folders.pack_mod("nrc-mixin-bootstrap-26.4.2.jar", manifest);
     jar(&folders.mods(), "old.jar", manifest);
 
-    assert_eq!(folders.leftovers(&[bootstrap]).await, ["old.jar"]);
+    assert_eq!(folders.leftovers(&[bootstrap]), ["old.jar"]);
 }
 
-#[tokio::test]
-async fn a_norisk_mod_for_newer_forge_versions_is_known_by_its_toml() {
+#[test]
+fn a_norisk_mod_for_newer_forge_versions_is_known_by_its_toml() {
     let folders = Folders::new();
     let toml = ("META-INF/mods.toml", "[[mods]]\nmodId=\"nrcclient\"\nversion=\"1\"\n");
     let client = folders.pack_mod("nrc-client-26.4.2+forge.1.20.1.jar", toml);
     jar(&folders.mods(), "old.jar", toml);
 
-    assert_eq!(folders.leftovers(&[client]).await, ["old.jar"]);
+    assert_eq!(folders.leftovers(&[client]), ["old.jar"]);
 }
 
-#[tokio::test]
-async fn a_copy_of_a_pack_mod_with_the_same_name_is_a_leftover() {
+#[test]
+fn a_copy_of_a_pack_mod_with_the_same_name_is_a_leftover() {
     let folders = Folders::new();
     let skins = folders.pack_mod("3dskinlayers-a.jar", ("mcmod.info", "[]"));
     jar(&folders.mods(), "3dskinlayers-a.jar", ("mcmod.info", "[]"));
 
-    assert_eq!(folders.leftovers(&[skins]).await, ["3dskinlayers-a.jar"]);
+    assert_eq!(folders.leftovers(&[skins]), ["3dskinlayers-a.jar"]);
 }
 
-#[tokio::test]
-async fn mods_of_the_player_stay() {
+#[test]
+fn mods_of_the_player_stay() {
     let folders = Folders::new();
     let jei = ("mcmod.info", r#"{"modListVersion": 2, "modList": [{"modid": "jei"}]}"#);
     let pack = [folders.pack_mod(CLIENT, CLIENT_INFO), folders.pack_mod("jei-2.jar", jei)];
@@ -116,22 +114,22 @@ async fn mods_of_the_player_stay() {
     jar(&folders.mods(), "nrc-client-26.3.1.jar.disabled", CLIENT_INFO);
     std::fs::write(folders.mods().join("nrc-client-damaged.jar"), "no zip").unwrap();
 
-    assert!(folders.leftovers(&pack).await.is_empty());
+    assert!(folders.leftovers(&pack).is_empty());
 }
 
-#[tokio::test]
-async fn a_jar_that_is_loaded_from_the_mods_folder_itself_stays() {
+#[test]
+fn a_jar_that_is_loaded_from_the_mods_folder_itself_stays() {
     let folders = Folders::new();
     let own = target(jar(&folders.mods(), CLIENT, CLIENT_INFO));
 
-    assert!(folders.leftovers(&[own]).await.is_empty());
+    assert!(folders.leftovers(&[own]).is_empty());
 }
 
-#[tokio::test]
-async fn a_missing_mods_folder_has_no_leftovers() {
+#[test]
+fn a_missing_mods_folder_has_no_leftovers() {
     let folders = Folders::new();
     let client = folders.pack_mod(CLIENT, CLIENT_INFO);
     std::fs::remove_dir(folders.mods()).unwrap();
 
-    assert!(folders.leftovers(&[client]).await.is_empty());
+    assert!(folders.leftovers(&[client]).is_empty());
 }
