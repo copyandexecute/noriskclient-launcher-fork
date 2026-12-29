@@ -23,6 +23,7 @@ pub mod request_context;
 #[cfg(desktop)]
 pub mod clip_commands;
 pub mod config_commands;
+pub mod console_play_commands;
 #[cfg(desktop)]
 pub mod content_command;
 #[cfg(desktop)]

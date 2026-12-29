@@ -4727,6 +4727,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "norisk-console"
+version = "0.1.0"
+dependencies = [
+ "aes 0.8.4",
+ "flate2",
+ "futures-util",
+ "hex",
+ "hmac 0.12.1",
+ "log",
+ "rand 0.8.5",
+ "serde",
+ "sha2 0.10.8",
+ "str0m",
+ "thiserror 1.0.69",
+ "tokio",
+]
+
+[[package]]
 name = "norisk-frameshm"
 version = "0.1.0"
 dependencies = [
@@ -4858,6 +4876,7 @@ dependencies = [
  "md-5",
  "modrinth-sandbox",
  "norisk-capture",
+ "norisk-console",
  "norisk-ipc",
  "norisk-logging",
  "norisk-share",
