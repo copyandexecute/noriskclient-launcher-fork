@@ -12,49 +12,26 @@ const CACHE_KIND: &str = "client_release";
 const CACHE_TTL_MS: u64 = 30 * 60 * 1000;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct ClientReleaseFeature {
-    pub id: String,
-    pub title: String,
-    #[serde(default)]
-    pub text: String,
-    pub media: Option<String>,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ClientRelease {
     pub version: String,
     pub date: String,
-    pub title: String,
-    #[serde(default)]
-    pub intro: String,
     pub cover: Option<String>,
-    #[serde(default, deserialize_with = "lenient::vec")]
-    pub features: Vec<ClientReleaseFeature>,
 }
 
 impl ClientRelease {
-    pub fn with_absolute_media(mut self, is_experimental: bool) -> Self {
-        let absolute = |path: String| match path.strip_prefix("/api/v1/") {
+    pub fn with_absolute_cover(mut self, is_experimental: bool) -> Self {
+        self.cover = self.cover.map(|path| match path.strip_prefix("/api/v1/") {
             Some(rest) => api_url(is_experimental, rest),
             None => path,
-        };
-        self.cover = self.cover.map(absolute);
-        for feature in &mut self.features {
-            feature.media = feature.media.take().map(absolute);
-        }
+        });
         self
     }
 }
 
-#[derive(Deserialize)]
-struct ReleaseHead {
-    version: String,
-}
-
-#[derive(Deserialize)]
-struct ReleaseList {
+#[derive(Deserialize, Debug)]
+pub struct ClientReleaseList {
     #[serde(deserialize_with = "lenient::vec")]
-    releases: Vec<ReleaseHead>,
+    pub releases: Vec<ClientRelease>,
 }
 
 pub struct ClientReleaseApi;
@@ -64,18 +41,10 @@ impl ClientReleaseApi {
         let list = nrc_get(&api_url(is_experimental, RELEASES_PATH))
             .query(&[("product", "client"), ("locale", locale)])
             .timeout(REQUEST_TIMEOUT)
-            .json::<ReleaseList>("Client releases")
+            .json::<ClientReleaseList>("Client releases")
             .await?;
-        let Some(newest) = list.releases.into_iter().next() else {
-            return Ok(None);
-        };
-        let path = format!("{RELEASES_PATH}/client/{}", urlencoding::encode(&newest.version));
-        let release = nrc_get(&api_url(is_experimental, &path))
-            .query(&[("locale", locale)])
-            .timeout(REQUEST_TIMEOUT)
-            .json::<ClientRelease>("Client release")
-            .await?;
-        Ok(Some(release.with_absolute_media(is_experimental)))
+        let newest = list.releases.into_iter().next();
+        Ok(newest.map(|release| release.with_absolute_cover(is_experimental)))
     }
 
     pub async fn get_latest_cached(
