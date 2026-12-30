@@ -217,6 +217,11 @@ pub async fn install_minecraft_version(
     let pack_config_request =
         request_pack_config(&profile, credentials.as_ref(), is_experimental_mode);
 
+    let fabric_mod_request = (modloader_enum == ModLoader::Fabric).then(|| {
+        let version = version_id.to_string();
+        tokio::spawn(async move { ForgeLibrariesDownload::new().resolve_fabric_mod(&version).await })
+    });
+
     // Execute migration if provided
     if let Some(migration) = &migration_info {
         info!("[Launch] Executing migration before installation: {:?}", migration);
@@ -984,11 +989,16 @@ pub async fn install_minecraft_version(
                 profile.name
             );
         }
+        let fabric_mod = match fabric_mod_request {
+            Some(request) => summary_phase!(summary, "NRC Fabric mod", request.await?),
+            None => None,
+        };
+        let extra_jars: Vec<_> = fabric_mod.into_iter().chain(root_mods).collect();
         let add_mods_arg = crate::minecraft::downloads::mod_resolver::build_fabric_add_mods_arg(
             profile.id,
             version_id,
             &target_mods,
-            &root_mods,
+            &extra_jars,
         )
         .await?;
         let mut current_jvm_args = launch_params.additional_jvm_args.clone();

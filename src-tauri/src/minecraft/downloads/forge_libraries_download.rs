@@ -6,18 +6,23 @@ use crate::minecraft::dto::forge_meta::ForgeVersion;
 use crate::minecraft::launch::version::compare_versions;
 use crate::utils::download_utils::{DownloadConfig, DownloadUtils};
 use futures::stream::{iter, StreamExt};
-use log::{info, trace};
+use log::{info, trace, warn};
 use reqwest::StatusCode;
 use serde::Deserialize;
 use std::cmp::Ordering;
 use std::path::PathBuf;
+use std::time::Duration;
 use tokio::fs;
+use tokio::time::timeout;
 
 const DEFAULT_CONCURRENT_DOWNLOADS: usize = 10;
 const JAVA_FIXER_PATH: &str = "net/minecraftforge/lex/legacyjavafixer/1.0/legacyjavafixer-1.0.jar";
 const JAVA_FIXER_SHA1: &str = "a11b502bef19f49bfc199722b94da5f3d7b470a8";
 const OLDEST_FORGELOADER_VERSION: &str = "1.7.10";
 const FORGELOADER_URL: &str = "https://assets.norisk.gg/api/v1/assets/forgeloader";
+const FABRIC: &str = "fabric";
+const OLDEST_FABRIC_VERSION: &str = "1.14";
+const FABRIC_MOD_TIMEOUT: Duration = Duration::from_secs(3);
 
 pub fn has_forgeloader(minecraft_version: &str) -> bool {
     compare_versions(minecraft_version, OLDEST_FORGELOADER_VERSION) != Ordering::Less
@@ -403,6 +408,27 @@ impl ForgeLibrariesDownload {
                 }
                 None => Err(backend_err),
             },
+        }
+    }
+
+    pub async fn resolve_fabric_mod(&self, minecraft_version: &str) -> Option<PathBuf> {
+        match self.download_fabric_mod(minecraft_version).await {
+            Ok(jar) => jar,
+            Err(e) => {
+                warn!("Could not get the NRC Fabric mod, using the cached one if there is one: {}", e);
+                self.find_local_forgeloader(FABRIC, OLDEST_FABRIC_VERSION).await
+            }
+        }
+    }
+
+    async fn download_fabric_mod(&self, minecraft_version: &str) -> Result<Option<PathBuf>> {
+        let request = fetch_forgeloader_resolution(FORGELOADER_URL, FABRIC, minecraft_version);
+        let resolved = timeout(FABRIC_MOD_TIMEOUT, request)
+            .await
+            .map_err(|_| AppError::RequestError("forgeloader resolver did not answer in time".to_string()))??;
+        match resolved {
+            Some(resolved) => self.download_forgeloader(&resolved, false).await.map(Some),
+            None => Ok(None),
         }
     }
 
