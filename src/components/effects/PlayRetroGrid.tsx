@@ -15,7 +15,7 @@ export function PlayRetroGrid({ className, style }: { className?: string; style?
   return (
     <div className={className} style={style}>
       <RetroGridEffect
-        renderMode="both"
+        renderMode="bottom"
         isAnimationEnabled={!staticBackground}
         customGridLineColor={`${accentColor.value}80`}
       />

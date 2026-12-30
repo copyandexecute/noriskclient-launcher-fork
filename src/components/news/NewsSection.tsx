@@ -13,14 +13,11 @@ import { newsLocale } from "../../types/launcherNews";
 
 export function NewsSection({ className }: { className?: string }) {
   const { t } = useTranslation();
-  const accentColor = useThemeStore((state) => state.accentColor);
   const locale = newsLocale(useThemeStore((state) => state.language));
 
   const { items, page, totalPages, error, setFirstPage, appendPage, setError } = useNewsStore();
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreFailed, setMoreFailed] = useState(false);
-
-  const fadeStrength = 90;
 
   const loadNews = useCallback(async () => {
     try {
@@ -85,7 +82,7 @@ export function NewsSection({ className }: { className?: string }) {
     }
 
     return (
-      <div className="flex flex-col space-y-1 w-full">
+      <div className="flex w-full flex-col gap-2.5">
         {items.map((item) => {
           const displayTitle = item.title[locale] || item.title.en || t('news.item');
           const postUrl = item.url?.[locale] || item.url?.en;
@@ -95,7 +92,6 @@ export function NewsSection({ className }: { className?: string }) {
               key={item.id}
               title={displayTitle}
               imageUrl={item.thumbnailUrl}
-              accent={accentColor.value}
               onOpen={
                 postUrl
                   ? () => openExternalUrl(postUrl).catch((err) => console.error("Failed to open URL:", err))
@@ -122,20 +118,13 @@ export function NewsSection({ className }: { className?: string }) {
 
   return (
     <div className={cn("h-full flex flex-col", className)}>
+      <h2 className="shrink-0 px-0.5 pb-2.5 pt-1 font-smallcaps text-lg leading-none text-white">{t("news.title")}</h2>
       <AdventCalendarLink />
       <div className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden no-scrollbar relative">
         {renderContent()}
 
         <div
-          className="sticky bottom-0 left-0 right-0 mt-auto h-20 shrink-0 pointer-events-none z-10"
-          style={{
-            background: `linear-gradient(to top,
-              rgba(0, 0, 0, ${(fadeStrength * 0.01)}) 0%,
-              rgba(0, 0, 0, ${(fadeStrength * 0.0075)}) 25%,
-              rgba(0, 0, 0, ${(fadeStrength * 0.005)}) 50%,
-              rgba(0, 0, 0, ${(fadeStrength * 0.0025)}) 75%,
-              rgba(0, 0, 0, 0) 100%)`,
-          }}
+          className="pointer-events-none sticky bottom-0 z-10 mt-auto h-12 shrink-0 bg-gradient-to-t from-black/70 to-transparent"
         />
       </div>
     </div>

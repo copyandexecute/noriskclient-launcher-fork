@@ -7,11 +7,10 @@ import { RunningInstancesIndicator } from "../process/RunningInstancesIndicator"
 import { CurrentAccountDisplay } from "../account/CurrentAccountDisplay";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { MinecraftAccountManager } from "../account/MinecraftAccountManager";
-import { IconButton } from "../ui/buttons/IconButton";
+import { HeaderIconButton } from "./HeaderIconButton";
 import { useSocialsModalStore } from "../../store/socials-modal-store";
 import { useFriendsStore } from "../../store/friends-store";
 import { useChatStore, visibleUnread } from "../../store/chat-store";
-import { Icon } from "@iconify/react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { NotificationBadge } from "../ui/NotificationBadge";
 import { toast } from "../ui/GlobalToaster";
@@ -73,41 +72,28 @@ export function UserProfileBar({ className }: UserProfileBarProps) {
 
   return (
     <div className={cn("relative flex items-center gap-3", className)}>
-      <div className="profile-bar-container flex min-w-0 items-center gap-2">
+      <div className="profile-bar-container flex min-w-0 items-center gap-1">
         <McRealButton />
         <NotificationBell />
-        <RunningInstancesIndicator className="min-w-28 shrink-[9999]" />
+        <RunningInstancesIndicator />
 
-        <div ref={profileButtonRef} className="min-w-0">
+        <div ref={profileButtonRef} className="order-last ml-2 min-w-0">
           <CurrentAccountDisplay
             onClick={toggleAccountDropdown}
             className="h-10"
           />
         </div>
 
-        <span className="relative shrink-0">
-          <IconButton
-            icon={<Icon icon="solar:users-group-rounded-linear" className="w-5 h-5" />}
-            onClick={onOpenFriends}
-            variant="flat"
-            size="sm"
-            aria-label={t('header.open_friends')}
-            className="text-white/70 hover:text-white h-10 w-10"
-          />
+        <HeaderIconButton
+          icon="solar:users-group-rounded-bold"
+          label={t('header.open_friends')}
+          onClick={onOpenFriends}
+        >
           <NotificationBadge count={friendsUnread} />
-        </span>
+        </HeaderIconButton>
 
-        <IconButton
-          icon={<Icon icon="solar:link-linear" className="w-5 h-5" />}
-          onClick={openSocialsModal}
-          variant="flat"
-          size="sm"
-          aria-label={t('header.open_socials')}
-          className="shrink-0 text-white/70 hover:text-white h-10 w-10"
-        />
+        <HeaderIconButton icon="solar:link-bold" label={t('header.open_socials')} onClick={openSocialsModal} />
       </div>
-
-  
 
       <Dropdown
         ref={dropdownRef}
