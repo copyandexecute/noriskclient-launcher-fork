@@ -6,11 +6,13 @@ use noriskclient_launcher_v3_lib::minecraft::downloads::forge_libraries_download
     fetch_forgeloader_resolution, forgeloader_minecraft_version, has_forgeloader, legacy_library_path, required_java,
 };
 use noriskclient_launcher_v3_lib::minecraft::downloads::mod_resolver::TargetMod;
+use noriskclient_launcher_v3_lib::minecraft::downloads::self_reading_mods;
 use noriskclient_launcher_v3_lib::minecraft::dto::forge_meta::ForgeVersion;
 use noriskclient_launcher_v3_lib::minecraft::launch::forge_arguments::ForgeArguments;
 use noriskclient_launcher_v3_lib::minecraft::modloader::forge_installer::{
     predates_java_8, replace_outdated_libraries,
 };
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 fn forge_with(launchwrapper: &str) -> ForgeVersion {
@@ -116,6 +118,30 @@ async fn copied_mods_disappear_again_and_own_mods_stay() {
 
     copied_mods::remove(&mods).await;
     assert_eq!(names(&mods), ["both.jar", "own.jar"]);
+}
+
+fn fabric_mod(cache: &Path, name: &str, manifest: &str) -> TargetMod {
+    let entry = cached_mod(cache, name);
+    let mut jar = zip::ZipWriter::new(std::fs::File::create(&entry.cache_path).unwrap());
+    jar.start_file("fabric.mod.json", zip::write::SimpleFileOptions::default()).unwrap();
+    jar.write_all(manifest.as_bytes()).unwrap();
+    jar.finish().unwrap();
+    entry
+}
+
+#[tokio::test]
+async fn only_mods_that_look_for_themselves_in_the_mods_folder_are_found() {
+    let dir = tempfile::tempdir().unwrap();
+    let mods = [
+        fabric_mod(dir.path(), "library.jar", r#"{"id": "majruszlibrary", "version": "7.0.8"}"#),
+        fabric_mod(dir.path(), "other.jar", r#"{"id": "other", "version": "1", "depends": {"fabric": "*"}}"#),
+        fabric_mod(dir.path(), "addon.jar", r#"{"id": "addon", "version": "1", "depends": {"majruszlibrary": ">=7.0.2"}}"#),
+        cached_mod(dir.path(), "damaged.jar"),
+    ];
+
+    let found: Vec<String> = self_reading_mods::find(&mods).await.into_iter().map(|entry| entry.filename).collect();
+
+    assert_eq!(found, ["library.jar", "addon.jar"]);
 }
 
 fn forge_jvm_arguments(main_class: &str, jvm: &[&str]) -> Vec<String> {
