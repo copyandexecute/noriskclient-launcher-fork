@@ -3327,6 +3327,7 @@
   "profiles.launcherImport.confirm.title": "Sprawdź import instancji",
   "profiles.launcherImport.confirm.reading": "Wczytuję instancję...",
   "profiles.launcherImport.confirm.preview_failed": "Nie udało się odczytać tej instancji: {{error}}",
+  "profiles.launcherImport.confirm.leave_out_pack_mods": "Pomiń mody, które NRC już zawiera ({{count}})",
   "profiles.launcherImport.confirm.copy_heading": "Co skopiowac",
   "profiles.launcherImport.confirm.copy_total": "Łącznie do skopiowania: {{size}}",
   "profiles.launcherImport.confirm.kind_mods": "Mody",

@@ -3329,6 +3329,7 @@
   "profiles.launcherImport.confirm.title": "Проверь импорт",
   "profiles.launcherImport.confirm.reading": "Читаем сборку...",
   "profiles.launcherImport.confirm.preview_failed": "Не удалось прочитать эту сборку: {{error}}",
+  "profiles.launcherImport.confirm.leave_out_pack_mods": "Пропустить моды, которые уже есть в NRC ({{count}})",
   "profiles.launcherImport.confirm.copy_heading": "Что копировать",
   "profiles.launcherImport.confirm.copy_total": "Всего: {{size}}",
   "profiles.launcherImport.confirm.kind_mods": "Моды",

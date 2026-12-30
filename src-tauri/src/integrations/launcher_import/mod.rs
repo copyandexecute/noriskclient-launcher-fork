@@ -8,6 +8,7 @@ pub mod detect;
 pub mod icon;
 pub mod loader_map;
 pub mod model;
+pub mod pack_mods;
 pub mod pipeline;
 pub mod preview;
 pub mod resolve;

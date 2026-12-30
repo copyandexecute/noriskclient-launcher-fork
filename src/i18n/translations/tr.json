@@ -3287,6 +3287,7 @@
   "profiles.launcherImport.confirm.title": "İçe aktarmayı gözden geçir",
   "profiles.launcherImport.confirm.reading": "Örnek okunuyor...",
   "profiles.launcherImport.confirm.preview_failed": "Bu örnek okunamadı: {{error}}",
+  "profiles.launcherImport.confirm.leave_out_pack_mods": "NRC'de zaten bulunan modları dışarıda bırak ({{count}})",
   "profiles.launcherImport.confirm.copy_heading": "Neler kopyalanacak",
   "profiles.launcherImport.confirm.copy_total": "Toplam: {{size}}",
   "profiles.launcherImport.confirm.kind_mods": "Modlar",

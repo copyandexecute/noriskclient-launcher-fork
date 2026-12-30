@@ -84,6 +84,8 @@ pub struct ImportExternalInstanceParams {
     pub norisk_pack_id: Option<String>,
     #[serde(default)]
     pub clear_norisk_pack: bool,
+    #[serde(default)]
+    pub leave_out_pack_mods: bool,
     pub event_id: Option<String>,
 }
 
@@ -103,6 +105,10 @@ pub async fn import_external_instance(
         selection: params.selection,
         name_override: params.name_override,
         group_override: params.group_override,
+        leave_out_mods_of_pack: params
+            .norisk_pack_id
+            .clone()
+            .filter(|_| params.leave_out_pack_mods),
         event_id,
     })
     .await?;

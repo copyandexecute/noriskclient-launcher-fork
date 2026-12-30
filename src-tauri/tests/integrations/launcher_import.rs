@@ -8,7 +8,10 @@ use noriskclient_launcher_v3_lib::integrations::launcher_import::copy;
 use noriskclient_launcher_v3_lib::integrations::launcher_import::detect;
 use noriskclient_launcher_v3_lib::integrations::launcher_import::loader_map;
 use noriskclient_launcher_v3_lib::integrations::launcher_import::model::*;
+use noriskclient_launcher_v3_lib::integrations::launcher_import::pack_mods::{covers, pack_version_ids};
 use noriskclient_launcher_v3_lib::integrations::launcher_import::resolve;
+use noriskclient_launcher_v3_lib::integrations::modrinth::ModrinthVersion;
+use noriskclient_launcher_v3_lib::integrations::norisk_packs::NoriskPackDefinition;
 use noriskclient_launcher_v3_lib::state::profile_state::{Mod, ModLoader, ModSource};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
@@ -1144,4 +1147,57 @@ async fn modrinth_app_hands_over_hashes_and_project_ids_so_nothing_needs_hashing
     assert!(iris.sha1.is_some());
     assert!(iris.modrinth.is_none());
     assert!(!iris.enabled);
+}
+
+fn modrinth_version(project: &str, id: &str, published: &str) -> ModrinthVersion {
+    serde_json::from_value(serde_json::json!({
+        "id": id, "project_id": project, "author_id": null, "featured": false,
+        "name": id, "version_number": id, "changelog": null, "dependencies": [],
+        "game_versions": ["1.21.11"], "version_type": "release", "loaders": ["fabric"],
+        "files": [], "date_published": published
+    }))
+    .unwrap()
+}
+
+#[test]
+fn a_mod_the_pack_brings_in_the_same_or_a_newer_version_is_covered() {
+    let pack = modrinth_version("sodium", "b", "2026-02-01T10:00:00.5Z");
+
+    assert!(covers(&pack, &modrinth_version("sodium", "b", "2026-02-01T10:00:00.5Z")));
+    assert!(covers(&pack, &modrinth_version("sodium", "a", "2026-01-01T10:00:00Z")));
+}
+
+#[test]
+fn a_newer_own_version_and_other_mods_are_kept() {
+    let pack = modrinth_version("sodium", "b", "2026-02-01T10:00:00Z");
+
+    assert!(!covers(&pack, &modrinth_version("sodium", "c", "2026-03-01T10:00:00Z")));
+    assert!(!covers(&pack, &modrinth_version("sodium", "x", "unknown")));
+    assert!(!covers(&pack, &modrinth_version("lithium", "a", "2026-01-01T10:00:00Z")));
+}
+
+#[test]
+fn only_pack_mods_for_the_version_and_loader_of_the_instance_count() {
+    let pack: NoriskPackDefinition = serde_json::from_value(serde_json::json!({
+        "displayName": "Pack", "description": "",
+        "mods": [
+            {
+                "id": "sodium",
+                "source": { "type": "modrinth", "projectId": "p", "projectSlug": "sodium" },
+                "compatibility": {
+                    "1.21.11": { "fabric": { "identifier": "sodium-fabric" } },
+                    "1.21.1": { "fabric": { "identifier": "sodium-old" } }
+                }
+            },
+            {
+                "id": "nrc-client",
+                "source": { "type": "maven", "repositoryRef": "r", "groupId": "g", "artifactId": "a" },
+                "compatibility": { "1.21.11": { "fabric": { "identifier": "1.0" } } }
+            }
+        ]
+    }))
+    .unwrap();
+
+    assert_eq!(pack_version_ids(&pack, "1.21.11", ModLoader::Fabric), ["sodium-fabric"]);
+    assert!(pack_version_ids(&pack, "1.21.11", ModLoader::NeoForge).is_empty());
 }

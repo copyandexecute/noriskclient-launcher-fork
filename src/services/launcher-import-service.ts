@@ -55,6 +55,7 @@ export interface ImportExternalInstanceArgs {
   groupOverride?: string;
   noriskPackId?: string;
   clearNoriskPack?: boolean;
+  leaveOutPackMods?: boolean;
   eventId?: string;
 }
 

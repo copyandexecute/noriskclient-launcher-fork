@@ -3151,6 +3151,7 @@
   "profiles.launcherImport.confirm.title": "Import prüfen",
   "profiles.launcherImport.confirm.reading": "Lese Instanz...",
   "profiles.launcherImport.confirm.preview_failed": "Diese Instanz konnte nicht gelesen werden: {{error}}",
+  "profiles.launcherImport.confirm.leave_out_pack_mods": "Mods weglassen, die NRC schon mitbringt ({{count}})",
   "profiles.launcherImport.confirm.copy_heading": "Was kopiert wird",
   "profiles.launcherImport.confirm.copy_total": "Insgesamt: {{size}}",
   "profiles.launcherImport.confirm.kind_mods": "Mods",

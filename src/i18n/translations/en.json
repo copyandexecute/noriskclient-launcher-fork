@@ -3151,6 +3151,7 @@
   "profiles.launcherImport.confirm.title": "Review instance import",
   "profiles.launcherImport.confirm.reading": "Reading instance...",
   "profiles.launcherImport.confirm.preview_failed": "Could not read this instance: {{error}}",
+  "profiles.launcherImport.confirm.leave_out_pack_mods": "Leave out mods that NRC already includes ({{count}})",
   "profiles.launcherImport.confirm.copy_heading": "What to copy",
   "profiles.launcherImport.confirm.copy_total": "Total to copy: {{size}}",
   "profiles.launcherImport.confirm.kind_mods": "Mods",

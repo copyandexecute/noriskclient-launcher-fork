@@ -3290,6 +3290,7 @@
   "profiles.launcherImport.confirm.title": "Revisar a importação",
   "profiles.launcherImport.confirm.reading": "Lendo instância...",
   "profiles.launcherImport.confirm.preview_failed": "Não foi possível ler esta instância: {{error}}",
+  "profiles.launcherImport.confirm.leave_out_pack_mods": "Deixar de fora os mods que o NRC já inclui ({{count}})",
   "profiles.launcherImport.confirm.copy_heading": "O que copiar",
   "profiles.launcherImport.confirm.copy_total": "Total a copiar: {{size}}",
   "profiles.launcherImport.confirm.kind_mods": "Mods",

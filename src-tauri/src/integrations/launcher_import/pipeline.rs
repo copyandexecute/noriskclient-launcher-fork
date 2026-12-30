@@ -1,6 +1,7 @@
 use super::control::{self, CancelGuard};
 use super::copy;
 use super::model::*;
+use super::pack_mods;
 use super::preview;
 use super::resolve::{self, LocalJar, ResolvedMods};
 use super::staging::StagingDir;
@@ -40,6 +41,7 @@ pub struct ImportRequest {
     pub selection: ImportSelection,
     pub name_override: Option<String>,
     pub group_override: Option<String>,
+    pub leave_out_mods_of_pack: Option<String>,
     pub event_id: Option<Uuid>,
 }
 
@@ -345,6 +347,13 @@ pub async fn import_instance(request: ImportRequest) -> Result<Uuid> {
         Arc::new(ResolvedMods::default())
     };
 
+    let mut managed = resolved.managed.clone();
+    if let Some(pack_id) = &request.leave_out_mods_of_pack {
+        let covered =
+            pack_mods::find_pack_mods(&managed, pack_id, &game_version, instance.loader()).await;
+        managed.retain(|entry| !covered.contains(&entry.id));
+    }
+
     ensure_not_cancelled(&cancel)?;
 
     progress
@@ -352,7 +361,7 @@ pub async fn import_instance(request: ImportRequest) -> Result<Uuid> {
             PHASE_COPY.0,
             format!(
                 "{} mods identified, {} kept as local files",
-                resolved.managed.len(),
+                managed.len(),
                 resolved.local.len()
             ),
         )
@@ -379,7 +388,7 @@ pub async fn import_instance(request: ImportRequest) -> Result<Uuid> {
     let local_copied = copy_local_jars(staging.path(), &resolved.local, &cancel).await?;
 
     if request.selection.mods {
-        let seeded = resolve::seed_mod_cache(&resolved.managed, &resolved.jars).await;
+        let seeded = resolve::seed_mod_cache(&managed, &resolved.jars).await;
         info!("Seeded {} jars into the shared mod cache", seeded);
     }
 
@@ -398,7 +407,7 @@ pub async fn import_instance(request: ImportRequest) -> Result<Uuid> {
             game_version,
             path_segment,
             banner,
-            managed: resolved.managed.clone(),
+            managed,
             local_copied,
         },
     )?;

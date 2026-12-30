@@ -65,6 +65,7 @@ export function ProfileWizardV2ReviewStep({
   const [name, setName] = useState(target.name);
   const [group, setGroup] = useState("");
   const [useNoriskPack, setUseNoriskPack] = useState(false);
+  const [leaveOutPackMods, setLeaveOutPackMods] = useState(true);
   const [selection, setSelection] = useState<ImportSelection>(DEFAULT_IMPORT_SELECTION);
 
   useEffect(() => {
@@ -123,6 +124,7 @@ export function ProfileWizardV2ReviewStep({
             selection,
             noriskPackId: useNoriskPack ? preview?.noriskPack.packId : undefined,
             clearNoriskPack: !useNoriskPack,
+            leaveOutPackMods: leaveOutPackMods && !!preview?.noriskPackMods.length,
           })
         }
         disabled={busy || !preview || !trimmedName}
@@ -203,6 +205,19 @@ export function ProfileWizardV2ReviewStep({
               onChange={(event) => setUseNoriskPack(event.target.checked)}
               size="lg"
             />
+
+            {useNoriskPack && selection.mods && preview.noriskPackMods.length > 0 && (
+              <Checkbox
+                label={t("profiles.launcherImport.confirm.leave_out_pack_mods", {
+                  count: preview.noriskPackMods.length,
+                })}
+                description={preview.noriskPackMods.join(", ")}
+                descriptionClassName="font-minecraft text-xs"
+                checked={leaveOutPackMods}
+                onChange={(event) => setLeaveOutPackMods(event.target.checked)}
+                size="lg"
+              />
+            )}
 
             {(preview.warnings.length > 0 || preview.alreadyImportedAt) && (
               <div className="space-y-1.5 rounded-lg border border-amber-500/30 bg-amber-500/[0.07] px-4 py-3">

@@ -3293,6 +3293,7 @@
   "profiles.launcherImport.confirm.title": "आयात जांचें",
   "profiles.launcherImport.confirm.reading": "इंस्टेंस पढ़ा जा रहा है...",
   "profiles.launcherImport.confirm.preview_failed": "यह इंस्टेंस पढ़ा नहीं जा सका: {{error}}",
+  "profiles.launcherImport.confirm.leave_out_pack_mods": "वे मॉड छोड़ें जो NRC में पहले से शामिल हैं ({{count}})",
   "profiles.launcherImport.confirm.copy_heading": "क्या कॉपी करना है",
   "profiles.launcherImport.confirm.copy_total": "कुल: {{size}}",
   "profiles.launcherImport.confirm.kind_mods": "मॉड",
