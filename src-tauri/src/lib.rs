@@ -24,6 +24,14 @@ pub mod config;
 #[cfg(not(feature = "test-api"))]
 mod config;
 #[cfg(feature = "test-api")]
+pub mod bedrock;
+#[cfg(not(feature = "test-api"))]
+mod bedrock;
+#[cfg(feature = "test-api")]
+pub mod console_play;
+#[cfg(not(feature = "test-api"))]
+mod console_play;
+#[cfg(feature = "test-api")]
 pub mod error;
 #[cfg(not(feature = "test-api"))]
 mod error;
@@ -328,6 +336,8 @@ pub fn run() {
     let builder = builder.plugin(utils::window_borders::plugin());
     #[cfg(mobile)]
     let builder = builder.plugin(tauri_plugin_haptics::init());
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(console_play::device_plugin());
     builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -1204,6 +1214,14 @@ pub fn run() {
             commands::moderation_commands::block_player,
             commands::moderation_commands::unblock_player,
             commands::moderation_commands::get_blocked_players,
+            #[cfg(desktop)]
+            commands::bedrock_commands::is_bedrock_installed,
+            commands::bedrock_commands::start_bedrock,
+            commands::console_play_commands::get_console_play,
+            commands::console_play_commands::start_console_play,
+            commands::console_play_commands::resume_console_play,
+            commands::console_play_commands::stop_console_play,
+            commands::console_play_commands::get_console_play_worlds,
             commands::account_deletion_commands::get_account_deletion,
             commands::account_deletion_commands::request_account_deletion,
             commands::account_deletion_commands::cancel_account_deletion,

@@ -44,6 +44,8 @@
 	<string>NoRiskLauncher</string>
 	<key>NSCameraUsageDescription</key>
 	<string>NoRisk Launcher does not use the camera on its own. Access is only requested if content inside the app asks for it, and you can decline.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>When you start "Play on console", NoRisk Launcher answers your console in your home network so that it finds the server you picked. Nothing else in your network is used.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>NoRisk Launcher does not use the microphone on its own. Access is only requested if content inside the app asks for it, and you can decline.</string>
 	<key>NSAppTransportSecurity</key>

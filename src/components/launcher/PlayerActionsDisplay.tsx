@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { cn } from '../../lib/utils';
 import { MainLaunchButton } from './MainLaunchButton';
 import { PlayerRig } from './PlayerRig';
@@ -34,6 +35,7 @@ interface PlayerActionsDisplayProps {
   className?: string;
   displayMode?: 'playerName' | 'logo';
   outline?: Partial<PromoOutlineConfig>;
+  launchArea?: ReactNode;
 }
 
 export function PlayerActionsDisplay({
@@ -44,6 +46,7 @@ export function PlayerActionsDisplay({
   className,
   displayMode = 'playerName',
   outline,
+  launchArea,
 }: PlayerActionsDisplayProps) {
   const { t } = useTranslation();
   const accentColor = useThemeStore((state) => state.accentColor);
@@ -106,7 +109,9 @@ export function PlayerActionsDisplay({
       )}>
         <PlayerRig playerName={playerName} outline={outline} scale={rigScale} />
 
-        {!isLoadingProfiles && (
+        {launchArea && <div className="absolute bottom-2 left-0 right-0 flex justify-center px-4">{launchArea}</div>}
+
+        {!launchArea && !isLoadingProfiles && (
           <>
             {/* Featured Server Toggle - above the launch button */}
             <div
