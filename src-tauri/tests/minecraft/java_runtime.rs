@@ -17,6 +17,7 @@ use std::path::{Path, PathBuf};
 
 const MODULES: &str = "lib/modules";
 const JVM_CONFIG: &str = "lib/jvm.cfg";
+const CHECKSUM_FILE: &str = "lib/classes.sha1";
 const SECURITY_CONFIG: &str = "conf/security/java.security";
 const JAVA_8_SECURITY_CONFIG: &str = "lib/security/java.security";
 const OLD_ARCHIVE: &str = "java.tar.gz";
@@ -134,6 +135,12 @@ fn with_a_flipped_module_byte(mut archive: Vec<u8>) -> Vec<u8> {
     archive
 }
 
+fn flip_the_last_byte(path: &Path) {
+    let mut content = std::fs::read(path).unwrap();
+    *content.last_mut().unwrap() ^= 1;
+    std::fs::write(path, content).unwrap();
+}
+
 fn cut_off(path: &Path) {
     let length = std::fs::metadata(path).unwrap().len();
     std::fs::File::options().write(true).open(path).unwrap().set_len(length - 1).unwrap();
@@ -181,6 +188,57 @@ async fn a_damaged_java_is_not_used_and_can_be_replaced() {
 }
 
 #[tokio::test]
+async fn classes_that_change_after_the_installation_are_noticed() {
+    for (files, classes) in [(java_21(), MODULES), (java_8(), "lib/rt.jar")] {
+        let java = Installation::empty();
+        assert!(java.install("java.tar.gz", &tar_gz(&files)).await, "{classes}");
+        flip_the_last_byte(&java.file(classes));
+
+        assert_eq!(java.find().await, None, "{classes}");
+
+        assert!(java.install("java.tar.gz", &tar_gz(&files)).await, "{classes}");
+        assert_eq!(java.find().await, Some(java.file("bin/java")), "{classes}");
+    }
+}
+
+#[tokio::test]
+async fn classes_of_an_older_launcher_are_watched_from_the_first_start_on() {
+    let java = Installation::installed_by_an_older_launcher(&java_21());
+    assert!(java.find().await.is_some());
+    assert!(java.find().await.is_some());
+
+    flip_the_last_byte(&java.file(MODULES));
+
+    assert_eq!(java.find().await, None);
+}
+
+#[tokio::test]
+async fn a_checksum_lost_in_a_power_cut_does_not_make_java_unusable() {
+    let java = Installation::installed_by_an_older_launcher(&java_21());
+    assert!(java.find().await.is_some());
+
+    std::fs::write(java.file(CHECKSUM_FILE), [0; 40]).unwrap();
+    assert!(java.find().await.is_some());
+
+    flip_the_last_byte(&java.file(MODULES));
+    assert_eq!(java.find().await, None);
+}
+
+#[tokio::test]
+async fn a_signed_macos_bundle_is_left_as_it_is() {
+    let in_bundle: Vec<(String, Vec<u8>)> = java_21()
+        .into_iter()
+        .map(|(name, content)| (format!("Contents/Home/{name}"), content))
+        .chain([("Contents/_CodeSignature/CodeResources".to_string(), b"sealed".to_vec())])
+        .collect();
+    let in_bundle: Vec<(&str, Vec<u8>)> = in_bundle.iter().map(|(name, content)| (name.as_str(), content.clone())).collect();
+    let java = Installation::installed_by_an_older_launcher(&in_bundle);
+
+    assert_eq!(java.find().await, Some(java.file("Contents/Home/bin/java")));
+    assert!(!java.file("Contents/Home").join(CHECKSUM_FILE).exists());
+}
+
+#[tokio::test]
 async fn a_cut_off_class_archive_of_java_8_is_noticed() {
     let java = Installation::installed_by_an_older_launcher(&java_8());
     std::fs::File::options().write(true).open(java.file("lib/rt.jar")).unwrap().set_len(40).unwrap();
@@ -194,6 +252,17 @@ async fn java_8_without_its_security_settings_is_noticed() {
     std::fs::remove_file(java.file(JAVA_8_SECURITY_CONFIG)).unwrap();
 
     assert_eq!(java.find().await, None);
+}
+
+#[tokio::test]
+async fn an_intact_java_can_be_installed_again() {
+    let installation = Installation::installed_by_an_older_launcher(&java_21());
+
+    installation.service.install_again_on_next_start(&installation.runtime).await.unwrap();
+    assert!(installation.find().await.is_none());
+
+    assert!(installation.install("java.tar.gz", &tar_gz(&java_21())).await);
+    assert!(installation.find().await.is_some());
 }
 
 #[tokio::test]
