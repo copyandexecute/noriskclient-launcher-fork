@@ -1,0 +1,5 @@
+17:02:52 boot CDF303BA-CCBD-4A0B-B61C-30FBBF502EE2
+17:09:21 booted 0
+17:10:16 installed 0
+17:10:24 microphone granted 0
+17:36:33 data found

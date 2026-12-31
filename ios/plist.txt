@@ -1,0 +1,8 @@
+  "NSMicrophoneUsageDescription" => "Your microphone is used for calls with your friends, and only while you are in a call."
+  "UIApplicationSceneManifest" => {
+    "UIApplicationSupportsMultipleScenes" => true
+  }
+  "UIBackgroundModes" => [
+    0 => "audio"
+  ]
+  "UIDeviceFamily" => [
