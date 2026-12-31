@@ -5,7 +5,7 @@ use crate::error::{AppError, Result};
 use crate::integrations::norisk_packs::NoriskModpacksConfig;
 use crate::minecraft::api::mc_api::MinecraftApiService;
 use crate::minecraft::api::NoRiskApi;
-use crate::minecraft::downloads::{copied_mods, switched_off_mods};
+use crate::minecraft::downloads::{copied_mods, roxy, switched_off_mods};
 use crate::minecraft::downloads::forge_libraries_download::ForgeLibrariesDownload;
 use crate::minecraft::downloads::java_download::{java_architecture, JavaDownloadService};
 use crate::minecraft::downloads::mc_assets_download::MinecraftAssetsDownloadService;
@@ -856,7 +856,9 @@ pub async fn install_minecraft_version(
         .profile_manager
         .calculate_instance_path_for_profile(profile)?;
     let instance_mods_dir = instance_path.join("mods");
+    let roxy_dir = instance_mods_dir.join("roxy");
     copied_mods::remove(&instance_mods_dir).await;
+    copied_mods::remove(&roxy_dir).await;
     let mod_dirs = state.profile_manager.mod_scan_dirs(profile)?;
     switched_off_mods::put_aside(&profile.mods, &mod_dirs).await;
 
@@ -913,7 +915,7 @@ pub async fn install_minecraft_version(
     let resolve_start = Instant::now();
     let root_mods =
         crate::minecraft::downloads::mod_resolver::collect_instance_root_mods(&instance_path).await;
-    let (target_mods, mut mod_resolution) = summary_phase!(summary, "resolve", {
+    let (mut target_mods, mut mod_resolution) = summary_phase!(summary, "resolve", {
         crate::minecraft::downloads::mod_resolver::resolve_target_mods(
             profile,
             loaded_norisk_config.as_deref(),
@@ -963,6 +965,11 @@ pub async fn install_minecraft_version(
     .await?;
 
     let is_forge_like = matches!(modloader_enum, ModLoader::Forge | ModLoader::NeoForge);
+    let voxy_mods = roxy::take_voxy(&mut target_mods, &root_mods).await;
+    if !voxy_mods.is_empty() {
+        let voxy_dir = if is_forge_like { &instance_mods_dir } else { &roxy_dir };
+        copied_mods::copy(&voxy_mods, voxy_dir).await?;
+    }
     let forgeloader = if is_forge_like {
         ForgeLibrariesDownload::new()
             .resolve_forgeloader(version_id, modloader_enum.as_str())

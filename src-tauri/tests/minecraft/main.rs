@@ -27,6 +27,7 @@ mod old_forge;
 mod pack_jvm_rules;
 mod piston_meta;
 mod review_account;
+mod roxy;
 mod sandbox_launch;
 mod player_skin;
 mod profile_mod_links;

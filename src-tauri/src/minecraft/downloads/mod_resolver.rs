@@ -734,14 +734,18 @@ pub async fn jar_loaders(jar: &Path) -> Vec<ModLoader> {
 const CONNECTOR_PACKAGE: &str = "org/sinytra/connector/";
 
 pub async fn is_sinytra_connector(jar: &Path) -> bool {
-    let named_like_connector = jar
+    is_named_jar_with(jar, "connector", CONNECTOR_PACKAGE).await
+}
+
+pub(super) async fn is_named_jar_with(jar: &Path, name_part: &str, package: &str) -> bool {
+    let has_name = jar
         .file_name()
-        .is_some_and(|name| name.to_string_lossy().to_ascii_lowercase().contains("connector"));
-    named_like_connector
+        .is_some_and(|name| name.to_string_lossy().to_ascii_lowercase().contains(name_part));
+    has_name
         && jar_entry_names(jar)
             .await
             .iter()
-            .any(|name| name.starts_with(CONNECTOR_PACKAGE))
+            .any(|name| name.starts_with(package))
 }
 
 async fn accepted_loaders(
