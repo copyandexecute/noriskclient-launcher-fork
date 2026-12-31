@@ -25,7 +25,8 @@ function release(attachments: Attachment[]) {
 }
 
 export function Composer({
-  friendName,
+  name,
+  replyName,
   disabled,
   imagesEnabled,
   replying,
@@ -37,7 +38,8 @@ export function Composer({
   onCancelReply,
   onCancelEdit,
 }: {
-  friendName: string;
+  name: string;
+  replyName: string;
   disabled: boolean;
   imagesEnabled: boolean;
   replying: ChatMessage | null;
@@ -88,7 +90,7 @@ export function Composer({
 
   useEffect(() => {
     if (!disabled && !isMobile) ref.current?.focus();
-  }, [disabled, friendName]);
+  }, [disabled, name]);
 
   useEffect(() => () => release(attachmentsRef.current), []);
 
@@ -158,7 +160,7 @@ export function Composer({
         icon: "solar:reply-bold",
         title: sameUuid(replying.senderId, me)
           ? t("chat.replying_to_self")
-          : t("chat.replying_to", { name: friendName }),
+          : t("chat.replying_to", { name: replyName }),
         cancelLabel: t("chat.cancel_reply"),
         onCancel: onCancelReply,
       };
@@ -259,7 +261,7 @@ export function Composer({
           onChange={(e) => change(e.target.value)}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
-          placeholder={t("chat.message_placeholder", { name: friendName })}
+          placeholder={t("chat.message_placeholder", { name })}
           disabled={disabled}
           className="fw-scroll resize-none py-1"
           style={{ maxHeight: COMPOSER_MAX_PX }}

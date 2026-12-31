@@ -9,9 +9,11 @@ import { PlayerAvatar } from "../friends/window/PlayerAvatar";
 import { AnswerButtons, HangUpButton, InviteButton, MuteButtons } from "./CallControls";
 import { LiveBadge } from "./LiveBadge";
 import { ShareButton } from "./ShareButton";
-import { useCallTimer, useChatCallState, useIsSpeaking, usePlayerName } from "./hooks";
+import { useCallPeers, useCallTimer, useChatCallState, useIsSpeaking, usePlayerName } from "./hooks";
 import { usePeerMenu, usePeerVoice } from "./PeerMenu";
 import "./voice-call.css";
+
+const STRIP_TILES = 5;
 
 function StripTile({ uuid, ringing, speaking, self }: { uuid: string; ringing: boolean; speaking: boolean; self: boolean }) {
   const { muted } = usePeerVoice(uuid);
@@ -25,15 +27,17 @@ function StripTile({ uuid, ringing, speaking, self }: { uuid: string; ringing: b
   );
 }
 
-export function CallStrip({ peer }: { peer: string }) {
+export function CallStrip({ partner }: { partner: string }) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
-  const { call, shown, ringing } = useChatCallState(peer);
+  const { call, shown, ringing } = useChatCallState(partner);
   const view = useVoiceStore((s) => s.view);
+  const peers = useCallPeers(partner);
   const isSpeaking = useIsSpeaking();
   const timer = useCallTimer(shown && call && !ringing ? call.startedAt : null);
   const visible = shown && !!view.me;
   const mode = callMode(call, view.rings);
+  const tiles = view.me ? chatCallTiles(call, view.me, peers) : [];
 
   return (
     <AnimatePresence initial={false}>
@@ -49,11 +53,12 @@ export function CallStrip({ peer }: { peer: string }) {
         >
           <Icon icon="solar:phone-calling-bold" className="h-4 w-4 shrink-0 text-[var(--fw-success)]" />
           <span className="flex gap-1">
-            {chatCallTiles(call, view.me, peer)
-              .slice(0, 5)
+            {tiles
+              .slice(0, STRIP_TILES)
               .map((tile) => (
                 <StripTile key={tile.uuid} uuid={tile.uuid} ringing={tile.ringing} speaking={isSpeaking(tile.uuid)} self={sameUuid(tile.uuid, view.me)} />
               ))}
+            {tiles.length > STRIP_TILES && <span className="fw-label fw-num self-center">+{tiles.length - STRIP_TILES}</span>}
           </span>
           <span className="vc-strip-state fw-label fw-num">
             <span>{ringing ? t("voice.calling") : timer}</span>

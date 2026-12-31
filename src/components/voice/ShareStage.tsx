@@ -72,9 +72,9 @@ function ShareTiles({ call, watching }: { call: CallView; watching: string[] }) 
   );
 }
 
-export function ShareStage({ peer }: { peer: string }) {
+export function ShareStage({ partner }: { partner: string }) {
   const { t } = useTranslation();
-  const { call } = useChatCallState(peer);
+  const { call } = useChatCallState(partner);
   const isCallHere = useIsCallHere(call);
   const me = useVoiceStore((s) => s.view.me);
   const sharing = useShareStore((s) => s.own.phase !== "idle");

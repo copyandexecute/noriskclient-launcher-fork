@@ -78,6 +78,13 @@ test("a joined group call without a chat of its own shows up with the people in 
   assert.equal(callForChat(view([group]), "chat", [ME, FRIEND], { elsewhere: "g2" }), null);
 });
 
+test("the call of a group never shows up in the chat with one of its members", () => {
+  const twoLeft = call({ members: [member(ME), member(FRIEND)], joined: true });
+  const chatCalls = { squad: GROUP };
+  assert.equal(callForChat(view([twoLeft]), "chat", [ME, FRIEND], chatCalls), null);
+  assert.equal(callForChat(view([twoLeft]), "squad", [ME, "squad"], chatCalls)?.group, GROUP);
+});
+
 test("stage tiles list members first, then who is still ringing, never twice", () => {
   const tiles = callTiles(call({ members: [member(ME), member(FRIEND, true)], ringing: [{ uuid: OTHER, msLeft: 3 }, { uuid: FRIEND, msLeft: 3 }] }));
   assert.deepEqual(
@@ -133,13 +140,13 @@ test("a missing live connection reads as offline, everything else as unavailable
 
 test("while dialing the rows show me and the friend ringing", () => {
   assert.deepEqual(
-    chatCallTiles(null, ME, FRIEND).map((t) => [t.uuid, t.ringing]),
+    chatCallTiles(null, ME, [FRIEND]).map((t) => [t.uuid, t.ringing]),
     [
       [ME, false],
       [FRIEND, true],
     ],
   );
-  assert.deepEqual(chatCallTiles(call({ members: [member(FRIEND)] }), ME, FRIEND).map((t) => t.uuid), [FRIEND]);
+  assert.deepEqual(chatCallTiles(call({ members: [member(FRIEND)] }), ME, [FRIEND]).map((t) => t.uuid), [FRIEND]);
 });
 
 test("the call section picks controls, join or answer buttons", () => {

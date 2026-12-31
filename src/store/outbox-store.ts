@@ -8,7 +8,7 @@ import { toast } from "../components/ui/GlobalToaster";
 import i18n from "../i18n/i18n";
 import { sameUuid } from "../lib/uuid";
 import { useFriendsStore } from "./friends-store";
-import type { ChatImage, ChatMessage } from "./chat-store";
+import { findGroup, useChatStore, type ChatImage, type ChatMessage } from "./chat-store";
 import { accountScope } from "../lib/account-scope";
 
 interface OutboxState {
@@ -45,9 +45,10 @@ async function repost(outgoing: OutgoingMessage): Promise<ChatMessage> {
   return findDelivered(outgoing, messages, delivered) ?? post(outgoing);
 }
 
-function announceUndelivered(friendUuid: string) {
-  const friend = useFriendsStore.getState().friends.find((f) => sameUuid(f.uuid, friendUuid));
-  toast.error(friend ? i18n.t("chat.not_sent_to", { name: friend.username }) : i18n.t("chat.not_sent"));
+function announceUndelivered(partner: string) {
+  const friend = useFriendsStore.getState().friends.find((f) => sameUuid(f.uuid, partner));
+  const name = friend?.username ?? findGroup(useChatStore.getState().chats, partner)?.name;
+  toast.error(name ? i18n.t("chat.not_sent_to", { name }) : i18n.t("chat.not_sent"));
 }
 
 export const useOutboxStore = create<OutboxState>((set, get) => {
@@ -64,7 +65,7 @@ export const useOutboxStore = create<OutboxState>((set, get) => {
           : m,
       ),
     }));
-    if (get().openChatId !== failed.chatId) announceUndelivered(failed.friendUuid);
+    if (get().openChatId !== failed.chatId) announceUndelivered(failed.partner);
   };
 
   const arrive = (id: string, sent: ChatMessage) => {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { useFriendsStore } from "../../../../store/friends-store";
-import { findPrivateChat, messageTime, useChatStore, type ChatMessage, type ComputedChat, type SyncedMessages } from "../../../../store/chat-store";
+import { findChat, messageTime, useChatStore, type ChatMessage, type ComputedChat, type SyncedMessages } from "../../../../store/chat-store";
 import { translateApiError } from "../../../../utils/nrc-error-translations";
 import {
   deleteChatMessage,
@@ -23,7 +23,7 @@ import { useOutboxStore } from "../../../../store/outbox-store";
 
 const POLL_MS = 5000;
 const HOVER_INTENT_MS = 120;
-const NO_CAPABILITIES: ChatCapabilities = { images: false, actions: false };
+const NO_CAPABILITIES: ChatCapabilities = { images: false, actions: false, groups: false };
 const loadedMessages = new Map<string, ChatMessage[]>();
 const syncs = new Map<string, Promise<SyncedMessages>>();
 let hoverTimer: ReturnType<typeof setTimeout> | undefined;
@@ -42,12 +42,12 @@ function syncMessages(chatId: string): Promise<SyncedMessages> {
   return request;
 }
 
-export function prefetchOnHover(friendUuid: string) {
+export function prefetchOnHover(partner: string) {
   return {
     onPointerEnter: () => {
       clearTimeout(hoverTimer);
       hoverTimer = setTimeout(() => {
-        const known = findPrivateChat(useChatStore.getState().chats, friendUuid);
+        const known = findChat(useChatStore.getState().chats, partner);
         if (known && !loadedMessages.has(known.id)) syncMessages(known.id).catch(() => {});
       }, HOVER_INTENT_MS);
     },
@@ -63,7 +63,7 @@ export interface ChatScrollHooks {
 
 export type ChatMessages = ReturnType<typeof useChatMessages>;
 
-export function useChatMessages(friendUuid: string, scroll: ChatScrollHooks) {
+export function useChatMessages(partner: string, scroll: ChatScrollHooks) {
   const liveConnected = useFriendsStore((s) => s.liveConnected);
   const offline = useFriendsStore((s) => s.offline);
   const me = useFriendsStore((s) => s.currentUser?.uuid);
@@ -72,7 +72,7 @@ export function useChatMessages(friendUuid: string, scroll: ChatScrollHooks) {
   const setLatestMessage = useChatStore((s) => s.setLatestMessage);
 
   const [seed] = useState(() => {
-    const known = findPrivateChat(useChatStore.getState().chats, friendUuid);
+    const known = findChat(useChatStore.getState().chats, partner);
     const cached = known ? loadedMessages.get(known.id) : undefined;
     return cached && known ? { chat: known, messages: cached } : null;
   });
@@ -109,7 +109,7 @@ export function useChatMessages(friendUuid: string, scroll: ChatScrollHooks) {
 
   useEffect(() => {
     let cancelled = false;
-    const known = findPrivateChat(useChatStore.getState().chats, friendUuid);
+    const known = findChat(useChatStore.getState().chats, partner);
     const cached = known ? loadedMessages.get(known.id) : undefined;
     let shown = cached !== undefined;
     setIsBehind(false);
@@ -122,7 +122,7 @@ export function useChatMessages(friendUuid: string, scroll: ChatScrollHooks) {
 
     (async () => {
       try {
-        const info = known ?? (await getOrCreateChat(friendUuid));
+        const info = known ?? (await getOrCreateChat(partner));
         if (cancelled) return;
         const stored = shown ? null : await getStoredMessages(info.id).catch(() => null);
         if (cancelled) return;
@@ -150,7 +150,7 @@ export function useChatMessages(friendUuid: string, scroll: ChatScrollHooks) {
     return () => {
       cancelled = true;
     };
-  }, [friendUuid, reloadKey]);
+  }, [partner, reloadKey]);
 
   const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 
@@ -174,7 +174,7 @@ export function useChatMessages(friendUuid: string, scroll: ChatScrollHooks) {
       stopped = true;
       void unlisten.then((off) => off());
     };
-  }, [friendUuid, reload]);
+  }, [partner, reload]);
 
   useEffect(() => {
     if (!chat) return;
@@ -272,9 +272,9 @@ export function useChatMessages(friendUuid: string, scroll: ChatScrollHooks) {
       scrollRef.current.afterSend();
       void useOutboxStore
         .getState()
-        .send({ chatId: chat.id, friendUuid, senderId: me, content, files, replyTo, sentAfter: messageTime(newest) });
+        .send({ chatId: chat.id, partner, senderId: me, content, files, replyTo, sentAfter: messageTime(newest) });
     },
-    [chat, me, friendUuid, newest],
+    [chat, me, partner, newest],
   );
 
   const chatId = chat?.id;

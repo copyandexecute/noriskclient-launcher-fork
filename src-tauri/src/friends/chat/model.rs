@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -69,6 +70,16 @@ pub struct ChatSummary {
     pub name: Option<String>,
     pub unread: u32,
     pub last_message: Option<LastMessage>,
+    #[serde(default)]
+    pub is_group: bool,
+    #[serde(default)]
+    pub owner: Option<Uuid>,
+    #[serde(default)]
+    pub names: HashMap<Uuid, String>,
+    #[serde(default)]
+    pub active_at: i64,
+    #[serde(default)]
+    pub muted: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -111,10 +122,21 @@ pub struct TypingEvent {
     pub typing: bool,
 }
 
+#[derive(Debug, Clone, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum GroupChange {
+    Add { members: Vec<Uuid> },
+    Remove { member: Uuid },
+    Rename { name: String },
+    Mute { muted: bool },
+    Leave,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct ChatCapabilities {
     pub images: bool,
     pub actions: bool,
+    pub groups: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]

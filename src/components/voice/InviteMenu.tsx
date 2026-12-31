@@ -5,6 +5,8 @@ import { useVoiceStore } from "../../store/voice-store";
 import { inviteCandidates, type CallView } from "../../lib/voice-call";
 import { menuItemClasses } from "../ui/design-system";
 import { cn } from "../../lib/utils";
+import { sameUuid } from "../../lib/uuid";
+import { useCallGroup } from "./hooks";
 import { Popover } from "../friends/window/Popover";
 import { PlayerAvatar } from "../friends/window/PlayerAvatar";
 
@@ -12,7 +14,9 @@ export function InviteMenu({ call, open, onClose, anchorRef }: { call: CallView;
   const { t } = useTranslation();
   const friends = useFriendsStore((s) => s.friends);
   const invite = useVoiceStore((s) => s.invite);
-  const free = new Set(inviteCandidates(call, friends.map((f) => f.uuid)));
+  const members = useCallGroup(call.group)?.members;
+  const reachable = friends.filter((f) => !members || members.some((member) => sameUuid(member, f.uuid)));
+  const free = new Set(inviteCandidates(call, reachable.map((f) => f.uuid)));
   const candidates = friends.filter((f) => free.has(f.uuid));
 
   return (

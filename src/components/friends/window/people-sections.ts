@@ -4,11 +4,11 @@ import { isOnlineState } from "./status";
 
 export type SectionKey = "recent" | "friends";
 
-export interface SectionRow {
-  friend: FriendsFriendUser;
-  chat?: ComputedChat;
-  unread: number;
-}
+export type SectionRow =
+  | { friend: FriendsFriendUser; chat?: ComputedChat; unread: number }
+  | { friend: null; chat: ComputedChat; unread: number };
+
+export const rowKey = (row: SectionRow) => row.friend?.uuid ?? row.chat?.id ?? "";
 
 export interface PeopleSection {
   key: SectionKey;
@@ -24,6 +24,8 @@ const byStatusThenName = (a: FriendsFriendUser, b: FriendsFriendUser) => {
   const online = Number(isOnlineState(b.state)) - Number(isOnlineState(a.state));
   return online || names.compare(a.username, b.username);
 };
+
+const lastActive = ({ chat }: SectionRow) => messageTime(chat?.lastMessage) || chat?.activeAt || 0;
 
 interface PeopleInput {
   friends: FriendsFriendUser[];
@@ -49,7 +51,7 @@ export function buildPeopleSections({
   const placed = new Set<string>();
 
   const chatFor = new Map<string, ComputedChat>();
-  for (const chat of chats) {
+  for (const chat of chats.filter((c) => !c.isGroup)) {
     const other = chat.members.find((member) => member.toLowerCase() !== self);
     if (other) chatFor.set(other.toLowerCase(), chat);
   }
@@ -65,16 +67,21 @@ export function buildPeopleSections({
     .map(row)
     .sort((a, b) => messageTime(b.chat?.lastMessage) - messageTime(a.chat?.lastMessage))
     .slice(0, q ? undefined : recentLimit);
-  recentRows.forEach((r) => placed.add(r.friend.uuid.toLowerCase()));
+  recentRows.forEach((r) => r.friend && placed.add(r.friend.uuid.toLowerCase()));
+
+  const groupRows = chats
+    .filter((chat) => chat.isGroup && [chat.name ?? "", ...Object.values(chat.names)].some((name) => name.toLowerCase().includes(q)))
+    .map((chat): SectionRow => ({ friend: null, chat, unread: visibleUnread(chat, self, readUpTo) }));
+  const chatRows = [...recentRows, ...groupRows].sort((a, b) => lastActive(b) - lastActive(a));
 
   const friendRows = [...byUuid.values()]
     .filter((f) => !placed.has(f.uuid.toLowerCase()) && matches(f))
     .sort(byStatusThenName)
     .map(row);
 
-  const online = (rows: SectionRow[]) => rows.filter((r) => isOnlineState(r.friend.state)).length;
+  const online = (rows: SectionRow[]) => rows.filter((r) => r.friend && isOnlineState(r.friend.state)).length;
   return [
-    { key: "recent", rows: recentRows, online: online(recentRows) },
+    { key: "recent", rows: chatRows, online: online(chatRows) },
     { key: "friends", rows: friendRows, online: online(friendRows) },
   ];
 }

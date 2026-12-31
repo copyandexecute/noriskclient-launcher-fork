@@ -1,10 +1,18 @@
 import type { TFunction } from "i18next";
-import { toLastMessage, type ChatMessage, type ChatReply, type LastMessage } from "../../../../store/chat-store";
+import { sameUuid } from "../../../../lib/uuid";
+import { memberName, toLastMessage, type ChatMessage, type ChatReply, type ComputedChat, type LastMessage } from "../../../../store/chat-store";
 
 export function lastMessageText(message: LastMessage, t: TFunction): string {
   if (message.isCall) return t("voice.card.preview");
   if (!message.content && message.imageCount > 0) return t("chat.image_preview", { count: message.imageCount });
   return message.content;
+}
+
+export function lastSender(chat: ComputedChat, me: string | undefined, t: TFunction): string {
+  if (!chat.lastMessage) return "";
+  if (sameUuid(chat.lastMessage.senderId, me)) return t("chat.you_prefix");
+  const name = chat.isGroup && memberName(chat, chat.lastMessage.senderId);
+  return name ? `${name}:` : "";
 }
 
 export function messageSummary(message: ChatMessage, t: TFunction): string {

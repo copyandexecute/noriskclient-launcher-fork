@@ -1,37 +1,50 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow, Window } from "@tauri-apps/api/window";
 import { isMobile } from "../../lib/platform";
 import { useFriendsStore } from "../../store/friends-store";
-import { findPrivateChat, useChatStore } from "../../store/chat-store";
+import { findChat, findGroup, nameFromChats, useChatStore, type ComputedChat } from "../../store/chat-store";
 import { useVoiceStore } from "../../store/voice-store";
 import { canWatch } from "../../lib/share";
-import { callForChat, callOnThisDevice, formatCallDuration, isHeardSpeaking, stageShown, type CallView } from "../../lib/voice-call";
+import { callForChat, chatOfCall, callOnThisDevice, formatCallDuration, isHeardSpeaking, stageShown, type CallView } from "../../lib/voice-call";
 import { sameUuid } from "../../lib/uuid";
 
 export function usePlayerName(uuid: string | null | undefined): string {
-  return useFriendsStore((s) => {
+  const known = useFriendsStore((s) => {
     if (!uuid) return "";
     if (sameUuid(s.currentUser?.uuid, uuid)) return s.currentUser?.username ?? "";
     return s.friends.find((f) => sameUuid(f.uuid, uuid))?.username ?? "";
   });
+  const fromGroup = useChatStore((s) => (known || !uuid ? "" : nameFromChats(s.chats, uuid)));
+  return known || fromGroup;
 }
 
-export function useFriendChatId(friendUuid: string): string | null {
-  return useChatStore((s) => findPrivateChat(s.chats, friendUuid)?.id ?? null);
+export function useCallGroup(callGroup: string | null | undefined): ComputedChat | null {
+  const chatId = useVoiceStore((s) => (callGroup && chatOfCall(s.chatCalls, callGroup)) || null);
+  return useChatStore((s) => findGroup(s.chats, chatId));
 }
 
-export function useFriendCall(friendUuid: string): CallView | null {
-  const chatId = useFriendChatId(friendUuid);
+export function useCallPeers(partner: string): string[] {
+  const group = useChatStore((s) => findGroup(s.chats, partner));
+  const me = useVoiceStore((s) => s.view.me);
+  return useMemo(() => (group ? group.members.filter((member) => !sameUuid(member, me)) : [partner]), [group, partner, me]);
+}
+
+export function useChatId(partner: string): string | null {
+  return useChatStore((s) => findChat(s.chats, partner)?.id ?? null);
+}
+
+export function usePartnerCall(partner: string): CallView | null {
+  const chatId = useChatId(partner);
   const view = useVoiceStore((s) => s.view);
   const chatCalls = useVoiceStore((s) => s.chatCalls);
   if (!view.me) return null;
-  return callForChat(view, chatId ?? "", [view.me, friendUuid], chatCalls);
+  return callForChat(view, chatId ?? "", [view.me, partner], chatCalls);
 }
 
-export function useChatCallState(friendUuid: string): { call: CallView | null; shown: boolean; confirmed: boolean; ringing: boolean } {
-  const call = useFriendCall(friendUuid);
-  const dialing = useVoiceStore((s) => s.view.phase === "dialing" && sameUuid(s.dialingPeer, friendUuid));
+export function useChatCallState(partner: string): { call: CallView | null; shown: boolean; confirmed: boolean; ringing: boolean } {
+  const call = usePartnerCall(partner);
+  const dialing = useVoiceStore((s) => s.view.phase === "dialing" && sameUuid(s.dialingPeer, partner));
   const waiting = useVoiceStore((s) => s.view.waiting);
   return { call, shown: stageShown(call, dialing), confirmed: stageShown(call, false), ringing: dialing || (!!call?.joined && waiting) };
 }

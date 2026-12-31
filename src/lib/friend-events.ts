@@ -1,5 +1,6 @@
 import { listen, type EventCallback } from "@tauri-apps/api/event";
 import { useFriendsStore, type OnlineState } from "../store/friends-store";
+import { useChatStore } from "../store/chat-store";
 import { useTypingStore } from "../store/typing-store";
 import { chosenState } from "./friend-presence";
 import type { TypingEvent } from "./typing";
@@ -44,5 +45,15 @@ export function followFriends(): () => void {
   on<{ chatId: string; senderId: string }>("chat:message_received", ({ payload }) =>
     typing.apply({ chatId: payload.chatId, userId: payload.senderId, typing: false }),
   );
-  return stop;
+  const refreshChats = () => void useChatStore.getState().loadChats();
+  on("chat:created", refreshChats);
+  on("chat:removed", refreshChats);
+  const stopWatchingGroup = useChatStore.subscribe(({ chats }, before) => {
+    const { activeGroup, openView } = useFriendsStore.getState();
+    if (activeGroup && chats !== before.chats && !chats.some((chat) => chat.id === activeGroup)) openView(null);
+  });
+  return () => {
+    stopWatchingGroup();
+    stop();
+  };
 }

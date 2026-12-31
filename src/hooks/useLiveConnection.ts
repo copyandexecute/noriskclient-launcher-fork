@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { useFriendsStore, type OnlineState } from "../store/friends-store";
-import { useChatStore } from "../store/chat-store";
+import { memberName, useChatStore } from "../store/chat-store";
 import { toast } from "../components/ui/GlobalToaster";
 import i18n from "../i18n/i18n";
 import { onFeatureFlagsUpdated } from "../services/feature-flags-service";
@@ -116,17 +116,20 @@ export function useLiveConnection(accountId: string | null | undefined) {
       "chat:message_received",
       async (event) => {
         await useChatStore.getState().loadChats();
-        if (!useChatStore.getState().chats.some((chat) => chat.id === event.payload.chatId)) return;
+        const chat = useChatStore.getState().chats.find((c) => c.id === event.payload.chatId);
+        if (!chat) return;
 
         const store = useFriendsStore.getState();
         const senderId = event.payload.senderId;
         const content = event.payload.content || "New message";
 
         if (senderId === store.currentUser?.uuid) return;
-        if (store.activeChatFriend?.uuid === senderId) return;
+        const isOpen = chat.isGroup ? store.activeGroup === chat.id : store.activeChatFriend?.uuid === senderId;
+        if (isOpen || chat.muted) return;
 
         const friend = store.friends.find(f => f.uuid === senderId);
-        const senderName = friend?.username || "Someone";
+        const sender = friend?.username || memberName(chat, senderId) || "Someone";
+        const senderName = chat.isGroup ? i18n.t("groups.sender_in", { name: sender, group: chat.name }) : sender;
         const preview = content.slice(0, 50) + (content.length > 50 ? "..." : "");
 
         toast.player(i18n.t('friends.notifications.chat_preview', { name: senderName, message: preview }), senderId);

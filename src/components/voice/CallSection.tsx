@@ -7,7 +7,7 @@ import { PlayerAvatar } from "../friends/window/PlayerAvatar";
 import { AnswerButtons, HangUpButton, InviteButton, MuteButtons, TakeOverButton } from "./CallControls";
 import { LiveBadge } from "./LiveBadge";
 import { ShareButton } from "./ShareButton";
-import { useCallTimer, useChatCallState, useIsSpeaking, usePlayerName } from "./hooks";
+import { useCallPeers, useCallTimer, useChatCallState, useIsSpeaking, usePlayerName } from "./hooks";
 import { usePeerMenu, usePeerVoice } from "./PeerMenu";
 import "./voice-call.css";
 
@@ -34,15 +34,16 @@ function CallRow({ tile, speaking, self }: { tile: CallTile; speaking: boolean; 
   );
 }
 
-export function CallSection({ peer }: { peer: string }) {
+export function CallSection({ partner }: { partner: string }) {
   const { t } = useTranslation();
-  const { call, confirmed, ringing } = useChatCallState(peer);
+  const { call, confirmed, ringing } = useChatCallState(partner);
   const view = useVoiceStore((s) => s.view);
+  const peers = useCallPeers(partner);
   const isSpeaking = useIsSpeaking();
   const timer = useCallTimer(confirmed && call && !ringing ? call.startedAt : null);
   if (!confirmed || !view.me) return null;
   const mode = callMode(call, view.rings);
-  const tiles = chatCallTiles(call, view.me, peer);
+  const tiles = chatCallTiles(call, view.me, peers);
 
   return (
     <section className="vc-section">

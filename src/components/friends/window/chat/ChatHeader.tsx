@@ -61,7 +61,7 @@ export function ChatHeader({ friend, onOpenProfile }: { friend: FriendsFriendUse
         </div>
       </button>
       <div className="flex items-center gap-0.5">
-        <CallButton friendUuid={friend.uuid} name={friend.username} />
+        <CallButton partner={friend.uuid} name={friend.username} />
         <button
           type="button"
           className="fw-icon-btn"

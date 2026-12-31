@@ -85,6 +85,7 @@ interface FriendsState {
   offline: boolean;
   error: string | null;
   activeChatFriend: FriendsFriendUser | null;
+  activeGroup: string | null;
   lastFetchedAt: number | null;
 
   showStored: () => Promise<void>;
@@ -109,6 +110,7 @@ interface FriendsState {
   addPendingRequest: (request: FriendRequestWithUsers) => void;
   removePendingRequest: (id: string) => void;
   openChat: (friend: FriendsFriendUser) => void;
+  openGroup: (chatId: string) => void;
   openView: (view: Exclude<FriendsView, "chat">) => void;
   updatePrivacySetting: (setting: string, value: boolean) => Promise<void>;
 }
@@ -125,6 +127,7 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
   offline: false,
   error: null,
   activeChatFriend: null,
+  activeGroup: null,
   lastFetchedAt: null,
 
   showStored: async () => {
@@ -323,8 +326,9 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
     }));
   },
 
-  openChat: (friend: FriendsFriendUser) => set({ activeChatFriend: friend, activeView: "chat" }),
-  openView: (view) => set({ activeView: view, activeChatFriend: null }),
+  openChat: (friend: FriendsFriendUser) => set({ activeChatFriend: friend, activeGroup: null, activeView: "chat" }),
+  openGroup: (chatId) => set({ activeGroup: chatId, activeChatFriend: null, activeView: "chat" }),
+  openView: (view) => set({ activeView: view, activeChatFriend: null, activeGroup: null }),
   updatePrivacySetting: async (setting: string, value: boolean) => {
     try {
       await invoke('update_privacy_setting', { setting, value });

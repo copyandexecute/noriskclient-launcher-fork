@@ -14,7 +14,7 @@ export interface MessageRowData {
 }
 
 function startsGroup(prev: ChatMessage | undefined, message: ChatMessage, showsQuotes: boolean): boolean {
-  if (!prev || (showsQuotes && message.replyTo)) return true;
+  if (!prev || !prev.card !== !message.card || (showsQuotes && message.replyTo)) return true;
   const ts = messageTime(message);
   const prevTs = messageTime(prev);
   return !isSameDay(prevTs, ts) || prev.senderId !== message.senderId || ts - prevTs > GROUP_GAP_MS;

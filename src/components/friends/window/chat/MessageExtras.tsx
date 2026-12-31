@@ -54,17 +54,17 @@ export function MessageQuote({
   reply,
   original,
   me,
-  friendName,
+  nameOf,
   onJump,
 }: {
   reply: ChatReply;
   original: ChatMessage | undefined;
   me: string | undefined;
-  friendName: string;
+  nameOf: (uuid: string) => string;
   onJump: (messageId: string) => void;
 }) {
   const { t } = useTranslation();
-  const name = sameUuid(reply.senderId, me) ? t("chat.you") : friendName;
+  const name = sameUuid(reply.senderId, me) ? t("chat.you") : reply.senderId ? nameOf(reply.senderId) : "";
   return (
     <button type="button" className="fw-quote" disabled={!original} onClick={() => onJump(reply.id)}>
       <PlayerAvatar uuid={reply.senderId} name={name} size={QUOTE_AVATAR_PX} />
@@ -79,12 +79,12 @@ export function MessageQuote({
 export function MessageReactions({
   message,
   me,
-  friendName,
+  nameOf,
   onToggle,
 }: {
   message: ChatMessage;
   me: string | undefined;
-  friendName: string;
+  nameOf: (uuid: string) => string;
   onToggle: (message: ChatMessage, emoji: string) => void;
 }) {
   const { t } = useTranslation();
@@ -97,7 +97,7 @@ export function MessageReactions({
           type="button"
           className="fw-reaction"
           aria-pressed={hasReacted(message, emoji, me)}
-          title={users.map((user) => (sameUuid(user, me) ? t("chat.you") : friendName)).join(", ")}
+          title={users.map((user) => (sameUuid(user, me) ? t("chat.you") : nameOf(user))).join(", ")}
           onClick={() => onToggle(message, emoji)}
         >
           <span className="fw-emoji">{emoji}</span>

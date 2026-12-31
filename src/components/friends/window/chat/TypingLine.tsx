@@ -1,13 +1,12 @@
 import { Trans } from "react-i18next";
-import { sameUuid } from "../../../../lib/uuid";
 import { useTypingStore } from "../../../../store/typing-store";
 
-export function TypingLine({ chatId, friendUuid, friendName }: { chatId: string | undefined; friendUuid: string; friendName: string }) {
-  const isTyping = useTypingStore((s) => !!chatId && sameUuid(s.friends[chatId], friendUuid));
+export function TypingLine({ chatId, nameOf }: { chatId: string | undefined; nameOf: (uuid: string) => string }) {
+  const typing = useTypingStore((s) => (chatId ? s.friends[chatId] : undefined));
 
   return (
     <div className="fw-typing fw-meta" aria-live="polite">
-      {isTyping && (
+      {typing && (
         <>
           <span className="fw-typing-dots" aria-hidden>
             <i />
@@ -15,7 +14,7 @@ export function TypingLine({ chatId, friendUuid, friendName }: { chatId: string 
             <i />
           </span>
           <span className="truncate">
-            <Trans i18nKey="chat.typing" values={{ name: friendName }} components={{ name: <b className="fw-ink" /> }} />
+            <Trans i18nKey="chat.typing" values={{ name: nameOf(typing) }} components={{ name: <b className="fw-ink" /> }} />
           </span>
         </>
       )}

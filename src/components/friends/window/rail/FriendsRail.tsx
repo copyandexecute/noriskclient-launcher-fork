@@ -9,7 +9,7 @@ import { useChatCallState } from "../../../voice/hooks";
 import { ServerCard, useServerPing } from "./ServerCard";
 import { profileSummary } from "./profile-summary";
 
-const RAIL_WIDTH = 326;
+export const RAIL_WIDTH = 326;
 
 export function FriendsRail({ friend }: { friend: FriendsFriendUser }) {
   const { t } = useTranslation();
@@ -36,7 +36,7 @@ export function FriendsRail({ friend }: { friend: FriendsFriendUser }) {
         >
           <aside className="fw-pane fw-line-l flex shrink-0 flex-col overflow-hidden" style={{ width: RAIL_WIDTH }}>
             <div className="fw-scroll min-h-0 flex-1 space-y-5 px-3 pb-4 pt-4">
-              <CallSection peer={friend.uuid} />
+              <CallSection partner={friend.uuid} />
               {server && (
                 <section>
                   <p className="fw-label mb-2">{t("friends.profile_now_playing")}</p>

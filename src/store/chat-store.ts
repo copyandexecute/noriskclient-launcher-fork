@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { getPrivateChats } from '../services/chat-service';
 import { isCallCard, type CallCard } from '../lib/voice-call';
 import { accountScope, forgetOnSwitch } from '../lib/account-scope';
+import { sameUuid } from '../lib/uuid';
 
 export interface ChatReaction {
   emoji: string;
@@ -52,6 +53,11 @@ export interface ComputedChat {
   name: string | null;
   unread: number;
   lastMessage: LastMessage | null;
+  isGroup: boolean;
+  owner: string | null;
+  names: Record<string, string>;
+  activeAt: number;
+  muted: boolean;
 }
 
 export interface MessagePage {
@@ -117,6 +123,7 @@ interface ChatState {
 
   loadChats: () => Promise<void>;
   showStored: (chats: ComputedChat[]) => void;
+  addChat: (chat: ComputedChat) => void;
   markChatRead: (chatId: string, upTo: number) => void;
   setLatestMessage: (chatId: string, message: ChatMessage) => void;
 }
@@ -139,6 +146,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
   showStored: (chats) => {
     if (get().chats.length === 0) set({ chats });
   },
+
+  addChat: (chat) => set((s) => ({ chats: [...s.chats.filter((c) => c.id !== chat.id), chat] })),
 
   markChatRead: (chatId: string, upTo: number) => {
     const seen = get().readUpTo[chatId];
@@ -165,9 +174,21 @@ window.addEventListener('storage', (event) => {
   if (event.key === READ_KEY) useChatStore.setState({ readUpTo: loadReadUpTo() });
 });
 
-export const findPrivateChat = (chats: ComputedChat[], friendUuid: string) => {
-  const friend = friendUuid.toLowerCase();
-  return chats.find(
-    (chat) => chat.members.length === 2 && chat.members.some((member) => member.toLowerCase() === friend),
+export const findChat = (chats: ComputedChat[], partner: string) =>
+  chats.find((chat) =>
+    chat.isGroup ? chat.id === partner : chat.members.length === 2 && chat.members.some((member) => sameUuid(member, partner)),
   );
+
+export const findGroup = (chats: ComputedChat[], chatId: string | null | undefined) =>
+  chats.find((chat) => chat.isGroup && chat.id === chatId) ?? null;
+
+export const memberName = (chat: ComputedChat, uuid: string): string =>
+  Object.entries(chat.names).find(([member]) => sameUuid(member, uuid))?.[1] ?? "";
+
+export const nameFromChats = (chats: ComputedChat[], uuid: string): string => {
+  for (const chat of chats) {
+    const name = memberName(chat, uuid);
+    if (name) return name;
+  }
+  return "";
 };

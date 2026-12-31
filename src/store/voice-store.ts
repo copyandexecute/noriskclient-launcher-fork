@@ -3,8 +3,9 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { i18n } from "../i18n";
 import { toast } from "../components/ui/GlobalToaster";
-import { callEndMessageKey, commandErrorKey, IDLE_VOICE, withPeerVoice, type AudioDevices, type ChatCalls, type PeerVoice, type PeerVoices, type Speaking, type VoiceView } from "../lib/voice-call";
+import { callEndMessageKey, commandErrorKey, IDLE_VOICE, isCallCard, withPeerVoice, type AudioDevices, type ChatCalls, type PeerVoice, type PeerVoices, type Speaking, type VoiceView } from "../lib/voice-call";
 import { sameUuid } from "../lib/uuid";
+import { nameFromChats, useChatStore, type ChatMessage } from "./chat-store";
 import { useFriendsStore } from "./friends-store";
 
 interface VoiceState {
@@ -60,7 +61,8 @@ export async function saveVoiceSetting(command: string, args: Record<string, unk
 }
 
 function friendName(uuid: string): string | undefined {
-  return useFriendsStore.getState().friends.find((friend) => sameUuid(friend.uuid, uuid))?.username;
+  const friend = useFriendsStore.getState().friends.find((f) => sameUuid(f.uuid, uuid));
+  return friend?.username ?? (nameFromChats(useChatStore.getState().chats, uuid) || undefined);
 }
 
 export const useVoiceStore = create<VoiceState>((set, get) => {
@@ -136,6 +138,9 @@ export const useVoiceStore = create<VoiceState>((set, get) => {
           set({ online: false });
         }),
         listen<VoiceView>("voice:state", ({ payload }) => applyView(payload)),
+        listen<ChatMessage>("chat:message_received", ({ payload }) => {
+          if (isCallCard(payload.card) && payload.card.endedAt == null) get().rememberChatCall(payload.chatId, payload.card.callId);
+        }),
         listen<Speaking>("voice:speaking", ({ payload }) => set({ speaking: payload })),
         listen<{ reason: string }>("voice:ended", ({ payload }) => {
           const key = callEndMessageKey(payload.reason);

@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
-import { useFriendsStore, type FriendsFriendUser } from "../../../../store/friends-store";
+import { useFriendsStore } from "../../../../store/friends-store";
+import { memberName } from "../../../../store/chat-store";
+import { sameUuid } from "../../../../lib/uuid";
+import type { Conversation } from "../conversation";
+import { GroupHeader } from "../groups/GroupHeader";
 import { ChatHeader } from "./ChatHeader";
 import { Composer } from "./Composer";
 import { TypingLine } from "./TypingLine";
@@ -25,14 +29,25 @@ const NEAR_BOTTOM_PX = 120;
 const SKELETON_DELAY_MS = 300;
 const JUMP_FLASH_MS = 1200;
 
-export function ChatView({ friend, withRail = false }: { friend: FriendsFriendUser; withRail?: boolean }) {
+export function ChatView({ conversation: { key, friend, group }, withRail = false }: { conversation: Conversation; withRail?: boolean }) {
   const { t } = useTranslation();
   const currentUserUuid = useFriendsStore((s) => s.currentUser?.uuid);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const closeProfile = useCallback(() => setProfileOpen(false), []);
-  const openProfile = useCallback(() => setProfileOpen(true), []);
+  const [profileUuid, setProfileUuid] = useState<string | null>(null);
+  const closeProfile = useCallback(() => setProfileUuid(null), []);
+  const friends = useFriendsStore((s) => s.friends);
+  const profile = profileUuid ? (friend ?? friends.find((f) => sameUuid(f.uuid, profileUuid))) : undefined;
+  const name = friend?.username ?? group?.name ?? "";
+  const nameOf = useCallback(
+    (uuid: string) => {
+      if (friend) return friend.username;
+      const inGroup = group && memberName(group, uuid);
+      return inGroup || friends.find((f) => sameUuid(f.uuid, uuid))?.username || t("groups.former_member");
+    },
+    [friend, group, friends, t],
+  );
 
-  useEffect(() => prefetchPlayerProfile(friend.uuid), [friend.uuid]);
+  const friendUuid = friend?.uuid;
+  useEffect(() => (friendUuid ? prefetchPlayerProfile(friendUuid) : undefined), [friendUuid]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const topSentinelRef = useRef<HTMLDivElement>(null);
@@ -45,7 +60,7 @@ export function ChatView({ friend, withRail = false }: { friend: FriendsFriendUs
     return el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX;
   };
 
-  const chatMessages = useChatMessages(friend.uuid, {
+  const chatMessages = useChatMessages(key, {
     beforeOlder: () => {
       const el = scrollRef.current;
       if (el) restoreFromBottom.current = el.scrollHeight - el.scrollTop;
@@ -128,7 +143,7 @@ export function ChatView({ friend, withRail = false }: { friend: FriendsFriendUs
     [findRow],
   );
 
-  const actions = useMessageActions(friend, chatMessages, findRow);
+  const actions = useMessageActions(nameOf, !!group, chatMessages, findRow);
 
   const typingChat = capabilities.actions ? chat?.id : undefined;
   const typingPulse = useMemo(
@@ -154,13 +169,13 @@ export function ChatView({ friend, withRail = false }: { friend: FriendsFriendUs
   const deliveries = useMemo(() => new Map(waiting.map((m) => [m.id, m])), [waiting]);
   const targetId = (actions.editing ?? actions.replying)?.id;
 
-  const typingLine = <TypingLine chatId={chat?.id} friendUuid={friend.uuid} friendName={friend.username} />;
+  const typingLine = <TypingLine chatId={chat?.id} nameOf={nameOf} />;
 
-  const conversation = (
+  const page = (
     <section className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col">
-      <ChatHeader friend={friend} onOpenProfile={openProfile} />
-      {!withRail && <CallStrip peer={friend.uuid} />}
-      <ShareStage peer={friend.uuid} />
+      {friend ? <ChatHeader friend={friend} onOpenProfile={() => setProfileUuid(friend.uuid)} /> : <GroupHeader chat={group} withRail={withRail} />}
+      {!withRail && <CallStrip partner={key} />}
+      <ShareStage partner={key} />
 
       <div className={cn("flex min-h-0 flex-1 flex-col", isMobile && "keyboard-lift")}>
         <div ref={scrollRef} className="fw-scroll flex min-h-0 flex-1 flex-col">
@@ -193,7 +208,7 @@ export function ChatView({ friend, withRail = false }: { friend: FriendsFriendUs
                   </button>
                 </div>
               )}
-              {!hasMore && <ConversationStart friend={friend} />}
+              {!hasMore && <ConversationStart name={name} isGroup={!!group} />}
               {rows.map((row) => (
                 <MessageRow
                   key={row.message.id}
@@ -208,10 +223,10 @@ export function ChatView({ friend, withRail = false }: { friend: FriendsFriendUs
                   own={row.own}
                   targeted={row.message.id === targetId}
                   me={currentUserUuid}
-                  friendUuid={friend.uuid}
-                  friendName={friend.username}
+                  nameOf={nameOf}
+                  showSender={!!group}
                   backendActions={capabilities.actions}
-                  onOpenProfile={openProfile}
+                  onOpenProfile={setProfileUuid}
                   onAction={actions.onAction}
                   onMenu={actions.onMenu}
                   onReact={actions.onReact}
@@ -224,7 +239,8 @@ export function ChatView({ friend, withRail = false }: { friend: FriendsFriendUs
 
         {isMobile && typingLine}
         <Composer
-          friendName={friend.username}
+          name={name}
+          replyName={actions.replying ? nameOf(actions.replying.senderId) : ""}
           disabled={!chat || !currentUserUuid}
           imagesEnabled={capabilities.images}
           replying={actions.replying}
@@ -238,15 +254,15 @@ export function ChatView({ friend, withRail = false }: { friend: FriendsFriendUs
         />
         {!isMobile && typingLine}
       </div>
-      {profileOpen && !isMobile && <FriendProfileOverlay friend={friend} onClose={closeProfile} />}
+      {profile && !isMobile && <FriendProfileOverlay friend={profile} onClose={closeProfile} />}
       {actions.overlays}
     </section>
   );
 
-  if (!isMobile) return conversation;
+  if (!isMobile) return page;
   return (
-    <MobileStack open={profileOpen} base={conversation} onClose={closeProfile}>
-      <FriendProfilePage friend={friend} onBack={closeProfile} />
+    <MobileStack open={!!profile} base={page} onClose={closeProfile}>
+      {profile && <FriendProfilePage friend={profile} onBack={closeProfile} />}
     </MobileStack>
   );
 }
