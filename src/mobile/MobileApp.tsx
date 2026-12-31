@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useFriendsStore } from "../store/friends-store";
 import { useChatStore, visibleUnread } from "../store/chat-store";
 import { useMinecraftAuthStore } from "../store/minecraft-auth-store";
@@ -11,8 +11,13 @@ import { HomeScreen } from "./screens/HomeScreen";
 import { FriendsScreen } from "./screens/FriendsScreen";
 import { MeScreen } from "./screens/MeScreen";
 import { McRealScreen } from "./screens/mcreal/McRealScreen";
+import { MobileStack } from "./MobileStack";
 import { SignInPrompt } from "./SignInPrompt";
 import { useBackHandler, useSystemBackButton } from "./useBackHandler";
+
+const HideoutsPage = lazy(async () => ({
+  default: (await import("../features/hideout/browser/HideoutsPage")).HideoutsPage,
+}));
 
 function useUnreadChatCount(): number {
   const me = useFriendsStore((s) => s.currentUser?.uuid);
@@ -46,13 +51,24 @@ function SignedInApp({ tab, setTab }: { tab: MobileTab; setTab: (tab: MobileTab)
   const pendingRequests = useFriendsStore((s) => s.pendingRequests.length);
   const unreadChats = useUnreadChatCount();
   const { refreshAll, refreshing } = useFriendsRefresh();
-  const hideTabBar = !!accountId && tab === "friends" && friendsViewOpen;
+  const [inHideouts, setInHideouts] = useState(false);
+  const hideTabBar = (!!accountId && tab === "friends" && friendsViewOpen) || (tab === "home" && inHideouts);
   useBackHandler(tab !== "home", () => setTab("home"));
 
   return (
     <>
       <main className="relative z-10 min-h-0 flex-1">
-        {tab === "home" && <HomeScreen />}
+        {tab === "home" && (
+          <MobileStack
+            open={inHideouts}
+            base={<HomeScreen covered={inHideouts} onOpenHideouts={() => setInHideouts(true)} />}
+            onClose={() => setInHideouts(false)}
+          >
+            <Suspense fallback={null}>
+              <HideoutsPage onBack={() => setInHideouts(false)} />
+            </Suspense>
+          </MobileStack>
+        )}
         {!accountId && (tab === "mcreal" || tab === "friends") && <SignInPrompt />}
         {accountId && tab === "mcreal" && <McRealScreen onOpenChat={() => setTab("friends")} />}
         {accountId && tab === "friends" && (

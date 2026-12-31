@@ -5,6 +5,7 @@ pub mod cosmetic_icons;
 pub mod cosmetic_pack_api;
 pub mod fabric_api;
 pub mod forge_api;
+pub mod hideout_api;
 pub mod launcher_news_api;
 pub mod legal_api;
 pub mod mc_api;

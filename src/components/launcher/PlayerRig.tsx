@@ -58,6 +58,7 @@ interface PlayerRigProps {
   playerId?: string;
   outline?: Partial<PromoOutlineConfig>;
   scale?: number;
+  paused?: boolean;
 }
 
 function useMinLoading(active: boolean, minMs: number): boolean {
@@ -77,7 +78,7 @@ function useMinLoading(active: boolean, minMs: number): boolean {
   return active || !done;
 }
 
-export function PlayerRig({ playerName, playerId, outline, scale = 1 }: PlayerRigProps) {
+export function PlayerRig({ playerName, playerId, outline, scale = 1, paused = false }: PlayerRigProps) {
   const { t } = useTranslation();
   const rigRef = useRef<HTMLDivElement>(null);
   useRedrawOnResize(rigRef);
@@ -168,7 +169,7 @@ export function PlayerRig({ playerName, playerId, outline, scale = 1 }: PlayerRi
           shadow={LIVE_RIG_SHADOW}
           nametag={rigNametag}
           loading={loading}
-          paused={!isWindowFocused}
+          paused={paused || !isWindowFocused}
           fps={LIVE_RIG_FPS[qualityLevel]}
           maxDpr={1.5}
           skeletonColor={accentColor.value}
