@@ -38,6 +38,8 @@ fn a_link_opens_without_the_appimage_entries() {
     let packaging = concat!(env!("CARGO_MANIFEST_DIR"), "/../packaging/appimage");
     let installed = Command::new("bash").arg(format!("{packaging}/install-xdg-open.sh")).arg(&appdir).status().unwrap();
     assert!(installed.success());
+    std::fs::create_dir_all(appdir.join("usr/lib")).unwrap();
+    std::fs::write(appdir.join("usr/lib/libselinux.so.1"), "does not fit the sed of the system").unwrap();
     let browser = host.join("xdg-open");
     std::fs::write(&browser, "#!/bin/sh\nprintf '%s|' \"$1\" \"$LD_LIBRARY_PATH\" \"${GTK_PATH-unset}\" \"${APPDIR-unset}\"").unwrap();
     std::fs::set_permissions(&browser, std::fs::Permissions::from_mode(0o755)).unwrap();
