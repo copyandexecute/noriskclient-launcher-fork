@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-          sudo apt-get update -qq; sudo apt-get install -y -qq pulseaudio pulseaudio-utils strace >/dev/null; pip install --break-system-packages -q grpcio grpcio-tools
+          sudo apt-get update -qq; sudo apt-get install -y -qq pulseaudio pulseaudio-utils strace xvfb libasound2-plugins libasound2t64 libxkbfile1 libxcb-cursor0 libnss3 libxcomposite1 libxdamage1 >/dev/null; pip install --break-system-packages -q grpcio grpcio-tools
           systemctl --user stop pulseaudio.socket pulseaudio.service 2>/dev/null || true; pkill pulseaudio || true; sleep 1
           (setsid nohup pulseaudio -n -vv --daemonize=no --exit-idle-time=-1 --load="module-native-protocol-unix auth-anonymous=1 socket=/tmp/pulse.sock" >/tmp/pulse.log 2>&1 &); sleep 2
           export PULSE_SERVER=unix:/tmp/pulse.sock; echo "PULSE_SERVER=$PULSE_SERVER" >> $GITHUB_ENV
