@@ -3753,6 +3753,7 @@
   "voice.audio_error": "Impossible d'utiliser ton micro ou tes haut-parleurs",
   "voice.offline": "Tu es hors ligne, les appels ont besoin d'une connexion",
   "voice.no_microphone": "Aucun micro trouvé",
+  "voice.microphone_blocked": "Pas d’accès au micro",
   "voice.no_answer": "{{name}} ne répond pas",
   "voice.end.declined": "Appel refusé",
   "voice.end.timeout": "Pas de réponse",

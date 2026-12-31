@@ -3753,6 +3753,7 @@
   "voice.audio_error": "Não foi possível usar o microfone ou os alto-falantes",
   "voice.offline": "Você está offline, chamadas precisam de conexão",
   "voice.no_microphone": "Nenhum microfone encontrado",
+  "voice.microphone_blocked": "Sem acesso ao microfone",
   "voice.no_answer": "{{name}} não atende",
   "voice.end.declined": "Chamada recusada",
   "voice.end.timeout": "Sem resposta",

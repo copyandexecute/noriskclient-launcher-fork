@@ -3752,6 +3752,7 @@
   "voice.audio_error": "आपका माइक या स्पीकर इस्तेमाल नहीं हो सकता",
   "voice.offline": "आप ऑफ़लाइन हैं, कॉल के लिए कनेक्शन चाहिए",
   "voice.no_microphone": "कोई माइक्रोफ़ोन नहीं मिला",
+  "voice.microphone_blocked": "माइक्रोफ़ोन की अनुमति नहीं है",
   "voice.no_answer": "{{name}} ने जवाब नहीं दिया",
   "voice.end.declined": "कॉल अस्वीकार हुई",
   "voice.end.timeout": "कोई जवाब नहीं",
