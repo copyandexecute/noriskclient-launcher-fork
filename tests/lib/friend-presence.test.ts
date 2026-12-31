@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chosenState, withPresence } from "../../src/lib/friend-presence.ts";
+import { chosenState, placeOf, withPresence } from "../../src/lib/friend-presence.ts";
 import type { FriendsFriendUser } from "../../src/store/friends-store";
 
 const LAUNCHER = ["launcher"];
@@ -27,4 +27,12 @@ test("going invisible does not leave the launcher behind as a trace", () => {
   const hidden = withPresence(friend({ state: "ONLINE", gameState: "ONLINE", clients: LAUNCHER }), chosenState("INVISIBLE"));
   assert.deepEqual([hidden.state, hidden.clients], ["INVISIBLE", []]);
   assert.equal(withPresence(hidden, { gameState: "OFFLINE" }).state, "OFFLINE");
+});
+
+test("the game is named before the launcher, and the launcher before the app", () => {
+  assert.equal(placeOf(["mobile", "launcher", "game"]), "game");
+  assert.equal(placeOf(["mobile", "launcher"]), "launcher");
+  assert.equal(placeOf(["mobile"]), "mobile");
+  assert.equal(placeOf([]), null);
+  assert.equal(placeOf(undefined), null);
 });

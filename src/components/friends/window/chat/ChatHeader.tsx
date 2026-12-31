@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { FriendsFriendUser } from "../../../../store/friends-store";
 import { BackButton } from "../BackButton";
 import { PlayerAvatar } from "../PlayerAvatar";
-import { isOnlineState, statusMeta } from "../status";
+import { isOnlineState, presenceText, statusMeta } from "../status";
 import { useFriendActions } from "../useFriendActions";
 import { POPOUT_CHAT_UUID } from "../popout";
 import { isMobile } from "../../../../lib/platform";
@@ -49,7 +49,7 @@ export function ChatHeader({ friend, onOpenProfile }: { friend: FriendsFriendUse
             </p>
           ) : (
             <p className="fw-meta fw-faint flex items-center gap-1.5 truncate">
-              <span>{t(status.labelKey)}</span>
+              <span className="shrink-0">{online && friend.server ? t(status.labelKey) : presenceText(friend, t)}</span>
               {online && friend.server && (
                 <>
                   <span aria-hidden>·</span>

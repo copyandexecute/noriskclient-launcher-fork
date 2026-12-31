@@ -24,7 +24,7 @@ import { useSelectedIcon } from "../../../../hooks/useSelectedIcon";
 import { McRealLightbox } from "../../../mcreal/McRealLightbox";
 import { McRealViewer } from "./McRealViewer";
 import { profileCacheKeys } from "./profile-prefetch";
-import { isOnlineState, statusMeta } from "../status";
+import { isOnlineState, presenceText, statusMeta } from "../status";
 import { ServerCard, useServerPing } from "../rail/ServerCard";
 import { formatRank, runningStreak } from "../rail/profile-summary";
 import { McRealGrid, ProfileEmpty } from "./McRealGrid";
@@ -34,6 +34,7 @@ export interface ProfilePlayer {
   uuid: string;
   username: string;
   state: OnlineState | null;
+  clients?: string[];
   server: string | null;
   rank?: string | null;
   noriskPlus?: boolean;
@@ -62,7 +63,7 @@ const TABS: { id: Tab; icon: string; labelKey: string }[] = [
 export function PlayerProfile({ player, actions, onBack, heroTop = "0px", wide = false }: PlayerProfileProps) {
   const { t, i18n } = useTranslation();
   const online = !!player.state && isOnlineState(player.state);
-  const status = player.state ? statusMeta(player.state) : null;
+  const status = player.state ? { color: statusMeta(player.state).color, text: presenceText({ state: player.state, clients: player.clients }, t) } : null;
   const server = online ? player.server : null;
   const ping = useServerPing(server);
   const [tab, setTab] = useState<Tab>("mcreals");
@@ -107,7 +108,7 @@ export function PlayerProfile({ player, actions, onBack, heroTop = "0px", wide =
       {status && (
         <Pill className="fw-muted flex max-w-full items-center gap-1.5">
           <span className="fw-dot shrink-0" style={{ backgroundColor: status.color }} />
-          <span className="truncate">{server && !wide ? t("friends.playing_on", { server }) : t(status.labelKey)}</span>
+          <span className="truncate">{server && !wide ? t("friends.playing_on", { server }) : status.text}</span>
         </Pill>
       )}
       {memberSince && <Pill className="fw-faint">{t("friends.profile_member_since", { date: memberSince })}</Pill>}

@@ -7,7 +7,7 @@ import { messageTime, useChatStore, type ComputedChat } from "../../../store/cha
 import { buildPeopleSections, type SectionKey, type SectionRow } from "../../../components/friends/window/people-sections";
 import { PlayerAvatar } from "../../../components/friends/window/PlayerAvatar";
 import { CountBadge } from "../../../components/friends/window/CountBadge";
-import { isOnlineState, statusMeta } from "../../../components/friends/window/status";
+import { isOnlineState, presenceText } from "../../../components/friends/window/status";
 import { formatListStamp } from "../../../components/friends/window/time";
 import { lastMessageText } from "../../../components/friends/window/chat/last-message";
 import { tapHaptic } from "../../../lib/haptics";
@@ -174,7 +174,7 @@ const ConversationRow = memo(function ConversationRow({
       : `${ownLatest ? `${t("chat.you_prefix")} ` : ""}${lastMessageText(latest, t)}`
     : online && friend.server
       ? t("friends.playing_on", { server: friend.server })
-      : t(statusMeta(friend.state).labelKey);
+      : presenceText(friend, t);
 
   return (
     <button

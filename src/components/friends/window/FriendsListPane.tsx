@@ -15,7 +15,7 @@ import { SelfBar } from "./SelfBar";
 import { VoicePanel } from "../../voice/VoicePanel";
 import { CallIndicator } from "../../voice/CallIndicator";
 import { lastMessageText } from "./chat/last-message";
-import { isOnlineState, statusMeta } from "./status";
+import { isOnlineState, presenceText } from "./status";
 import { formatListStamp } from "./time";
 import { buildPeopleSections, type PeopleSection, type SectionKey } from "./people-sections";
 
@@ -268,7 +268,7 @@ const FriendRow = memo(function FriendRow({
         <span className="fw-meta fw-faint block truncate">
           {online && friend.server
             ? t("friends.playing_on", { server: friend.server })
-            : t(statusMeta(friend.state).labelKey)}
+            : presenceText(friend, t)}
         </span>
       </span>
       <CallIndicator friendUuid={friend.uuid} />

@@ -6,6 +6,14 @@ export function shownState(gameState: OnlineState, clients: string[]): OnlineSta
   return gameState === "OFFLINE" && clients.length > 0 ? "ONLINE" : gameState;
 }
 
+const PLACES = ["game", "launcher", "mobile"] as const;
+
+type Place = (typeof PLACES)[number];
+
+export function placeOf(clients: string[] | undefined): Place | null {
+  return PLACES.find((place) => clients?.includes(place)) ?? null;
+}
+
 export function withPresence<T extends Omit<FriendsFriendUser, "gameState" | "state">>(
   friend: T & { gameState?: OnlineState },
   change: PresenceChange,
