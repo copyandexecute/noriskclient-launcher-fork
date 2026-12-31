@@ -1,0 +1,397 @@
+GET /payback/legal/updates -> 200
+GET /payback/flags -> 200
+GET /payback/flags -> 200
+GET /payback/legal/updates -> 200
+GET /core/notifications -> 200
+GET /core/permissions -> 404
+GET /cosmetics/user/8379a057-2419-4163-96f9-0612ef13ea32/outfit -> 404
+GET /core/user/info/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+GET /friends/user -> 200
+20:42:00 LIVE /api/v1/mobile/ws
+GET /core/notifications -> 200
+GET /launcher/themes/owned -> 404
+GET /chat/presence -> 200
+GET /friends/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+GET /friends/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+GET /chat/chats -> 200
+GET /friends/user -> 200
+20:42:30 RINGING the phone
+GET /friends/user -> 200
+GETGET /chat/presence -> 200
+ /friends/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+GET /friends/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+GET /chat/chats -> 200
+20:42:37 phone: nrc:join
+20:42:37 phone: voicechat:request_secret
+20:42:37 phone: nrc:call_accept
+20:42:37 phone: nrc:voice_status
+20:42:37 status: muted 0 deafened 0
+20:42:37 SOUND CONNECTED
+20:42:37 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:38 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:39 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:40 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:41 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:42 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:43 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+GET /friends/user -> 200
+20:42:44 mic {"packets": 23, "rms": 3658, "mic": 602, "echo": 57}
+GET /friends/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+GET /chat/chats -> 200
+20:42:45 mic {"packets": 1, "rms": 0, "mic": 0, "echo": 0}
+20:42:46 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:47 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:48 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:49 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:50 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:51 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:52 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:53 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:54 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:55 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:56 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:57 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:58 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:42:59 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:00 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:01 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:02 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:03 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:04 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:05 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:06 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:07 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:08 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:09 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:10 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:11 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:12 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:13 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:14 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:15 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:16 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:17 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:18 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:19 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:20 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:21 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:22 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:23 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:24 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:25 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:26 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:27 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:28 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:29 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:30 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:31 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:32 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:33 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:34 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:35 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:36 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:37 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:38 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:39 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:40 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:41 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:42 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:43 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:44 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:45 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:46 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:47 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:48 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:49 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:50 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:51 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:52 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:53 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:54 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:55 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:56 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:57 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:58 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:43:59 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:00 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:01 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:02 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:03 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:04 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:05 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:06 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:07 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:08 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:09 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:10 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:11 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:12 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:13 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:14 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:15 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:16 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:17 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:18 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:19 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:20 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:21 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:22 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:23 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:24 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:25 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:26 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:27 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:28 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:29 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:30 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:31 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:32 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:33 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:34 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:35 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:36 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:37 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:38 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:39 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:40 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:41 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:42 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:43 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:44 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:45 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:46 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:47 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:48 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:49 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:50 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:51 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:52 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:53 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:54 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:55 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:56 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:57 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:58 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:44:59 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:00 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:01 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:02 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:03 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:04 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:05 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:06 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:07 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:08 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:09 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:10 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:11 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:12 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:13 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:14 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:15 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:16 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:17 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:18 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:19 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:20 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:21 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:22 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:23 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:24 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:25 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:26 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:27 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+GET /friends/user -> 200
+GET /friends/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+GET /chat/presence -> 200
+GET /friends/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+GET /chat/chats -> 200
+20:45:28 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:29 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:30 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:31 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:32 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:33 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:34 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:35 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:36 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:37 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:38 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:39 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:40 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:41 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:42 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:43 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:44 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:45 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:46 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:47 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:48 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:49 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:50 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:51 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:52 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:53 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:54 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:55 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:56 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:57 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:58 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:45:59 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:00 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+GET /friends/user -> 200
+20:46:01 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+GET /friends/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+GET /chat/presence -> 200
+GET /friends/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+GET /chat/chats -> 200
+20:46:02 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:03 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:04 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:05 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:06 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:07 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:08 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:09 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:10 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:11 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:12 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:12 phone: nrc:voice_status
+20:46:12 status: muted 1 deafened 0
+20:46:13 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:14 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:15 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:16 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:17 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:18 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:19 phone: nrc:voice_status
+20:46:19 status: muted 0 deafened 0
+20:46:19 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:20 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:21 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:22 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:23 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:24 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:25 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:26 phone: nrc:leave
+20:46:26 PHONE HUNG UP
+GET /friends/user -> 200
+GET /friends/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+GET /chat/chats -> 200
+GET /chat/presence -> 200
+GET /friends/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+20:46:35 ENDED by the friend
+GET /mcreal/user/profile/069a79f4-44e9-4726-a5be-fca90e38aaf5 -> 200
+GET /cosmetics/user/069a79f4-44e9-4726-a5be-fca90e38aaf5/outfit -> 404
+GET /cosmetics/user/069a79f4-44e9-4726-a5be-fca90e38aaf5/wishlist -> 404
+GET /core/user/info/069a79f4-44e9-4726-a5be-fca90e38aaf5 -> 200
+POST /core/users/online -> 200
+GET /chat/chats/069a79f444e94726a5befca9/messages -> 200
+POST /chat/chats/069a79f444e94726a5befca9/read -> 200
+20:46:42 phone: nrc:join
+20:46:42 phone: voicechat:request_secret
+20:46:42 phone: nrc:call_chat
+20:46:42 phone: nrc:voice_status
+20:46:42 status: muted 0 deafened 0
+20:46:42 SOUND CONNECTED
+20:46:42 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:43 mic {"packets": 35, "rms": 8803, "mic": 3331, "echo": 3048}
+20:46:44 mic {"packets": 48, "rms": 7669, "mic": 280, "echo": 47}
+20:46:45 mic {"packets": 31, "rms": 5416, "mic": 507, "echo": 21}
+20:46:46 FRIEND ANSWERED
+20:46:46 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:47 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:48 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:49 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:50 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:51 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:52 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:53 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:54 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:55 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:56 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:46:57 ENDED by the friend
+20:46:57 phone: nrc:leave
+GET /friends/user -> 200
+GET /chat/presence -> 200
+GET /friends/8379a057-2419-4163-96f9-0612ef13ea32 GET /chat/chatsGET /friends/8379a057-2419-4163-96f9-0612ef13ea32->  ->200 
+200 -> 200
+
+20:47:02 RINGING the phone
+20:47:05 phone: nrc:join
+20:47:05 phone: voicechat:request_secret
+20:47:05 phone: nrc:call_accept
+20:47:05 phone: nrc:voice_status
+20:47:05 status: muted 0 deafened 0
+20:47:05 SOUND CONNECTED
+20:47:05 mic {"packets": 9, "rms": 7297, "mic": 1202, "echo": 55}
+20:47:06 mic {"packets": 16, "rms": 2311, "mic": 227, "echo": 27}
+20:47:07 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:08 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:09 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:10 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:11 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:12 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:13 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:14 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:15 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:16 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:17 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:18 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:19 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:20 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:21 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:22 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:23 LIVE GONE
+20:47:23 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:24 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:25 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:26 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:47:27 no live connection
+20:47:27 ENDED by the friend
+GET /payback/legal/updates -> 200
+GET /payback/flags -> 200
+GET /core/notifications -> 200
+GET /core/permissions -> 404
+GET /cosmetics/user/8379a057-2419-4163-96f9-0612ef13ea32/outfit -> 404
+GET /launcher/themes/owned -> 404
+GET /friends/user -> 200
+20:47:32 LIVE /api/v1/mobile/ws
+GET /core/user/info/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+GET /core/notifications -> 200
+GET /friends/user -> 200
+GETGET /friends/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+ /chat/presence -> 200
+GET /chat/chats -> 200
+GET /friends/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+20:47:55 RINGING the phone
+20:48:00 phone: nrc:join
+20:48:00 phone: voicechat:request_secret
+20:48:00 phone: nrc:call_accept
+20:48:00 phone: nrc:voice_status
+20:48:00 status: muted 0 deafened 0
+20:48:00 SOUND CONNECTED
+20:48:00 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:01 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:02 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:03 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:04 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:05 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+GET /friends/user -> 200
+20:48:06 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:07 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+GET /friends/8379a057-2419-4163-96f9-0612ef13ea32 -> 200
+GET /chat/chats -> 200
+20:48:08 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:09 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:10 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:11 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:12 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:13 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:14 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:15 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:16 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:17 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:18 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}
+20:48:19 LIVE GONE
+20:48:19 mic {"packets": 0, "rms": 0, "mic": 0, "echo": 0}

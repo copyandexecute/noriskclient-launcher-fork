@@ -1,0 +1,52 @@
+20:41:00 emulator sound: 5 0 10 protocol-native.c s16le 2ch 44100Hz;17 1 22 protocol-native.c s16le 1ch 22050Hz; | 0 0 5 protocol-native.c s16le 1ch 48000Hz;1 1 10 protocol-native.c s16le 2ch 44100Hz;
+20:41:53 data in ./files/.local/share/noriskclientv3/launcher_config.json
+20:42:30 signed in: {"live": true, "in_call": false, "sound": false, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:42:30 == friend calls, permission dialog
+20:42:53 in the app: {"live": true, "in_call": true, "sound": true, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:42:56 in the app: speaker peak=2 friend=0 mic=0
+20:42:57 in the app: MODE_IN_COMMUNICATION |  Computed Preferred communication device: null Applied Preferred communication device: null  | service isForeground=true foregroundId=1 types=0x00000080
+20:42:57 == home button
+20:43:23 background: {"live": true, "in_call": true, "sound": true, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:43:27 background: speaker peak=2 friend=0 mic=0
+20:43:47 background: {"live": true, "in_call": true, "sound": true, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:43:50 background: speaker peak=2 friend=0 mic=0
+20:44:10 background: {"live": true, "in_call": true, "sound": true, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:44:13 background: speaker peak=2 friend=0 mic=0
+20:44:13 background: MODE_IN_COMMUNICATION |  Computed Preferred communication device: null Applied Preferred communication device: null  | service isForeground=true foregroundId=1 types=0x00000080
+20:44:16 == screen off
+20:44:36 screen off: {"live": true, "in_call": true, "sound": true, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:44:40 screen off: speaker peak=2 friend=0 mic=0
+20:45:00 screen off: {"live": true, "in_call": true, "sound": true, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:45:03 screen off: speaker peak=2 friend=0 mic=0
+20:45:23 screen off: {"live": true, "in_call": true, "sound": true, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:45:26 screen off: speaker peak=2 friend=0 mic=0
+20:45:35 == normal phone call in between
+20:45:49 during the phone call: {"live": true, "in_call": true, "sound": true, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:45:53 during the phone call: speaker peak=2 friend=0 mic=0
+20:46:05 after the phone call: {"live": true, "in_call": true, "sound": true, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:46:08 after the phone call: speaker peak=2 friend=0 mic=0
+20:46:08 after the phone call: MODE_IN_COMMUNICATION |  Computed Preferred communication device: null Applied Preferred communication device: null  | service isForeground=true foregroundId=1 types=0x00000080
+20:46:11 == mute
+20:46:15 muted: {"live": true, "in_call": true, "sound": true, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:46:18 muted: speaker peak=2 friend=0 mic=0
+20:46:21 unmuted: {"live": true, "in_call": true, "sound": true, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:46:24 unmuted: speaker peak=2 friend=0 mic=0
+20:46:24 == hang up
+20:46:29 hung up: {"live": true, "in_call": false, "sound": false, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:46:32 hung up: speaker peak=2 friend=0 mic=0
+20:46:33 hung up: MODE_NORMAL |  Computed Preferred communication device: null Applied Preferred communication device: null  | service 
+20:46:35 == phone calls the friend
+20:46:53 own call: {"live": true, "in_call": true, "sound": true, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:46:56 own call: speaker peak=2 friend=0 mic=0
+20:47:01 friend ended: MODE_NORMAL |  Computed Preferred communication device: null Applied Preferred communication device: null  | service 
+20:47:02 == swiped away in a call
+20:47:11 before the swipe: {"live": true, "in_call": true, "sound": true, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:47:14 before the swipe: speaker peak=2 friend=0 mic=0
+20:47:23 process: 4442
+20:47:27 process: gone
+20:47:27 swiped: MODE_NORMAL |  Computed Preferred communication device: null Applied Preferred communication device: null  | service 
+20:47:27 {"live": false, "in_call": true, "sound": true, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:47:28 == microphone refused
+20:48:11 refused: {"live": true, "in_call": true, "sound": true, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+20:48:15 refused: speaker peak=3786 friend=965 mic=20
+20:48:15 refused: MODE_IN_COMMUNICATION |  Computed Preferred communication device: null Applied Preferred communication device: null  | service isForeground=true foregroundId=1 types=0x00000002
