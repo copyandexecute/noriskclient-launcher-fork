@@ -4,6 +4,7 @@ import { useFriendsStore, type OnlineState } from "../store/friends-store";
 import { useChatStore } from "../store/chat-store";
 import { toast } from "../components/ui/GlobalToaster";
 import i18n from "../i18n/i18n";
+import { onFeatureFlagsUpdated } from "../services/feature-flags-service";
 import { followFriends, listenAll } from "../lib/friend-events";
 
 interface FriendOnlinePayload {
@@ -138,9 +139,11 @@ export function useLiveConnection(accountId: string | null | undefined) {
       if (before.offline && !now.offline) connectNow();
     });
     window.addEventListener("online", connectNow);
+    const flagUpdates = onFeatureFlagsUpdated(connectNow);
 
     return () => {
       window.removeEventListener("online", connectNow);
+      void flagUpdates.then((off) => off());
       stopWatching();
       stop();
       stopFollowing();

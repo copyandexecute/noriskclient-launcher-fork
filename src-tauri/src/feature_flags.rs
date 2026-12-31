@@ -17,6 +17,7 @@ use uuid::Uuid;
 
 pub const FRESH_FOR: Duration = Duration::from_secs(5 * 60);
 pub const RETRY_AFTER_FAILURE: Duration = Duration::from_secs(30);
+pub const CALLS_FLAG: &str = "calls.voice";
 pub const UPDATED_EVENT: &str = "feature_flags_updated";
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

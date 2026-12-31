@@ -1,6 +1,7 @@
 use noriskclient_launcher_v3_lib::live::protocol::{
-    app_event, gateway_url, parse_frame, should_refresh_token, typing_frame, GatewayClient,
+    app_event, gateway_url, is_live_enabled, parse_frame, should_refresh_token, typing_frame, GatewayClient,
 };
+use noriskclient_launcher_v3_lib::feature_flags::FeatureFlags;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -8,15 +9,36 @@ fn player() -> Uuid {
     Uuid::parse_str("26a4fcde-de39-4ff0-8ea1-786582b7d8ee").unwrap()
 }
 
+fn flags(key: &str, enabled: bool) -> FeatureFlags {
+    serde_json::from_value(json!({ "flags": { key: { "enabled": enabled } } })).unwrap()
+}
+
 #[test]
-fn the_live_connection_stays_off_outside_experimental_mode() {
-    assert_eq!(gateway_url(false, GatewayClient::Launcher, &player()), None);
-    assert_eq!(gateway_url(false, GatewayClient::Mobile, &player()), None);
+fn in_production_the_launcher_goes_live_once_the_new_chat_or_calls_are_switched_on() {
+    assert!(is_live_enabled(false, &flags("chat.v2", true)));
+    assert!(is_live_enabled(false, &flags("calls.voice", true)));
+}
+
+#[test]
+fn in_production_the_live_connection_stays_off_until_then() {
+    assert!(!is_live_enabled(false, &FeatureFlags::default()));
+    assert!(!is_live_enabled(false, &flags("chat.v2", false)));
+}
+
+#[test]
+fn experimental_mode_is_always_live() {
+    assert!(is_live_enabled(true, &FeatureFlags::default()));
+}
+
+#[test]
+fn in_production_it_connects_to_the_production_gateway() {
+    let url = gateway_url(false, GatewayClient::Launcher, &player());
+    assert!(url.starts_with("wss://api.norisk.gg/api/v1/launcher/ws?"));
 }
 
 #[test]
 fn in_experimental_mode_the_launcher_connects_to_the_staging_gateway_as_a_launcher() {
-    let url = gateway_url(true, GatewayClient::Launcher, &player()).unwrap();
+    let url = gateway_url(true, GatewayClient::Launcher, &player());
     assert!(url.starts_with("wss://api.noriskclient.dev/"));
     assert!(url.contains("/launcher/"));
     assert!(url.contains("uuid=26a4fcde-de39-4ff0-8ea1-786582b7d8ee"));
@@ -24,13 +46,13 @@ fn in_experimental_mode_the_launcher_connects_to_the_staging_gateway_as_a_launch
 
 #[test]
 fn the_phone_connects_as_a_phone() {
-    let url = gateway_url(true, GatewayClient::Mobile, &player()).unwrap();
+    let url = gateway_url(true, GatewayClient::Mobile, &player());
     assert!(url.contains("/mobile/"));
 }
 
 #[test]
 fn the_token_never_travels_in_the_address() {
-    let url = gateway_url(true, GatewayClient::Launcher, &player()).unwrap();
+    let url = gateway_url(true, GatewayClient::Launcher, &player());
     assert!(!url.contains("token"));
 }
 
