@@ -3,13 +3,13 @@ P=gg.norisk.noriskclient; A=$P/gg.norisk.NoRiskClientLauncherV3.MainActivity; O=
 L(){ echo "$(date +%T) $*" | tee -a "$O/steps.txt"; }
 shot(){ N=$((N+1)); adb exec-out screencap -p > "$O/$(printf %02d $N)-$1.png"; }
 ctl(){ curl -s "http://127.0.0.1:47190/ctl/$1"; }
-sound(){ L "$1: $(ctl stats)"; L "$1: $(timeout 3 parec -d speaker.monitor --format=s16le --rate=48000 --channels=1 | python3 level.py)"; }
+sound(){ L "$1: $(ctl stats)"; L "$1: $(timeout 12 python3 emulator_sound.py record 3 2>>"$O/sound.txt" | python3 level.py)"; }
 phone(){ L "$1: $(adb shell dumpsys audio | grep -oE 'MODE_(IN_[A-Z]+|NORMAL|RINGTONE)' | head -1) | $(adb shell dumpsys audio | grep -iE 'communication device|mActiveCommunicationDevice' | head -2 | tr -s ' \r\n' ' ') | service $(adb shell dumpsys activity services $P | grep -oE 'isForeground=[a-z]+ foregroundId=[0-9]+ types=[0-9A-Fx]+' | head -1)"; }
 button(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml | tr '>' '\n' | grep -E "$1" | head -1 | grep -oE '[0-9]+' >/tmp/n; adb exec-out cat /sdcard/u.xml | tr '>' '\n' | grep -E "$1" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/' | { read -r a b c d; [ -n "$d" ] && adb shell input tap $(((a+c)/2)) $(((b+d)/2)) && echo "tapped $1" || echo "no $1"; }; }
 tap(){ adb shell input tap "$1" "$2"; }
 start(){ adb shell am start -W $A >/dev/null; sleep "${1:-25}"; }
 
-L "emulator sound: $(pactl list short clients | tr "\n\t" "; ")"; adb emu avd hostmicon; adb shell settings put global hide_error_dialogs 1; adb install -r "$O/app.apk"; adb logcat -c
+(nohup python3 emulator_sound.py tone >"$O/tone.txt" 2>&1 &); adb shell settings put global hide_error_dialogs 1; adb install -r "$O/app.apk"; adb logcat -c
 start 40; shot first; adb shell am force-stop $P
 D=$(adb shell run-as $P find . -name launcher_config.json | head -1 | tr -d '\r'); L "data in $D"; python3 accounts.py > /tmp/a.json
 adb push /tmp/a.json /data/local/tmp/a.json >/dev/null; adb shell chmod 644 /data/local/tmp/a.json; adb shell "run-as $P cp /data/local/tmp/a.json $(dirname "$D")/accounts.json"

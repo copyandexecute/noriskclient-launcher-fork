@@ -16,10 +16,10 @@ def post(i):
 def comments(p):
     return S["comments"].setdefault(p,[{"comment":{"_id":f"{0xa0+i:024x}","postId":p,"author":a,"text":t,"time":"14:1%d:00"%i},"replies":0,"likes":i,"dislikes":0} for i,(a,t) in enumerate([(P["Alex_Local"],"Sieht richtig gut aus!"),(P["NachtWolf"],"Wo ist das?")])])
 def msgs(c):
-    f=c[2:]
+    f=next((p for p in P.values() if p.replace("-","")[:24]==c),"")
     return S["msgs"].setdefault(c,[{"id":f"{c}-{i}","chatId":c,"senderId":s,"content":t,"createdAt":now()-600000+i*60000,"reactions":[]} for i,(s,t) in enumerate([(f,"Hey, kommst du heute online?"),(ME,"Ja, gegen acht."),(f,"Super, dann bauen wir weiter")])])
 def chat(f):
-    c="c-"+f; m=msgs(c)[-1]; return {"id":c,"type":"PRIVATE","members":[ME,f],"unread":S.get("unread",{}).get(c,1 if f==P["Alex_Local"] else 0),"lastMessage":{"senderId":m["senderId"],"content":m["content"],"createdAt":m["createdAt"]}}
+    c=f.replace("-","")[:24]; m=msgs(c)[-1]; return {"id":c,"type":"PRIVATE","members":[ME,f],"unread":S.get("unread",{}).get(c,1 if f==P["Alex_Local"] else 0),"lastMessage":{"senderId":m["senderId"],"content":m["content"],"createdAt":m["createdAt"]}}
 seen=set()
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version="HTTP/1.1"
