@@ -5,10 +5,10 @@ L(){ echo "$(date +%T) $*" | tee -a "$O/steps.txt"; }
 shot(){ N=$((N+1)); T 60 xcrun simctl io "$I" screenshot "$O/$(printf %02d $N)-$1.png" >/dev/null 2>&1; }
 ctl(){ curl -s "http://127.0.0.1:47190/ctl/$1"; }
 click(){ ctl "click?name=$1" >/dev/null; sleep "${2:-3}"; }
-sound(){ L "$1: $(ctl stats)"; L "$1: $(T 20 sox -q -t coreaudio 'BlackHole 16ch' -t raw -r 48000 -b 16 -e signed -c 1 - trim 0 3 remix 1 2>>"$O/sox.txt" | python3 level.py)"; }
+sound(){ L "$1: $(ctl stats)"; L "$1: $(T 25 python3 sound.py record 'BlackHole 16ch' 3 2>>"$O/sound.txt" | python3 level.py)"; }
 B=$(plutil -extract CFBundleIdentifier raw "$APPDIR/Info.plist"); plutil -p "$APPDIR/Info.plist" | grep -A3 -iE 'Background|Microphone' | tee "$O/plist.txt"
-python3 tone.py 3600 > /tmp/tone.wav; (AUDIODEV='BlackHole 2ch' nohup sox -q /tmp/tone.wav -t coreaudio 'BlackHole 2ch' >"$O/tone.txt" 2>&1 &)
-DYLD_FALLBACK_LIBRARY_PATH=$(brew --prefix)/lib PYTHONUNBUFFERED=1 nohup python3 call.py 47190 >/tmp/call.log 2>&1 </dev/null & sleep 3; cat /tmp/call.log
+(nohup python3 sound.py tone 'BlackHole 2ch' >"$O/tone.txt" 2>&1 &)
+OPUS_LIB=/tmp/opus/lib/libopus.dylib PYTHONUNBUFFERED=1 nohup python3 call.py 47190 >/tmp/call.log 2>&1 </dev/null & sleep 3; cat /tmp/call.log
 I=$(xcrun simctl list devices available | grep -E 'iPhone 1[67] Pro \(' | head -1 | grep -oE '[0-9A-F-]{36}'); L "boot $I"; T 60 xcrun simctl boot "$I"; T 420 xcrun simctl bootstatus "$I" -b >/dev/null; L "booted $?"
 T 180 xcrun simctl install "$I" "$APPDIR"; L "installed $?"; T 60 xcrun simctl privacy "$I" grant microphone "$B"; L "microphone granted $?"
 T 120 xcrun simctl launch "$I" "$B"; sleep 45; shot first; xcrun simctl terminate "$I" "$B"

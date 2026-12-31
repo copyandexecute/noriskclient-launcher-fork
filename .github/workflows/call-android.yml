@@ -1,11 +1,11 @@
-name: Calls in phone simulators
+name: Calls in an Android emulator
 on: {push: {branches: [test/call-simulators]}}
 permissions: {contents: write}
-concurrency: {group: call-sim, cancel-in-progress: true}
+concurrency: {group: call-android, cancel-in-progress: true}
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,6 +40,7 @@ jobs:
           cd simtest; python3 tone.py 3600 > /tmp/tone.wav; (setsid nohup paplay -d mic /tmp/tone.wav >/dev/null 2>&1 &)
           (VOICE_HOST=10.0.2.2 PYTHONUNBUFFERED=1 setsid nohup python3 call.py 47190 >/tmp/call.log 2>&1 &); sleep 2; cat /tmp/call.log
       - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 35
         with:
           api-level: 35
           target: google_apis
@@ -49,42 +50,9 @@ jobs:
           cores: 4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -audio pa -allow-host-audio
-          script: bash simtest/android.sh
+          script: timeout 1500 bash simtest/android.sh
       - if: always()
         run: |
-          mkdir -p out; rm -f out/*.apk; T=$(mktemp -d); cp -R out "$T/android"; cd "$T"; git init -q; git add -A
+          mkdir -p out; rm -f out/*.apk; cp /tmp/call.log out/server.txt || true; T=$(mktemp -d); cp -R out "$T/android"; cd "$T"; git init -q; git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "call results"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/test/call-results-android
-  ios:
-    runs-on: macos-26-intel
-    timeout-minutes: 100
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: lts/*, cache: yarn}
-      - uses: dtolnay/rust-toolchain@stable
-        with: {targets: x86_64-apple-ios}
-      - uses: swatinem/rust-cache@v2
-        with: {workspaces: './src-tauri -> target', cache-on-failure: true}
-      - run: yarn install --frozen-lockfile
-      - name: Build
-        env:
-          NRC_API_OVERRIDES: NRC_API_BASE=http://127.0.0.1:47190/api/v1
-          CARGO_PROFILE_DEV_DEBUG: 0
-        run: |
-          perl -0pi -e 's/ARCHS = \(\s*arm64,?\s*\)/ARCHS = x86_64/g; s/VALID_ARCHS = arm64/VALID_ARCHS = x86_64/g' src-tauri/gen/apple/*.xcodeproj/project.pbxproj
-          yarn tauri ios build --debug --target x86_64 || echo 'archive needs a team, using the built app'
-          A=$(find ~/Library/Developer/Xcode/DerivedData/noriskclient*/Build/Products/debug-iphonesimulator -maxdepth 1 -name '*.app' -type d | head -1); test -n "$A"; echo "APPDIR=$A" >> $GITHUB_ENV
-      - name: Virtual microphone, speaker and call server
-        run: |
-          brew install -q opus sox switchaudio-osx; brew install -q --cask blackhole-2ch blackhole-16ch; sudo killall coreaudiod; sleep 5
-          SwitchAudioSource -a; SwitchAudioSource -t input -s "BlackHole 2ch"; SwitchAudioSource -t output -s "BlackHole 16ch"
-          pip3 install --break-system-packages -q cryptography
-      - name: Run
-        timeout-minutes: 45
-        run: bash simtest/ios.sh
-      - if: always()
-        run: |
-          mkdir -p out; T=$(mktemp -d); cp -R out "$T/ios"; cd "$T"; git init -q; git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -qm "call results"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/test/call-results-ios

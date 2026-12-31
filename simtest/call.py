@@ -9,7 +9,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 PORT = int(sys.argv[1]); HOST = os.environ.get("VOICE_HOST", "127.0.0.1")
 ME = uuid.UUID(os.environ.get("ME", stub.ME)); PEER = uuid.UUID(stub.P["Alex_Local"]); KEY = b"0123456789abcdef"
 MIC_HZ, PEER_HZ = 440, 880
-opus = ctypes.CDLL(ctypes.util.find_library("opus") or "/opt/homebrew/lib/libopus.dylib")
+opus = ctypes.CDLL(os.environ.get("OPUS_LIB") or ctypes.util.find_library("opus"))
 opus.opus_encoder_create.restype = opus.opus_decoder_create.restype = ctypes.c_void_p
 err = ctypes.c_int()
 enc = ctypes.c_void_p(opus.opus_encoder_create(48000, 1, 2048, ctypes.byref(err)))
