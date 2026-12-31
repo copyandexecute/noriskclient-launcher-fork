@@ -34,3 +34,31 @@ fn a_failing_hook_reports_its_exit_code() {
 fn the_example_shown_on_windows_starts() {
     run_pre_launch_hook("cmd /c echo Starting game...", &std::env::temp_dir()).unwrap();
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn a_hook_does_not_get_the_libraries_of_the_appimage() {
+    let folder = tempfile::tempdir().unwrap();
+    let hook = folder.path().join("hook.sh");
+    std::fs::write(&hook, "printf %s \"$LD_LIBRARY_PATH\" > libraries").unwrap();
+
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--ignored", "--exact", "pre_launch_hook::hook_started_from_an_appimage"])
+        .env("APPIMAGE", "/home/player/NoRisk.AppImage")
+        .env("APPDIR", "/tmp/.mount_x")
+        .env("LD_LIBRARY_PATH", "/tmp/.mount_x/usr/lib:/opt/mesa/lib")
+        .env("NRC_TEST_HOOK_FOLDER", folder.path())
+        .status()
+        .unwrap();
+
+    assert!(status.success());
+    assert_eq!(std::fs::read_to_string(folder.path().join("libraries")).unwrap(), "/opt/mesa/lib");
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+#[ignore = "started by a_hook_does_not_get_the_libraries_of_the_appimage"]
+fn hook_started_from_an_appimage() {
+    let folder = std::env::var("NRC_TEST_HOOK_FOLDER").unwrap();
+    run_pre_launch_hook("sh hook.sh", folder.as_ref()).unwrap();
+}

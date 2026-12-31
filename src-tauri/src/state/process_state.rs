@@ -1506,7 +1506,7 @@ impl ProcessManager {
                 None => return,
             };
 
-            match std::process::Command::new(command)
+            match crate::utils::host_command::host_command(command)
                 .args(cmd.collect::<Vec<&str>>())
                 .current_dir(&game_dir_clone)
                 .spawn()

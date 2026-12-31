@@ -1,4 +1,5 @@
 use crate::error::{AppError, Result};
+use crate::utils::host_command::host_command;
 use crate::utils::system_info::{Architecture, OperatingSystem, OS};
 use lazy_static::lazy_static;
 use log::{info, warn};
@@ -358,7 +359,7 @@ async fn run_java_probe(cmd: Command, java_path: &Path) -> Option<std::process::
 }
 
 fn java_probe_command(java_path: &Path, with_properties: bool) -> Command {
-    let mut cmd = Command::new(java_path);
+    let mut cmd = host_command(java_path);
     if with_properties {
         cmd.arg("-XshowSettings:properties");
     }
@@ -791,7 +792,7 @@ async fn detect_java_on_linux() -> Result<Vec<JavaInstallation>> {
 
     // Also try to detect using common system commands
     // 1. Try update-alternatives
-    match Command::new("update-alternatives")
+    match host_command("update-alternatives")
         .arg("--list")
         .arg("java")
         .output()
@@ -822,7 +823,7 @@ async fn detect_java_on_linux() -> Result<Vec<JavaInstallation>> {
     }
 
     // 2. Try which
-    match Command::new("which").arg("-a").arg("java").output() {
+    match host_command("which").arg("-a").arg("java").output() {
         Ok(output) => {
             let output_str = String::from_utf8_lossy(&output.stdout);
             for line in output_str.lines() {
