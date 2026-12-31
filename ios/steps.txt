@@ -1,0 +1,10 @@
+15:57:08 boot CDF303BA-CCBD-4A0B-B61C-30FBBF502EE2
+16:03:34 booted 0
+16:06:45 installed 142
+16:07:57 microphone granted 142
+16:20:42 data found
+16:24:28 signed in: {"live": false, "in_call": false, "sound": false, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+16:24:41 == friend calls
+16:26:21 in the app: {"live": false, "in_call": false, "sound": false, "last": {"packets": 0, "rms": 0, "mic": 0, "echo": 0}}
+16:26:27 in the app: speaker friend=0 mic=0
+16:26:27 == background
