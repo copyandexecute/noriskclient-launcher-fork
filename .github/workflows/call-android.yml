@@ -34,14 +34,15 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          sudo apt-get update -qq; sudo apt-get install -y -qq pulseaudio pulseaudio-utils libopus0 libpulse0 xvfb libxkbfile1 libxcb-cursor0 libnss3 libxcomposite1 libxdamage1; pip install --break-system-packages -q cryptography grpcio grpcio-tools websocket-client
+          sudo apt-get update -qq; sudo apt-get install -y -qq espeak-ng pulseaudio pulseaudio-utils libopus0 libpulse0 xvfb libxkbfile1 libxcb-cursor0 libnss3 libxcomposite1 libxdamage1; pip install --break-system-packages -q cryptography grpcio grpcio-tools websocket-client
           systemctl --user stop pulseaudio.socket pulseaudio.service 2>/dev/null || true; pkill pulseaudio || true; sleep 1
           (setsid nohup pulseaudio -n --daemonize=no --exit-idle-time=-1 --load="module-native-protocol-unix auth-anonymous=1 socket=/tmp/pulse.sock" >/tmp/pulse.log 2>&1 &); sleep 2
           export PULSE_SERVER=unix:/tmp/pulse.sock; echo "PULSE_SERVER=$PULSE_SERVER" >> $GITHUB_ENV; echo "QEMU_PA_SERVER=$PULSE_SERVER" >> $GITHUB_ENV
           (setsid nohup Xvfb :7 -screen 0 1280x1400x24 >/dev/null 2>&1 &); echo "DISPLAY=:7" >> $GITHUB_ENV
           for s in speaker mic; do pactl load-module module-null-sink sink_name=$s rate=48000; done
           pactl set-default-sink speaker; pactl set-default-source mic.monitor
-          cd simtest; python3 tone.py 3600 > /tmp/tone.wav; (setsid nohup paplay -d mic /tmp/tone.wav >/dev/null 2>&1 &)
+          cd simtest; espeak-ng -a 150 -w /tmp/voice.wav "Hello there, this is a test of the voice call. Can you hear me well? I am talking all the time, one two three four five six seven."
+          (setsid nohup sh -c 'while :; do paplay -d mic /tmp/voice.wav; done' >/dev/null 2>&1 &); (setsid nohup parec -d speaker.monitor --format=s16le --rate=48000 --channels=1 >/tmp/all.raw 2>/dev/null &); date +%s > /tmp/all.start
           (VOICE_HOST=10.0.2.2 PYTHONUNBUFFERED=1 setsid nohup python3 call.py 47190 >/tmp/call.log 2>&1 &); sleep 2; cat /tmp/call.log
       - uses: reactivecircus/android-emulator-runner@v2
         timeout-minutes: 35
@@ -57,6 +58,6 @@ jobs:
           script: timeout 1500 bash simtest/android.sh
       - if: always()
         run: |
-          mkdir -p out; rm -f out/*.apk; cp /tmp/call.log out/server.txt || true; cp /tmp/pulse.log out/pulse.txt || true; T=$(mktemp -d); cp -R out "$T/android"; cd "$T"; git init -q; git add -A
+          mkdir -p out; rm -f out/*.apk; cp /tmp/call.log out/server.txt || true; python3 simtest/seconds.py /tmp/all.raw $(cat /tmp/all.start) > out/speaker.txt || true; cp /tmp/pulse.log out/pulse.txt || true; T=$(mktemp -d); cp -R out "$T/android"; cd "$T"; git init -q; git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "call results"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/test/call-results-android

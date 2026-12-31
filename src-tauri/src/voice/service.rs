@@ -353,11 +353,15 @@ impl VoiceService {
         let (capture_engine, playback_engine, session) = (self.engine.clone(), self.engine.clone(), session.clone());
         let capture: CaptureSink = Box::new(move |pcm| {
             let packets = lock(&capture_engine).capture(pcm);
+            meter(0, pcm, packets.len());
             for packet in packets {
                 session.send_mic(packet, false);
             }
         });
-        let playback: PlaybackSource = Box::new(move |out| lock(&playback_engine).render(out));
+        let playback: PlaybackSource = Box::new(move |out| {
+            lock(&playback_engine).render(out);
+            meter(1, out, 0);
+        });
         (capture, playback)
     }
 
@@ -679,4 +683,19 @@ async fn meter(app: AppHandle) {
         tick.tick().await;
         let _ = app.emit("voice:level", service.test_controls.level_db());
     }
+}
+
+static METER: std::sync::Mutex<[(u64, u64, u64, usize); 2]> = std::sync::Mutex::new([(0, 0, 0, 0); 2]);
+
+fn meter(which: usize, pcm: &[i16], packets: usize) {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
+    let mut all = METER.lock().unwrap();
+    let m = &mut all[which];
+    if m.0 != now {
+        log::info!("[Meter] {} peak {} samples {} packets {}", ["microphone", "speaker"][which], m.1, m.2, m.3);
+        *m = (now, 0, 0, 0);
+    }
+    m.1 = m.1.max(pcm.iter().map(|v| v.unsigned_abs() as u64).max().unwrap_or(0));
+    m.2 += pcm.len() as u64;
+    m.3 += packets;
 }
