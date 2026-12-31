@@ -3798,6 +3798,7 @@
   "voice.audio_error": "Nie można użyć mikrofonu lub głośników",
   "voice.offline": "Jesteś offline, połączenia wymagają internetu",
   "voice.no_microphone": "Nie znaleziono mikrofonu",
+  "voice.microphone_blocked": "Brak dostępu do mikrofonu",
   "voice.no_answer": "{{name}} nie odbiera",
   "voice.end.declined": "Połączenie odrzucone",
   "voice.end.timeout": "Brak odpowiedzi",

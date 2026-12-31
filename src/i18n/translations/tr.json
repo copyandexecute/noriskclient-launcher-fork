@@ -3750,6 +3750,7 @@
   "voice.audio_error": "Mikrofon veya hoparlör kullanılamıyor",
   "voice.offline": "Çevrimdışısın, aramalar için bağlantı gerekli",
   "voice.no_microphone": "Mikrofon bulunamadı",
+  "voice.microphone_blocked": "Mikrofon erişimi yok",
   "voice.no_answer": "{{name}} cevap vermiyor",
   "voice.end.declined": "Arama reddedildi",
   "voice.end.timeout": "Yanıt yok",

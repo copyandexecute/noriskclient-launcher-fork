@@ -3784,6 +3784,7 @@
   "voice.audio_error": "Can't use your microphone or speakers",
   "voice.offline": "You're offline, calls need a connection",
   "voice.no_microphone": "No microphone found",
+  "voice.microphone_blocked": "No access to the microphone",
   "voice.no_answer": "{{name}} didn't pick up",
   "voice.end.declined": "Call declined",
   "voice.end.timeout": "No answer",

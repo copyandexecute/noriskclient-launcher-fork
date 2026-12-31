@@ -3798,6 +3798,7 @@
   "voice.audio_error": "Не удалось использовать микрофон или динамики",
   "voice.offline": "Вы не в сети, для звонков нужно подключение",
   "voice.no_microphone": "Микрофон не найден",
+  "voice.microphone_blocked": "Нет доступа к микрофону",
   "voice.no_answer": "{{name}} не отвечает",
   "voice.end.declined": "Звонок отклонён",
   "voice.end.timeout": "Нет ответа",

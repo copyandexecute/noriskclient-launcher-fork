@@ -76,7 +76,7 @@ export function VoicePanel({ controls, onOpenChat }: VoicePanelProps) {
                 {title}
               </button>
               {view.audioConnected && !view.microphone && (
-                <p className="fw-meta block truncate text-[var(--fw-danger)]">{t("voice.no_microphone")}</p>
+                <p className="fw-meta block truncate text-[var(--fw-danger)]">{t(isMobile ? "voice.microphone_blocked" : "voice.no_microphone")}</p>
               )}
             </div>
             {view.phase !== "moved" && controls}
