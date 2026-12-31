@@ -353,14 +353,14 @@ impl VoiceService {
         let (capture_engine, playback_engine, session) = (self.engine.clone(), self.engine.clone(), session.clone());
         let capture: CaptureSink = Box::new(move |pcm| {
             let packets = lock(&capture_engine).capture(pcm);
-            meter(0, pcm, packets.len());
+            loudness(0, pcm, packets.len());
             for packet in packets {
                 session.send_mic(packet, false);
             }
         });
         let playback: PlaybackSource = Box::new(move |out| {
             lock(&playback_engine).render(out);
-            meter(1, out, 0);
+            loudness(1, out, 0);
         });
         (capture, playback)
     }
@@ -685,11 +685,11 @@ async fn meter(app: AppHandle) {
     }
 }
 
-static METER: std::sync::Mutex<[(u64, u64, u64, usize); 2]> = std::sync::Mutex::new([(0, 0, 0, 0); 2]);
+static LOUDNESS: std::sync::Mutex<[(u64, u64, u64, usize); 2]> = std::sync::Mutex::new([(0, 0, 0, 0); 2]);
 
-fn meter(which: usize, pcm: &[i16], packets: usize) {
+fn loudness(which: usize, pcm: &[i16], packets: usize) {
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
-    let mut all = METER.lock().unwrap();
+    let mut all = LOUDNESS.lock().unwrap();
     let m = &mut all[which];
     if m.0 != now {
         log::info!("[Meter] {} peak {} samples {} packets {}", ["microphone", "speaker"][which], m.1, m.2, m.3);
