@@ -1,15 +1,15 @@
-use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
 use crate::minecraft::auth::minecraft_auth::{
     mc_token_expiry, AuthFlow, Credentials, MinecraftAuthStore, NoRiskCredentials,
 };
 use crate::minecraft::auth::twitch_auth::TwitchToken;
+use crate::utils::game_files;
 use log::{info, warn};
 use serde::Deserialize;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 use uuid::Uuid;
 
 /// Discard handback files older than this — same tolerance the Discord channel uses.
-const HANDBACK_TTL_MS: u64 = 30_000;
+const HANDBACK_TTL: Duration = Duration::from_secs(30);
 
 /// Freshly minted Minecraft access tokens live ~24h.
 const MC_TOKEN_LIFETIME_SECS: u64 = 24 * 3600;
@@ -33,45 +33,23 @@ struct HandbackEntry {
 /// hands the fresh credential here instead of writing `accounts.json` itself — the launcher is the
 /// single writer of `accounts.json`. Mirrors `discord_state.rs::read_active_client_state`.
 pub async fn consume_pending(store: &MinecraftAuthStore) {
-    let dir = LAUNCHER_DIRECTORY.meta_dir().join("auth");
+    let dir = game_files::folder(game_files::AUTH);
     consume_twitch_pending(store, &dir).await;
-    let read_dir = match std::fs::read_dir(&dir) {
-        Ok(e) => e,
-        Err(_) => return,
-    };
 
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_millis() as u64)
-        .unwrap_or(0);
-
-    for entry in read_dir.flatten() {
-        let path = entry.path();
-        let is_handback = path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .map_or(false, |n| n.starts_with("handback.") && n.ends_with(".json"));
-        if !is_handback {
+    for path in game_files::json_files(&dir, "handback.") {
+        let Some(handback) = game_files::read::<HandbackEntry>(&path) else {
             continue;
-        }
-
-        let parsed: Option<HandbackEntry> = std::fs::read_to_string(&path)
-            .ok()
-            .and_then(|c| serde_json::from_str(&c).ok());
-        let handback = match parsed {
-            Some(h) => h,
-            None => continue, // torn/partial write → keep file, retry next tick
         };
 
-        if now.saturating_sub(handback.timestamp) > HANDBACK_TTL_MS {
-            std::fs::remove_file(&path).ok();
+        if game_files::is_expired(handback.timestamp, HANDBACK_TTL) {
+            game_files::remove(&path);
             continue;
         }
 
         let account_id = match Uuid::parse_str(&handback.account_id) {
             Ok(id) => id,
             Err(_) => {
-                std::fs::remove_file(&path).ok();
+                game_files::remove(&path);
                 continue;
             }
         };
@@ -97,7 +75,7 @@ pub async fn consume_pending(store: &MinecraftAuthStore) {
                 let expires = match handback.expires.parse() {
                     Ok(e) => e,
                     Err(_) => {
-                        std::fs::remove_file(&path).ok();
+                        game_files::remove(&path);
                         continue; // cannot create an account without a valid expiry
                     }
                 };
@@ -140,7 +118,7 @@ pub async fn consume_pending(store: &MinecraftAuthStore) {
             }
         }
 
-        std::fs::remove_file(&path).ok();
+        game_files::remove(&path);
     }
 }
 
@@ -152,21 +130,8 @@ struct TwitchHandbackEntry {
 }
 
 async fn consume_twitch_pending(store: &MinecraftAuthStore, dir: &std::path::Path) {
-    let Ok(read_dir) = std::fs::read_dir(dir) else {
-        return;
-    };
-    for path in read_dir.flatten().map(|entry| entry.path()) {
-        let is_handback = path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .is_some_and(|n| n.starts_with("twitch.") && n.ends_with(".json"));
-        if !is_handback {
-            continue;
-        }
-        let Some(handback) = std::fs::read_to_string(&path)
-            .ok()
-            .and_then(|c| serde_json::from_str::<TwitchHandbackEntry>(&c).ok())
-        else {
+    for path in game_files::json_files(dir, "twitch.") {
+        let Some(handback) = game_files::read::<TwitchHandbackEntry>(&path) else {
             continue;
         };
         match store.adopt_rotated_twitch_token(handback.account_id, handback.token).await {
@@ -177,6 +142,6 @@ async fn consume_twitch_pending(store: &MinecraftAuthStore, dir: &std::path::Pat
                 continue;
             }
         }
-        std::fs::remove_file(&path).ok();
+        game_files::remove(&path);
     }
 }

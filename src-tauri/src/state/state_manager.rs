@@ -196,6 +196,8 @@ impl State {
             });
         }
         log::trace!("State::init - Auth handback watcher started.");
+        #[cfg(desktop)]
+        tokio::spawn(crate::minecraft::ingame_mod_installs::watch(initial_state_arc.clone()));
 
         tokio::spawn(sync_usernames(initial_state_arc.clone()));
 

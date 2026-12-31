@@ -7,6 +7,7 @@ mod forge_patched_jar;
 mod forge_patcher;
 mod game_arguments;
 mod game_start;
+mod ingame_mod_installs;
 mod java_runtime;
 mod jvm_security;
 mod launcher_news;

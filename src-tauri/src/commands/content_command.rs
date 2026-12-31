@@ -40,6 +40,27 @@ pub struct InstallContentPayload {
 }
 
 impl InstallContentPayload {
+    pub fn for_mod(profile_id: Uuid, title: String, version: &UnifiedVersion) -> Self {
+        let file = version.files.iter().find(|f| f.primary).or_else(|| version.files.first());
+        Self {
+            profile_id,
+            project_id: version.project_id.clone(),
+            version_id: version.id.clone(),
+            file_name: file
+                .map(|f| f.filename.clone())
+                .unwrap_or_else(|| format!("{}.jar", version.project_id)),
+            download_url: file.map(|f| f.url.clone()).unwrap_or_default(),
+            file_hash_sha1: file.and_then(|f| f.hashes.get("sha1").cloned()),
+            file_fingerprint: file.and_then(|f| f.fingerprint),
+            content_name: Some(title),
+            version_number: Some(version.version_number.clone()),
+            content_type: ContentType::Mod,
+            loaders: Some(version.loaders.clone()),
+            game_versions: Some(version.game_versions.clone()),
+            source: version.source.clone(),
+        }
+    }
+
     pub fn for_modrinth_mod(profile_id: Uuid, version: &ModrinthVersion, file: &ModrinthFile) -> Self {
         Self {
             profile_id,

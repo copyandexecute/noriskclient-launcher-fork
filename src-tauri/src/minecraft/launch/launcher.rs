@@ -8,6 +8,7 @@ use crate::minecraft::dto::piston_meta::PistonMeta;
 use crate::minecraft::launch::launch_summary::LaunchSummary;
 use crate::minecraft::launch::quick_play::quick_play_arguments;
 use crate::minecraft::launch::sandbox::{is_known_source, should_sandbox, SandboxMode};
+use crate::minecraft::ingame_mod_installs;
 use crate::minecraft::launch::sandbox_runtime::{self, GameCommand, SandboxInput};
 use crate::minecraft::minecraft_auth::Credentials;
 use crate::minecraft::ClasspathBuilder;
@@ -410,6 +411,14 @@ impl MinecraftLauncher {
         // Pass meta dir to game client for shared Discord state file
         command.arg(format!("-Dnorisk.meta.dir={}", crate::config::LAUNCHER_DIRECTORY.meta_dir().display()));
 
+        let mod_inbox = match &profile {
+            Some(p) => ingame_mod_installs::open_inbox(&state, p).await,
+            None => None,
+        };
+        if let Some(inbox) = &mod_inbox {
+            command.arg(format!("-Dnorisk.mods.inbox={}", inbox.display()));
+        }
+
         let effective_pack = match &profile {
             Some(p) => p.effective_norisk_pack_id().await,
             None => None,
@@ -602,6 +611,7 @@ impl MinecraftLauncher {
                             natives_path: natives_path.clone(),
                             account: self.credentials.as_ref().map(|c| (c.id, c.access_token.clone())),
                             settings: &sandbox,
+                            mod_inbox,
                         }),
                     )
                     .await?,

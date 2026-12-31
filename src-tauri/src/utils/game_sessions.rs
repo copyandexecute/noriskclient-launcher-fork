@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 use sysinfo::{Pid, ProcessesToUpdate, System};
 
-use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
+use crate::utils::game_files;
 
 const START_SLACK_MS: i64 = 5_000;
 
@@ -17,7 +17,7 @@ struct GameSession {
 }
 
 fn dir() -> PathBuf {
-    LAUNCHER_DIRECTORY.meta_dir().join("game-sessions")
+    game_files::folder(game_files::GAME_SESSIONS)
 }
 
 pub fn server_of(pid: u32) -> Option<String> {
@@ -26,10 +26,7 @@ pub fn server_of(pid: u32) -> Option<String> {
 
 pub fn server_in(dir: &Path, pid: u32, started_ms: Option<i64>) -> Option<String> {
     let path = dir.join(format!("{pid}.json"));
-    let bytes = std::fs::read(&path).ok()?;
-    let session: GameSession = serde_json::from_slice(&bytes)
-        .inspect_err(|e| log::debug!("Ignoring an unreadable {}: {e}", path.display()))
-        .ok()?;
+    let session: GameSession = game_files::read(&path)?;
     if session.pid != i64::from(pid) {
         return None;
     }
@@ -64,12 +61,8 @@ pub fn remove_stale() {
 }
 
 pub fn remove_stale_in(dir: &Path, running: impl FnOnce(&[u32]) -> Vec<bool>) {
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return;
-    };
-    let files: Vec<(u32, PathBuf)> = entries
-        .flatten()
-        .map(|entry| entry.path())
+    let files: Vec<(u32, PathBuf)> = game_files::json_files(dir, "")
+        .into_iter()
         .filter_map(|path| {
             let pid = path.file_name()?.to_str()?.strip_suffix(".json")?.parse().ok()?;
             Some((pid, path))
