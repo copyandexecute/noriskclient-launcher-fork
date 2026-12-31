@@ -1,0 +1,1109 @@
+I: [pulseaudio] main.c: setrlimit(RLIMIT_NICE, (31, 31)) failed: Operation not permitted
+I: [pulseaudio] main.c: setrlimit(RLIMIT_RTPRIO, (9, 9)) failed: Operation not permitted
+D: [pulseaudio] core-rtclock.c: Timer slack is set to 50 us.
+I: [pulseaudio] core-util.c: Failed to acquire high-priority scheduling: Permission denied
+I: [pulseaudio] main.c: This is PulseAudio 17.0
+D: [pulseaudio] main.c: Compilation CFLAGS: Not yet supported on meson
+D: [pulseaudio] main.c: Running on host: Linux x86_64 7.0.0-1021-aws #22-Ubuntu SMP PREEMPT Wed Dec  2 13:39:49 UTC 2026
+D: [pulseaudio] main.c: Found 4 CPUs.
+I: [pulseaudio] main.c: Page size is 4096 bytes
+D: [pulseaudio] main.c: Compiled with Valgrind support: no
+D: [pulseaudio] main.c: Running in valgrind mode: no
+D: [pulseaudio] main.c: Running in VM: yes
+D: [pulseaudio] main.c: Running from build tree: no
+D: [pulseaudio] main.c: Optimized build: yes
+D: [pulseaudio] main.c: All asserts enabled.
+I: [pulseaudio] main.c: Machine ID is ec28a92fa12827722ba43796aecf148f.
+I: [pulseaudio] main.c: Using runtime directory /run/user/1001/pulse.
+I: [pulseaudio] main.c: Using state directory /home/runner/.config/pulse.
+I: [pulseaudio] main.c: Using modules directory /usr/lib/pulse-17.0+dfsg1/modules.
+I: [pulseaudio] main.c: Running in system mode: no
+I: [pulseaudio] main.c: System supports high resolution timers
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+I: [pulseaudio] cpu-x86.c: CPU flags: CMOV MMX SSE SSE2 SSE3 SSSE3 SSE4_1 SSE4_2 
+I: [pulseaudio] svolume_mmx.c: Initialising MMX optimized volume functions.
+I: [pulseaudio] remap_mmx.c: Initialising MMX optimized remappers.
+I: [pulseaudio] svolume_sse.c: Initialising SSE2 optimized volume functions.
+I: [pulseaudio] remap_sse.c: Initialising SSE2 optimized remappers.
+I: [pulseaudio] sconv_sse.c: Initialising SSE2 optimized conversions.
+I: [pulseaudio] svolume_orc.c: Initialising ORC optimized volume functions.
+W: [pulseaudio] authkey.c: Failed to open cookie file '/home/runner/.config/pulse/cookie': No such file or directory
+W: [pulseaudio] authkey.c: Failed to load authentication key '/home/runner/.config/pulse/cookie': No such file or directory
+W: [pulseaudio] authkey.c: Failed to open cookie file '/home/runner/.pulse-cookie': No such file or directory
+W: [pulseaudio] authkey.c: Failed to load authentication key '/home/runner/.pulse-cookie': No such file or directory
+D: [pulseaudio] authkey.c: Got 0 bytes from cookie file '/home/runner/.config/pulse/cookie', expected 256
+I: [pulseaudio] module.c: Loaded "module-native-protocol-unix" (index: #0; argument: "auth-anonymous=1 socket=/tmp/pulse.sock").
+D: [pulseaudio] dbus-util.c: Successfully connected to D-Bus session bus f68c6de71e0f20ddaa8721756b36821e as :1.0
+D: [pulseaudio] main.c: Got org.PulseAudio1!
+D: [pulseaudio] main.c: Got org.pulseaudio.Server!
+I: [pulseaudio] main.c: Daemon startup complete.
+I: [pulseaudio] client.c: Created 0 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+I: [pulseaudio] sink.c: Created sink 0 "speaker" with sample spec s16le 2ch 48000Hz and channel map front-left,front-right
+I: [pulseaudio] sink.c:     device.description = "Null Output"
+I: [pulseaudio] sink.c:     device.class = "abstract"
+I: [pulseaudio] sink.c:     device.icon_name = "audio-card"
+I: [pulseaudio] source.c: Created source 0 "speaker.monitor" with sample spec s16le 2ch 48000Hz and channel map front-left,front-right
+I: [pulseaudio] source.c:     device.description = "Monitor of Null Output"
+I: [pulseaudio] source.c:     device.class = "monitor"
+I: [pulseaudio] source.c:     device.icon_name = "audio-input-microphone"
+D: [null-sink] module-null-sink.c: Thread starting up
+I: [null-sink] util.c: Failed to acquire real-time scheduling: Permission denied
+D: [pulseaudio] sink.c: speaker: state: INIT -> IDLE
+D: [pulseaudio] source.c: speaker.monitor: state: INIT -> IDLE
+I: [pulseaudio] core.c: default_source: (unset) -> speaker.monitor
+I: [pulseaudio] core.c: default_sink: (unset) -> speaker
+I: [pulseaudio] module.c: Loaded "module-null-sink" (index: #1; argument: "sink_name=speaker rate=48000").
+I: [pulseaudio] client.c: Freed 0 "pactl"
+I: [pulseaudio] protocol-native.c: Connection died.
+I: [pulseaudio] client.c: Created 1 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+I: [pulseaudio] sink.c: Created sink 1 "mic" with sample spec s16le 2ch 48000Hz and channel map front-left,front-right
+I: [pulseaudio] sink.c:     device.description = "Null Output"
+I: [pulseaudio] sink.c:     device.class = "abstract"
+I: [pulseaudio] sink.c:     device.icon_name = "audio-card"
+I: [pulseaudio] source.c: Created source 1 "mic.monitor" with sample spec s16le 2ch 48000Hz and channel map front-left,front-right
+I: [pulseaudio] source.c:     device.description = "Monitor of Null Output"
+I: [pulseaudio] source.c:     device.class = "monitor"
+I: [pulseaudio] source.c:     device.icon_name = "audio-input-microphone"
+D: [null-sink] module-null-sink.c: Thread starting up
+I: [null-sink] util.c: Failed to acquire real-time scheduling: Permission denied
+D: [pulseaudio] sink.c: mic: state: INIT -> IDLE
+D: [pulseaudio] source.c: mic.monitor: state: INIT -> IDLE
+I: [pulseaudio] module.c: Loaded "module-null-sink" (index: #2; argument: "sink_name=mic rate=48000").
+I: [pulseaudio] client.c: Freed 1 "pactl"
+I: [pulseaudio] protocol-native.c: Connection died.
+I: [pulseaudio] client.c: Created 2 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+I: [pulseaudio] core.c: configured_default_sink: (unset) -> speaker
+I: [pulseaudio] client.c: Freed 2 "pactl"
+I: [pulseaudio] protocol-native.c: Connection died.
+I: [pulseaudio] client.c: Created 3 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+I: [pulseaudio] core.c: configured_default_source: (unset) -> mic.monitor
+I: [pulseaudio] core.c: default_source: speaker.monitor -> mic.monitor
+I: [pulseaudio] client.c: Freed 3 "pactl"
+I: [pulseaudio] protocol-native.c: Connection died.
+I: [pulseaudio] client.c: Created 4 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+D: [pulseaudio] sink-input.c: Negotiated format: pcm, format.sample_format = "\"s16le\""  format.rate = "48000"  format.channels = "2"  format.channel_map = "\"front-left,front-right\""
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=33554432, tlength=0, base=4, prebuf=0, minreq=1 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=33554432, tlength=33554432, base=4, prebuf=0, minreq=4 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=33554432, tlength=0, base=4, prebuf=0, minreq=1 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=33554432, tlength=33554432, base=4, prebuf=0, minreq=4 maxrewind=0
+I: [pulseaudio] sink-input.c: Created input 0 "/tmp/tone.wav" on mic with sample spec s16le 2ch 48000Hz and channel map front-left,front-right
+I: [pulseaudio] sink-input.c:     media.format = "WAV (Microsoft)"
+I: [pulseaudio] sink-input.c:     application.name = "paplay"
+I: [pulseaudio] sink-input.c:     media.name = "/tmp/tone.wav"
+I: [pulseaudio] sink-input.c:     native-protocol.peer = "UNIX socket client"
+I: [pulseaudio] sink-input.c:     native-protocol.version = "35"
+I: [pulseaudio] sink-input.c:     application.process.id = "3335"
+I: [pulseaudio] sink-input.c:     application.process.user = "runner"
+I: [pulseaudio] sink-input.c:     application.process.host = "ip-10-0-143-38"
+I: [pulseaudio] sink-input.c:     application.process.binary = "pacat"
+I: [pulseaudio] sink-input.c:     application.language = "C.UTF-8"
+I: [pulseaudio] sink-input.c:     application.process.machine_id = "ec28a92fa12827722ba43796aecf148f"
+I: [pulseaudio] protocol-native.c: Requested tlength=2000.00 ms, minreq=20.00 ms
+D: [pulseaudio] protocol-native.c: Traditional mode enabled, modifying sink usec only for compat with minreq.
+D: [pulseaudio] protocol-native.c: Requested latency=1960.00 ms, Received latency=1960.00 ms
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=4194304, tlength=384000, base=4, prebuf=380164, minreq=3840 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=4194304, tlength=384000, base=4, prebuf=380164, minreq=3840 maxrewind=0
+I: [pulseaudio] protocol-native.c: Final latency 3960.00 ms = 1960.00 ms + 2*20.00 ms + 1960.00 ms
+D: [pulseaudio] sink.c: mic: state: IDLE -> RUNNING
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 376320 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 368124 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 368124 bytes.
+I: [pulseaudio] client.c: Created 5 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+I: [pulseaudio] client.c: Freed 5 "pactl"
+I: [pulseaudio] protocol-native.c: Connection died.
+I: [pulseaudio] client.c: Created 6 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+I: [pulseaudio] client.c: Freed 6 "pactl"
+I: [pulseaudio] protocol-native.c: Connection died.
+I: [pulseaudio] client.c: Created 7 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+D: [pulseaudio] source-output.c: Negotiated format: pcm, format.sample_format = "\"s16le\""  format.rate = "48000"  format.channels = "1"  format.channel_map = "\"mono\""
+I: [pulseaudio] source-output.c: Trying to change sample spec
+D: [pulseaudio] source.c: Default and alternate sample rates are the same, so there is no point in switching.
+I: [pulseaudio] resampler.c: Forcing resampler 'copy', because of fixed, identical sample rates.
+D: [pulseaudio] resampler.c: Resampler:
+D: [pulseaudio] resampler.c:   rate 48000 -> 48000 (method copy)
+D: [pulseaudio] resampler.c:   format s16le -> s16le (intermediate s16le)
+D: [pulseaudio] resampler.c:   channels 2 -> 1 (resampling 1)
+D: [pulseaudio] resampler.c: Channel matrix:
+D: [pulseaudio] resampler.c:        I00   I01 
+D: [pulseaudio] resampler.c:     +------------
+D: [pulseaudio] resampler.c: O00 | 0.500 0.500
+I: [pulseaudio] remap.c: Using stereo to mono remapping
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=33554432, tlength=0, base=4, prebuf=0, minreq=1 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=33554432, tlength=33554432, base=4, prebuf=0, minreq=4 maxrewind=0
+I: [pulseaudio] source-output.c: Created output 0 "parec" on speaker.monitor with sample spec s16le 1ch 48000Hz and channel map mono
+I: [pulseaudio] source-output.c:     application.name = "parec"
+I: [pulseaudio] source-output.c:     media.name = "parec"
+I: [pulseaudio] source-output.c:     native-protocol.peer = "UNIX socket client"
+I: [pulseaudio] source-output.c:     native-protocol.version = "35"
+I: [pulseaudio] source-output.c:     application.process.id = "4421"
+I: [pulseaudio] source-output.c:     application.process.user = "runner"
+I: [pulseaudio] source-output.c:     application.process.host = "ip-10-0-143-38"
+I: [pulseaudio] source-output.c:     application.process.binary = "pacat"
+I: [pulseaudio] source-output.c:     application.language = "C.UTF-8"
+I: [pulseaudio] source-output.c:     application.process.machine_id = "ec28a92fa12827722ba43796aecf148f"
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=4194304, tlength=0, base=2, prebuf=1, minreq=0 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=4194304, tlength=4194304, base=2, prebuf=2, minreq=2 maxrewind=0
+I: [pulseaudio] protocol-native.c: Final latency 2000.00 ms = 2000.00 ms + 0.00 ms
+D: [pulseaudio] source.c: speaker.monitor: state: IDLE -> RUNNING
+D: [pulseaudio] source.c: speaker.monitor: state: RUNNING -> IDLE
+I: [pulseaudio] source-output.c: Freeing output 0 "parec"
+I: [pulseaudio] client.c: Freed 7 "parec"
+I: [pulseaudio] protocol-native.c: Connection died.
+I: [pulseaudio] client.c: Created 8 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+I: [pulseaudio] client.c: Freed 8 "pactl"
+I: [pulseaudio] protocol-native.c: Connection died.
+I: [pulseaudio] client.c: Created 9 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+I: [pulseaudio] client.c: Freed 9 "pactl"
+I: [pulseaudio] protocol-native.c: Connection died.
+I: [pulseaudio] client.c: Created 10 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+D: [pulseaudio] source-output.c: Negotiated format: pcm, format.sample_format = "\"s16le\""  format.rate = "48000"  format.channels = "1"  format.channel_map = "\"mono\""
+I: [pulseaudio] source-output.c: Trying to change sample spec
+D: [pulseaudio] source.c: Default and alternate sample rates are the same, so there is no point in switching.
+I: [pulseaudio] resampler.c: Forcing resampler 'copy', because of fixed, identical sample rates.
+D: [pulseaudio] resampler.c: Resampler:
+D: [pulseaudio] resampler.c:   rate 48000 -> 48000 (method copy)
+D: [pulseaudio] resampler.c:   format s16le -> s16le (intermediate s16le)
+D: [pulseaudio] resampler.c:   channels 2 -> 1 (resampling 1)
+D: [pulseaudio] resampler.c: Channel matrix:
+D: [pulseaudio] resampler.c:        I00   I01 
+D: [pulseaudio] resampler.c:     +------------
+D: [pulseaudio] resampler.c: O00 | 0.500 0.500
+I: [pulseaudio] remap.c: Using stereo to mono remapping
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=33554432, tlength=0, base=4, prebuf=0, minreq=1 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=33554432, tlength=33554432, base=4, prebuf=0, minreq=4 maxrewind=0
+I: [pulseaudio] source-output.c: Created output 1 "parec" on speaker.monitor with sample spec s16le 1ch 48000Hz and channel map mono
+I: [pulseaudio] source-output.c:     application.name = "parec"
+I: [pulseaudio] source-output.c:     media.name = "parec"
+I: [pulseaudio] source-output.c:     native-protocol.peer = "UNIX socket client"
+I: [pulseaudio] source-output.c:     native-protocol.version = "35"
+I: [pulseaudio] source-output.c:     application.process.id = "4586"
+I: [pulseaudio] source-output.c:     application.process.user = "runner"
+I: [pulseaudio] source-output.c:     application.process.host = "ip-10-0-143-38"
+I: [pulseaudio] source-output.c:     application.process.binary = "pacat"
+I: [pulseaudio] source-output.c:     application.language = "C.UTF-8"
+I: [pulseaudio] source-output.c:     application.process.machine_id = "ec28a92fa12827722ba43796aecf148f"
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=4194304, tlength=0, base=2, prebuf=1, minreq=0 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=4194304, tlength=4194304, base=2, prebuf=2, minreq=2 maxrewind=0
+I: [pulseaudio] protocol-native.c: Final latency 2000.00 ms = 2000.00 ms + 0.00 ms
+D: [pulseaudio] source.c: speaker.monitor: state: IDLE -> RUNNING
+D: [pulseaudio] source.c: speaker.monitor: state: RUNNING -> IDLE
+I: [pulseaudio] source-output.c: Freeing output 1 "parec"
+I: [pulseaudio] client.c: Freed 10 "parec"
+I: [pulseaudio] protocol-native.c: Connection died.
+I: [pulseaudio] client.c: Created 11 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+D: [pulseaudio] sink-input.c: Negotiated format: pcm, format.sample_format = "\"s16le\""  format.rate = "44100"  format.channels = "2"  format.channel_map = "\"front-left,front-right\""
+I: [pulseaudio] sink-input.c: Trying to change sample spec
+D: [pulseaudio] sink.c: Default and alternate sample rates are the same, so there is no point in switching.
+D: [pulseaudio] resampler.c: Resampler:
+D: [pulseaudio] resampler.c:   rate 44100 -> 48000 (method speex-float-1)
+D: [pulseaudio] resampler.c:   format s16le -> s16le (intermediate float32le)
+D: [pulseaudio] resampler.c:   channels 2 -> 2 (resampling 2)
+I: [pulseaudio] speex.c: Choosing speex quality setting 1.
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=33554432, tlength=0, base=4, prebuf=0, minreq=1 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=33554432, tlength=33554432, base=4, prebuf=0, minreq=4 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=33554432, tlength=0, base=4, prebuf=0, minreq=1 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=33554432, tlength=33554432, base=4, prebuf=0, minreq=4 maxrewind=0
+I: [pulseaudio] sink-input.c: Created input 1 "qemu" on speaker with sample spec s16le 2ch 44100Hz and channel map front-left,front-right
+I: [pulseaudio] sink-input.c:     media.name = "qemu"
+I: [pulseaudio] sink-input.c:     application.name = "qemu-system-x86_64"
+I: [pulseaudio] sink-input.c:     native-protocol.peer = "UNIX socket client"
+I: [pulseaudio] sink-input.c:     native-protocol.version = "35"
+I: [pulseaudio] sink-input.c:     application.process.id = "4621"
+I: [pulseaudio] sink-input.c:     application.process.user = "runner"
+I: [pulseaudio] sink-input.c:     application.process.host = "ip-10-0-143-38"
+I: [pulseaudio] sink-input.c:     application.process.binary = "qemu-system-x86_64"
+I: [pulseaudio] sink-input.c:     application.language = "C"
+I: [pulseaudio] sink-input.c:     window.x11.display = ":7"
+I: [pulseaudio] sink-input.c:     application.process.machine_id = "ec28a92fa12827722ba43796aecf148f"
+I: [pulseaudio] protocol-native.c: Requested tlength=10.00 ms, minreq=4.99 ms
+D: [pulseaudio] protocol-native.c: Adjust latency mode enabled, configuring sink latency to half of overall latency.
+D: [pulseaudio] protocol-native.c: Requested latency=0.01 ms, Received latency=0.50 ms
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=4194304, tlength=1848, base=4, prebuf=972, minreq=880 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=4194304, tlength=1848, base=4, prebuf=972, minreq=880 maxrewind=0
+I: [pulseaudio] protocol-native.c: Final latency 10.98 ms = 0.50 ms + 2*4.99 ms + 0.50 ms
+D: [pulseaudio] sink.c: speaker: state: IDLE -> RUNNING
+D: [pulseaudio] source-output.c: Negotiated format: pcm, format.sample_format = "\"s16le\""  format.rate = "44100"  format.channels = "2"  format.channel_map = "\"front-left,front-right\""
+I: [pulseaudio] source-output.c: Trying to change sample spec
+D: [pulseaudio] source.c: Default and alternate sample rates are the same, so there is no point in switching.
+D: [pulseaudio] resampler.c: Resampler:
+D: [pulseaudio] resampler.c:   rate 48000 -> 44100 (method speex-float-1)
+D: [pulseaudio] resampler.c:   format s16le -> s16le (intermediate float32le)
+D: [pulseaudio] resampler.c:   channels 2 -> 2 (resampling 2)
+I: [pulseaudio] speex.c: Choosing speex quality setting 1.
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=33554432, tlength=0, base=4, prebuf=0, minreq=1 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=33554432, tlength=33554432, base=4, prebuf=0, minreq=4 maxrewind=0
+I: [pulseaudio] source-output.c: Created output 2 "qemu" on mic.monitor with sample spec s16le 2ch 44100Hz and channel map front-left,front-right
+I: [pulseaudio] source-output.c:     media.name = "qemu"
+I: [pulseaudio] source-output.c:     application.name = "qemu-system-x86_64"
+I: [pulseaudio] source-output.c:     native-protocol.peer = "UNIX socket client"
+I: [pulseaudio] source-output.c:     native-protocol.version = "35"
+I: [pulseaudio] source-output.c:     application.process.id = "4621"
+I: [pulseaudio] source-output.c:     application.process.user = "runner"
+I: [pulseaudio] source-output.c:     application.process.host = "ip-10-0-143-38"
+I: [pulseaudio] source-output.c:     application.process.binary = "qemu-system-x86_64"
+I: [pulseaudio] source-output.c:     application.language = "C"
+I: [pulseaudio] source-output.c:     window.x11.display = ":7"
+I: [pulseaudio] source-output.c:     application.process.machine_id = "ec28a92fa12827722ba43796aecf148f"
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=4194304, tlength=0, base=4, prebuf=1, minreq=0 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=4194304, tlength=4194304, base=4, prebuf=4, minreq=4 maxrewind=0
+I: [pulseaudio] protocol-native.c: Final latency 20.00 ms = 10.00 ms + 10.00 ms
+I: [pulseaudio] client.c: Created 12 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+I: [pulseaudio] client.c: Freed 12 "pactl"
+I: [pulseaudio] protocol-native.c: Connection died.
+I: [pulseaudio] client.c: Created 13 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+I: [pulseaudio] client.c: Freed 13 "pactl"
+I: [pulseaudio] protocol-native.c: Connection died.
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 32 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 32 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 68 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 68 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 56 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 56 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 72 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 72 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 84 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 84 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 76 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 36 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 36 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 48 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 48 bytes.
+I: [pulseaudio] client.c: Created 14 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+D: [pulseaudio] source-output.c: Negotiated format: pcm, format.sample_format = "\"s16le\""  format.rate = "48000"  format.channels = "1"  format.channel_map = "\"mono\""
+I: [pulseaudio] source-output.c: Trying to change sample spec
+D: [pulseaudio] source.c: Default and alternate sample rates are the same, so there is no point in switching.
+I: [pulseaudio] resampler.c: Forcing resampler 'copy', because of fixed, identical sample rates.
+D: [pulseaudio] resampler.c: Resampler:
+D: [pulseaudio] resampler.c:   rate 48000 -> 48000 (method copy)
+D: [pulseaudio] resampler.c:   format s16le -> s16le (intermediate s16le)
+D: [pulseaudio] resampler.c:   channels 2 -> 1 (resampling 1)
+D: [pulseaudio] resampler.c: Channel matrix:
+D: [pulseaudio] resampler.c:        I00   I01 
+D: [pulseaudio] resampler.c:     +------------
+D: [pulseaudio] resampler.c: O00 | 0.500 0.500
+I: [pulseaudio] remap.c: Using stereo to mono remapping
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=33554432, tlength=0, base=4, prebuf=0, minreq=1 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=33554432, tlength=33554432, base=4, prebuf=0, minreq=4 maxrewind=0
+I: [pulseaudio] source-output.c: Created output 3 "parec" on speaker.monitor with sample spec s16le 1ch 48000Hz and channel map mono
+I: [pulseaudio] source-output.c:     application.name = "parec"
+I: [pulseaudio] source-output.c:     media.name = "parec"
+I: [pulseaudio] source-output.c:     native-protocol.peer = "UNIX socket client"
+I: [pulseaudio] source-output.c:     native-protocol.version = "35"
+I: [pulseaudio] source-output.c:     application.process.id = "4975"
+I: [pulseaudio] source-output.c:     application.process.user = "runner"
+I: [pulseaudio] source-output.c:     application.process.host = "ip-10-0-143-38"
+I: [pulseaudio] source-output.c:     application.process.binary = "pacat"
+I: [pulseaudio] source-output.c:     application.language = "C.UTF-8"
+I: [pulseaudio] source-output.c:     application.process.machine_id = "ec28a92fa12827722ba43796aecf148f"
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=4194304, tlength=0, base=2, prebuf=1, minreq=0 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=4194304, tlength=4194304, base=2, prebuf=2, minreq=2 maxrewind=0
+I: [pulseaudio] protocol-native.c: Final latency 2000.00 ms = 2000.00 ms + 0.00 ms
+D: [pulseaudio] source.c: speaker.monitor: state: IDLE -> RUNNING
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 64 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 64 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 24 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 24 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 12 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 12 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 64 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 64 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 44 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 44 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 4 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 4 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 40 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 40 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 64 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 64 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 20 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 20 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 24 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 24 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 8 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 8 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 8 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 8 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 28 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 28 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 12 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 12 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 64 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 64 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 40 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 40 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 56 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 56 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 32 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 32 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 80 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 80 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 16 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 16 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 72 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 72 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 72 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 72 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 8 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 8 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 4 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 4 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 60 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 60 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 20 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 20 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 36 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 36 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 12 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 12 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 72 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 72 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 48 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 48 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 48 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 48 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 32 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 32 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 24 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 24 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 12 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 12 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 68 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 68 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 76 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 76 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 56 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 56 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 72 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 72 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [pulseaudio] source.c: speaker.monitor: state: RUNNING -> IDLE
+I: [pulseaudio] source-output.c: Freeing output 3 "parec"
+I: [pulseaudio] client.c: Freed 14 "parec"
+I: [pulseaudio] protocol-native.c: Connection died.
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 48 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 48 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 28 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 28 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 28 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 28 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 76 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 76 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 68 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 68 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 36 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 36 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 68 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 68 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 44 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 44 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 12 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 12 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 20 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 20 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 40 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 40 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 16 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 16 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 60 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 60 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 60 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 60 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 76 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 76 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 28 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 28 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 8 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 8 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 12 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 12 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 64 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 64 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 24 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 24 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 40 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 40 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 12 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 12 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 44 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 44 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 84 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 84 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 40 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 40 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 44 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 44 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 68 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 68 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 32 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 32 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 16 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 16 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 56 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 56 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 60 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 60 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] sink-input.c: Have to rewind 72 bytes on render memblockq.
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 72 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+D: [null-sink] protocol-native.c: Requesting rewind due to end of underrun.
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] protocol-native.c: Implicit underrun of 'qemu'
+I: [pulseaudio] source-output.c: Freeing output 2 "qemu"
+D: [null-sink] module-null-sink.c: Requested to rewind 96 bytes.
+D: [null-sink] sink.c: Processing rewind...
+D: [null-sink] source.c: Processing rewind...
+D: [null-sink] module-null-sink.c: Rewound 68 bytes.
+D: [pulseaudio] sink.c: speaker: state: RUNNING -> IDLE
+I: [pulseaudio] sink-input.c: Freeing input 1 "qemu"
+I: [pulseaudio] client.c: Freed 11 "qemu-system-x86_64"
+I: [pulseaudio] protocol-native.c: Connection died.
+D: [null-sink] flist.c: ../src/pulsecore/memblockq.c: list_items flist is full (don't worry)
+D: [null-sink] flist.c: ../src/pulsecore/memblockq.c: list_items flist is full (don't worry)
+D: [null-sink] flist.c: ../src/pulsecore/memblockq.c: list_items flist is full (don't worry)
+D: [null-sink] flist.c: ../src/pulsecore/memblockq.c: list_items flist is full (don't worry)
+D: [null-sink] flist.c: ../src/pulsecore/memblockq.c: list_items flist is full (don't worry)
+D: [null-sink] flist.c: ../src/pulsecore/memblockq.c: list_items flist is full (don't worry)
+D: [null-sink] flist.c: ../src/pulsecore/memblockq.c: list_items flist is full (don't worry)
+D: [null-sink] flist.c: ../src/pulsecore/memblockq.c: list_items flist is full (don't worry)
+D: [null-sink] flist.c: ../src/pulsecore/memblockq.c: list_items flist is full (don't worry)
+D: [null-sink] flist.c: ../src/pulsecore/memblockq.c: list_items flist is full (don't worry)
+D: [null-sink] flist.c: ../src/pulsecore/memblockq.c: list_items flist is full (don't worry)
+D: [null-sink] ratelimit.c: 16 events suppressed
+D: [null-sink] flist.c: ../src/pulsecore/memblockq.c: list_items flist is full (don't worry)
+D: [null-sink] flist.c: ../src/pulsecore/memblockq.c: list_items flist is full (don't worry)
+I: [pulseaudio] client.c: Created 15 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+I: [pulseaudio] client.c: Freed 15 "pactl"
+I: [pulseaudio] protocol-native.c: Connection died.
+I: [pulseaudio] client.c: Created 16 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+I: [pulseaudio] client.c: Freed 16 "pactl"
+I: [pulseaudio] protocol-native.c: Connection died.
+I: [pulseaudio] client.c: Created 17 "Native client (UNIX socket client)"
+I: [pulseaudio] protocol-native.c: Client authenticated anonymously.
+D: [pulseaudio] protocol-native.c: Protocol version: remote 35, local 35
+D: [pulseaudio] protocol-native.c: SHM possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM: yes
+D: [pulseaudio] protocol-native.c: Memfd possible: yes
+D: [pulseaudio] protocol-native.c: Negotiated SHM type: shared memfd
+D: [pulseaudio] memblock.c: Using shared memfd memory pool with 1024 slots of size 64.0 KiB each, total size is 64.0 MiB, maximum usable slot size is 65472
+D: [pulseaudio] srbchannel.c: SHM block is 65472 bytes, ringbuffer capacity is 2 * 32712 bytes
+D: [pulseaudio] protocol-native.c: Enabling srbchannel...
+D: [pulseaudio] protocol-native.c: Client enabled srbchannel.
+D: [pulseaudio] source-output.c: Negotiated format: pcm, format.sample_format = "\"s16le\""  format.rate = "48000"  format.channels = "1"  format.channel_map = "\"mono\""
+I: [pulseaudio] source-output.c: Trying to change sample spec
+D: [pulseaudio] source.c: Default and alternate sample rates are the same, so there is no point in switching.
+I: [pulseaudio] resampler.c: Forcing resampler 'copy', because of fixed, identical sample rates.
+D: [pulseaudio] resampler.c: Resampler:
+D: [pulseaudio] resampler.c:   rate 48000 -> 48000 (method copy)
+D: [pulseaudio] resampler.c:   format s16le -> s16le (intermediate s16le)
+D: [pulseaudio] resampler.c:   channels 2 -> 1 (resampling 1)
+D: [pulseaudio] resampler.c: Channel matrix:
+D: [pulseaudio] resampler.c:        I00   I01 
+D: [pulseaudio] resampler.c:     +------------
+D: [pulseaudio] resampler.c: O00 | 0.500 0.500
+I: [pulseaudio] remap.c: Using stereo to mono remapping
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=33554432, tlength=0, base=4, prebuf=0, minreq=1 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=33554432, tlength=33554432, base=4, prebuf=0, minreq=4 maxrewind=0
+I: [pulseaudio] source-output.c: Created output 4 "parec" on speaker.monitor with sample spec s16le 1ch 48000Hz and channel map mono
+I: [pulseaudio] source-output.c:     application.name = "parec"
+I: [pulseaudio] source-output.c:     media.name = "parec"
+I: [pulseaudio] source-output.c:     native-protocol.peer = "UNIX socket client"
+I: [pulseaudio] source-output.c:     native-protocol.version = "35"
+I: [pulseaudio] source-output.c:     application.process.id = "5305"
+I: [pulseaudio] source-output.c:     application.process.user = "runner"
+I: [pulseaudio] source-output.c:     application.process.host = "ip-10-0-143-38"
+I: [pulseaudio] source-output.c:     application.process.binary = "pacat"
+I: [pulseaudio] source-output.c:     application.language = "C.UTF-8"
+I: [pulseaudio] source-output.c:     application.process.machine_id = "ec28a92fa12827722ba43796aecf148f"
+D: [pulseaudio] memblockq.c: memblockq requested: maxlength=4194304, tlength=0, base=2, prebuf=1, minreq=0 maxrewind=0
+D: [pulseaudio] memblockq.c: memblockq sanitized: maxlength=4194304, tlength=4194304, base=2, prebuf=2, minreq=2 maxrewind=0
+I: [pulseaudio] protocol-native.c: Final latency 2000.00 ms = 2000.00 ms + 0.00 ms
+D: [pulseaudio] source.c: speaker.monitor: state: IDLE -> RUNNING
+D: [pulseaudio] source.c: speaker.monitor: state: RUNNING -> IDLE
+I: [pulseaudio] source-output.c: Freeing output 4 "parec"
+I: [pulseaudio] client.c: Freed 17 "parec"
+I: [pulseaudio] protocol-native.c: Connection died.

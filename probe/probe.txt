@@ -1,0 +1,75 @@
+/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-aarch64 pa=12 libpulse=1 alsa=0
+/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-aarch64-headless pa=1 libpulse=0 alsa=0
+/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-armel pa=12 libpulse=1 alsa=0
+/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-armel-headless pa=1 libpulse=0 alsa=0
+/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-i386 pa=12 libpulse=1 alsa=0
+/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-i386-headless pa=1 libpulse=0 alsa=0
+/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64 pa=12 libpulse=1 alsa=0
+/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless pa=1 libpulse=0 alsa=0
+OK: killing emulator, bye bye
+OK
+=== -no-window | -audio alsa
+Could not init `pa' audio driver
+strace 3369 lines
+4140  execve("/usr/local/lib/android/sdk/emulator/emulator", ["/usr/local/lib/android/sdk/emula"..., "-avd", "test", "-port", "5554", "-no-window", "-gpu", "swi
+4140  execve("/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless", ["/usr/local/lib/android/sdk/emula"..., "-avd", "test", "-port
+4144  execve("/usr/local/lib/android/sdk/emulator/crashpad_handler", ["/usr/local/lib/android/sdk/emula"..., "--no-rate-limit", "--database=/tmp/android-runner/
+4149  execve("/usr/local/lib/android/sdk/cmdline-tools/latest/glxinfo", ["glxinfo"], 0x7fffe6889028 /* 136 vars */) = -1 ENOENT (No such file or directory)
+0	1	4	protocol-native.c	s16le 2ch 48000Hz
+OK
+host samples 112475 peak 0
+grpc samples 0 peak 0 16:28:50 StatusCode.DEADLINE_EXCEEDED Deadline Exceeded
+OK
+OK: killing emulator, bye bye
+OK
+===  | -audio pa
+FATAL        | Running multiple emulators with the same AVD is an experimental feature.Please use -read-only flag to enable this feature.
+strace 601 lines
+4520  execve("/usr/local/lib/android/sdk/emulator/emulator", ["/usr/local/lib/android/sdk/emula"..., "-avd", "test", "-port", "5554", "-gpu", "swiftshader_indir
+4520  execve("/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64", ["/usr/local/lib/android/sdk/emula"..., "-avd", "test", "-port", "5554"
+4530  execve("/usr/local/lib/android/sdk/emulator/crashpad_handler", ["/usr/local/lib/android/sdk/emula"..., "--no-rate-limit", "--database=/tmp/android-runner/
+4535  execve("/usr/local/lib/android/sdk/cmdline-tools/latest/glxinfo", ["glxinfo"], 0x7ffc7c0ccf30 /* 146 vars */) = -1 ENOENT (No such file or directory)
+4520  openat(AT_FDCWD, "/usr/lib/x86_64-linux-gnu/libpulse.so.0", O_RDONLY|O_CLOEXEC) = 3
+4520  openat(AT_FDCWD, "/usr/lib/x86_64-linux-gnu/pulseaudio/libpulsecommon-17.0.so", O_RDONLY|O_CLOEXEC) = 3
+0	1	4	protocol-native.c	s16le 2ch 48000Hz
+OK
+host samples 112520 peak 0
+grpc samples 144010 peak 7748 
+OK
+OK: killing emulator, bye bye
+OK
+===  | -audio alsa
+strace 5541 lines
+4621  execve("/usr/local/lib/android/sdk/emulator/emulator", ["/usr/local/lib/android/sdk/emula"..., "-avd", "test", "-port", "5554", "-gpu", "swiftshader_indir
+4621  execve("/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64", ["/usr/local/lib/android/sdk/emula"..., "-avd", "test", "-port", "5554"
+4627  execve("/usr/local/lib/android/sdk/emulator/crashpad_handler", ["/usr/local/lib/android/sdk/emula"..., "--no-rate-limit", "--database=/tmp/android-runner/
+4632  execve("/usr/local/lib/android/sdk/cmdline-tools/latest/glxinfo", ["glxinfo"], 0x7ffd01c3c980 /* 146 vars */) = -1 ENOENT (No such file or directory)
+4621  openat(AT_FDCWD, "/usr/lib/x86_64-linux-gnu/libpulse.so.0", O_RDONLY|O_CLOEXEC) = 3
+4621  openat(AT_FDCWD, "/usr/lib/x86_64-linux-gnu/pulseaudio/libpulsecommon-17.0.so", O_RDONLY|O_CLOEXEC) = 3
+4657  openat(AT_FDCWD, "/etc/pulse/client.conf", O_RDONLY|O_CLOEXEC) = 62
+4657  openat(AT_FDCWD, "/etc/pulse/client.conf.d", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 63
+4657  connect(63, {sa_family=AF_UNIX, sun_path="/tmp/pulse.sock"}, 110) = 0
+4667  openat(AT_FDCWD, "/home/runner/.config/pulse/cookie", O_RDONLY|O_NOCTTY|O_CLOEXEC) = 64
+0	1	4	protocol-native.c	s16le 2ch 48000Hz
+1	0	11	protocol-native.c	s16le 2ch 44100Hz
+2	1	11	protocol-native.c	s16le 2ch 44100Hz
+OK
+host samples 191841 peak 3877
+grpc samples 9349 peak 4 
+OK
+OK: killing emulator, bye bye
+OK
+=== -no-window | 
+Could not init `pa' audio driver
+strace 3386 lines
+5027  execve("/usr/local/lib/android/sdk/emulator/emulator", ["/usr/local/lib/android/sdk/emula"..., "-avd", "test", "-port", "5554", "-no-window", "-gpu", "swi
+5027  execve("/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless", ["/usr/local/lib/android/sdk/emula"..., "-avd", "test", "-port
+5033  execve("/usr/local/lib/android/sdk/emulator/crashpad_handler", ["/usr/local/lib/android/sdk/emula"..., "--no-rate-limit", "--database=/tmp/android-runner/
+5038  execve("/usr/local/lib/android/sdk/cmdline-tools/latest/glxinfo", ["glxinfo"], 0x7ffc5e9f1158 /* 136 vars */) = -1 ENOENT (No such file or directory)
+0	1	4	protocol-native.c	s16le 2ch 48000Hz
+OK
+host samples 112471 peak 0
+grpc samples 141295 peak 7904 
+OK
+OK: killing emulator, bye bye
+OK
