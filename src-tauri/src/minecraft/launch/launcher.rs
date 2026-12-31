@@ -19,6 +19,7 @@ use crate::state::event_state::EventType;
 use crate::state::profile_state::{ImageSource, ModLoader, Profile, ProfileBanner, WindowSize};
 use crate::state::state_manager::State;
 use crate::utils::api_base::{PROD_DOMAIN, STAGING_DOMAIN};
+use crate::utils::command_line::split_command;
 use crate::utils::mod_cache_cleanup::remove_broken_fabric_files;
 use log::{info, warn};
 use std::path::{Path, PathBuf};
@@ -315,14 +316,13 @@ impl MinecraftLauncher {
 
         // 2. Java-Befehl initialisieren (mit wrapper support)
         let launcher_config = state.config_manager.get_config().await;
-        let mut command = match launcher_config.hooks.wrapper {
-            Some(wrapper) => {
-                info!("Using wrapper command: {}", wrapper);
-                {
-                    let mut it = Command::new(wrapper);
-                    it.arg(&self.java_path);
-                    it
-                }
+        let wrapper = split_command(launcher_config.hooks.wrapper.as_deref().unwrap_or_default());
+        let mut command = match wrapper.split_first() {
+            Some((program, args)) => {
+                info!("Using wrapper command: {:?}", wrapper);
+                let mut it = Command::new(program);
+                it.args(args).arg(&self.java_path);
+                it
             }
             None => Command::new(&self.java_path),
         };
