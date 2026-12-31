@@ -124,10 +124,11 @@ def sound_out():
     seq = t = 0; buf = ctypes.create_string_buffer(1275); nxt = time.time()
     while True:
         nxt += 0.02; time.sleep(max(0, nxt - time.time()))
-        if not C.phone or not C.speaking: continue
+        to = C.phone
+        if not to or not C.speaking: continue
         f = (ctypes.c_int16 * 960)(*[int(9000 * math.sin(2 * math.pi * PEER_HZ * (t + i) / 48000)) for i in range(960)]); t += 960
         n = opus.opus_encode(enc, f, 960, buf, 1275); seq += 1
-        out(b"\x03" + PEER.bytes * 2 + vi(n) + buf.raw[:n] + struct.pack(">q", seq) + b"\0", C.phone)
+        out(b"\x03" + PEER.bytes * 2 + vi(n) + buf.raw[:n] + struct.pack(">q", seq) + b"\0", to)
 def level(a, hz):
     k = 2 * math.pi * hz / 48000
     return round(2 * math.hypot(sum(v * math.sin(k * i) for i, v in enumerate(a)), sum(v * math.cos(k * i) for i, v in enumerate(a))) / len(a)) if a else 0
@@ -135,7 +136,8 @@ LAST = {}; JS = []
 def meter():
     while True:
         time.sleep(1)
-        if C.phone: out(b"\x08", C.phone)
+        to = C.phone
+        if to: out(b"\x08", to)
         a, n = PCM[:], PACKETS[0]; PCM.clear(); PACKETS[0] = 0; w = a[:4800]
         LAST.update(packets=n, rms=round(math.sqrt(sum(v * v for v in a) / len(a))) if a else 0, mic=level(w, MIC_HZ), echo=level(w, PEER_HZ))
         if C.phone or n: log("mic", json.dumps(LAST))
