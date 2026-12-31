@@ -9,6 +9,7 @@ use serde_json::{json, Value};
 use uuid::Uuid;
 
 const GROUP: &str = "GROUP";
+const CALL_CARD: &str = "call";
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -73,6 +74,8 @@ pub struct LastMessageView {
     pub content: String,
     #[serde(default)]
     pub images: u32,
+    #[serde(default)]
+    pub card: Option<String>,
     pub created_at: i64,
 }
 
@@ -193,7 +196,7 @@ impl From<ChatView> for ChatSummary {
                 created_at: last.created_at,
                 deleted: false,
                 image_count: last.images,
-                card: None,
+                is_call: last.card.as_deref() == Some(CALL_CARD),
             }),
         }
     }

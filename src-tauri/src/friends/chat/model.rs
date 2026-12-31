@@ -79,7 +79,7 @@ pub struct LastMessage {
     pub created_at: i64,
     pub deleted: bool,
     pub image_count: u32,
-    pub card: Option<ChatCard>,
+    pub is_call: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -147,7 +147,7 @@ impl From<&ChatMessage> for LastMessage {
             created_at: message.created_at,
             deleted: message.deleted,
             image_count: message.images.len() as u32,
-            card: message.card.clone(),
+            is_call: matches!(message.card, Some(ChatCard::Call { .. })),
         }
     }
 }

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { getPrivateChats } from '../services/chat-service';
-import type { CallCard } from '../lib/voice-call';
+import { isCallCard, type CallCard } from '../lib/voice-call';
 import { accountScope, forgetOnSwitch } from '../lib/account-scope';
 
 export interface ChatReaction {
@@ -43,7 +43,7 @@ export interface LastMessage {
   createdAt: number;
   deleted: boolean;
   imageCount: number;
-  card: ChatMessage["card"];
+  isCall: boolean;
 }
 
 export interface ComputedChat {
@@ -75,7 +75,7 @@ export function toLastMessage(message: ChatMessage): LastMessage {
     createdAt: message.createdAt,
     deleted: message.deleted,
     imageCount: message.images.length,
-    card: message.card,
+    isCall: isCallCard(message.card),
   };
 }
 

@@ -97,7 +97,7 @@ fn a_v2_call_card_survives_and_unknown_cards_do_not_break_the_message() {
 fn the_v2_chat_list_is_normalized() {
     let chat: ChatSummary = serde_json::from_value::<v2::ChatView>(json!({
         "id": "c1", "type": "DIRECT", "name": null, "members": [me(), friend()], "lastActivityAt": 9,
-        "lastMessage": { "id": "m9", "senderId": friend(), "content": "", "images": 2, "createdAt": 9 },
+        "lastMessage": { "id": "m9", "senderId": friend(), "content": "", "images": 2, "card": "call", "createdAt": 9 },
         "unread": 3, "mentions": 0, "mutedUntil": null, "readUpTo": {}, "names": {}
     }))
     .unwrap()
@@ -106,6 +106,7 @@ fn the_v2_chat_list_is_normalized() {
     assert_eq!(chat.unread, 3);
     let last = chat.last_message.unwrap();
     assert_eq!(last.image_count, 2);
+    assert!(last.is_call);
     assert_eq!(last.created_at, 9);
     assert!(!last.deleted);
 }

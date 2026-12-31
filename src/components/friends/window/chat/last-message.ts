@@ -1,9 +1,8 @@
 import type { TFunction } from "i18next";
 import { toLastMessage, type ChatMessage, type ChatReply, type LastMessage } from "../../../../store/chat-store";
-import { isCallCard } from "../../../../lib/voice-call";
 
 export function lastMessageText(message: LastMessage, t: TFunction): string {
-  if (isCallCard(message.card)) return t("voice.card.preview");
+  if (message.isCall) return t("voice.card.preview");
   if (!message.content && message.imageCount > 0) return t("chat.image_preview", { count: message.imageCount });
   return message.content;
 }
