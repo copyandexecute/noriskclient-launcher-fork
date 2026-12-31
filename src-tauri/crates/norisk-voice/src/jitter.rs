@@ -44,16 +44,26 @@ impl JitterBuffer {
             return false;
         }
         self.frames.insert(seq, data);
-        while self.frames.len() > self.capacity {
-            self.frames.pop_first();
+        if self.frames.len() > self.capacity {
+            self.catch_up();
         }
         true
+    }
+
+    fn catch_up(&mut self) {
+        while self.frames.len() > self.depth {
+            self.frames.pop_first();
+        }
+        self.next = self.next.and(self.frames.keys().next().copied());
     }
 
     pub fn pop(&mut self) -> Option<Frame> {
         if !self.playing {
             if self.frames.len() < self.depth {
                 return None;
+            }
+            if self.next.is_none() {
+                self.catch_up();
             }
             self.playing = true;
         }
