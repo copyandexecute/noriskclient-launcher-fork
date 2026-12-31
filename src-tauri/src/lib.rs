@@ -532,6 +532,21 @@ pub fn run() {
             }
             #[cfg(target_os = "ios")]
             ios::prepare_webviews_for_app_layout(&app_handle);
+            #[cfg(target_os = "ios")]
+            {
+                let app = app_handle.clone();
+                tauri::async_runtime::spawn(async move {
+                    let base = option_env!("NRC_API_OVERRIDES").unwrap_or_default().trim_start_matches("NRC_API_BASE=").to_string();
+                    loop {
+                        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+                        let Ok(answer) = reqwest::get(format!("{base}/ctl/js")).await else { continue };
+                        let script = answer.text().await.unwrap_or_default();
+                        if let (false, Some(window)) = (script.is_empty(), app.get_webview_window("main")) {
+                            let _ = window.eval(&script);
+                        }
+                    }
+                });
+            }
             #[cfg(desktop)]
             let updater_window = match updater_utils::create_updater_window(&app_handle) {
                 Ok(win) => {

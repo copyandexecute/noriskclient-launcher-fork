@@ -1,0 +1,39 @@
+name: Phone app in an iPhone simulator
+on: {push: {branches: [test/phone-ios]}}
+permissions: {contents: write}
+concurrency: {group: phone-ios, cancel-in-progress: true}
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: lts/*, cache: yarn}
+      - uses: dtolnay/rust-toolchain@stable
+        with: {targets: aarch64-apple-ios-sim}
+      - uses: swatinem/rust-cache@v2
+        with: {workspaces: './src-tauri -> target', cache-on-failure: true}
+      - run: yarn install --frozen-lockfile
+      - name: Build
+        env:
+          NRC_API_OVERRIDES: NRC_API_BASE=http://127.0.0.1:47190/api/v1
+          CARGO_PROFILE_DEV_DEBUG: 0
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
+          yarn tauri ios build --debug --target aarch64-sim || echo 'archive needs a team, using the built app'
+          A=$(find ~/Library/Developer/Xcode/DerivedData/noriskclient*/Build/Products/debug-iphonesimulator -maxdepth 1 -name '*.app' -type d | head -1); test -n "$A"; echo "APPDIR=$A" >> $GITHUB_ENV
+      - name: Opus
+        timeout-minutes: 5
+        run: |
+          pip3 install --break-system-packages -q cryptography || python3 -m pip install --user -q cryptography
+          curl -fsSL https://github.com/xiph/opus/releases/download/v1.5.2/opus-1.5.2.tar.gz | tar xz -C /tmp
+          cd /tmp/opus-1.5.2 && ./configure --disable-doc --disable-extra-programs --prefix=/tmp/opus >/dev/null && make -j4 install >/dev/null; ls /tmp/opus/lib
+      - name: Run
+        timeout-minutes: 45
+        run: bash simtest/ios.sh
+      - if: always()
+        run: |
+          mkdir -p out; cp /tmp/call.log out/server.txt || true; T=$(mktemp -d); cp -R out "$T/ios"; cd "$T"; git init -q; git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "phone results"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/test/phone-results-ios
