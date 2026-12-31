@@ -5,14 +5,15 @@ use reqwest::StatusCode;
 
 #[test]
 fn keeps_only_known_scopes_in_canonical_order() {
-    let selected = vec!["bits:read".to_string(), "user:write:chat".to_string()];
-    assert_eq!(requested_scopes(&selected).unwrap(), "user:write:chat bits:read");
+    let selected = vec!["channel:read:redemptions".to_string(), "user:write:chat".to_string()];
+    assert_eq!(requested_scopes(&selected).unwrap(), "user:write:chat channel:read:redemptions");
     assert_eq!(requested_scopes(&[]).unwrap(), "");
 }
 
 #[test]
 fn rejects_scopes_we_never_offer() {
     assert!(requested_scopes(&["channel:manage:raids".to_string()]).is_err());
+    assert!(requested_scopes(&["channel:read:subscriptions".to_string()]).is_err());
 }
 
 #[test]
