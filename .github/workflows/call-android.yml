@@ -1,5 +1,5 @@
 name: Calls in an Android emulator
-on: {push: {branches: [test/call-simulators]}}
+on: {push: {branches: [test/call-android]}}
 permissions: {contents: write}
 concurrency: {group: call-android, cancel-in-progress: true}
 jobs:
@@ -35,7 +35,10 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           sudo apt-get update -qq; sudo apt-get install -y -qq pulseaudio pulseaudio-utils libopus0 libpulse0; pip install --break-system-packages -q cryptography websocket-client
-          pulseaudio --start --exit-idle-time=-1; for s in speaker mic; do pactl load-module module-null-sink sink_name=$s rate=48000; done
+          systemctl --user stop pulseaudio.socket pulseaudio.service 2>/dev/null || true; pkill pulseaudio || true; sleep 1
+          (setsid nohup pulseaudio -n --daemonize=no --exit-idle-time=-1 --load="module-native-protocol-unix auth-anonymous=1 socket=/tmp/pulse.sock" >/tmp/pulse.log 2>&1 &); sleep 2
+          export PULSE_SERVER=unix:/tmp/pulse.sock; echo "PULSE_SERVER=$PULSE_SERVER" >> $GITHUB_ENV; echo "QEMU_PA_SERVER=$PULSE_SERVER" >> $GITHUB_ENV
+          for s in speaker mic; do pactl load-module module-null-sink sink_name=$s rate=48000; done
           pactl set-default-sink speaker; pactl set-default-source mic.monitor
           cd simtest; python3 tone.py 3600 > /tmp/tone.wav; (setsid nohup paplay -d mic /tmp/tone.wav >/dev/null 2>&1 &)
           (VOICE_HOST=10.0.2.2 PYTHONUNBUFFERED=1 setsid nohup python3 call.py 47190 >/tmp/call.log 2>&1 &); sleep 2; cat /tmp/call.log
@@ -53,6 +56,6 @@ jobs:
           script: timeout 1500 bash simtest/android.sh
       - if: always()
         run: |
-          mkdir -p out; rm -f out/*.apk; cp /tmp/call.log out/server.txt || true; T=$(mktemp -d); cp -R out "$T/android"; cd "$T"; git init -q; git add -A
+          mkdir -p out; rm -f out/*.apk; cp /tmp/call.log out/server.txt || true; cp /tmp/pulse.log out/pulse.txt || true; T=$(mktemp -d); cp -R out "$T/android"; cd "$T"; git init -q; git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "call results"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/test/call-results-android
