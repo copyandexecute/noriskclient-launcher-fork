@@ -1,0 +1,53 @@
+name: Calls in an iPhone simulator
+on: {push: {branches: [test/call-ios]}}
+permissions: {contents: write}
+concurrency: {group: call-ios, cancel-in-progress: true}
+jobs:
+  ios:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {mac: macos-26, name: apple, target: aarch64-sim, rust: aarch64-apple-ios-sim}
+          - {mac: macos-26-intel, name: intel, target: x86_64, rust: x86_64-apple-ios}
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: lts/*, cache: yarn}
+      - uses: dtolnay/rust-toolchain@stable
+        with: {targets: "${{ matrix.rust }}"}
+      - uses: swatinem/rust-cache@v2
+        with: {workspaces: './src-tauri -> target', cache-on-failure: true}
+      - run: yarn install --frozen-lockfile
+      - name: Build
+        env:
+          NRC_API_OVERRIDES: NRC_API_BASE=http://127.0.0.1:47190/api/v1
+          CARGO_PROFILE_DEV_DEBUG: 0
+        run: |
+          [ ${{ matrix.name }} = apple ] || perl -0pi -e 's/ARCHS = \(\s*arm64,?\s*\)/ARCHS = x86_64/g; s/VALID_ARCHS = arm64/VALID_ARCHS = x86_64/g' src-tauri/gen/apple/*.xcodeproj/project.pbxproj
+          yarn tauri ios build --debug --target ${{ matrix.target }} || echo 'archive needs a team, using the built app'
+          A=$(find ~/Library/Developer/Xcode/DerivedData/noriskclient*/Build/Products/debug-iphonesimulator -maxdepth 1 -name '*.app' -type d | head -1); test -n "$A"; echo "APPDIR=$A" >> $GITHUB_ENV
+      - name: Opus
+        timeout-minutes: 5
+        run: |
+          pip3 install --break-system-packages -q cryptography sounddevice || python3 -m pip install --user -q cryptography sounddevice
+          curl -fsSL https://github.com/xiph/opus/releases/download/v1.5.2/opus-1.5.2.tar.gz | tar xz -C /tmp
+          cd /tmp/opus-1.5.2 && ./configure --disable-doc --disable-extra-programs --prefix=/tmp/opus >/dev/null && make -j4 install >/dev/null; ls /tmp/opus/lib
+      - name: Virtual sound devices
+        timeout-minutes: 8
+        continue-on-error: true
+        env: {HOMEBREW_NO_AUTO_UPDATE: 1}
+        run: |
+          brew install --cask blackhole-2ch blackhole-16ch </dev/null
+          sudo launchctl kickstart -k system/com.apple.audio.coreaudiod || true; sleep 5
+          swiftc -O simtest/sound.swift -o /tmp/sound && /tmp/sound "BlackHole 2ch" "BlackHole 16ch"
+      - name: Run
+        timeout-minutes: 60
+        run: bash simtest/ios.sh
+      - if: always()
+        run: |
+          mkdir -p out; cp /tmp/call.log out/server.txt || true; T=$(mktemp -d); cp -R out "$T/ios"; cd "$T"; git init -q; git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "call results"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/test/call-results-ios-${{ matrix.name }}
