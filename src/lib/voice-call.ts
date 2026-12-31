@@ -162,7 +162,8 @@ export function stageShown(call: CallView | null, dialing: boolean): boolean {
 
 const MOVED_TARGETS = ["game", "launcher", "mobile"];
 
-export function movedKey(movedTo: string | null): string {
+export function movedKey(movedTo: string | null, onPhone = false): string {
+  if (onPhone && movedTo === "launcher") return "voice.moved.other";
   return `voice.moved.${movedTo && MOVED_TARGETS.includes(movedTo) ? movedTo : "other"}`;
 }
 

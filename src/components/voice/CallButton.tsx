@@ -1,7 +1,6 @@
 import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
 import { useVoiceStore } from "../../store/voice-store";
-import { isMobile } from "../../lib/platform";
 import { Tooltip } from "../ui/Tooltip";
 import { useFriendCall, useFriendChatId } from "./hooks";
 
@@ -12,7 +11,7 @@ export function CallButton({ friendUuid, name }: { friendUuid: string; name: str
   const online = useVoiceStore((s) => s.online);
   const enabled = useVoiceStore((s) => s.view.enabled);
   const { callChat, callFriend, join } = useVoiceStore.getState();
-  if (isMobile || !enabled || call?.joined) return null;
+  if (!enabled || call?.joined) return null;
   const ongoing = call && call.members.length > 0;
   const label = !online ? t("voice.offline") : ongoing ? t("voice.join") : t("voice.call", { name });
   const start = () => {

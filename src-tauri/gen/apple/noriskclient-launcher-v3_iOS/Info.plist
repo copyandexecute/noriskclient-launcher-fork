@@ -45,7 +45,11 @@
 	<key>NSCameraUsageDescription</key>
 	<string>NoRisk Launcher does not use the camera on its own. Access is only requested if content inside the app asks for it, and you can decline.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>NoRisk Launcher does not use the microphone on its own. Access is only requested if content inside the app asks for it, and you can decline.</string>
+	<string>Your microphone is used for calls with your friends, and only while you are in a call.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSExceptionDomains</key>

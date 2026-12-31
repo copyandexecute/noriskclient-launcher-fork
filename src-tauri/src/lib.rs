@@ -327,7 +327,7 @@ pub fn run() {
     #[cfg(windows)]
     let builder = builder.plugin(utils::window_borders::plugin());
     #[cfg(mobile)]
-    let builder = builder.plugin(tauri_plugin_haptics::init());
+    let builder = builder.plugin(tauri_plugin_haptics::init()).plugin(voice::phone::plugin());
     builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -1125,41 +1125,23 @@ pub fn run() {
             edit_chat_message,
             delete_chat_message,
             commands::live_commands::send_typing_indicator,
-            #[cfg(desktop)]
             commands::voice_commands::voice_call,
-            #[cfg(desktop)]
             commands::voice_commands::voice_call_chat,
-            #[cfg(desktop)]
             commands::voice_commands::voice_join,
-            #[cfg(desktop)]
             commands::voice_commands::voice_invite,
-            #[cfg(desktop)]
             commands::voice_commands::voice_decline,
-            #[cfg(desktop)]
             commands::voice_commands::voice_hang_up,
-            #[cfg(desktop)]
             commands::voice_commands::voice_take_over,
-            #[cfg(desktop)]
             commands::voice_commands::voice_set_muted,
-            #[cfg(desktop)]
             commands::voice_commands::voice_set_deafened,
-            #[cfg(desktop)]
             commands::voice_commands::voice_state,
-            #[cfg(desktop)]
             commands::voice_commands::voice_devices,
-            #[cfg(desktop)]
             commands::voice_commands::voice_set_devices,
-            #[cfg(desktop)]
             commands::voice_commands::voice_tuning,
-            #[cfg(desktop)]
             commands::voice_commands::voice_set_tuning,
-            #[cfg(desktop)]
             commands::voice_commands::voice_peers,
-            #[cfg(desktop)]
             commands::voice_commands::voice_set_peer,
-            #[cfg(desktop)]
             commands::voice_commands::voice_start_mic_test,
-            #[cfg(desktop)]
             commands::voice_commands::voice_stop_mic_test,
             #[cfg(desktop)]
             commands::share_commands::share_availability,

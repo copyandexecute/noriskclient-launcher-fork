@@ -512,7 +512,7 @@ export function App() {
       <ThemeInitializer />
       <ScrollbarProvider />
       <GlobalToaster />
-      {!isMobile && <IncomingCallPopup />}
+      <IncomingCallPopup />
       <LauncherNoticeBanner />
       <GlobalCrashReportModal />
       <ImportPackConfirmModal />

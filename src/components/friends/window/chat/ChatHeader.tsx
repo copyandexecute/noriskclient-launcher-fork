@@ -17,13 +17,13 @@ export function ChatHeader({ friend, onOpenProfile }: { friend: FriendsFriendUse
   const { busy, togglePing, remove, popOut, confirmDialog } = useFriendActions();
   const online = isOnlineState(friend.state);
   const status = statusMeta(friend.state);
-  const { shown, ringing } = useChatCallState(friend.uuid);
-  const inCall = !isMobile && shown;
+  const { shown: inCall, ringing } = useChatCallState(friend.uuid);
 
   return (
     <header
       className={cn("vc-header fw-line-b relative z-10 flex h-14 shrink-0 items-center gap-3 px-5", inCall && "vc-surface")}
       data-call={inCall}
+      data-phone={isMobile}
       style={inCall ? undefined : { backgroundColor: "var(--fw-bg)" }}
     >
       <BackButton />

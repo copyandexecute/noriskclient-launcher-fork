@@ -3,7 +3,6 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { i18n } from "../i18n";
 import { toast } from "../components/ui/GlobalToaster";
-import { isMobile } from "../lib/platform";
 import { callEndMessageKey, commandErrorKey, IDLE_VOICE, withPeerVoice, type AudioDevices, type ChatCalls, type PeerVoice, type PeerVoices, type Speaking, type VoiceView } from "../lib/voice-call";
 import { sameUuid } from "../lib/uuid";
 import { useFriendsStore } from "./friends-store";
@@ -113,7 +112,6 @@ export const useVoiceStore = create<VoiceState>((set, get) => {
     setAnnouncing: (announcing) => set({ announcing }),
     init: ({ announcing }) => {
       set({ announcing });
-      if (isMobile) return () => {};
       void invoke<VoiceView>("voice_state").then(applyView).catch(() => {});
       let liveEventSeen = false;
       void invoke<boolean>("is_live_connected")

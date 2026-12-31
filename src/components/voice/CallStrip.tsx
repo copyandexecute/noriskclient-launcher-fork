@@ -4,8 +4,9 @@ import { useTranslation } from "react-i18next";
 import { useVoiceStore } from "../../store/voice-store";
 import { callMode, chatCallTiles } from "../../lib/voice-call";
 import { sameUuid } from "../../lib/uuid";
+import { isMobile } from "../../lib/platform";
 import { PlayerAvatar } from "../friends/window/PlayerAvatar";
-import { AnswerButtons, HangUpButton, MuteButtons } from "./CallControls";
+import { AnswerButtons, HangUpButton, InviteButton, MuteButtons } from "./CallControls";
 import { LiveBadge } from "./LiveBadge";
 import { ShareButton } from "./ShareButton";
 import { useCallTimer, useChatCallState, useIsSpeaking, usePlayerName } from "./hooks";
@@ -40,8 +41,9 @@ export function CallStrip({ peer }: { peer: string }) {
         <motion.div
           key="call-strip"
           className="vc-strip fw-line-b"
+          data-phone={isMobile}
           initial={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-          animate={reduceMotion ? { opacity: 1 } : { opacity: 1, height: 44 }}
+          animate={reduceMotion ? { opacity: 1 } : { opacity: 1, height: isMobile ? 52 : 44 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
           transition={{ duration: 0.18, ease: "easeOut" }}
         >
@@ -56,7 +58,9 @@ export function CallStrip({ peer }: { peer: string }) {
           <span className="vc-strip-state fw-label fw-num">
             <span>{ringing ? t("voice.calling") : timer}</span>
           </span>
-          {mode === "joined" ? (
+          {mode === "joined" && isMobile ? (
+            call && <InviteButton call={call} />
+          ) : mode === "joined" ? (
             <>
               <MuteButtons withDevices={false} />
               {call && <ShareButton call={call} />}

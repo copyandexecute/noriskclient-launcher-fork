@@ -181,7 +181,6 @@ pub async fn current() -> Arc<FeatureFlags> {
 fn announce(flags: &FeatureFlags) {
     if let Some(app) = APP.get() {
         let _ = app.emit(UPDATED_EVENT, flags);
-        #[cfg(desktop)]
         crate::voice::service::flags_changed(app);
     }
 }

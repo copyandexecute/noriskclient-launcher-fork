@@ -52,6 +52,8 @@
 .vc-header {
   transition: background-color var(--fw-dur) var(--fw-ease), border-color var(--fw-dur) var(--fw-ease);
 }
+.vc-header[data-phone="true"] .fw-icon-btn { width: 40px; height: 40px; }
+.vc-header[data-phone="true"] .fw-icon-btn svg { width: 20px; height: 20px; }
 .vc-header[data-call="true"] { border-bottom-color: transparent; }
 .vc-btn-success {
   background-color: var(--fw-success-soft);
@@ -94,6 +96,26 @@
   z-index: 9999;
   width: 280px;
 }
+
+.vc-popup[data-phone="true"] {
+  top: calc(env(safe-area-inset-top) + 12px);
+  right: 16px;
+  bottom: auto;
+  left: 16px;
+  width: auto;
+}
+.vc-popup[data-phone="true"] .fw-btn { height: 48px; }
+
+.mobile-call-bar {
+  position: relative;
+  z-index: 20;
+  flex-shrink: 0;
+  border: 0;
+}
+.mobile-call-bar[data-shown="true"] { padding-top: env(safe-area-inset-top); }
+.mobile-call-bar .fw-line-t { border-top: 0; border-bottom: 2px solid var(--fw-line); }
+.mobile-call-bar .fw-icon-btn { width: 44px; height: 44px; }
+.mobile-call-bar .fw-icon-btn svg { width: 20px; height: 20px; }
 
 .vc-call-line {
   display: flex;
@@ -166,6 +188,10 @@
 .vc-strip .vc-segment { height: 30px; }
 .vc-strip .vc-segment-btn { width: 30px; }
 .vc-strip .fw-btn { height: 30px; }
+
+.vc-strip[data-phone="true"] .vc-segment,
+.vc-strip[data-phone="true"] .fw-btn { height: 40px; }
+.vc-strip[data-phone="true"] .vc-segment-btn { width: 44px; }
 
 .vc-meter {
   position: relative;

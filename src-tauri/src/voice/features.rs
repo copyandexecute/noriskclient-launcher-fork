@@ -24,7 +24,8 @@ impl CallFeatures {
     }
 
     pub fn current() -> Self {
-        Self::from_flags(&feature_flags::snapshot(), cfg!(debug_assertions))
+        let features = Self::from_flags(&feature_flags::snapshot(), cfg!(debug_assertions));
+        Self { screen_share: features.screen_share && cfg!(desktop), ..features }
     }
 
     pub fn state_of(self, mut view: VoiceView) -> VoiceState {

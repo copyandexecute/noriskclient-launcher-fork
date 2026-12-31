@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { useFriendsStore } from "../store/friends-store";
 import { useChatStore, visibleUnread } from "../store/chat-store";
 import { useMinecraftAuthStore } from "../store/minecraft-auth-store";
@@ -6,6 +6,8 @@ import { useFriendsRefresh } from "../components/friends/window/FriendsPanel";
 import { SettingsModal } from "../components/modals/SettingsModal";
 import { LauncherBackdrop, useLauncherSurface } from "../components/layout/LauncherBackdrop";
 import { useLiveConnection } from "../hooks/useLiveConnection";
+import { VoiceSounds } from "../components/voice/VoiceSounds";
+import { MobileCallBar, useCallBarShown } from "./MobileCallBar";
 import { MobileTabBar, type MobileTab } from "./MobileTabBar";
 import { HomeScreen } from "./screens/HomeScreen";
 import { FriendsScreen } from "./screens/FriendsScreen";
@@ -20,6 +22,8 @@ function useUnreadChatCount(): number {
   const readUpTo = useChatStore((s) => s.readUpTo);
   return chats.reduce((sum, chat) => sum + visibleUnread(chat, me, readUpTo), 0);
 }
+
+const BELOW_CALL_BAR = { "--screen-top": "0px" } as CSSProperties;
 
 const backdropTab = (tab: MobileTab) => (tab === "home" ? "play" : tab);
 
@@ -45,13 +49,16 @@ function SignedInApp({ tab, setTab }: { tab: MobileTab; setTab: (tab: MobileTab)
   const friendsViewOpen = useFriendsStore((s) => s.activeView !== null);
   const pendingRequests = useFriendsStore((s) => s.pendingRequests.length);
   const unreadChats = useUnreadChatCount();
+  const callBarShown = useCallBarShown();
   const { refreshAll, refreshing } = useFriendsRefresh();
   const hideTabBar = !!accountId && tab === "friends" && friendsViewOpen;
   useBackHandler(tab !== "home", () => setTab("home"));
 
   return (
     <>
-      <main className="relative z-10 min-h-0 flex-1">
+      <VoiceSounds />
+      <MobileCallBar onOpenChat={() => setTab("friends")} />
+      <main className="relative z-10 min-h-0 flex-1" style={callBarShown ? BELOW_CALL_BAR : undefined}>
         {tab === "home" && <HomeScreen />}
         {!accountId && (tab === "mcreal" || tab === "friends") && <SignInPrompt />}
         {accountId && tab === "mcreal" && <McRealScreen onOpenChat={() => setTab("friends")} />}

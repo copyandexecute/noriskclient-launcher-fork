@@ -25,7 +25,7 @@ fn list(devices: Vec<Device>, default: Option<String>) -> Vec<AudioDevice> {
 }
 
 #[derive(Default)]
-pub struct DesktopAudio {
+pub struct DeviceAudio {
     pub input: Option<String>,
     pub output: Option<String>,
     pub on_failure: Option<FailureHook>,
@@ -141,7 +141,7 @@ fn output_stream<T: SizedSample + FromSample<i16>>(
         .map_err(err)
 }
 
-impl AudioIo for DesktopAudio {
+impl AudioIo for DeviceAudio {
     fn start(&mut self, capture: CaptureSink, playback: PlaybackSource) -> Result<AudioStarted, AudioError> {
         self.stop();
         let host = cpal::default_host();

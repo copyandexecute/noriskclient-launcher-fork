@@ -119,6 +119,12 @@ test("only known devices get their own moved text", () => {
   assert.equal(movedKey(null), "voice.moved.other");
 });
 
+test("a phone does not call the launcher on the computer another launcher", () => {
+  assert.equal(movedKey("launcher", true), "voice.moved.other");
+  assert.equal(movedKey("mobile", true), "voice.moved.mobile");
+  assert.equal(movedKey("game", true), "voice.moved.game");
+});
+
 test("a missing live connection reads as offline, everything else as unavailable", () => {
   assert.equal(commandErrorKey("voice_offline"), "voice.offline");
   assert.equal(commandErrorKey({ message: "voice_offline" }), "voice.offline");

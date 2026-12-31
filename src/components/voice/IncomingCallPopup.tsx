@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
 import { useVoiceStore } from "../../store/voice-store";
+import { isMobile } from "../../lib/platform";
 import { isLinked, type RingView } from "../../lib/voice-call";
 import { PlayerAvatar } from "../friends/window/PlayerAvatar";
 import { usePlayerName } from "./hooks";
@@ -55,6 +56,7 @@ export function IncomingCallPopup() {
         <motion.div
           key={ring.group}
           className="fw-portal vc-popup"
+          data-phone={isMobile}
           role="alertdialog"
           aria-label={t("voice.incoming")}
           initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}

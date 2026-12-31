@@ -4,12 +4,14 @@ import { useVoiceStore } from "../../store/voice-store";
 import { IDLE_VOICE } from "../../lib/voice-call";
 import { endCue, ringTone, voiceCues, type RingTone, type VoiceCue } from "../../lib/voice-sounds";
 
+const FORMAT = new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? "ogg" : "mp3";
+
 function volume(): number {
   return useVoiceStore.getState().soundVolume / 100;
 }
 
 function sound(name: VoiceCue | RingTone): HTMLAudioElement {
-  const audio = new Audio(`/sounds/voice/${name}.ogg`);
+  const audio = new Audio(`/sounds/voice/${name}.${FORMAT}`);
   audio.volume = volume();
   return audio;
 }

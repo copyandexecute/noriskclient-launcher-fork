@@ -37,7 +37,7 @@ export function MeScreen({ onOpenFriends }: { onOpenFriends: () => void }) {
 
   const page = (
     <div
-      className="fw-root h-full overflow-y-auto overflow-x-hidden overscroll-contain !border-0 !bg-transparent !bg-none pt-[env(safe-area-inset-top)]"
+      className="fw-root h-full overflow-y-auto overflow-x-hidden overscroll-contain !border-0 !bg-transparent !bg-none pt-[var(--screen-top,env(safe-area-inset-top))]"
       style={{ paddingBottom: MOBILE_TAB_BAR_SPACE }}
     >
       <ProfileHero

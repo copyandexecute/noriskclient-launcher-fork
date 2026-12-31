@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
@@ -6,6 +7,7 @@ import { useShareStore } from "../../store/share-store";
 import { useFriendsStore } from "../../store/friends-store";
 import { currentCall, isLinked, movedKey, type VoiceView } from "../../lib/voice-call";
 import { sameUuid } from "../../lib/uuid";
+import { isMobile } from "../../lib/platform";
 import { Tooltip } from "../ui/Tooltip";
 import { usePlayerName } from "./hooks";
 import "./voice-call.css";
@@ -14,13 +16,18 @@ import "./share.css";
 type Tone = "ok" | "wait" | "bad";
 
 function connection(view: VoiceView, named: boolean): { key: string; tone: Tone } {
-  if (view.phase === "moved") return { key: movedKey(view.movedTo), tone: "wait" };
+  if (view.phase === "moved") return { key: movedKey(view.movedTo, isMobile), tone: "wait" };
   if (view.phase === "dialing" || view.waiting) return { key: named ? "voice.calling_name" : "voice.calling", tone: "wait" };
   if (view.phase === "joining") return { key: "voice.connecting", tone: "wait" };
   return view.audioConnected ? { key: "voice.connected", tone: "ok" } : { key: "voice.reconnecting", tone: "bad" };
 }
 
-export function VoicePanel() {
+interface VoicePanelProps {
+  controls?: ReactNode;
+  onOpenChat?: () => void;
+}
+
+export function VoicePanel({ controls, onOpenChat }: VoicePanelProps) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
   const view = useVoiceStore((s) => s.view);
@@ -35,6 +42,11 @@ export function VoicePanel() {
   const firstName = usePlayerName(others[0] ?? dialingPeer);
   const peer = friends.find((f) => sameUuid(f.uuid, others[0] ?? dialingPeer));
   const state = connection(view, !!firstName);
+  const showChat = () => {
+    if (!peer) return;
+    openChat(peer);
+    onOpenChat?.();
+  };
   const cancelling = view.waiting || view.phase === "dialing";
   const title = others.length > 1 ? t("voice.call_with_many", { name: firstName, count: others.length - 1 }) : firstName || t("voice.call_title");
 
@@ -58,7 +70,7 @@ export function VoicePanel() {
               <button
                 type="button"
                 className="fw-meta fw-faint block max-w-full truncate bg-transparent text-left hover:text-[var(--fw-ink)] hover:underline disabled:no-underline"
-                onClick={() => peer && openChat(peer)}
+                onClick={showChat}
                 disabled={!peer}
               >
                 {title}
@@ -67,6 +79,7 @@ export function VoicePanel() {
                 <p className="fw-meta block truncate text-[var(--fw-danger)]">{t("voice.no_microphone")}</p>
               )}
             </div>
+            {view.phase !== "moved" && controls}
             {view.phase === "moved" && (
               <Tooltip content={t("voice.take_over")} position="top">
                 <button type="button" className="fw-icon-btn vc-panel-btn" onClick={() => void takeOver()} aria-label={t("voice.take_over")}>

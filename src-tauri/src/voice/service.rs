@@ -2,12 +2,13 @@ use crate::error::{AppError, Result};
 use crate::state::config_state::{PeerVoice, VoiceTuning};
 use crate::state::state_manager::State;
 use crate::voice::features::{CallFeatures, VoiceState};
+use crate::voice::phone;
 use crate::voice::share::Shares;
 use norisk_voice::audio::{AudioControls, AudioStarted, CaptureSink, MicTest, PlaybackSource, VoiceEngine};
 use norisk_voice::audio_thread::{AudioThread, StreamRequest};
 use norisk_voice::call::{CallEffect, CallMachine};
 use norisk_voice::control::{SecretInfo, ServerControl, VoiceControl};
-use norisk_voice::desktop;
+use norisk_voice::device;
 use norisk_voice::session::{Session, SessionConfig, SessionEvent};
 use norisk_voice::view::{VoiceDevices, VoiceView};
 use serde_json::json;
@@ -21,7 +22,9 @@ use uuid::Uuid;
 
 const SPEAKING_POLL: Duration = Duration::from_millis(150);
 const SPEAKING_HOLD_MS: u64 = 300;
+#[cfg(desktop)]
 const EXIT_TIMEOUT: Duration = Duration::from_millis(500);
+const PHONE_ROUTE_SETTLES: Duration = Duration::from_millis(500);
 const LEVEL_POLL: Duration = Duration::from_millis(50);
 pub const BUSY: &str = "voice_busy";
 pub const OFFLINE: &str = "voice_offline";
@@ -74,12 +77,14 @@ pub fn flags_changed(app: &AppHandle) {
     inbound(app, Inbound::FlagsChanged);
 }
 
+#[cfg(desktop)]
 pub fn window_gone(label: &str) {
     if let Some(service) = VOICE.get() {
         service.shares.window_gone(label);
     }
 }
 
+#[cfg(desktop)]
 pub fn shut_down() {
     let Some(service) = VOICE.get().filter(|_| State::initialized()) else { return };
     service.shares.close();
@@ -165,10 +170,12 @@ impl VoiceService {
         CallFeatures::current().state_of(view)
     }
 
+    #[cfg(desktop)]
     pub fn shares(&self) -> &Shares {
         &self.shares
     }
 
+    #[cfg(desktop)]
     pub(super) async fn with_machine<T>(&self, read: impl FnOnce(&CallMachine) -> T) -> T {
         read(&self.inner.lock().await.machine)
     }
@@ -293,7 +300,7 @@ impl VoiceService {
                             let _ = app.emit("voice:mic_test", false);
                         }
                     }
-                    self.stop_audio(inner);
+                    self.stop_audio(inner).await;
                     if let Some(app) = app {
                         let devices = self.chosen_devices(state, inner).await;
                         tauri::async_runtime::spawn(start_audio(app.clone(), inner.generation, info, devices));
@@ -301,7 +308,7 @@ impl VoiceService {
                     true
                 }
                 CallEffect::StopAudio => {
-                    self.stop_audio(inner);
+                    self.stop_audio(inner).await;
                     true
                 }
                 CallEffect::Watch { id, after } => {
@@ -355,11 +362,15 @@ impl VoiceService {
     }
 
     async fn start_streams(&self, app: &AppHandle, generation: u64, (input, output): (Option<String>, Option<String>), session: &Arc<Session>) -> Option<AudioStarted> {
+        let microphone_allowed = phone::begin_call().await;
+        if !self.is_current(generation) {
+            return None;
+        }
         let (capture, playback) = self.sinks(session);
         let failed = app.clone();
-        let on_failure = Arc::new(move || inbound(&failed, Inbound::AudioFailed(generation)));
+        let on_failure = Arc::new(move || report_failure(&failed, generation));
         match self.audio.start(StreamRequest { input, output, capture, playback, on_failure }).await {
-            Ok(started) => Some(started),
+            Ok(started) => Some(AudioStarted { microphone: started.microphone && microphone_allowed }),
             Err(e) => {
                 log::warn!("[Voice] Could not start audio devices: {e}");
                 let _ = app.emit("voice:audio_error", e.to_string());
@@ -379,21 +390,24 @@ impl VoiceService {
     async fn recover_audio(&self, app: &AppHandle, generation: u64) {
         let session = {
             let mut inner = self.inner.lock().await;
-            if inner.generation != generation || inner.recovered == generation {
+            if inner.generation != generation || (cfg!(desktop) && inner.recovered == generation) {
                 return;
             }
             inner.recovered = generation;
             inner.session.clone()
         };
         let Some(session) = session else { return };
-        let _ = app.emit("voice:audio_error", "device lost");
+        if cfg!(desktop) {
+            let _ = app.emit("voice:audio_error", "device lost");
+        }
         let started = self.start_streams(app, generation, (None, None), &session).await;
         self.adopt_streams(app, generation, started).await;
     }
 
-    fn stop_audio(&self, inner: &mut Inner) {
+    async fn stop_audio(&self, inner: &mut Inner) {
         if let Some(session) = inner.session.take() {
             session.close();
+            phone::end_call().await;
         }
         self.audio.stop();
         inner.generation += 1;
@@ -531,7 +545,7 @@ impl VoiceService {
             let mut inner = self.inner.lock().await;
             self.chosen_devices(&state, &mut inner).await
         };
-        let (inputs, outputs) = tokio::task::spawn_blocking(|| (desktop::input_devices(), desktop::output_devices()))
+        let (inputs, outputs) = tokio::task::spawn_blocking(|| (device::input_devices(), device::output_devices()))
             .await
             .map_err(|e| AppError::Other(format!("Could not list audio devices: {e}")))?;
         Ok(VoiceDevices { inputs: inputs.into_iter().map(Into::into).collect(), outputs: outputs.into_iter().map(Into::into).collect(), input, output })
@@ -579,6 +593,16 @@ impl VoiceService {
     }
 }
 
+fn report_failure(app: &AppHandle, generation: u64) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        if cfg!(mobile) {
+            tokio::time::sleep(PHONE_ROUTE_SETTLES).await;
+        }
+        inbound(&app, Inbound::AudioFailed(generation));
+    });
+}
+
 async fn start_audio(app: AppHandle, generation: u64, info: SecretInfo, devices: (Option<String>, Option<String>)) {
     let service = voice();
     let config = SessionConfig::new(info.server_address(), info.player, info.secret);
@@ -599,8 +623,9 @@ async fn start_audio(app: AppHandle, generation: u64, info: SecretInfo, devices:
     let mut inner = service.inner.lock().await;
     if inner.generation != generation || !inner.machine.link().holds_voice() {
         session.close();
-        if inner.session.is_none() {
+        if inner.session.is_none() && !inner.machine.link().holds_voice() {
             service.audio.stop();
+            phone::end_call().await;
         }
         return;
     }

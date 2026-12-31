@@ -22,6 +22,17 @@ serde = { version = "1.0", features = ["derive"] }
 tokio = { version = "1", features = ["net", "time", "sync", "rt", "macros"] }
 uuid = { version = "1.4", features = ["v4", "serde"] }
 
+[target.'cfg(target_os = "android")'.dependencies]
+oboe = { version = "0.6", features = ["shared-stdcxx"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-audio-toolbox = { version = "0.3", default-features = false, features = ["std", "AUComponent", "AudioComponent", "AudioOutputUnit", "AudioUnitProperties", "objc2-core-audio-types"] }
+objc2-avf-audio = { version = "0.3", default-features = false, features = ["std", "block2", "AVAudioSession", "AVAudioSessionTypes"] }
+objc2-core-audio-types = { version = "0.3", default-features = false, features = ["std", "CoreAudioBaseTypes"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSDictionary", "NSError", "NSNotification", "NSObject", "NSOperation", "NSString", "NSValue"] }
+
 [dev-dependencies]
 serde_json = "1.0"
 tokio = { version = "1", features = ["net", "time", "sync", "rt", "macros", "rt-multi-thread", "test-util"] }

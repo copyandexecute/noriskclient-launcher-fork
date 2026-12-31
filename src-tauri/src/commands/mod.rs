@@ -66,7 +66,6 @@ pub mod twitch_command;
 pub mod vanilla_cape_command;
 #[cfg(desktop)]
 pub mod share_commands;
-#[cfg(desktop)]
 pub mod voice_commands;
 pub mod analytics_command;
 pub mod font_command;

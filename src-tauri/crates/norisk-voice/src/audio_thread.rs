@@ -1,5 +1,5 @@
 use crate::audio::{AudioError, AudioIo, AudioStarted, CaptureSink, FailureHook, PlaybackSource};
-use crate::desktop::DesktopAudio;
+use crate::device::DeviceAudio;
 use std::future::Future;
 use std::sync::mpsc::{channel, Sender};
 use std::sync::Mutex;
@@ -49,7 +49,7 @@ impl AudioThread {
 fn spawn() -> Option<Sender<AudioCommand>> {
     let (tx, rx) = channel();
     let spawned = std::thread::Builder::new().name("nrc-voice-audio".into()).spawn(move || {
-        let mut audio = DesktopAudio::default();
+        let mut audio = DeviceAudio::default();
         for command in rx {
             match command {
                 AudioCommand::Start(request, done) => {

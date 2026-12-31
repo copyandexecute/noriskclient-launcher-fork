@@ -10,6 +10,7 @@ import { CountBadge } from "../../../components/friends/window/CountBadge";
 import { isOnlineState, presenceText } from "../../../components/friends/window/status";
 import { formatListStamp } from "../../../components/friends/window/time";
 import { lastMessageText } from "../../../components/friends/window/chat/last-message";
+import { CallIndicator } from "../../../components/voice/CallIndicator";
 import { tapHaptic } from "../../../lib/haptics";
 import { MOBILE_TAB_BAR_SPACE } from "../../MobileTabBar";
 
@@ -188,6 +189,7 @@ const ConversationRow = memo(function ConversationRow({
           <span className={`fw-name-lg min-w-0 flex-1 truncate ${unread > 0 || online ? "fw-ink" : "fw-muted"}`}>
             {friend.username}
           </span>
+          <CallIndicator friendUuid={friend.uuid} />
           {latest && <span className="fw-meta fw-faint fw-num shrink-0">{formatListStamp(messageTime(latest), t)}</span>}
         </span>
         <span className="flex items-center gap-2">

@@ -6,7 +6,7 @@ use norisk_voice::audio::{AudioControls, AudioDevice, AudioStarted, CaptureSink,
 use norisk_voice::audio_thread::{AudioThread, StreamRequest};
 use norisk_voice::call::{CallEffect, CallMachine};
 use norisk_voice::control::{CallEndReason, ClientControl, SecretInfo, ServerControl, ShareToken};
-use norisk_voice::desktop::{input_devices, output_devices};
+use norisk_voice::device::{input_devices, output_devices};
 use norisk_voice::game_control::{ControlInput, GameControl, GameControlEvent};
 use norisk_voice::session::{IncomingAudio, Session, SessionConfig, SessionEvent};
 use norisk_voice::view::VoiceView;
