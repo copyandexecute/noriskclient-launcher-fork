@@ -1,61 +1,24 @@
-name: Calls in an Android emulator
-on: {push: {branches: [test/call-android]}}
+name: Emulator sound probe
+on: {push: {branches: [test/emulator-sound]}}
 permissions: {contents: write}
-concurrency: {group: call-android, cancel-in-progress: true}
 jobs:
-  android:
+  probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: lts/*, cache: yarn}
-      - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: '21'}
-      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
-      - id: ndk
-        uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779
-        with: {ndk-version: r27c, link-to-sdk: true}
-      - uses: dtolnay/rust-toolchain@stable
-        with: {targets: "x86_64-linux-android,aarch64-linux-android"}
-      - uses: swatinem/rust-cache@v2
-        with: {workspaces: './src-tauri -> target', cache-on-failure: true}
-      - run: yarn install --frozen-lockfile
-      - name: Build
-        env:
-          NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
-          NRC_API_OVERRIDES: NRC_API_BASE=http://10.0.2.2:47190/api/v1
-          CARGO_PROFILE_DEV_DEBUG: 0
-        run: |
-          yarn tauri android build --debug --apk --target x86_64
-          mkdir -p out; cp $(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1) out/app.apk
-          unzip -l out/app.apk | grep '\.so' | tee out/libraries.txt
-      - name: Virtual microphone, speaker and call server
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          sudo apt-get update -qq; sudo apt-get install -y -qq pulseaudio pulseaudio-utils libopus0 libpulse0; pip install --break-system-packages -q cryptography grpcio grpcio-tools websocket-client
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -qq; sudo apt-get install -y -qq pulseaudio pulseaudio-utils strace >/dev/null; pip install --break-system-packages -q grpcio grpcio-tools
           systemctl --user stop pulseaudio.socket pulseaudio.service 2>/dev/null || true; pkill pulseaudio || true; sleep 1
-          (setsid nohup pulseaudio -n --daemonize=no --exit-idle-time=-1 --load="module-native-protocol-unix auth-anonymous=1 socket=/tmp/pulse.sock" >/tmp/pulse.log 2>&1 &); sleep 2
-          export PULSE_SERVER=unix:/tmp/pulse.sock; echo "PULSE_SERVER=$PULSE_SERVER" >> $GITHUB_ENV; echo "QEMU_PA_SERVER=$PULSE_SERVER" >> $GITHUB_ENV
+          (setsid nohup pulseaudio -n -vv --daemonize=no --exit-idle-time=-1 --load="module-native-protocol-unix auth-anonymous=1 socket=/tmp/pulse.sock" >/tmp/pulse.log 2>&1 &); sleep 2
+          export PULSE_SERVER=unix:/tmp/pulse.sock; echo "PULSE_SERVER=$PULSE_SERVER" >> $GITHUB_ENV
           for s in speaker mic; do pactl load-module module-null-sink sink_name=$s rate=48000; done
           pactl set-default-sink speaker; pactl set-default-source mic.monitor
-          cd simtest; python3 tone.py 3600 > /tmp/tone.wav; (setsid nohup paplay -d mic /tmp/tone.wav >/dev/null 2>&1 &)
-          (VOICE_HOST=10.0.2.2 PYTHONUNBUFFERED=1 setsid nohup python3 call.py 47190 >/tmp/call.log 2>&1 &); sleep 2; cat /tmp/call.log
+          python3 simtest/tone.py 1200 > /tmp/tone.wav; (setsid nohup paplay -d mic /tmp/tone.wav >/dev/null 2>&1 &)
       - uses: reactivecircus/android-emulator-runner@v2
-        timeout-minutes: 35
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_7
-          ram-size: 6144M
-          cores: 4
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -audio pa -allow-host-audio -grpc 8554
-          script: timeout 1500 bash simtest/android.sh
+        with: {api-level: 35, target: google_apis, arch: x86_64, profile: pixel_7, disable-animations: true, emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -audio pa -allow-host-audio -grpc 8554", script: bash simtest/probe.sh}
       - if: always()
         run: |
-          mkdir -p out; rm -f out/*.apk; cp /tmp/call.log out/server.txt || true; cp /tmp/pulse.log out/pulse.txt || true; T=$(mktemp -d); cp -R out "$T/android"; cd "$T"; git init -q; git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -qm "call results"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/test/call-results-android
+          cp /tmp/pulse.log out/ || true; T=$(mktemp -d); cp -R out "$T/probe"; cd "$T"; git init -q; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm probe
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/test/call-results-sound
