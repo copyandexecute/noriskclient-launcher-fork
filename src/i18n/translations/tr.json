@@ -3637,6 +3637,8 @@
   "friends.profile_member_since": "{{date}} tarihinden beri üye",
   "friends.profile_mcreal_streak": "McReal serisi",
   "friends.profile_play_time": "Oyun süresi",
+  "friends.profile_worn": "Giyilenler",
+  "friends.profile_worn_empty": "{{name}} şu anda kozmetik takmıyor.",
   "friends.profile_wishlist": "İstek listesi",
   "friends.wishlist_open_shop": "Mağazada gör",
   "friends.profile_wishlist_empty": "{{name}} henüz bir şey istemedi.",

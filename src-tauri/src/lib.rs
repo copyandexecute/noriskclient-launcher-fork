@@ -859,6 +859,7 @@ pub fn run() {
             get_selected_player_icon_cached,
             get_equipped_cosmetics,
             commands::cosmetic_command::get_wishlist,
+            commands::cosmetic_command::get_worn_items,
             get_equipped_cosmetics_cached,
             get_random_local_emote,
             get_owned_capes_list,

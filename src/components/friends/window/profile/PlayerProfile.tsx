@@ -12,8 +12,8 @@ import type { ReportTarget } from "../../../../lib/report-request";
 import { useActionMenu, type ActionMenuItem } from "../../../ui/useActionMenu";
 import { useBlockedPlayersStore, useIsBlocked } from "../../../../store/blocked-players-store";
 import { useAsyncResource } from "../../../../hooks/useAsyncResource";
-import { getPlayerMcRealProfile, getWishlist } from "../../../../services/player-profile-service";
-import type { PlayerMcRealProfile, WishlistCard } from "../../../../types/player-profile";
+import { getPlayerMcRealProfile, getWishlist, getWornItems } from "../../../../services/player-profile-service";
+import type { PlayerMcRealProfile, ShopItem } from "../../../../types/player-profile";
 import type { McRealPost } from "../../../../types/mcreal";
 import { PlayerRig } from "../../../launcher/PlayerRig";
 import { SkinRenderer } from "@noriskclient/nrc-skin-renderer/react";
@@ -48,7 +48,7 @@ interface PlayerProfileProps {
   wide?: boolean;
 }
 
-type Tab = "mcreals" | "pinned" | "wishlist";
+type Tab = "mcreals" | "pinned" | "worn" | "wishlist";
 
 const RIG_SCALE = 0.56;
 
@@ -56,6 +56,7 @@ const RIG_SCALE = 0.56;
 const TABS: { id: Tab; icon: string; labelKey: string }[] = [
   { id: "mcreals", icon: "solar:camera-bold", labelKey: "friends.profile_tab_mcreals" },
   { id: "pinned", icon: "solar:pin-bold", labelKey: "friends.profile_pinned" },
+  { id: "worn", icon: "solar:t-shirt-bold", labelKey: "friends.profile_worn" },
   { id: "wishlist", icon: "solar:gift-bold", labelKey: "friends.profile_wishlist" },
 ];
 
@@ -84,11 +85,17 @@ export function PlayerProfile({ player, actions, onBack, heroTop = "0px", wide =
     null,
     { cacheKey: profileCacheKeys.mcreal(player.uuid) },
   );
-  const { data: wishlist, loading: wishlistLoading } = useAsyncResource<WishlistCard[]>(
+  const { data: wishlist, loading: wishlistLoading } = useAsyncResource<ShopItem[]>(
     () => getWishlist(player.uuid),
     [player.uuid],
     [],
     { cacheKey: profileCacheKeys.wishlist(player.uuid) },
+  );
+  const { data: worn, loading: wornLoading } = useAsyncResource<ShopItem[]>(
+    () => getWornItems(player.uuid),
+    [player.uuid],
+    [],
+    { cacheKey: profileCacheKeys.worn(player.uuid) },
   );
 
   const pins = (mcreal?.pinned ?? []).filter((post): post is McRealPost => post !== null);
@@ -154,7 +161,7 @@ export function PlayerProfile({ player, actions, onBack, heroTop = "0px", wide =
 
   const tabBar = (
     <div
-      className={cn("fw-line-b grid", wide ? "shrink-0 grid-flow-col justify-start gap-6" : "mt-6 grid-cols-3")}
+      className={cn("fw-line-b grid", wide ? "shrink-0 grid-flow-col justify-start gap-6" : "mt-6 grid-cols-4")}
       role="tablist"
     >
       {TABS.map((option) => (
@@ -204,18 +211,20 @@ export function PlayerProfile({ player, actions, onBack, heroTop = "0px", wide =
           onOpen={setOpened}
         />
       )}
-      {tab === "wishlist" &&
-        (wishlist.length > 0 ? (
-          <div className={cn("grid gap-2 p-2", wide ? "grid-cols-4" : "grid-cols-2")}>
-            {wishlist.map((item) => (
-              <ShopCard key={item.id} item={item} />
-            ))}
-          </div>
-        ) : (
-          !wishlistLoading && (
-            <ProfileEmpty text={t("friends.profile_wishlist_empty", { name: player.username })} />
-          )
-        ))}
+      {tab === "worn" && (
+        <ShopGrid
+          wide={wide}
+          items={worn}
+          empty={wornLoading ? null : t("friends.profile_worn_empty", { name: player.username })}
+        />
+      )}
+      {tab === "wishlist" && (
+        <ShopGrid
+          wide={wide}
+          items={wishlist}
+          empty={wishlistLoading ? null : t("friends.profile_wishlist_empty", { name: player.username })}
+        />
+      )}
     </div>
   );
 
@@ -304,6 +313,17 @@ export function PlayerProfile({ player, actions, onBack, heroTop = "0px", wide =
       {lightbox}
       {actionMenu.element}
       {reportSheet}
+    </div>
+  );
+}
+
+function ShopGrid({ items, empty, wide }: { items: ShopItem[]; empty: string | null; wide: boolean }) {
+  if (items.length === 0) return empty && <ProfileEmpty text={empty} />;
+  return (
+    <div className={cn("grid gap-2 p-2", wide ? "grid-cols-4" : "grid-cols-2")}>
+      {items.map((item) => (
+        <ShopCard key={item.id} item={item} />
+      ))}
     </div>
   );
 }

@@ -3685,6 +3685,8 @@
   "friends.profile_member_since": "С нами с {{date}}",
   "friends.profile_mcreal_streak": "Серия McReal",
   "friends.profile_play_time": "Время в игре",
+  "friends.profile_worn": "Надето",
+  "friends.profile_worn_empty": "{{name}} сейчас не носит косметику.",
   "friends.profile_wishlist": "Список желаний",
   "friends.wishlist_open_shop": "Открыть в магазине",
   "friends.profile_wishlist_empty": "{{name}} пока ничего не хочет.",

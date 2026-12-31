@@ -6,6 +6,7 @@ use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
+use uuid::Uuid;
 
 fn cdn_base(pack: &str) -> String {
     format!("https://cdn.norisk.gg/assets/{}/assets/", pack)
@@ -160,6 +161,18 @@ pub struct ResolvedCosmeticDto {
     #[serde(rename = "type")]
     pub cosmetic_type: String,
     pub urls: CosmeticAssetUrlsDto,
+}
+
+impl ResolvedCosmeticDto {
+    pub fn shop_id(&self) -> Option<Uuid> {
+        self.urls
+            .metadata_json
+            .pointer("/variant/parentId")
+            .and_then(Value::as_str)
+            .unwrap_or(&self.cosmetic_id)
+            .parse()
+            .ok()
+    }
 }
 
 #[derive(Serialize, Debug)]

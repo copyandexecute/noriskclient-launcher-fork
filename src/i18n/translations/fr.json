@@ -3640,6 +3640,8 @@
   "friends.profile_member_since": "Membre depuis {{date}}",
   "friends.profile_mcreal_streak": "Série McReal",
   "friends.profile_play_time": "Temps de jeu",
+  "friends.profile_worn": "Porté",
+  "friends.profile_worn_empty": "{{name}} ne porte aucun cosmétique pour le moment.",
   "friends.profile_wishlist": "Liste de souhaits",
   "friends.wishlist_open_shop": "Voir dans la boutique",
   "friends.profile_wishlist_empty": "{{name}} n'a encore rien souhaité.",

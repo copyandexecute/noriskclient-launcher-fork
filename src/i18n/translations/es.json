@@ -3640,6 +3640,8 @@
   "friends.profile_member_since": "Miembro desde {{date}}",
   "friends.profile_mcreal_streak": "Racha de McReal",
   "friends.profile_play_time": "Tiempo de juego",
+  "friends.profile_worn": "Lleva puesto",
+  "friends.profile_worn_empty": "{{name}} no lleva cosméticos ahora mismo.",
   "friends.profile_wishlist": "Lista de deseos",
   "friends.wishlist_open_shop": "Ver en la tienda",
   "friends.profile_wishlist_empty": "{{name}} aún no ha deseado nada.",

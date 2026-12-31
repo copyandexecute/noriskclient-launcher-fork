@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useSkinPreview } from "../../../../hooks/useSkinPreview";
 import { toRendererCosmetic } from "../../../../lib/cosmetics/cosmeticRendererAssets";
 import { MANNEQUIN_SKIN, rarityColor, showcaseFor } from "../../../../lib/cosmetics/shop-showcase";
-import type { WishlistCard } from "../../../../types/player-profile";
+import type { ShopItem } from "../../../../types/player-profile";
 import { useThemeStore } from "../../../../store/useThemeStore";
 import { glassSurface } from "../../../../mobile/glass";
 import { isMobile } from "../../../../lib/platform";
@@ -13,7 +13,7 @@ import { websiteUrl } from "../../../../config/legal";
 const SHOT_SIZE = 480;
 const REST_POSE = {};
 
-function useShowcaseShot(item: WishlistCard) {
+function useShowcaseShot(item: ShopItem) {
   const showcase = showcaseFor(item.cosmeticType, item.pieces.length > 1);
   const worn = useMemo(
     () =>
@@ -38,11 +38,14 @@ function useShowcaseShot(item: WishlistCard) {
   return { src: item.image ?? (url || null), framed: !item.image, showcase };
 }
 
-export function ShopCard({ item }: { item: WishlistCard }) {
+export function ShopCard({ item }: { item: ShopItem }) {
   const { t, i18n } = useTranslation();
-  const rarity = item.rarity.toUpperCase();
-  const color = rarityColor(rarity);
-  const price = new Intl.NumberFormat(i18n.language, { style: "currency", currency: "EUR" }).format(item.priceCents / 100);
+  const rarity = item.rarity?.toUpperCase();
+  const color = rarityColor(rarity ?? "COMMON");
+  const price =
+    item.priceCents !== null
+      ? new Intl.NumberFormat(i18n.language, { style: "currency", currency: "EUR" }).format(item.priceCents / 100)
+      : null;
   const shot = useShowcaseShot(item);
   const accent = useThemeStore((state) => state.accentColor.value);
   const { originX, originY, zoom } = shot.showcase;
@@ -84,13 +87,15 @@ export function ShopCard({ item }: { item: WishlistCard }) {
       <div className="flex flex-col gap-1.5 px-3 pb-3 pt-1">
         <span className="fw-name truncate text-white">{item.name}</span>
         <div className="flex items-center justify-between gap-2">
-          <span
-            className="fw-meta truncate rounded-full px-2 py-0.5"
-            style={{ backgroundColor: `color-mix(in srgb, ${color} 18%, transparent)`, color: `color-mix(in srgb, ${color} 75%, white)` }}
-          >
-            {t(`friends.rarity.${rarity.toLowerCase()}`, { defaultValue: rarity })}
-          </span>
-          {!isMobile && <span className="fw-meta fw-num shrink-0 text-white/60">{price}</span>}
+          {rarity && (
+            <span
+              className="fw-meta truncate rounded-full px-2 py-0.5"
+              style={{ backgroundColor: `color-mix(in srgb, ${color} 18%, transparent)`, color: `color-mix(in srgb, ${color} 75%, white)` }}
+            >
+              {t(`friends.rarity.${rarity.toLowerCase()}`, { defaultValue: rarity })}
+            </span>
+          )}
+          {!isMobile && price && <span className="fw-meta fw-num shrink-0 text-white/60">{price}</span>}
         </div>
       </div>
     </article>

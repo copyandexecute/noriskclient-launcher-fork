@@ -10,14 +10,19 @@ export interface PlayerMcRealProfile {
   mcrealStreakDays: number;
 }
 
-export interface WishlistCard {
+export interface ShopItem {
   id: string;
   name: string;
   cosmeticType: string | null;
-  rarity: string;
-  priceCents: number;
+  rarity: string | null;
+  priceCents: number | null;
   image: string | null;
   pieces: string[];
   shopPath: string | null;
   cosmetics: ResolvedCosmeticDto[];
+}
+
+export interface WornItem {
+  card: Pick<ShopItem, "id" | "rarity" | "priceCents" | "image" | "shopPath"> | null;
+  cosmetic: ResolvedCosmeticDto;
 }

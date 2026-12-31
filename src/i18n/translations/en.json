@@ -3671,6 +3671,8 @@
   "friends.profile_member_since": "Member since {{date}}",
   "friends.profile_mcreal_streak": "McReal streak",
   "friends.profile_play_time": "Play time",
+  "friends.profile_worn": "Wearing",
+  "friends.profile_worn_empty": "{{name}} isn't wearing any cosmetics right now.",
   "friends.profile_wishlist": "Wishlist",
   "friends.wishlist_open_shop": "View in shop",
   "friends.profile_wishlist_empty": "{{name}} hasn't wished for anything yet.",

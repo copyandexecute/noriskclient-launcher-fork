@@ -3639,6 +3639,8 @@
   "friends.profile_member_since": "{{date}} से सदस्य",
   "friends.profile_mcreal_streak": "McReal सिलसिला",
   "friends.profile_play_time": "खेलने का समय",
+  "friends.profile_worn": "पहना हुआ",
+  "friends.profile_worn_empty": "{{name}} ने अभी कोई कॉस्मेटिक नहीं पहना है।",
   "friends.profile_wishlist": "विशलिस्ट",
   "friends.wishlist_open_shop": "शॉप में देखें",
   "friends.profile_wishlist_empty": "{{name}} ने अभी तक कुछ नहीं चाहा।",

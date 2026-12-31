@@ -1,4 +1,6 @@
-use noriskclient_launcher_v3_lib::minecraft::api::cosmetic_pack_api::{merge_settings, particle_entries_for, ParsedPack};
+use noriskclient_launcher_v3_lib::minecraft::api::cosmetic_pack_api::{
+    merge_settings, particle_entries_for, CosmeticAssetUrlsDto, ParsedPack, ResolvedCosmeticDto,
+};
 use noriskclient_launcher_v3_lib::minecraft::dto::cosmetic_outfit::{CosmeticSettings, Vector3f};
 use serde_json::{json, Value};
 
@@ -108,4 +110,29 @@ fn a_cosmetic_only_gets_the_particles_of_its_own_folder() {
 
     assert_eq!(entries.len(), 1);
     assert!(entries[0].json_url.contains("sleeve/sleeve.particle.json"));
+}
+
+fn cosmetic(id: &str, metadata_json: Value) -> ResolvedCosmeticDto {
+    ResolvedCosmeticDto {
+        cosmetic_id: id.to_string(),
+        name: "Beanie".to_string(),
+        cosmetic_type: "HAT".to_string(),
+        urls: CosmeticAssetUrlsDto {
+            geo: String::new(),
+            texture: String::new(),
+            animation: None,
+            metadata_json,
+            mcmeta: None,
+            particle_data: None,
+        },
+    }
+}
+
+#[test]
+fn a_color_variant_is_sold_as_its_parent() {
+    let (green, parent) = ("998a590d-2a77-492c-a2b9-48b7e8597846", "dccea335-1a4c-4494-8a9f-b0f80e4913b7");
+    let variant = cosmetic(green, json!({ "variant": { "parentId": parent } }));
+    assert_eq!(variant.shop_id().unwrap().to_string(), parent);
+    assert_eq!(cosmetic(parent, json!({ "variant": null })).shop_id().unwrap().to_string(), parent);
+    assert!(cosmetic("local-test", json!({})).shop_id().is_none());
 }

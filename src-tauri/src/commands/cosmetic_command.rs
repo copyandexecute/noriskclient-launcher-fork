@@ -1,4 +1,4 @@
-use crate::commands::request_context::account_ctx;
+use crate::commands::request_context::{account_ctx, AccountCtx};
 use crate::error::CommandError;
 use crate::minecraft::api::cosmetic_api::{CosmeticApi, WishlistCard};
 use crate::minecraft::api::cosmetic_pack_api::{
@@ -51,6 +51,10 @@ pub async fn get_equipped_cosmetics(
     let uuid = MinecraftApiService::new()
         .resolve_uuid(&player_identifier)
         .await?;
+    load_equipped_cosmetics(&ctx, uuid).await
+}
+
+async fn load_equipped_cosmetics(ctx: &AccountCtx, uuid: Uuid) -> Result<EquippedCosmeticsDto, CommandError> {
     let state = State::get().await?;
 
     let real_value = match CosmeticApi::new()
@@ -203,3 +207,29 @@ pub struct WishlistEntry {
     cosmetics: Vec<ResolvedCosmeticDto>,
 }
 
+#[tauri::command(rename_all = "camelCase")]
+pub async fn get_worn_items(player_id: Uuid) -> Result<Vec<WornItem>, CommandError> {
+    let ctx = account_ctx(None).await?;
+    let worn = load_equipped_cosmetics(&ctx, player_id).await?.cosmetics;
+    let ids: Vec<Uuid> = worn.iter().filter_map(ResolvedCosmeticDto::shop_id).collect();
+    let cards = CosmeticApi::new()
+        .get_wishlist_cards(&ctx.token, &ids, ctx.is_experimental)
+        .await
+        .unwrap_or_else(|e| {
+            warn!("Shop cards for the outfit of {} failed ({}), showing names only", player_id, e);
+            vec![]
+        });
+    Ok(worn
+        .into_iter()
+        .map(|cosmetic| WornItem {
+            card: cards.iter().find(|card| Some(card.id) == cosmetic.shop_id()).cloned(),
+            cosmetic,
+        })
+        .collect())
+}
+
+#[derive(Serialize)]
+pub struct WornItem {
+    card: Option<WishlistCard>,
+    cosmetic: ResolvedCosmeticDto,
+}
