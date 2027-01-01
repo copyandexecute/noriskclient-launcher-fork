@@ -15,6 +15,7 @@ import { logError } from "../utils/logging-utils";
 
 interface ProfileMenuActions {
   onDelete: (profile: Profile) => void;
+  onSelect?: (profile: Profile) => void;
   onEdit?: (profile: Profile) => void;
   modpackVersions?: UnifiedModpackVersionsResponse | null;
   onModpackSwitched?: () => void;
@@ -34,6 +35,16 @@ export function useProfileMenuItems(profile: Profile, actions: ProfileMenuAction
   };
 
   return [
+    ...(actions.onSelect
+      ? [
+          {
+            id: "select",
+            label: t("profiles.v3.tile.select"),
+            icon: "solar:check-square-linear",
+            onClick: () => actions.onSelect?.(profile),
+          },
+        ]
+      : []),
     {
       id: "pin",
       label: pinned ? t("profiles.unpin") : t("profiles.pin"),
