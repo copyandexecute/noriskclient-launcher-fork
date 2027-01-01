@@ -1,6 +1,7 @@
 use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
 use crate::error::AppError;
 use crate::integrations::norisk_packs;
+use crate::minecraft::downloads::profile_mod_links::{profile_links_root, remove_links_without_mod};
 use crate::minecraft::launch::launch_summary::{format_duration, LaunchSummary};
 use crate::state::state_manager::State;
 use crate::utils::download_utils::DownloadUtils;
@@ -120,6 +121,10 @@ pub async fn clean_mod_cache(state: &State) -> Result<ModCacheCleanupStats, AppE
                 stats.failed.push(name);
             }
         }
+    }
+
+    if let Err(e) = remove_links_without_mod(&profile_links_root(), &cache_dir).await {
+        log::warn!("[mod_cache] failed to clean the mod links of the profiles: {}", e);
     }
 
     log::info!(
@@ -323,14 +328,8 @@ fn has_damaged_content(jar: &Path) -> bool {
     })
 }
 
-pub async fn clear_fabric_cache(game_directory: &Path) -> Result<(), AppError> {
-    for cache in [FABRIC_GAME_COPIES, FABRIC_UNPACKED_MODS] {
-        match fs::remove_dir_all(game_directory.join(FABRIC_CACHE_DIR).join(cache)).await {
-            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(AppError::Io(e)),
-            _ => {}
-        }
-    }
-    Ok(())
+pub fn fabric_cache_folders(game_directory: &Path) -> [PathBuf; 2] {
+    [FABRIC_GAME_COPIES, FABRIC_UNPACKED_MODS].map(|cache| game_directory.join(FABRIC_CACHE_DIR).join(cache))
 }
 
 /// Startup entry: debounced (1×/24h), best-effort. Never panics, swallows all errors.
