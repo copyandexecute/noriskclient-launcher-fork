@@ -9,7 +9,7 @@ use tokio::fs;
 use tokio::io::BufReader;
 
 const LITEMATICA_FOLDER: &str = "schematics";
-const LEGACY_FORGE_METADATA: &str = "mcmod.info";
+pub const LEGACY_FORGE_METADATA: &str = "mcmod.info";
 const WORLDEDIT_FOLDER: &str = "config/worldedit/schematics";
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
