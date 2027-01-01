@@ -2,11 +2,12 @@ use super::buckets;
 use super::copy::{self, CopyPlan};
 use super::detect;
 use super::model::*;
-use super::resolve;
+use super::pack_mods;
+use super::resolve::{self, ResolvedMods};
 use crate::error::Result;
 use crate::integrations::pack_preview::NoriskPackOffer;
 use crate::integrations::provenance::{classify_executable_entries, ProvenanceReport};
-use crate::state::profile_state::ProfileSettings;
+use crate::state::profile_state::{get_profile_mod_filename, ProfileSettings};
 use crate::state::State;
 use crate::utils::import_safety::{sanitize_settings, ImportSecurityReport};
 use chrono::{DateTime, Utc};
@@ -70,6 +71,30 @@ fn collect_warnings(instance: &ExternalInstance, plan: &CopyPlan) -> Vec<String>
     warnings
 }
 
+async fn norisk_pack_mod_names(
+    instance: &ExternalInstance,
+    resolved: Option<&ResolvedMods>,
+    pack_id: &str,
+) -> Vec<String> {
+    let (Some(resolved), Some(game_version)) =
+        (resolved, instance.reference.game_version.as_deref())
+    else {
+        return Vec::new();
+    };
+    let found =
+        pack_mods::find_pack_mods(&resolved.managed, pack_id, game_version, instance.loader()).await;
+    let mut names: Vec<String> = resolved
+        .managed
+        .iter()
+        .filter(|entry| found.contains(&entry.id))
+        .filter_map(|entry| {
+            entry.display_name.clone().or_else(|| get_profile_mod_filename(&entry.source).ok())
+        })
+        .collect();
+    names.sort_by_key(|name| name.to_lowercase());
+    names
+}
+
 pub async fn preview_instance(
     launcher: ExternalLauncher,
     root: &Path,
@@ -113,6 +138,10 @@ pub async fn preview_instance(
         0
     };
 
+    let norisk_pack = NoriskPackOffer::default();
+    let norisk_pack_mods =
+        norisk_pack_mod_names(&instance, resolution.as_deref(), &norisk_pack.pack_id).await;
+
     Ok(ExternalInstancePreview {
         launcher,
         launcher_display_name: launcher.display_name().to_string(),
@@ -134,7 +163,8 @@ pub async fn preview_instance(
         security: security_report_for(&instance),
         executable_content: classify_executable_entries(plan.executable_paths.clone(), &[""]),
         managed_pack: instance.managed_pack.as_ref().map(ManagedPackRef::label),
-        norisk_pack: NoriskPackOffer::default(),
+        norisk_pack,
+        norisk_pack_mods,
         warnings: collect_warnings(&instance, &plan),
         already_imported_at: already_imported_at(instance_dir).await,
         buckets: plan.per_bucket,

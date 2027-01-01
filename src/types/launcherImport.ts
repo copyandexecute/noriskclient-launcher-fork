@@ -93,6 +93,7 @@ export interface ExternalInstancePreview {
   executableContent: ExecutableContentReport;
   managedPack: string | null;
   noriskPack: NoriskPackOffer;
+  noriskPackMods: string[];
   warnings: string[];
   alreadyImportedAt: string | null;
 }

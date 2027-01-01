@@ -303,6 +303,7 @@ pub struct ExternalInstancePreview {
     pub executable_content: ExecutableContentReport,
     pub managed_pack: Option<String>,
     pub norisk_pack: NoriskPackOffer,
+    pub norisk_pack_mods: Vec<String>,
     pub warnings: Vec<String>,
     pub already_imported_at: Option<DateTime<Utc>>,
 }
