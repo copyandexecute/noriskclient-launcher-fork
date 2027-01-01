@@ -47,8 +47,8 @@ export function useNoriskModDetails(items: LocalContentItem[]) {
 
   return useCallback(
     (item: LocalContentItem): NoriskModDetails | null => {
-      if (!item.norisk_info) return null;
-      const modId = item.norisk_info.mod_id;
+      const modId = item.norisk_info?.mod_id;
+      if (!modId || !isOwnModule(modId)) return null;
       const defaultDescription = t(defaultDescriptionKey(modId), { defaultValue: "" });
       return noriskModDetails(modId, jars[jarKey(item)] ?? null, i18n.language, defaultDescription);
     },
