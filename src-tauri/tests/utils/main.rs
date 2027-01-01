@@ -11,7 +11,8 @@ mod command_line;
 mod content_copy;
 mod crash_reports;
 mod mod_config;
-mod mod_icon;
+mod mod_info;
+mod mod_metadata;
 mod norisk_dependencies;
 #[cfg(target_os = "linux")]
 mod deep_link_entry_linux;

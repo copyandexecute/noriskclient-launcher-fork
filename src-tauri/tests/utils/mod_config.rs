@@ -3,11 +3,16 @@ use std::io::Write;
 
 use noriskclient_launcher_v3_lib::state::profile_state::ModLoader;
 use noriskclient_launcher_v3_lib::utils::mod_config::{
-    belongs_to_mod, declared_mod_ids, list_config_files, read_config_file, read_mod_ids, read_mod_links, write_config_file,
+    belongs_to_mod, list_config_files, read_config_file, read_mod_ids, read_mod_links, write_config_file,
 };
+use noriskclient_launcher_v3_lib::utils::mod_metadata::ModMetadata;
 
 fn ids(ids: &[&str]) -> Vec<String> {
     ids.iter().map(|id| id.to_string()).collect()
+}
+
+fn declared_mod_ids(metadata_file: &str, content: &str) -> Vec<String> {
+    ModMetadata::parse(metadata_file, content).into_ids()
 }
 
 #[test]

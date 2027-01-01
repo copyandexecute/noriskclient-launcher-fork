@@ -289,7 +289,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
         .map((item) => ({
           id: item.id ?? null,
           path: item.path,
-          name: getDisplayFileName(item as T),
+          name: manager.getItemName(item as T),
           iconUrl: manager.getItemIcon(item),
           disabled: item.is_disabled,
         }))
@@ -351,7 +351,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
     const sorted = [...list];
     switch (sortBy) {
       case "name":
-        sorted.sort((a, b) => getDisplayFileName(a).localeCompare(getDisplayFileName(b)));
+        sorted.sort((a, b) => owner.getItemName(a).localeCompare(owner.getItemName(b)));
         break;
       case "size":
         sorted.sort((a, b) => (b.file_size ?? 0) - (a.file_size ?? 0));
@@ -364,20 +364,20 @@ export function LocalContentTabV3<T extends LocalContentItem>({
           const ua = hasUpdate(a) ? 1 : 0;
           const ub = hasUpdate(b) ? 1 : 0;
           if (ua !== ub) return ub - ua;
-          return getDisplayFileName(a).localeCompare(getDisplayFileName(b));
+          return owner.getItemName(a).localeCompare(owner.getItemName(b));
         });
         break;
     }
     return sorted;
-  }, [filter, sortBy, getDisplayFileName, isBlockedConfigLoaded]);
+  }, [filter, sortBy, isBlockedConfigLoaded]);
 
   const visibleItems = useMemo(
     () => filterAndSort(manager),
-    [filterAndSort, manager.filteredItems, manager.contentUpdates, manager.getItemPlatformDisplayName],
+    [filterAndSort, manager.getItemName, manager.filteredItems, manager.contentUpdates, manager.getItemPlatformDisplayName],
   );
   const nrcItems = useMemo(
     () => (hasNrcPack ? ownModulesLast(filterAndSort(nrcManager), getDisplayFileName) : []),
-    [filterAndSort, getDisplayFileName, hasNrcPack, nrcManager.filteredItems, nrcManager.contentUpdates, nrcManager.getItemPlatformDisplayName],
+    [filterAndSort, getDisplayFileName, hasNrcPack, nrcManager.getItemName, nrcManager.filteredItems, nrcManager.contentUpdates, nrcManager.getItemPlatformDisplayName],
   );
 
   const canBrowse = contentType !== "NoRiskMod";
@@ -396,8 +396,8 @@ export function LocalContentTabV3<T extends LocalContentItem>({
   );
 
   const gridEntries = useMemo(
-    () => mergeGridEntries(visibleItems, visibleSyncMods, sortBy === "name" ? getDisplayFileName : null),
-    [visibleItems, visibleSyncMods, sortBy, getDisplayFileName],
+    () => mergeGridEntries(visibleItems, visibleSyncMods, sortBy === "name" ? manager.getItemName : null),
+    [visibleItems, visibleSyncMods, sortBy, manager.getItemName],
   );
 
   const grouped = sync.mods.length > 0 || contentType === "Mod";
@@ -596,8 +596,9 @@ export function LocalContentTabV3<T extends LocalContentItem>({
     return (
       <ContentTile
         item={item}
-        displayName={getDisplayFileName(item)}
+        displayName={owner.getItemName(item)}
         iconUrl={owner.getItemIcon(item)}
+        description={owner.getItemDescription(item)}
         platformLabel={owner.getItemPlatformDisplayName(item)}
         busy={owner.itemBeingToggled === item.filename || owner.itemBeingDeleted === item.filename}
         onToggle={() => owner.handleToggleItemEnabled(item)}
@@ -680,7 +681,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
         }
       />
       {!isNrcGroupCollapsed && nrcItems.length > 0 && (
-        <div className="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="mt-3 grid grid-cols-1 xl:grid-cols-2 gap-3">
           {nrcItems.map((item) => (
             <div key={localItemKey(item)}>{renderLocalTile(item, nrcManager)}</div>
           ))}
@@ -859,7 +860,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
       {configItem && (
         <ModConfigDialog
           profileId={profile.id}
-          modName={getDisplayFileName(configItem)}
+          modName={manager.getItemName(configItem)}
           modPath={configItem.path}
           onClose={() => setConfigItem(null)}
         />
@@ -883,7 +884,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
         isOpen={manager.isConfirmDeleteDialogOpen}
         itemName={
           manager.itemToDeleteForDialog
-            ? getDisplayFileName(manager.itemToDeleteForDialog as T)
+            ? manager.getItemName(manager.itemToDeleteForDialog as T)
             : `${manager.selectedItemIds.size} ${manager.selectedItemIds.size === 1 ? itemTypeName : itemTypeNamePlural}`
         }
         onClose={manager.handleCloseDeleteDialog}
@@ -891,7 +892,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
         isDeleting={manager.isDialogActionLoading}
         title={
           manager.itemToDeleteForDialog
-            ? t("content.delete_item_title", { name: getDisplayFileName(manager.itemToDeleteForDialog as T) })
+            ? t("content.delete_item_title", { name: manager.getItemName(manager.itemToDeleteForDialog as T) })
             : t("content.delete_selected_title", { itemType: itemTypeNamePlural })
         }
       />

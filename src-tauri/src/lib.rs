@@ -157,7 +157,7 @@ use commands::modrinth_commands::{
 
 use commands::file_command::{get_icons_for_archives, list_launcher_logs, open_file_directory};
 #[cfg(desktop)]
-use commands::file_command::{delete_file, list_all_mc_logs, list_crash_reports, list_process_logs};
+use commands::file_command::{delete_file, get_mod_infos, list_all_mc_logs, list_crash_reports, list_process_logs};
 
 // Import config commands
 use commands::config_commands::{get_app_version, get_launcher_config, get_sandbox_unavailable_reason, is_experimental_mode, is_streaming_detected, set_launcher_config};
@@ -771,6 +771,8 @@ pub fn run() {
             #[cfg(desktop)]
             check_mod_updates_unified_command,
             get_icons_for_archives,
+            #[cfg(desktop)]
+            get_mod_infos,
             #[cfg(desktop)]
             get_norisk_packs_resolved,
             #[cfg(desktop)]

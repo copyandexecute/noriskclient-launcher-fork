@@ -17,6 +17,7 @@ export interface ContentTileProps {
   item: LocalContentItem;
   displayName: string;
   iconUrl: string | null;
+  description?: string | null;
   platformLabel: string;
   busy: boolean;
   onToggle: () => void;
@@ -49,6 +50,7 @@ export function ContentTile({
   item,
   displayName,
   iconUrl,
+  description,
   busy,
   onToggle,
   onDelete,
@@ -83,6 +85,8 @@ export function ContentTile({
     (item.curseforge_info as any)?.file_name ||
     item.fallback_version ||
     "";
+
+  const fileSizeText = item.file_size > 0 ? formatFileSize(item.file_size) : "";
 
   const isSwitchable =
     !!(item.modrinth_info?.project_id || item.curseforge_info?.project_id);
@@ -179,45 +183,61 @@ export function ContentTile({
           )}
         </div>
         <div className="flex items-center gap-2 mt-1 text-xs font-minecraft">
-          <div className="relative min-w-0">
-            <button
-              ref={versionButtonRef}
-              onClick={(e) => { e.stopPropagation(); if (isSwitchable && !isSwitchingVersion) onVersionClick(); }}
-              disabled={!isSwitchable || isSwitchingVersion}
-              className={`inline-flex items-center gap-1 h-5 max-w-full truncate px-1.5 rounded transition-colors ${
-                isSwitchingVersion
-                  ? "text-amber-200 bg-amber-400/10 cursor-wait"
-                  : isSwitchable
-                    ? "text-white/70 hover:text-white hover:bg-white/5 cursor-pointer"
-                    : "text-white/45 cursor-default"
-              }`}
+          {description ? (
+            <Tooltip
+              wrapperClassName="min-w-0"
+              content={
+                <>
+                  <span className="block">{description}</span>
+                  <span className="mt-1 block break-words text-white/60">
+                    {[versionText && t("mods.version_label", { version: versionText }), fileSizeText].filter(Boolean).join(" · ")}
+                  </span>
+                </>
+              }
             >
-              {isSwitchingVersion && (
-                <Icon icon="svg-spinners:ring-resize" className="w-3 h-3 flex-shrink-0" />
-              )}
-              <span className="truncate">{isSwitchingVersion ? t("profiles.v3.tile.switching") : (versionText || "—")}</span>
-              {isSwitchable && !isSwitchingVersion && <Icon icon="solar:alt-arrow-down-linear" className="w-3 h-3 flex-shrink-0 opacity-60" />}
-            </button>
+              <span className="line-clamp-3 break-words normal-case leading-snug text-white/60">{description}</span>
+            </Tooltip>
+          ) : (
+            <div className="relative min-w-0">
+              <button
+                ref={versionButtonRef}
+                onClick={(e) => { e.stopPropagation(); if (isSwitchable && !isSwitchingVersion) onVersionClick(); }}
+                disabled={!isSwitchable || isSwitchingVersion}
+                className={`inline-flex items-center gap-1 h-5 max-w-full truncate px-1.5 rounded transition-colors ${
+                  isSwitchingVersion
+                    ? "text-amber-200 bg-amber-400/10 cursor-wait"
+                    : isSwitchable
+                      ? "text-white/70 hover:text-white hover:bg-white/5 cursor-pointer"
+                      : "text-white/45 cursor-default"
+                }`}
+              >
+                {isSwitchingVersion && (
+                  <Icon icon="svg-spinners:ring-resize" className="w-3 h-3 flex-shrink-0" />
+                )}
+                <span className="truncate">{isSwitchingVersion ? t("profiles.v3.tile.switching") : (versionText || "—")}</span>
+                {isSwitchable && !isSwitchingVersion && <Icon icon="solar:alt-arrow-down-linear" className="w-3 h-3 flex-shrink-0 opacity-60" />}
+              </button>
 
-            <VersionSelectDropdown
-              open={versionDropdownOpen}
-              onClose={() => onVersionClick()}
-              triggerRef={versionButtonRef}
-              versions={availableVersions}
-              loading={isLoadingVersions}
-              error={versionError}
-              currentVersionId={currentVersionId}
-              onSelect={onSwitchVersion}
-            />
-          </div>
+              <VersionSelectDropdown
+                open={versionDropdownOpen}
+                onClose={() => onVersionClick()}
+                triggerRef={versionButtonRef}
+                versions={availableVersions}
+                loading={isLoadingVersions}
+                error={versionError}
+                currentVersionId={currentVersionId}
+                onSelect={onSwitchVersion}
+              />
+            </div>
+          )}
 
-          {item.file_size > 0 && (
-            <span className="text-white/30 flex-shrink-0">{formatFileSize(item.file_size)}</span>
+          {!description && fileSizeText && (
+            <span className="text-white/30 flex-shrink-0">{fileSizeText}</span>
           )}
         </div>
       </div>
 
-      <div className="-mr-1 h-6 w-6 flex-shrink-0">
+      <div className={`-mr-1 h-6 flex-shrink-0 ${description && !onQuickUpdate ? "w-0" : "w-6"}`}>
         {onQuickUpdate && (
           <Tooltip content={isQuickUpdating ? t("profiles.v3.tile.updating") : (quickUpdateTooltip ?? t("profiles.v3.tile.updateToLatest"))}>
             <button

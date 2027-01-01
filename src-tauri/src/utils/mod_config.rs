@@ -2,7 +2,6 @@ use std::fs::File;
 use std::io::{Cursor, Read, Seek};
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
 use zip::ZipArchive;
 
 use crate::error::{AppError, Result};
@@ -10,7 +9,9 @@ use crate::integrations::fabric_manifest::FabricManifest;
 use crate::state::profile_state::ModLoader;
 use crate::utils::file_utils::write_atomic_sync;
 use crate::utils::import_safety::safe_relative_path;
-use crate::utils::mod_icon::MOD_METADATA_FILES;
+use crate::utils::mod_metadata::{
+    toml_required_ids, DeclaredMod, ModMetadata, FABRIC_METADATA, FORGE_METADATA, MOD_METADATA_FILES, NEOFORGE_METADATA,
+};
 use crate::utils::path_utils::to_forward_slashes;
 use crate::utils::symlink_utils::is_link;
 
@@ -28,98 +29,16 @@ const MAX_CONFIG_FILES: usize = 200;
 const MAX_CONFIG_DEPTH: usize = 4;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct DeclaredMod {
-    pub id: String,
-    pub version: String,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ModLinks {
     pub provides: Vec<String>,
     pub requires: Vec<String>,
 }
 
-pub fn declared_mod_ids(metadata_file: &str, content: &str) -> Vec<String> {
-    match metadata_file {
-        "fabric.mod.json" => json_id(content, &["id"]),
-        "quilt.mod.json" => json_id(content, &["quilt_loader", "id"]),
-        _ => toml_mod_ids(content),
-    }
-}
-
-fn json_id(content: &str, keys: &[&str]) -> Vec<String> {
-    let Ok(root) = serde_json::from_str::<Value>(content) else {
-        return Vec::new();
-    };
-    keys.iter()
-        .try_fold(&root, |node, key| node.get(key))
-        .and_then(Value::as_str)
-        .map(|id| vec![id.to_string()])
-        .unwrap_or_default()
-}
-
-fn toml_mod_ids(content: &str) -> Vec<String> {
-    toml_mods(content).into_iter().map(|declared| declared.id).collect()
-}
-
-fn toml_mods(content: &str) -> Vec<DeclaredMod> {
-    let mut in_mods = false;
-    let mut mods: Vec<DeclaredMod> = Vec::new();
-    for line in content.lines().map(|line| line.split('#').next().unwrap_or_default().trim()) {
-        if line.starts_with('[') {
-            in_mods = line.replace(' ', "") == "[[mods]]";
-            if in_mods {
-                mods.push(DeclaredMod::default());
-            }
-            continue;
-        }
-        let (Some((key, value)), Some(current)) = (line.split_once('='), mods.last_mut()) else {
-            continue;
-        };
-        let value = || value.trim().trim_matches(|c| c == '"' || c == '\'').to_string();
-        match key.trim() {
-            "modId" if in_mods => current.id = value(),
-            "version" if in_mods => current.version = value(),
-            _ => {}
-        }
-    }
-    mods.retain(|declared| !declared.id.is_empty());
-    mods
-}
-
-fn toml_required_ids(content: &str) -> Vec<String> {
-    let mut dependencies: Vec<(String, bool)> = Vec::new();
-    let mut in_dependency = false;
-    for line in content.lines().map(|line| line.split('#').next().unwrap_or_default().trim()) {
-        if line.starts_with('[') {
-            in_dependency = line.replace(' ', "").starts_with("[[dependencies.");
-            if in_dependency {
-                dependencies.push((String::new(), true));
-            }
-            continue;
-        }
-        let (true, Some((key, value)), Some((id, required))) =
-            (in_dependency, line.split_once('='), dependencies.last_mut())
-        else {
-            continue;
-        };
-        let value = value.trim().trim_matches(|c| c == '"' || c == '\'');
-        match key.trim() {
-            "modId" => *id = value.to_string(),
-            "mandatory" => *required &= value == "true",
-            "type" => *required &= value.eq_ignore_ascii_case("required"),
-            "side" => *required &= !value.eq_ignore_ascii_case("server"),
-            _ => {}
-        }
-    }
-    dependencies.into_iter().filter(|(id, required)| *required && !id.is_empty()).map(|(id, _)| id).collect()
-}
-
 fn declared_links(metadata_file: &str, content: &str) -> ModLinks {
     match metadata_file {
-        "fabric.mod.json" => FabricManifest::parse(content).map(FabricManifest::into_links).unwrap_or_default(),
+        FABRIC_METADATA => FabricManifest::parse(content).map(FabricManifest::into_links).unwrap_or_default(),
         _ => ModLinks {
-            provides: declared_mod_ids(metadata_file, content),
+            provides: ModMetadata::parse(metadata_file, content).into_ids(),
             requires: toml_required_ids(content),
         },
     }
@@ -127,9 +46,9 @@ fn declared_links(metadata_file: &str, content: &str) -> ModLinks {
 
 fn metadata_files_for(loader: ModLoader) -> &'static [&'static str] {
     match loader {
-        ModLoader::Forge => &["META-INF/mods.toml", "fabric.mod.json"],
-        ModLoader::NeoForge => &["META-INF/neoforge.mods.toml", "META-INF/mods.toml", "fabric.mod.json"],
-        _ => &["fabric.mod.json"],
+        ModLoader::Forge => &[FORGE_METADATA, FABRIC_METADATA],
+        ModLoader::NeoForge => &[NEOFORGE_METADATA, FORGE_METADATA, FABRIC_METADATA],
+        _ => &[FABRIC_METADATA],
     }
 }
 
@@ -155,7 +74,7 @@ fn name_words(name: &str) -> Vec<String> {
         .collect()
 }
 
-fn open_jar(jar: &Path) -> Result<Option<ZipArchive<File>>> {
+pub(crate) fn open_jar(jar: &Path) -> Result<Option<ZipArchive<File>>> {
     let file = match File::open(jar) {
         Ok(file) => file,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
@@ -166,8 +85,8 @@ fn open_jar(jar: &Path) -> Result<Option<ZipArchive<File>>> {
         .map_err(|e| AppError::ArchiveReadError(format!("{}: {e}", jar.display())))
 }
 
-fn read_metadata<R: Read + Seek>(archive: &mut ZipArchive<R>, metadata_file: &str) -> Result<Option<String>> {
-    let Ok(entry) = archive.by_name(metadata_file) else {
+pub(crate) fn read_text_entry<R: Read + Seek>(archive: &mut ZipArchive<R>, name: &str) -> Result<Option<String>> {
+    let Ok(entry) = archive.by_name(name) else {
         return Ok(None);
     };
     let mut bytes = Vec::new();
@@ -181,10 +100,10 @@ pub fn read_mod_ids(jar: &Path) -> Result<Vec<String>> {
     };
     let mut ids = Vec::new();
     for metadata_file in MOD_METADATA_FILES {
-        let Some(content) = read_metadata(&mut archive, metadata_file)? else {
+        let Some(content) = read_text_entry(&mut archive, metadata_file)? else {
             continue;
         };
-        for id in declared_mod_ids(metadata_file, &content) {
+        for id in ModMetadata::parse(metadata_file, &content).into_ids() {
             if !ids.contains(&id) {
                 ids.push(id);
             }
@@ -203,7 +122,7 @@ pub fn read_mod_links(jar: &Path, loader: ModLoader) -> Result<ModLinks> {
 fn links_in<R: Read + Seek>(archive: &mut ZipArchive<R>, loader: ModLoader, depth: usize) -> Result<ModLinks> {
     let mut links = ModLinks::default();
     for metadata_file in metadata_files_for(loader) {
-        if let Some(content) = read_metadata(archive, metadata_file)? {
+        if let Some(content) = read_text_entry(archive, metadata_file)? {
             links = declared_links(metadata_file, &content);
             break;
         }
@@ -226,12 +145,12 @@ fn nested_ids<R: Read + Seek>(archive: &mut ZipArchive<R>, name: &str, loader: M
     Some(links_in(&mut nested, loader, depth).ok()?.provides)
 }
 
-pub fn read_toml_mods(jar: &Path, metadata_file: &str) -> Result<Vec<DeclaredMod>> {
+pub fn read_declared_mods(jar: &Path, metadata_file: &str) -> Result<Vec<DeclaredMod>> {
     let Some(mut archive) = open_jar(jar)? else {
         return Ok(Vec::new());
     };
-    let content = read_metadata(&mut archive, metadata_file)?;
-    Ok(content.map(|content| toml_mods(&content)).unwrap_or_default())
+    let content = read_text_entry(&mut archive, metadata_file)?;
+    Ok(content.map(|content| ModMetadata::parse(metadata_file, &content).mods).unwrap_or_default())
 }
 
 pub fn list_config_files(config_dir: &Path, mod_ids: &[String]) -> Result<Vec<String>> {

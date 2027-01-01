@@ -1,4 +1,5 @@
 use crate::error::{AppError, Result};
+use crate::utils::mod_metadata::{ModMetadata, MOD_METADATA_FILES};
 use async_zip::tokio::read::seek::ZipFileReader;
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use futures::AsyncReadExt;
@@ -160,7 +161,7 @@ async fn find_declared_icon_index(
     filenames: &[Option<String>],
 ) -> Option<usize> {
     let index_of = |name: &str| filenames.iter().position(|f| f.as_deref() == Some(name));
-    for metadata_file in crate::utils::mod_icon::MOD_METADATA_FILES {
+    for metadata_file in MOD_METADATA_FILES {
         let Some(metadata_index) = index_of(metadata_file) else {
             continue;
         };
@@ -168,7 +169,8 @@ async fn find_declared_icon_index(
             continue;
         };
         let content = String::from_utf8_lossy(&bytes);
-        if let Some(icon_index) = crate::utils::mod_icon::declared_icon_path(metadata_file, &content)
+        if let Some(icon_index) = ModMetadata::parse(metadata_file, &content)
+            .icon
             .and_then(|icon_path| index_of(&icon_path))
         {
             return Some(icon_index);
