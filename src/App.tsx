@@ -212,6 +212,14 @@ export function App() {
             }
             return;
           }
+          if (event.payload.event_type === FrontendEventType.SandboxWithoutNetwork) {
+            toast(t('sandbox.launch_without_network'), {
+              id: 'sandbox-without-network',
+              duration: 10000,
+              icon: '📡',
+            });
+            return;
+          }
           if (event.payload.event_type === FrontendEventType.LaunchSuccessful) {
             void useProfileStore.getState().fetchProfiles();
             return;

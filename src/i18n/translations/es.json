@@ -3872,6 +3872,8 @@
   "sandbox.mode.default": "Usar ajuste global",
   "sandbox.allow_network": "Acceso a la red",
   "sandbox.allow_network.description": "El juego puede conectarse a servidores y servicios en línea.",
+  "sandbox.without_network": "Sin acceso a la red solo funciona el modo de un jugador. Los servidores, el inicio de sesión y los cosméticos no funcionan, y el juego puede mostrar «Session expired».",
+  "sandbox.launch_without_network": "El juego se inicia sin internet porque el acceso a la red está desactivado en los ajustes de la sandbox. Los servidores y el inicio de sesión no funcionarán.",
   "sandbox.allow_downloads": "Leer Descargas",
   "sandbox.allow_downloads.description": "Los mods pueden leer archivos de tu carpeta Descargas.",
   "sandbox.allow_documents": "Leer Documentos",

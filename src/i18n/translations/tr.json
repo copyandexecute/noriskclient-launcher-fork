@@ -3869,6 +3869,8 @@
   "sandbox.mode.default": "Genel ayarı kullan",
   "sandbox.allow_network": "Ağ erişimi",
   "sandbox.allow_network.description": "Oyun sunuculara ve çevrimiçi hizmetlere bağlanabilir.",
+  "sandbox.without_network": "Ağ erişimi olmadan yalnızca tek oyunculu çalışır. Sunucular, giriş ve kozmetikler çalışmaz, oyunda \"Session expired\" yazabilir.",
+  "sandbox.launch_without_network": "Oyun internetsiz başlıyor çünkü korumalı alan ayarlarında ağ erişimi kapalı. Sunucular ve giriş çalışmayacak.",
   "sandbox.allow_downloads": "İndirilenleri oku",
   "sandbox.allow_downloads.description": "Modlar İndirilenler klasöründeki dosyaları okuyabilir.",
   "sandbox.allow_documents": "Belgeleri oku",

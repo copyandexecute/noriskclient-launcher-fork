@@ -3870,6 +3870,8 @@
   "sandbox.mode.default": "Usa impostazione globale",
   "sandbox.allow_network": "Accesso alla rete",
   "sandbox.allow_network.description": "Il gioco può collegarsi a server e servizi online.",
+  "sandbox.without_network": "Senza accesso alla rete funziona solo il giocatore singolo. Server, accesso e cosmetici non funzionano e il gioco può mostrare \"Session expired\".",
+  "sandbox.launch_without_network": "Il gioco si avvia senza internet perché l'accesso alla rete è disattivato nelle impostazioni della sandbox. Server e accesso non funzioneranno.",
   "sandbox.allow_downloads": "Leggi Download",
   "sandbox.allow_downloads.description": "Le mod possono leggere i file nella cartella Download.",
   "sandbox.allow_documents": "Leggi Documenti",

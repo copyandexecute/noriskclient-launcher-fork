@@ -37,6 +37,7 @@ export enum EventType {
   MinecraftSkinChanged = "minecraft_skin_changed",
   Error = "error",
   OfflineMode = "offline_mode",
+  SandboxWithoutNetwork = "sandbox_without_network",
   LaunchSuccessful = "launch_successful",
   CrashReportContentAvailable = "crash_report_content_available",
   MigrationStarted = "migration_started",

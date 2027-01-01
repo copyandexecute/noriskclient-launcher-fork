@@ -3872,6 +3872,8 @@
   "sandbox.mode.default": "Utiliser le réglage global",
   "sandbox.allow_network": "Accès réseau",
   "sandbox.allow_network.description": "Le jeu peut se connecter aux serveurs et services en ligne.",
+  "sandbox.without_network": "Sans accès réseau, seul le mode solo fonctionne. Les serveurs, la connexion et les cosmétiques ne marchent pas, et le jeu peut afficher « Session expired ».",
+  "sandbox.launch_without_network": "Le jeu démarre sans internet, car l'accès réseau est désactivé dans les réglages du bac à sable. Les serveurs et la connexion ne fonctionneront pas.",
   "sandbox.allow_downloads": "Lire Téléchargements",
   "sandbox.allow_downloads.description": "Les mods peuvent lire les fichiers de ton dossier Téléchargements.",
   "sandbox.allow_documents": "Lire Documents",

@@ -3871,6 +3871,8 @@
   "sandbox.mode.default": "ग्लोबल सेटिंग इस्तेमाल करें",
   "sandbox.allow_network": "नेटवर्क एक्सेस",
   "sandbox.allow_network.description": "गेम सर्वर और ऑनलाइन सेवाओं से जुड़ सकता है।",
+  "sandbox.without_network": "नेटवर्क एक्सेस के बिना सिर्फ़ सिंगलप्लेयर चलता है। सर्वर, लॉगिन और कॉस्मेटिक्स काम नहीं करते, और गेम में \"Session expired\" दिख सकता है।",
+  "sandbox.launch_without_network": "गेम बिना इंटरनेट के शुरू हो रहा है क्योंकि सैंडबॉक्स सेटिंग्स में नेटवर्क एक्सेस बंद है। सर्वर और लॉगिन काम नहीं करेंगे।",
   "sandbox.allow_downloads": "डाउनलोड पढ़ें",
   "sandbox.allow_downloads.description": "मॉड आपके डाउनलोड फ़ोल्डर की फ़ाइलें पढ़ सकते हैं।",
   "sandbox.allow_documents": "दस्तावेज़ पढ़ें",

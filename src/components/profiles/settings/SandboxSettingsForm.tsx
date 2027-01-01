@@ -118,6 +118,12 @@ export function SandboxSettingsForm<M extends SandboxMode | "default">({
               />
             </SettingRow>
           ))}
+          {settings.mode !== "never" && !settings.allow_network && (
+            <div className="my-2 flex items-start gap-2 rounded-md border border-amber-400/30 bg-amber-400/10 p-3 font-minecraft text-sm text-amber-200">
+              <Icon icon="solar:danger-triangle-bold" className="w-4 h-4 mt-0.5 flex-shrink-0" />
+              <span>{t("sandbox.without_network")}</span>
+            </div>
+          )}
           <SettingRow
             label={t("sandbox.folders")}
             description={t("sandbox.folders.description")}
