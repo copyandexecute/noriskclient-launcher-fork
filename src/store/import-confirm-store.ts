@@ -7,6 +7,8 @@ import { logError, logInfo } from "../utils/logging-utils";
 import type { ImportPackPreview } from "../types/importPreview";
 import i18n from "../i18n/i18n";
 
+export const OPEN_PACK_EVENT = "open-pack-file";
+
 interface ImportConfirmState {
   isOpen: boolean;
   isLoading: boolean;

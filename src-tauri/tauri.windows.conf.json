@@ -1,3 +1,13 @@
 {
-  "bundle": {}
+  "bundle": {
+    "fileAssociations": [
+      {
+        "ext": [
+          "noriskpack"
+        ],
+        "name": "NoriskPack File",
+        "description": "NoRiskClient Modpack File"
+      }
+    ]
+  }
 }

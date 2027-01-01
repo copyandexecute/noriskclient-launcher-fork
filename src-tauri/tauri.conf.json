@@ -379,6 +379,15 @@
         ],
         "name": "NoriskPack File",
         "description": "NoRiskClient Modpack File"
+      },
+      {
+        "ext": [
+          "mrpack"
+        ],
+        "name": "Modrinth Modpack",
+        "description": "Modrinth Modpack",
+        "mimeType": "application/x-modrinth-modpack+zip",
+        "rank": "Alternate"
       }
     ],
     "linux": {

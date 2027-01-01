@@ -278,7 +278,7 @@ pub fn run() {
     let builder = tauri::Builder::default();
     #[cfg(desktop)]
     let builder = builder
-        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+        .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
             let logged_args: Vec<String> = argv
                 .iter()
                 .map(|a| match url::Url::parse(a) {
@@ -290,9 +290,9 @@ pub fn run() {
                 .collect();
             info!("SingleInstance plugin: Second instance triggered with args: {:?}", logged_args);
 
-            // If the second invocation carried a CLI subcommand we recognize,
-            // service it instead of bringing the window to the front.
-            if cli::dispatch_hot_start(app, argv.clone()) {
+            if let Some(pack) = utils::deep_link_utils::pack_file_from_args(&argv, cwd.as_ref()) {
+                utils::deep_link_utils::open_pack_file(app, &pack);
+            } else if cli::dispatch_hot_start(app, argv) {
                 return;
             }
 
@@ -612,22 +612,17 @@ pub fn run() {
                     utils::deep_link_utils::handle_deep_link(&cold_start_handle, urls).await;
                 });
             }
+
+            let startup_args: Vec<String> = std::env::args_os()
+                .map(|arg| arg.to_string_lossy().into_owned())
+                .collect();
+            if let Ok(cwd) = std::env::current_dir() {
+                if let Some(pack) = utils::deep_link_utils::pack_file_from_args(&startup_args, &cwd) {
+                    utils::deep_link_utils::open_pack_file(&app_handle, &pack);
+                }
+            }
             // --- End Deep Link Setup ---
             }
-
-            // --- Handle .noriskpack file opening on initial startup (all platforms) ---
-            // The single-instance plugin does not handle the *very first* launch with arguments.
-            // We still need to check std::env::args() here for that first launch.
-            /*info!("Checking for startup file arguments...");
-            let startup_args: Vec<String> = std::env::args().collect();
-            if startup_args.len() > 1 { // args[0] is exe path, check if there are more
-                let handle_clone = app_handle.clone();
-                tauri::async_runtime::spawn(async move {
-                    // Pass all startup_args; handle_noriskpack_file_paths will skip the exe path if needed
-                    norisk_packs::handle_noriskpack_file_paths(&handle_clone, startup_args).await;
-                });
-            }*/
-            // --- End .noriskpack handling on startup ---
 
             utils::screen_time::spawn(app_handle.clone());
 
