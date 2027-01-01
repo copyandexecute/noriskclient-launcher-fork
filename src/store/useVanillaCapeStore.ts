@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { equipVanillaCape, findEquipped, getOwnedVanillaCapes, retryOwnedVanillaCapes } from "../services/vanilla-cape-service";
+import { equipVanillaCape, findEquipped, getOwnedVanillaCapes, refreshOwnedVanillaCapes } from "../services/vanilla-cape-service";
 import { invalidateVanillaCape } from "../services/cosmetic-cache";
 import type { VanillaCape } from "../types/vanillaCapes";
 import { accountScope, forgetOnSwitch } from "../lib/account-scope";
@@ -10,7 +10,7 @@ interface VanillaCapeState {
   isLoading: boolean;
   loadFailed: boolean;
 
-  fetchOwnedCapes: (accountId: string, retry?: boolean) => Promise<void>;
+  fetchOwnedCapes: (accountId: string, refresh?: boolean) => Promise<void>;
   equipCape: (capeId: string | null) => Promise<void>;
   setLoading: (loading: boolean) => void;
 }
@@ -21,7 +21,7 @@ export const useVanillaCapeStore = create<VanillaCapeState>()((set, get) => ({
   isLoading: false,
   loadFailed: false,
 
-  fetchOwnedCapes: async (accountId: string, retry = false) => {
+  fetchOwnedCapes: async (accountId: string, refresh = false) => {
     if (get().isLoading) {
       console.log("Skipping fetch - already loading");
       return;
@@ -30,7 +30,7 @@ export const useVanillaCapeStore = create<VanillaCapeState>()((set, get) => ({
     const setCurrent = accountScope.untilNext(set);
     set({ isLoading: true });
     try {
-      const ownedCapes = await (retry ? retryOwnedVanillaCapes : getOwnedVanillaCapes)(accountId);
+      const ownedCapes = await (refresh ? refreshOwnedVanillaCapes : getOwnedVanillaCapes)(accountId);
       
       setCurrent({ 
         ownedCapes, 
@@ -60,12 +60,10 @@ export const useVanillaCapeStore = create<VanillaCapeState>()((set, get) => ({
       await equipVanillaCape(capeId);
       invalidateVanillaCape();
 
-      set(state => ({
-        ownedCapes: state.ownedCapes.map(cape => ({
-          ...cape,
-          equipped: cape.id === capeId
-        }))
-      }));
+      set(state => {
+        const ownedCapes = state.ownedCapes.map(cape => ({ ...cape, equipped: cape.id === capeId }));
+        return { ownedCapes, equippedCape: findEquipped(ownedCapes) };
+      });
     } catch (error) {
       set({ equippedCape: previousEquipped });
       console.error("Failed to equip vanilla cape:", error);

@@ -3,9 +3,11 @@ import type { VanillaCape } from "../types/vanillaCapes";
 
 const CAPES_MAX_AGE_MS = 5 * 60_000;
 const RETRY_AFTER_FAILURE_MS = 60_000;
+const REFRESH_PAUSE_MS = 10_000;
 
 interface CachedCapes {
   accountId: string;
+  requestedAt: number;
   expiresAt: number;
   capes: Promise<VanillaCape[]>;
   failed?: boolean;
@@ -18,6 +20,7 @@ export function getOwnedVanillaCapes(accountId: string): Promise<VanillaCape[]> 
 
   const entry: CachedCapes = {
     accountId,
+    requestedAt: Date.now(),
     expiresAt: Date.now() + CAPES_MAX_AGE_MS,
     capes: invoke<VanillaCape[]>("get_owned_vanilla_capes"),
   };
@@ -29,8 +32,8 @@ export function getOwnedVanillaCapes(accountId: string): Promise<VanillaCape[]> 
   return entry.capes;
 }
 
-export function retryOwnedVanillaCapes(accountId: string): Promise<VanillaCape[]> {
-  if (cached?.failed) cached = null;
+export function refreshOwnedVanillaCapes(accountId: string): Promise<VanillaCape[]> {
+  if (cached?.failed || (cached && Date.now() - cached.requestedAt >= REFRESH_PAUSE_MS)) cached = null;
   return getOwnedVanillaCapes(accountId);
 }
 
