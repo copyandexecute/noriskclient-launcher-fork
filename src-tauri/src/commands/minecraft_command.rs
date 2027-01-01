@@ -51,13 +51,15 @@ fn announce_skin_to_norisk(skin_url: Option<String>, skin_variant: &str) {
 }
 
 #[tauri::command]
-pub async fn get_minecraft_versions() -> Result<VersionManifest, CommandError> {
+pub async fn get_minecraft_versions(fresh: Option<bool>) -> Result<VersionManifest, CommandError> {
     debug!("Command called: get_minecraft_versions");
     let api_service = MinecraftApiService::new();
-    let result = api_service
-        .get_version_manifest()
-        .await
-        .map_err(|e| e.into());
+    let manifest = if fresh.unwrap_or(false) {
+        api_service.get_fresh_version_manifest().await
+    } else {
+        api_service.get_version_manifest().await
+    };
+    let result = manifest.map_err(|e| e.into());
 
     if result.is_ok() {
         debug!("Command completed: get_minecraft_versions");
