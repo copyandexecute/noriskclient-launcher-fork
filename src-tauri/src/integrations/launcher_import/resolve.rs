@@ -117,6 +117,14 @@ pub async fn discover_jars(game_dir: &Path) -> (Vec<DiscoveredJar>, bool) {
     (jars, truncated)
 }
 
+pub async fn discover_instance_jars(instance: &ExternalInstance) -> (Vec<DiscoveredJar>, bool) {
+    let (mut jars, truncated) = discover_jars(&instance.game_dir).await;
+    if let Some(keep) = instance.jar_filter {
+        jars.retain(|jar| keep(&instance.game_dir, &jar.path));
+    }
+    (jars, truncated)
+}
+
 pub fn pin_to_profile(entry: &mut Mod, loader: ModLoader, game_version: &str) {
     let known = entry.known_mod_loaders().unwrap_or_default().to_vec();
     entry.set_mod_loaders_with_primary(known, loader);
@@ -228,7 +236,7 @@ pub async fn resolve_instance_mods(
     instance: &ExternalInstance,
     game_version: &str,
 ) -> Arc<ResolvedMods> {
-    let (jars, truncated) = discover_jars(&instance.game_dir).await;
+    let (jars, truncated) = discover_instance_jars(instance).await;
     let cache_key = instance.game_dir.display().to_string();
     let current = fingerprint(game_version, &jars);
 

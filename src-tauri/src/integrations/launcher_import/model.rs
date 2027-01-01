@@ -5,7 +5,7 @@ use crate::state::profile_state::{ImageSource, ModLoader};
 use crate::utils::import_safety::ImportSecurityReport;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[serde(rename_all = "snake_case")]
@@ -17,6 +17,8 @@ pub enum ExternalLauncher {
     CurseForge,
     VanillaLauncher,
     ModrinthApp,
+    #[serde(rename = "labymod")]
+    LabyMod,
 }
 
 impl ExternalLauncher {
@@ -29,6 +31,7 @@ impl ExternalLauncher {
             Self::CurseForge => "curseforge",
             Self::VanillaLauncher => "vanilla_launcher",
             Self::ModrinthApp => "modrinth_app",
+            Self::LabyMod => "labymod",
         }
     }
 
@@ -41,6 +44,7 @@ impl ExternalLauncher {
             Self::CurseForge => "CurseForge App",
             Self::VanillaLauncher => "Minecraft Launcher",
             Self::ModrinthApp => "Modrinth App",
+            Self::LabyMod => "LabyMod",
         }
     }
 
@@ -53,6 +57,7 @@ impl ExternalLauncher {
             Self::CurseForge => "CURSEFORGE",
             Self::VanillaLauncher => "MINECRAFT",
             Self::ModrinthApp => "MODRINTH",
+            Self::LabyMod => "LABYMOD",
         }
     }
 }
@@ -202,6 +207,7 @@ pub struct ExternalInstance {
     pub untrusted_jvm_args: Option<String>,
     pub untrusted_game_args: Vec<String>,
     pub warnings: Vec<String>,
+    pub jar_filter: Option<fn(&Path, &Path) -> bool>,
 }
 
 impl ExternalInstance {
@@ -217,6 +223,7 @@ impl ExternalInstance {
             untrusted_jvm_args: None,
             untrusted_game_args: Vec::new(),
             warnings: Vec::new(),
+            jar_filter: None,
         }
     }
 

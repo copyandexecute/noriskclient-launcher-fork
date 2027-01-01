@@ -3298,7 +3298,7 @@
   "profiles.import.source_file_title": "Из файла",
   "profiles.import.source_file_description": "Модпак .noriskpack, .mrpack или .zip на твоём пк",
   "profiles.import.source_launcher_title": "Из другого лаунчера",
-  "profiles.import.source_launcher_description": "Перенеси сборки из CurseForge, Prism, MultiMC и других",
+  "profiles.import.source_launcher_description": "Перенеси сборки из CurseForge, Prism, LabyMod и других",
   "profiles.launcherImport.title": "Импорт из другого лаунчера",
   "profiles.launcherImport.rescan": "Искать снова",
   "profiles.launcherImport.privacy_note": "Ничего не покидает твой пк. Мы читаем только папки лаунчеров, которые у тебя уже есть.",

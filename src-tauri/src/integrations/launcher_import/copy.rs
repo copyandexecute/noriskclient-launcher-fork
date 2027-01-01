@@ -1,6 +1,7 @@
 use super::buckets::{self, Bucket};
 use super::control;
 use super::model::{ContentBucket, ImportSelection};
+use super::resolve::DiscoveredJar;
 use crate::error::{AppError, Result};
 use crate::utils::import_safety::safe_file_component;
 use crate::state::event_state::ProgressThrottle;
@@ -46,6 +47,15 @@ impl CopyPlan {
             .find(|bucket| bucket.key == key)
             .map(|bucket| bucket.bytes)
             .unwrap_or(0)
+    }
+
+    pub fn count_mods(&mut self, jars: &[DiscoveredJar]) {
+        for bucket in &mut self.per_bucket {
+            if bucket.key == buckets::MODS {
+                bucket.entry_count = jars.len();
+                bucket.bytes = jars.iter().map(|jar| jar.bytes).sum();
+            }
+        }
     }
 
     pub fn total_instance_bytes(&self) -> u64 {

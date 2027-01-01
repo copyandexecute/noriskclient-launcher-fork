@@ -77,7 +77,7 @@ pub async fn preview_instance(
     options: PreviewOptions,
 ) -> Result<ExternalInstancePreview> {
     let instance = read_instance(launcher, root, instance_dir).await?;
-    let plan = copy::build_plan(
+    let mut plan = copy::build_plan(
         &instance.game_dir,
         &options.selection,
         &ImportSelection::default(),
@@ -93,7 +93,7 @@ pub async fn preview_instance(
 
     let (jars, jars_truncated) = match resolution.as_deref() {
         Some(resolved) => (resolved.jars.clone(), resolved.truncated),
-        None => resolve::discover_jars(&instance.game_dir).await,
+        None => resolve::discover_instance_jars(&instance).await,
     };
 
     let mut provenance = match resolution.as_deref() {
@@ -105,6 +105,10 @@ pub async fn preview_instance(
     };
     if jars_truncated {
         provenance.incomplete = true;
+    }
+
+    if instance.jar_filter.is_some() {
+        plan.count_mods(&jars);
     }
 
     let mods_bytes = if options.selection.mods {

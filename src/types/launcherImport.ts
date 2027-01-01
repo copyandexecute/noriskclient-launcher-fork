@@ -13,7 +13,8 @@ export type ExternalLauncherId =
   | "gdlauncher"
   | "curseforge"
   | "vanilla_launcher"
-  | "modrinth_app";
+  | "modrinth_app"
+  | "labymod";
 
 export type UnsupportedReason =
   | "no_game_version"
