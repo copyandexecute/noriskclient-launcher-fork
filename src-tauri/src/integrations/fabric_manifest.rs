@@ -110,6 +110,10 @@ impl FabricManifest {
         }
     }
 
+    pub fn is_or_needs(&self, mod_id: &str) -> bool {
+        self.id == mod_id || self.depends.contains_key(mod_id)
+    }
+
     pub fn rejects(&self, dependency: &FabricManifest) -> bool {
         dependency.is_matched_by(&self.depends, |predicate, version| {
             !predicate.accepts(version, true)

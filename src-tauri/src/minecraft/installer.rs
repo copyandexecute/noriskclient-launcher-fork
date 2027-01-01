@@ -5,7 +5,7 @@ use crate::error::{AppError, Result};
 use crate::integrations::norisk_packs::NoriskModpacksConfig;
 use crate::minecraft::api::mc_api::MinecraftApiService;
 use crate::minecraft::api::NoRiskApi;
-use crate::minecraft::downloads::{copied_mods, switched_off_mods};
+use crate::minecraft::downloads::{copied_mods, self_reading_mods, switched_off_mods};
 use crate::minecraft::downloads::forge_libraries_download::ForgeLibrariesDownload;
 use crate::minecraft::downloads::java_download::{java_architecture, JavaDownloadService};
 use crate::minecraft::downloads::mc_assets_download::MinecraftAssetsDownloadService;
@@ -995,6 +995,7 @@ pub async fn install_minecraft_version(
         current_jvm_args.push(add_mods_arg);
         launch_params = launch_params.with_additional_jvm_args(current_jvm_args);
         info!("Configured Fabric addMods meta file for profile '{}'", profile.name);
+        mods_to_copy.extend(self_reading_mods::find(&target_mods).await);
     } else if let Some(loader_path) = forgeloader {
         let is_legacy_forge = modloader_enum == ModLoader::Forge
             && mc_utils::is_legacy_minecraft_version(version_id);

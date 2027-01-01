@@ -22,6 +22,7 @@ pub mod norisk_natives_download;
 pub mod norisk_pack_downloader;
 pub mod profile_mod_links;
 pub mod quilt_libraries_download;
+pub mod self_reading_mods;
 pub mod switched_off_mods;
 
 use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
