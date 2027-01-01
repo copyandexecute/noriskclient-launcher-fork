@@ -75,6 +75,8 @@
   "settings.accent_color.custom": "Пользовательский",
   "settings.accent_color.custom_tooltip_disabled": "Отключено при активной теме",
   "settings.accent_color.custom_tooltip": "Нажмите, чтобы открыть расширенный выбор цвета",
+  "settings.accent_color.per_account": "Свой цвет для каждого аккаунта",
+  "settings.accent_color.per_account.description": "Акцентный цвет меняется вместе с активным аккаунтом",
   "settings.auto_updates": "Автообновления",
   "settings.auto_updates.tooltip": "Автоматически проверять и загружать обновления лаунчера при их наличии.",
   "settings.auto_updates.disable_title": "Отключить автообновления?",

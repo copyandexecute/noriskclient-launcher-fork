@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useThemeStore } from "../store/useThemeStore";
 import { useFontStore } from "../store/font-store";
+import { useAccountAccent } from "../hooks/useAccountAccent";
 import { useLauncherTheme } from "../hooks/useLauncherTheme";
 
 export function ThemeInitializer() {
@@ -11,6 +12,7 @@ export function ThemeInitializer() {
     (state) => state.applyBorderRadiusToDOM,
   );
   const applyFontToDOM = useFontStore((state) => state.applyFontToDOM);
+  useAccountAccent();
   useLauncherTheme();
 
   useEffect(() => {
