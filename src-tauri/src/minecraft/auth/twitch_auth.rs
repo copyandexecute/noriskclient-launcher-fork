@@ -13,10 +13,7 @@ pub const TWITCH_SCOPES: &[&str] = &[
     "user:read:follows",
     "user:write:chat",
     "moderator:read:followers",
-    "channel:read:subscriptions",
-    "bits:read",
     "channel:read:redemptions",
-    "channel:read:goals",
 ];
 
 const DEVICE_CODE_URL: &str = "https://id.twitch.tv/oauth2/device";
