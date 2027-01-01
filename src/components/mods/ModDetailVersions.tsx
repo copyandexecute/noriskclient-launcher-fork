@@ -16,6 +16,7 @@ import { useGlobalModalStore } from "../../hooks/useGlobalModal";
 import { useThemeStore } from "../../store/useThemeStore";
 import { ModrinthQuickInstallProfilesModal } from "../modrinth/v2/ModrinthQuickInstallProfilesModal";
 import { ProgressToast } from "../ui/ProgressToast";
+import { addModpackModsToProfile } from "../../utils/modpack-install";
 import { parseErrorMessage } from "../../utils/error-utils";
 import { installContentToProfile, installContentToTarget } from "../../services/content-service";
 import { ContentType, type ContentInstallTarget, type InstallContentPayload } from "../../types/content";
@@ -175,6 +176,13 @@ export function ModDetailVersions({ project, targetProfile, installTarget }: Mod
 
   // Handle modpack version install (creates new profile)
   const handleModpackInstall = async (searchHit: ModrinthSearchHit, version: UnifiedVersion) => {
+    if (targetProfile) {
+      setInstallingModpackVersions(prev => ({ ...prev, [version.id]: true }));
+      await addModpackModsToProfile(project, targetProfile, version);
+      setInstallingModpackVersions(prev => ({ ...prev, [version.id]: false }));
+      return;
+    }
+
     if (!version.files?.length) {
       toast.error(t('mod_detail.no_files_for_version'));
       return;
