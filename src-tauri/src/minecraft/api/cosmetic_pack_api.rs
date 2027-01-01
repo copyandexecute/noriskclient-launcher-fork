@@ -142,6 +142,8 @@ pub struct ParticleAssetDataDto {
 pub struct CosmeticAssetUrlsDto {
     pub geo: String,
     pub texture: String,
+    #[serde(rename = "customTexture", skip_serializing_if = "Option::is_none")]
+    pub custom_texture: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub animation: Option<String>,
     #[serde(rename = "metadataJson")]
@@ -286,6 +288,7 @@ pub async fn resolve_pack_cosmetic(
                 String::new()
             },
             texture: asset_ref(pack, parsed, &texture_path),
+            custom_texture: None,
             animation: if parsed.paths.contains(&anim_path) {
                 Some(asset_ref(pack, parsed, &anim_path))
             } else {

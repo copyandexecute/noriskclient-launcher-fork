@@ -21,6 +21,7 @@ interface ParticleAssetDataDto {
 interface CosmeticAssetUrlsDto {
   geo: string;
   texture: string;
+  customTexture?: string;
   animation?: string;
   metadataJson: unknown;
   mcmeta?: string;

@@ -3,8 +3,7 @@ use crate::error::CommandError;
 use crate::minecraft::api::cosmetic_api::{CosmeticApi, WishlistCard};
 use crate::minecraft::api::cosmetic_pack_api::{
     local_emote_slugs, resolve_pack_cosmetic as api_resolve_pack_cosmetic,
-    resolve_pack_emote as api_resolve_pack_emote, CosmeticAssetUrlsDto, EmoteAssetUrlsDto,
-    ResolvedCosmeticDto,
+    resolve_pack_emote as api_resolve_pack_emote, EmoteAssetUrlsDto, ResolvedCosmeticDto,
 };
 use crate::minecraft::api::mc_api::MinecraftApiService;
 use crate::minecraft::dto::cosmetic_outfit::{
@@ -122,7 +121,7 @@ async fn build_equipped_cosmetics(
     for id in &cosmetic_ids {
         let settings = settings_by_id.get(id);
         if let Some(mut dto) = api_resolve_pack_cosmetic(PACK_ID, &pack, id, settings).await {
-            apply_custom_texture(&mut dto.urls, settings).await;
+            dto.urls.custom_texture = custom_texture_url(settings).await;
             cosmetics.push(dto);
         }
     }
@@ -133,17 +132,9 @@ async fn build_equipped_cosmetics(
     })
 }
 
-async fn apply_custom_texture(urls: &mut CosmeticAssetUrlsDto, settings: Option<&CosmeticSettings>) {
-    if settings.and_then(|s| s.selected_texture.as_ref()).is_some() {
-        return;
-    }
-    if let Some(url) = resolve_custom_skin_url(settings).await {
-        urls.texture = url;
-    }
-}
-
-async fn resolve_custom_skin_url(settings: Option<&CosmeticSettings>) -> Option<String> {
-    match settings?.custom_texture.as_ref()? {
+async fn custom_texture_url(settings: Option<&CosmeticSettings>) -> Option<String> {
+    let settings = settings.filter(|s| s.selected_texture.is_none())?;
+    match settings.custom_texture.as_ref()? {
         CustomTextureSource::PlayerName { name } => {
             MinecraftApiService::new().skin_url_by_name(name).await
         }

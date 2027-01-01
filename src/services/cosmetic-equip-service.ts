@@ -5,6 +5,7 @@ import {
   type ResolvedCosmetic,
   type ResolvedCosmeticDto,
 } from "../lib/cosmetics/cosmeticRendererAssets";
+import { customTexture } from "../lib/cosmetics/custom-texture";
 import { getCapeImageUrl } from "./cape-service";
 
 export interface EquippedCosmetics {
@@ -41,8 +42,16 @@ export function capeCosmetic(capeId: string, texture: string): ResolvedCosmetic 
   };
 }
 
-function fromDto(dto: EquippedCosmeticsDto): EquippedCosmetics {
-  const cosmetics = dto.cosmetics.map(toRendererCosmetic);
+async function toWornCosmetic(dto: ResolvedCosmeticDto): Promise<ResolvedCosmetic> {
+  const cosmetic = toRendererCosmetic(dto);
+  const skinUrl = dto.urls.customTexture;
+  if (!skinUrl) return cosmetic;
+  const texture = await customTexture(cosmetic.urls, skinUrl).catch(() => cosmetic.urls.texture);
+  return { ...cosmetic, urls: { ...cosmetic.urls, texture } };
+}
+
+async function fromDto(dto: EquippedCosmeticsDto): Promise<EquippedCosmetics> {
+  const cosmetics = await Promise.all(dto.cosmetics.map(toWornCosmetic));
 
   const customCapeHash = dto.customCapeHash ?? null;
   if (customCapeHash) cosmetics.push(capeCosmetic(customCapeHash, getCapeImageUrl(customCapeHash, false)));
