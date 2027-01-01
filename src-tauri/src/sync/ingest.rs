@@ -4,11 +4,14 @@ use crate::integrations::mod_dependencies::{
     names_on, resolve_required_dependencies_seen, version_details, DependencyTarget,
     ResolvedDependency, DEPENDENCY_DEPTH,
 };
-use crate::integrations::mod_lookup::{identify_jar, mod_from_unified_version};
+use crate::integrations::mod_lookup::{
+    identify_jar, identify_jars, mod_from_unified_version, project_titles_for, title_for,
+};
+use crate::integrations::mrpack::{extract_bundled_mods, process_mrpack, resolve_manifest_files};
 use crate::integrations::unified_mod::ModPlatform;
 use crate::state::profile_state::{
     find_mod_by_project_id, mod_platform_ids, mod_source_from_payload, upsert_mod,
-    upsert_mod_from_payload, Mod, ModUpsert,
+    upsert_mod_from_payload, Mod, ModSource, ModUpsert,
 };
 use crate::state::state_manager::State;
 use crate::sync::model::{
@@ -29,11 +32,23 @@ pub struct DroppedSyncResult {
     pub target: Option<SyncTarget>,
     pub identified_mods: Vec<String>,
     pub local_jars: Vec<String>,
+    pub modpack: Option<DroppedModpack>,
     pub missing_dependencies: Vec<String>,
+}
+
+#[derive(Debug, serde::Serialize)]
+pub struct DroppedModpack {
+    pub name: String,
+    pub added: usize,
+    pub already_present: usize,
 }
 
 fn is_jar(name: &str) -> bool {
     name.to_ascii_lowercase().ends_with(".jar")
+}
+
+fn is_mrpack(name: &str) -> bool {
+    name.to_ascii_lowercase().ends_with(".mrpack")
 }
 
 fn kind_for(name: &str, is_dir: bool) -> SyncTargetKind {
@@ -105,6 +120,11 @@ pub async fn add_dropped_path(pack_id: Uuid, source: &Path) -> Result<DroppedSyn
         return Ok(result);
     }
 
+    if !metadata.is_dir() && is_mrpack(&name) {
+        result.modpack = Some(add_mrpack(pack_id, source).await?);
+        return Ok(result);
+    }
+
     let kind = kind_for(&name, metadata.is_dir());
     let normalized = paths::validate_target_path(&name, &kind)?;
     let external = tokio::fs::canonicalize(source)
@@ -128,6 +148,81 @@ pub async fn add_dropped_path(pack_id: Uuid, source: &Path) -> Result<DroppedSyn
         .await?,
     );
     Ok(result)
+}
+
+async fn add_mrpack(pack_id: Uuid, source: &Path) -> Result<DroppedModpack> {
+    let (_, manifest) = process_mrpack(source.to_path_buf()).await?;
+    let mut candidates = resolve_manifest_files(&manifest).await?;
+
+    let titles = project_titles_for(candidates.iter().map(|entry| &entry.source)).await;
+    for entry in &mut candidates {
+        if let Some(title) = title_for(&titles, &entry.source) {
+            entry.display_name = Some(title.clone());
+        }
+    }
+
+    let unpacked = tempfile::tempdir()?;
+    let bundled = extract_bundled_mods(source, unpacked.path()).await?;
+    let mut unknown_jars = Vec::new();
+    for jar in identify_jars(&bundled).await {
+        match jar.resolved {
+            Some(entry) => candidates.push(entry),
+            None => unknown_jars.push(jar.path),
+        }
+    }
+
+    let total = candidates.len() + unknown_jars.len();
+    if total == 0 {
+        return Err(AppError::Other("The modpack contains no mods".to_string()));
+    }
+
+    let state = State::get().await?;
+    let existing = state
+        .sync_pack_manager
+        .require_pack(pack_id)
+        .await?
+        .plain_mods();
+    let missing = missing_mods(&existing, candidates);
+    state.sync_pack_manager.add_mods(pack_id, &missing).await?;
+
+    let known_jars = paths::list_pack_local_jar_names(pack_id).await?;
+    let mut added = missing.len();
+    for jar in &unknown_jars {
+        let file_name = jar.file_name().unwrap_or_default().to_string_lossy();
+        if known_jars.iter().any(|known| *known == file_name) {
+            continue;
+        }
+        copy_jar(pack_id, jar, &file_name).await?;
+        added += 1;
+    }
+
+    info!(
+        "Added {} of {} mods from modpack '{}' to sync pack {}",
+        added, total, manifest.name, pack_id
+    );
+    Ok(DroppedModpack {
+        name: manifest.name,
+        added,
+        already_present: total - added,
+    })
+}
+
+pub fn missing_mods(existing: &[Mod], candidates: Vec<Mod>) -> Vec<Mod> {
+    let mut known: HashSet<String> = existing
+        .iter()
+        .filter_map(|entry| origin_key(&entry.source))
+        .collect();
+    candidates
+        .into_iter()
+        .filter(|entry| origin_key(&entry.source).map_or(true, |key| known.insert(key)))
+        .collect()
+}
+
+fn origin_key(source: &ModSource) -> Option<String> {
+    match source {
+        ModSource::Url { url, .. } => Some(url.clone()),
+        _ => resolution::project_key_of(source),
+    }
 }
 
 async fn add_jar(

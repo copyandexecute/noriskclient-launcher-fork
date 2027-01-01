@@ -3010,6 +3010,7 @@
   "syncPacks.drop.modsIdentified_other": "{{count}} मॉड पहचाने गए: {{names}}",
   "syncPacks.drop.localJars": "{{count}} jar स्थानीय फ़ाइल के रूप में जोड़ा गया",
   "syncPacks.drop.localJars_other": "{{count}} jar स्थानीय फ़ाइलों के रूप में जोड़े गए",
+  "syncPacks.drop.modpackAdded": "{{name}} के मॉड: {{added}} जोड़े गए, {{existing}} पहले से मौजूद",
   "syncPacks.entries.mod": "मॉड",
   "syncPacks.entries.autoVersion": "नवीनतम मेल खाता संस्करण",
   "syncPacks.entries.overridesTitle": "संस्करण",

@@ -3034,6 +3034,7 @@
   "syncPacks.drop.modsIdentified_other": "{{count}} mods recognized: {{names}}",
   "syncPacks.drop.localJars": "{{count}} jar added as a local file",
   "syncPacks.drop.localJars_other": "{{count}} jars added as local files",
+  "syncPacks.drop.modpackAdded": "Mods from {{name}}: {{added}} added, {{existing}} already there",
   "syncPacks.entries.mod": "Mod",
   "syncPacks.entries.autoVersion": "latest matching version",
   "syncPacks.entries.overridesTitle": "Versions",

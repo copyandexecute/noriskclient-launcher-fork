@@ -25,6 +25,8 @@ use uuid::Uuid;
 
 // Import the ModpackManifest trait from curseforge integration
 use crate::integrations::curseforge::ModpackManifest;
+use crate::integrations::pack_preview::open_archive;
+use crate::utils::import_safety::safe_file_component;
 
 /// Represents the overall structure of a modrinth.index.json file.
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -560,6 +562,60 @@ pub async fn resolve_manifest_files(manifest: &ModrinthIndex) -> Result<Vec<Mod>
     Ok(mods_to_add)
 }
 
+fn bundled_mod_file_name(entry_name: &str) -> Option<String> {
+    let relative = entry_name
+        .strip_prefix(OVERRIDES_PREFIX)
+        .or_else(|| entry_name.strip_prefix(CLIENT_OVERRIDES_PREFIX))?
+        .strip_prefix("mods/")?;
+    if !relative.to_ascii_lowercase().ends_with(".jar") {
+        return None;
+    }
+    safe_file_component(relative).ok()
+}
+
+pub async fn extract_bundled_mods(pack_path: &Path, target_dir: &Path) -> Result<Vec<PathBuf>> {
+    let mut zip = open_archive(pack_path).await?;
+    let archive_names = entry_names(zip.file());
+    let bundled: Vec<(usize, String)> = zip
+        .file()
+        .entries()
+        .iter()
+        .enumerate()
+        .filter_map(|(index, entry)| {
+            let entry_name = entry.filename().as_str().ok()?;
+            if is_replaced_by_client_override(entry_name, &archive_names) {
+                return None;
+            }
+            bundled_mod_file_name(entry_name).map(|name| (index, name))
+        })
+        .collect();
+
+    let mut extracted = Vec::with_capacity(bundled.len());
+    for (index, name) in bundled {
+        let mut reader = zip
+            .reader_without_entry(index)
+            .await
+            .map_err(|e| AppError::Other(format!("Could not read '{}': {}", name, e)))?
+            .compat();
+        let destination = target_dir.join(&name);
+        let mut file = File::create(&destination).await?;
+        tokio::io::copy(&mut reader, &mut file).await?;
+        file.flush().await?;
+        if !extracted.contains(&destination) {
+            extracted.push(destination);
+        }
+    }
+    Ok(extracted)
+}
+
+fn entry_names(archive: &async_zip::ZipFile) -> HashSet<String> {
+    archive
+        .entries()
+        .iter()
+        .filter_map(|entry| entry.filename().as_str().ok().map(str::to_string))
+        .collect()
+}
+
 pub fn is_replaced_by_client_override(name: &str, archive_names: &HashSet<String>) -> bool {
     name.strip_prefix(OVERRIDES_PREFIX)
         .is_some_and(|path| !path.is_empty() && !path.ends_with('/') && archive_names.contains(&format!("{CLIENT_OVERRIDES_PREFIX}{path}")))
@@ -622,12 +678,7 @@ pub async fn extract_mrpack_overrides(
         num_entries
     );
 
-    let archive_names: HashSet<String> = zip_lister
-        .file()
-        .entries()
-        .iter()
-        .filter_map(|entry| entry.filename().as_str().ok().map(str::to_string))
-        .collect();
+    let archive_names = entry_names(zip_lister.file());
 
     // Count override files for progress tracking
     let mut override_file_count = 0usize;

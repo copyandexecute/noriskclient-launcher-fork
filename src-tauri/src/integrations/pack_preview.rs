@@ -20,7 +20,7 @@ const MODPACK_GROUP: &str = "MODPACKS";
 const MAX_TOTAL_BUNDLED_BYTES: u64 = 2 * 1024 * 1024 * 1024;
 const HASH_CHUNK_BYTES: usize = 64 * 1024;
 
-type PackZip = ZipFileReader<BufReader<File>>;
+pub(crate) type PackZip = ZipFileReader<BufReader<File>>;
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
@@ -530,7 +530,7 @@ where
     ))
 }
 
-async fn open_archive(pack_path: &Path) -> Result<PackZip> {
+pub(crate) async fn open_archive(pack_path: &Path) -> Result<PackZip> {
     let file = File::open(pack_path).await.map_err(AppError::Io)?;
     ZipFileReader::with_tokio(BufReader::new(file))
         .await

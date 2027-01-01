@@ -3036,6 +3036,7 @@
   "syncPacks.drop.modsIdentified_other": "Распознано модов: {{count}} ({{names}})",
   "syncPacks.drop.localJars": "{{count}} jar добавлен как локальный файл",
   "syncPacks.drop.localJars_other": "{{count}} jar добавлено как локальные файлы",
+  "syncPacks.drop.modpackAdded": "Моды из {{name}}: добавлено {{added}}, уже есть {{existing}}",
   "syncPacks.entries.mod": "Мод",
   "syncPacks.entries.autoVersion": "новейшая подходящая версия",
   "syncPacks.entries.overridesTitle": "Версии",
