@@ -8,6 +8,19 @@ export interface Share {
   pageUrl: string;
 }
 
+export interface SharedMedium {
+  kind: "video" | "image" | "text";
+  url: string;
+  previewUrl?: string | null;
+}
+
+export interface OwnShare extends Share {
+  title?: string | null;
+  createdAt: number;
+  expiresAt?: number | null;
+  media: SharedMedium[];
+}
+
 export type ShareTarget =
   | { kind: "clip"; path: string }
   | { kind: "screenshot"; path: string; profileId: string };
@@ -35,6 +48,10 @@ export interface ShareProgress {
 
 export async function shareLog(content: string, name: string): Promise<Share> {
   return invoke<Share>("share_log", { content, name });
+}
+
+export async function getOwnShares(): Promise<OwnShare[]> {
+  return invoke<OwnShare[]>("get_own_shares");
 }
 
 export async function getShareChoices(): Promise<ShareChoices> {

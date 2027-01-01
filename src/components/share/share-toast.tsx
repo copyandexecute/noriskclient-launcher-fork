@@ -8,7 +8,7 @@ import { useThemeStore } from "../../store/useThemeStore";
 import { getBorderRadiusClass } from "../ui/design-system";
 import { logError } from "../../utils/logging-utils";
 
-function openSharePage(url: string) {
+export function openSharePage(url: string) {
   openExternalUrl(url).catch((e) => logError(`Could not open the share: ${e}`));
 }
 
