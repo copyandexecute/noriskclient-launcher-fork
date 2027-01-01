@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { ExportPackFormat, ExportProfileParams, MissingMod, Profile } from "../../../types/profile";
+import type { ExportPackFormat, ExportProfileParams, MissingMod, Profile, ServerModReview } from "../../../types/profile";
 import { SearchStyleInput } from "../../ui/Input";
 import { Checkbox } from "../../ui/Checkbox";
 import { Tooltip } from "../../ui/Tooltip";
@@ -16,12 +16,14 @@ import { exportStepText, useExportProgress } from "../../../hooks/useExportProgr
 import { parseErrorMessage } from "../../../utils/error-utils";
 import { useGlobalModal } from "../../../hooks/useGlobalModal";
 import { ExportMissingModsModal } from "../../modals/ExportMissingModsModal";
+import { ExportServerModsModal } from "../../modals/ExportServerModsModal";
 
 const EXPORT_FORMATS: {
   value: ExportPackFormat;
   labelKey: string;
   extension: string;
-  image: string;
+  image?: string;
+  icon?: string;
   disabled?: boolean;
 }[] = [
   {
@@ -41,6 +43,12 @@ const EXPORT_FORMATS: {
     labelKey: "export.format_curseforge",
     extension: "zip",
     image: "https://cdn.norisk.gg/misc/curseforge.webp",
+  },
+  {
+    value: "server",
+    labelKey: "export.format_server",
+    extension: "server.zip",
+    icon: "solar:server-bold",
   },
 ];
 
@@ -141,6 +149,9 @@ export function ExportSettingsTab({
       if (outcome.status === "missing_mods") {
         toast.dismiss(toastId);
         askAboutMissingMods(params, outcome.missing_mods);
+      } else if (outcome.status === "review_server_mods") {
+        toast.dismiss(toastId);
+        reviewServerMods(params, outcome);
       } else if (outcome.missing_mods.length > 0) {
         toast.success(
           t('export.export_success_missing', { path: outcome.path, count: outcome.missing_mods.length }),
@@ -171,6 +182,24 @@ export function ExportSettingsTab({
         missingMods={missingMods}
         onExportAnyway={() => exportAgain(true)}
         onRetry={() => exportAgain(false)}
+        onClose={() => hideModal(modalId)}
+      />
+    ));
+  };
+
+  const reviewServerMods = (params: ExportProfileParams, review: ServerModReview) => {
+    const modalId = `export-server-mods-${params.profile_id}`;
+    showModal(modalId, (
+      <ExportServerModsModal
+        review={review}
+        onExport={(leftOutMods) => {
+          hideModal(modalId);
+          void runExport({ ...params, left_out_mods: leftOutMods, allow_missing_mods: true });
+        }}
+        onRetry={() => {
+          hideModal(modalId);
+          void runExport(params);
+        }}
         onClose={() => hideModal(modalId)}
       />
     ));
@@ -255,6 +284,10 @@ export function ExportSettingsTab({
                   : t(format.labelKey);
 
                 const isBlocked = isLocked || isExporting;
+                const imageClass = cn(
+                  "w-full h-full object-contain",
+                  !isSelected && !isLocked && "opacity-70",
+                );
 
                 return (
                   <Tooltip key={format.value} content={label} position="top">
@@ -285,14 +318,11 @@ export function ExportSettingsTab({
                           : undefined
                       }
                     >
-                      <img
-                        src={format.image}
-                        alt=""
-                        className={cn(
-                          "w-full h-full object-contain",
-                          !isSelected && !isLocked && "opacity-70",
-                        )}
-                      />
+                      {format.icon ? (
+                        <Icon icon={format.icon} className={cn("text-white", imageClass)} />
+                      ) : (
+                        <img src={format.image} alt="" className={imageClass} />
+                      )}
                     </button>
                   </Tooltip>
                 );
@@ -314,7 +344,7 @@ export function ExportSettingsTab({
             {t('export.select_files_title')}
           </h4>
           <p className="text-xs text-white/70 mb-3 font-minecraft tracking-wide">
-            {t('export.select_files_description')}
+            {t(exportFormat === "server" ? 'export.server_description' : 'export.select_files_description')}
           </p>
           <ExportFileSelector
             profileId={profile.id}

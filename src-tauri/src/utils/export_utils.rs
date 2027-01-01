@@ -1,5 +1,6 @@
 use crate::config::{ProjectDirsExt, LAUNCHER_DIRECTORY};
 use crate::error::{AppError, Result};
+use crate::integrations::server_mods::ServerModChoice;
 use crate::minecraft::downloads::mod_downloader::ModDownloadService;
 use crate::state::profile_state::{self, Mod, ModSource, Profile};
 use crate::state::state_manager::State;
@@ -94,6 +95,11 @@ pub enum PackExportOutcome {
     MissingMods {
         missing_mods: Vec<MissingMod>,
     },
+    ReviewServerMods {
+        missing_mods: Vec<MissingMod>,
+        mods: Vec<ServerModChoice>,
+        modrinth_reachable: bool,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -117,7 +123,7 @@ impl ExportMode {
     }
 }
 
-fn is_in_managed_mod_dir(rel_path: &str) -> bool {
+pub(crate) fn is_in_managed_mod_dir(rel_path: &str) -> bool {
     rel_path
         .strip_prefix("mods/nrc-")
         .is_some_and(|rest| rest.contains('/'))

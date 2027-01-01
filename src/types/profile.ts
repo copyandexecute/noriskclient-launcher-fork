@@ -305,7 +305,7 @@ export interface CopyProfileParams {
   copy_all_files?: boolean;
 }
 
-export type ExportPackFormat = "noriskpack" | "mrpack" | "curseforge";
+export type ExportPackFormat = "noriskpack" | "mrpack" | "curseforge" | "server";
 
 export interface ExportProfileParams {
   profile_id: string;
@@ -314,6 +314,7 @@ export interface ExportProfileParams {
   open_folder: boolean;
   format?: ExportPackFormat;
   allow_missing_mods?: boolean;
+  left_out_mods?: string[];
 }
 
 export interface MissingMod {
@@ -323,7 +324,30 @@ export interface MissingMod {
 
 export type PackExportOutcome =
   | { status: "exported"; path: string; missing_mods: MissingMod[] }
-  | { status: "missing_mods"; missing_mods: MissingMod[] };
+  | { status: "missing_mods"; missing_mods: MissingMod[] }
+  | ({ status: "review_server_mods" } & ServerModReview);
+
+export type ServerModReason =
+  | "client_only_mod"
+  | "client_only_modrinth"
+  | "loads_client_code"
+  | "only_client_entry"
+  | "unneeded_library"
+  | "maybe_client_only";
+
+export interface ServerModChoice {
+  file_name: string;
+  name: string;
+  reason: ServerModReason;
+  left_out: boolean;
+  needs: string[];
+}
+
+export interface ServerModReview {
+  missing_mods: MissingMod[];
+  mods: ServerModChoice[];
+  modrinth_reachable: boolean;
+}
 
 // --- Payload for upload_profile_icon command ---
 export interface UploadProfileIconPayload {

@@ -10,4 +10,6 @@ mod mrpack;
 mod norisk_packs;
 mod pack_preview;
 mod provenance;
+mod server_export;
+mod server_mods;
 mod unified_mod;
