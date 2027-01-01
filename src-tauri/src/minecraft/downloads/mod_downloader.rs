@@ -12,7 +12,7 @@ use std::sync::Arc;
 use tokio::fs::{self, read_dir};
 
 const HASH_CONCURRENCY: usize = 8;
-const MOD_CACHE_DIR_NAME: &str = "mod_cache";
+pub(crate) const MOD_CACHE_DIR_NAME: &str = "mod_cache";
 
 pub struct ModDownloadService {
     concurrent_downloads: usize,

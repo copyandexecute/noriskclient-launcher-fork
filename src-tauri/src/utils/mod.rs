@@ -14,6 +14,7 @@ pub mod api_base;
 #[cfg(desktop)]
 pub mod asset_sync;
 pub mod background_media;
+pub mod command_line;
 #[cfg(desktop)]
 pub mod content_copy;
 #[cfg(desktop)]
@@ -91,6 +92,8 @@ pub mod clip_toast_x11;
 pub mod import_safety; // Strips execution/path primitives out of untrusted imported packs
 #[cfg(desktop)]
 pub mod java_detector; // Java detector to find Java installations
+#[cfg(desktop)]
+pub mod crash_reports;
 #[cfg(desktop)]
 pub mod log_archive; // Archives per-session game logs centrally
 #[cfg(desktop)]

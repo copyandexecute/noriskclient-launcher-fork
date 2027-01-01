@@ -7,7 +7,9 @@ mod backup_utils;
 #[cfg(target_os = "linux")]
 mod capture_runtime;
 mod clip_library;
+mod command_line;
 mod content_copy;
+mod crash_reports;
 mod mod_config;
 mod mod_icon;
 mod norisk_dependencies;
