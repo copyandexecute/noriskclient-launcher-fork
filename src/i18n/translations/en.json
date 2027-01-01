@@ -10,6 +10,8 @@
   "news.title": "News",
   "news.no_news_available": "No news available at the moment.",
   "news.item": "News Item",
+  "client_release.title": "New in NoRisk Client",
+  "client_release.new": "New",
   "settings.tabs.general": "General",
   "settings.tabs.appearance": "Design",
   "settings.tabs.ads": "Ads & Privacy",

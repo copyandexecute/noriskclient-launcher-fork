@@ -1,6 +1,7 @@
 mod account_skins;
 mod cape_browse;
 mod client_backend;
+mod client_release;
 mod cosmetic_pack_api;
 mod duplicate_mods;
 mod forge_patched_jar;

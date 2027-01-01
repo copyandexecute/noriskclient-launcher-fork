@@ -62,6 +62,8 @@
   "news.title": "Новости",
   "news.no_news_available": "Новостей пока нет.",
   "news.item": "Новость",
+  "client_release.title": "Новое в NoRisk Client",
+  "client_release.new": "Новое",
   "settings.tabs.general": "Общие",
   "settings.tabs.appearance": "Оформление",
   "settings.tabs.ads": "Реклама и конфиденциальность",

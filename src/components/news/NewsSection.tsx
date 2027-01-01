@@ -9,13 +9,16 @@ import { NewsCard } from "../ui/NewsCard";
 import { useThemeStore } from "../../store/useThemeStore";
 import { AdventCalendarLink } from "./AdventCalendarLink";
 import { NEWS_PAGE_SIZE, useNewsStore } from "../../store/useNewsStore";
-import { newsLocale } from "../../types/launcherNews";
+import { newsLocale, type LauncherNewsItem } from "../../types/launcherNews";
+import { releasePublishedAt } from "../../lib/client-release";
+import { ClientReleaseCard, useLatestClientRelease } from "./ClientReleaseCard";
 
 export function NewsSection({ className }: { className?: string }) {
   const { t } = useTranslation();
   const accentColor = useThemeStore((state) => state.accentColor);
   const locale = newsLocale(useThemeStore((state) => state.language));
 
+  const release = useLatestClientRelease(locale);
   const { items, page, totalPages, error, setFirstPage, appendPage, setError } = useNewsStore();
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreFailed, setMoreFailed] = useState(false);
@@ -59,8 +62,27 @@ export function NewsSection({ className }: { className?: string }) {
     return () => clearInterval(interval);
   }, [loadNews]);
 
+  const renderItem = (item: LauncherNewsItem) => {
+    const displayTitle = item.title[locale] || item.title.en || t('news.item');
+    const postUrl = item.url?.[locale] || item.url?.en;
+
+    return (
+      <NewsCard
+        key={item.id}
+        title={displayTitle}
+        imageUrl={item.thumbnailUrl}
+        accent={accentColor.value}
+        onOpen={
+          postUrl
+            ? () => openExternalUrl(postUrl).catch((err) => console.error("Failed to open URL:", err))
+            : undefined
+        }
+      />
+    );
+  };
+
   const renderContent = () => {
-    if (error && items.length === 0) {
+    if (error && items.length === 0 && !release) {
       return (
         <div className="text-center p-2">
           <Icon
@@ -72,7 +94,7 @@ export function NewsSection({ className }: { className?: string }) {
       );
     }
 
-    if (items.length === 0) {
+    if (items.length === 0 && !release) {
       return (
         <div className="text-center p-2">
           <Icon
@@ -84,26 +106,15 @@ export function NewsSection({ className }: { className?: string }) {
       );
     }
 
+    const releasedAt = release ? releasePublishedAt(release.date) : 0;
+    const newerItems = items.filter((item) => item.publishedAt > releasedAt);
+    const olderItems = items.slice(newerItems.length);
+
     return (
       <div className="flex flex-col space-y-1 w-full">
-        {items.map((item) => {
-          const displayTitle = item.title[locale] || item.title.en || t('news.item');
-          const postUrl = item.url?.[locale] || item.url?.en;
-
-          return (
-            <NewsCard
-              key={item.id}
-              title={displayTitle}
-              imageUrl={item.thumbnailUrl}
-              accent={accentColor.value}
-              onOpen={
-                postUrl
-                  ? () => openExternalUrl(postUrl).catch((err) => console.error("Failed to open URL:", err))
-                  : undefined
-              }
-            />
-          );
-        })}
+        {newerItems.map(renderItem)}
+        {release && <ClientReleaseCard release={release} locale={locale} />}
+        {olderItems.map(renderItem)}
         {page < totalPages &&
           (moreFailed ? (
             <button

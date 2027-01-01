@@ -62,6 +62,8 @@
   "news.title": "समाचार",
   "news.no_news_available": "फिलहाल कोई समाचार उपलब्ध नहीं है।",
   "news.item": "समाचार आइटम",
+  "client_release.title": "NoRisk Client में नया",
+  "client_release.new": "नया",
   "settings.tabs.general": "सामान्य",
   "settings.tabs.appearance": "डिज़ाइन",
   "settings.tabs.ads": "विज्ञापन और गोपनीयता",

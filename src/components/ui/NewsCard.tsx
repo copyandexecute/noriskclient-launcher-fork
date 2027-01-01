@@ -6,10 +6,11 @@ interface NewsCardProps {
   title: string;
   imageUrl: string;
   accent: string;
+  badge?: string;
   onOpen?: () => void;
 }
 
-export function NewsCard({ title, imageUrl, accent, onOpen }: NewsCardProps) {
+export function NewsCard({ title, imageUrl, accent, badge, onOpen }: NewsCardProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const showImage = Boolean(imageUrl) && imageUrl !== failedUrl;
   const Wrapper = onOpen ? "button" : "div";
@@ -58,6 +59,11 @@ export function NewsCard({ title, imageUrl, accent, onOpen }: NewsCardProps) {
         ) : (
           <span className="absolute inset-0 flex items-center justify-center bg-white/5">
             <Icon icon="pixel:newspaper-solid" className="h-8 w-8 text-white/50" />
+          </span>
+        )}
+        {badge && (
+          <span className="absolute left-1.5 top-1.5 rounded bg-black/70 px-1.5 py-0.5 font-smallcaps text-sm leading-none text-[var(--news-accent)]">
+            {badge}
           </span>
         )}
         {onOpen && (
