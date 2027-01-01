@@ -8,7 +8,7 @@ use crate::state::profile_state::{
     self, CustomModInfo, Mod, ModLoader, ModSource, NoriskModIdentifier, Profile,
 };
 use crate::utils::download_utils::DownloadUtils;
-use crate::utils::dropped_content::{self, DroppedKind};
+use crate::utils::dropped_content::{self, DroppedKind, LEGACY_FORGE_METADATA};
 use crate::utils::mod_config::read_mod_ids;
 use crate::utils::world_archive::contains_world;
 use async_zip::tokio::read::seek::ZipFileReader;
@@ -599,7 +599,7 @@ pub async fn resolve_profile_mod(
     }
 
     if loader_skip.is_some() && mod_info.known_mod_loaders().is_none() {
-        let found = jar_loaders(&mod_cache_dir.join(&filename)).await;
+        let found = jar_loaders(&mod_cache_dir.join(&filename), minecraft_version).await;
         if !found.is_empty() {
             info!(
                 "Read loaders {:?} from the jar of profile mod '{}'",
@@ -733,16 +733,26 @@ async fn is_world_archive(file: PathBuf) -> bool {
         .is_ok_and(|found| found.unwrap_or(false))
 }
 
-pub async fn jar_loaders(jar: &Path) -> Vec<ModLoader> {
+const LAST_VERSION_WITHOUT_FORGE_MANIFEST: &str = "1.12.2";
+
+pub async fn jar_loaders(jar: &Path, minecraft_version: &str) -> Vec<ModLoader> {
     let names = jar_entry_names(jar).await;
-    ModLoader::MODDED
+    let has_file = |file: &str| names.iter().any(|name| name == file);
+    let mut loaders: Vec<ModLoader> = ModLoader::MODDED
         .into_iter()
-        .filter(|loader| {
-            loader
-                .jar_manifest()
-                .is_some_and(|manifest| names.iter().any(|name| name == manifest))
-        })
-        .collect()
+        .filter(|loader| loader.jar_manifest().is_some_and(has_file))
+        .collect();
+
+    let forge_needs_manifest =
+        compare_versions(minecraft_version, LAST_VERSION_WITHOUT_FORGE_MANIFEST).is_gt();
+    if forge_needs_manifest || loaders.contains(&ModLoader::Forge) {
+        return loaders;
+    }
+    let has_code = || names.iter().any(|name| name.ends_with(".class"));
+    if has_file(LEGACY_FORGE_METADATA) || (loaders.is_empty() && has_code()) {
+        loaders.push(ModLoader::Forge);
+    }
+    loaders
 }
 
 const CONNECTOR_PACKAGE: &str = "org/sinytra/connector/";

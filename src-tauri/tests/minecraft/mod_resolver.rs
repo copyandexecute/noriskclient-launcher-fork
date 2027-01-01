@@ -139,10 +139,28 @@ async fn jar_loaders_reads_every_manifest() {
             "META-INF/neoforge.mods.toml",
         ],
     );
-    assert_eq!(jar_loaders(&all).await, ModLoader::MODDED.to_vec());
+    assert_eq!(jar_loaders(&all, "1.21.1").await, ModLoader::MODDED.to_vec());
     let dh = jar_with(dir.path(), DH, BOTH);
-    assert_eq!(jar_loaders(&dh).await, vec![ModLoader::Fabric, ModLoader::NeoForge]);
-    assert!(jar_loaders(&dir.path().join("missing.jar")).await.is_empty());
+    assert_eq!(jar_loaders(&dh, "1.21.1").await, vec![ModLoader::Fabric, ModLoader::NeoForge]);
+    assert!(jar_loaders(&dir.path().join("missing.jar"), "1.21.1").await.is_empty());
+}
+
+#[tokio::test]
+async fn old_mods_without_a_loader_tag_are_forge_mods() {
+    let dir = tempfile::tempdir().unwrap();
+    for (minecraft_version, entries, expected) in [
+        ("1.7.10", &["mcmod.info", "a/Mod.class"][..], vec![ModLoader::Forge]),
+        ("1.12.2", &["a/CoreMod.class"][..], vec![ModLoader::Forge]),
+        ("1.12.2", &["fabric.mod.json", "mcmod.info"][..], vec![ModLoader::Fabric, ModLoader::Forge]),
+        ("1.8.9", &["fabric.mod.json", "a/Mod.class"][..], vec![ModLoader::Fabric]),
+        ("1.8.9", &["readme.txt"][..], vec![]),
+        ("1.13.2", &["mcmod.info", "a/Mod.class"][..], vec![]),
+        ("26.4.1", &["mcmod.info", "a/Mod.class"][..], vec![]),
+    ] {
+        jar_with(dir.path(), DH, entries);
+        let found = jar_loaders(&dir.path().join(DH), minecraft_version).await;
+        assert_eq!(found, expected, "{minecraft_version} {entries:?}");
+    }
 }
 
 #[tokio::test]
