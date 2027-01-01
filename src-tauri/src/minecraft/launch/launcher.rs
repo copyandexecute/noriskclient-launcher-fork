@@ -590,6 +590,10 @@ impl MinecraftLauncher {
                 ));
             }
             info!("[Sandbox] Starting the game in the sandbox");
+            if !sandbox.allow_network {
+                warn!("[Sandbox] Network access is off, the game cannot reach servers or sign in");
+                emit_progress_event(&state, EventType::SandboxWithoutNetwork, params.profile_id, "", 1.0, None).await.ok();
+            }
             GameCommand::Sandboxed(
                 summary
                     .launch_step(

@@ -3929,6 +3929,8 @@
   "sandbox.mode.default": "Użyj ustawienia globalnego",
   "sandbox.allow_network": "Dostęp do sieci",
   "sandbox.allow_network.description": "Gra może łączyć się z serwerami i usługami online.",
+  "sandbox.without_network": "Bez dostępu do sieci działa tylko tryb jednoosobowy. Serwery, logowanie i kosmetyki nie działają, a gra może pokazać „Session expired”.",
+  "sandbox.launch_without_network": "Gra uruchamia się bez internetu, bo dostęp do sieci jest wyłączony w ustawieniach piaskownicy. Serwery i logowanie nie będą działać.",
   "sandbox.allow_downloads": "Odczyt Pobranych",
   "sandbox.allow_downloads.description": "Mody mogą czytać pliki w folderze Pobrane.",
   "sandbox.allow_documents": "Odczyt Dokumentów",

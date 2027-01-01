@@ -49,6 +49,7 @@ pub enum EventType {
     MinecraftSkinChanged,
     Error,
     OfflineMode,
+    SandboxWithoutNetwork,
     LaunchSuccessful,
     CrashReportContentAvailable,
     MigrationStarted,

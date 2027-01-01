@@ -3929,6 +3929,8 @@
   "sandbox.mode.default": "Глобальная настройка",
   "sandbox.allow_network": "Доступ к сети",
   "sandbox.allow_network.description": "Игра может подключаться к серверам и онлайн-сервисам.",
+  "sandbox.without_network": "Без доступа к сети работает только одиночная игра. Серверы, вход в аккаунт и косметика не работают, а в игре может появиться «Session expired».",
+  "sandbox.launch_without_network": "Игра запускается без интернета, потому что в настройках песочницы выключен доступ к сети. Серверы и вход в аккаунт работать не будут.",
   "sandbox.allow_downloads": "Чтение Загрузок",
   "sandbox.allow_downloads.description": "Моды могут читать файлы в папке «Загрузки».",
   "sandbox.allow_documents": "Чтение Документов",
