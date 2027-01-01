@@ -40,6 +40,8 @@ pub mod hash_utils;
 pub mod capture_runtime;
 #[cfg(desktop)]
 pub mod clip_library;
+#[cfg(desktop)]
+pub mod storage_usage;
 pub mod mp4_probe;
 #[cfg(desktop)]
 pub mod clip_overlay;

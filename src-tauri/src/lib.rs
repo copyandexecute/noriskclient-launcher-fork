@@ -814,6 +814,10 @@ pub fn run() {
             #[cfg(desktop)]
             get_profile_directory_size,
             #[cfg(desktop)]
+            commands::storage_command::get_storage_report,
+            #[cfg(desktop)]
+            commands::storage_command::empty_trash,
+            #[cfg(desktop)]
             commands::mod_config_command::list_mod_config_files,
             #[cfg(desktop)]
             commands::mod_config_command::read_mod_config_file,

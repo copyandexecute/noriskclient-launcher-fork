@@ -52,6 +52,7 @@ mod screen_time;
 mod security_utils;
 mod server_list;
 mod startup_failure;
+mod storage_usage;
 mod streaming_detect;
 mod updater_utils;
 #[cfg(target_os = "linux")]
