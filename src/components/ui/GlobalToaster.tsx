@@ -1,6 +1,7 @@
 import type React from "react";
 import { useEffect, useRef } from "react";
 import { toast as hotToast, Toaster as HotToaster, ToastBar, useToasterStore } from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { gsap } from "gsap";
 import { useThemeStore } from "../../store/useThemeStore";
 import { isMobile } from "../../lib/platform";
@@ -30,6 +31,21 @@ function PlayerToastContent({ message, uuid }: { message: string; uuid: string }
       )}
       <span>{message}</span>
     </div>
+  );
+}
+
+function ToastCloseButton({ id }: { id: string }) {
+  const { t } = useTranslation();
+
+  return (
+    <button
+      type="button"
+      aria-label={t("common.close")}
+      className="flex-shrink-0 self-start -mr-3 px-2 py-1 text-lg leading-none opacity-70 transition-opacity hover:opacity-100"
+      onClick={() => hotToast.dismiss(id)}
+    >
+      ✕
+    </button>
   );
 }
 
@@ -199,7 +215,15 @@ export function GlobalToaster() {
                 ...(isMobile ? { width: "100%", maxWidth: "none", justifyContent: "flex-start" } : {}),
                 animation: REDUCED_MOTION ? undefined : item.visible ? ENTER : LEAVE,
               }}
-            />
+            >
+              {({ icon, message }) => (
+                <>
+                  {icon}
+                  {message}
+                  {!isMobile && <ToastCloseButton id={item.id} />}
+                </>
+              )}
+            </ToastBar>
           </div>
         )}
       </HotToaster>
