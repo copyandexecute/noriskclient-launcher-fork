@@ -8,7 +8,10 @@ import { toggleContentsFromProfile } from "./content-service";
 import { getLocalContent } from "./profile-service";
 import UnifiedService from "./unified-service";
 
-export async function loadVersionChangePlan(profile: Profile, gameVersion: string): Promise<VersionChangePlan> {
+export async function loadVersionChangePlan(
+  profile: Pick<Profile, "id" | "loader">,
+  gameVersion: string,
+): Promise<VersionChangePlan> {
   const mods = await getLocalContent({
     profile_id: profile.id,
     content_type: ContentType.Mod,

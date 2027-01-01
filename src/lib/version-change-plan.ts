@@ -2,6 +2,7 @@ import type { LocalContentItem } from "../types/profile";
 import type { UnifiedVersion } from "../types/unified";
 
 export interface VersionChangePlan {
+  supported: LocalContentItem[];
   updates: { mod: LocalContentItem; version: UnifiedVersion }[];
   unsupported: LocalContentItem[];
   unknown: LocalContentItem[];
@@ -11,15 +12,20 @@ export function modName(mod: LocalContentItem): string {
   return mod.modrinth_info?.name ?? mod.curseforge_info?.name ?? mod.filename;
 }
 
+export function namesOf(mods: LocalContentItem[]): string {
+  return mods.map(modName).sort((a, b) => a.localeCompare(b)).join(", ");
+}
+
 export function planVersionChange(
   mods: LocalContentItem[],
   versionFor: (mod: LocalContentItem) => UnifiedVersion | undefined,
   modrinthAnswered: boolean,
 ): VersionChangePlan {
-  const plan: VersionChangePlan = { updates: [], unsupported: [], unknown: [] };
+  const plan: VersionChangePlan = { supported: [], updates: [], unsupported: [], unknown: [] };
   for (const mod of mods) {
     const version = versionFor(mod);
     if (version) {
+      if (!mod.is_disabled) plan.supported.push(mod);
       const installed = mod.modrinth_info?.version_id ?? mod.curseforge_info?.file_id;
       if (version.id !== installed) plan.updates.push({ mod, version });
       continue;
