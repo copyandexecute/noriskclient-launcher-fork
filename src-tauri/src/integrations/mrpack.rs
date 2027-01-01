@@ -59,6 +59,9 @@ pub const FABRIC_LOADER_DEPENDENCY: &str = "fabric-loader";
 pub const QUILT_LOADER_DEPENDENCY: &str = "quilt-loader";
 pub const NEOFORGE_DEPENDENCY: &str = "neoforge";
 
+const OVERRIDES_PREFIX: &str = "overrides/";
+const CLIENT_OVERRIDES_PREFIX: &str = "client-overrides/";
+
 /// Determines the ModLoader and its version from the manifest dependencies.
 fn determine_loader_from_dependencies(
     dependencies: &HashMap<String, String>,
@@ -561,8 +564,9 @@ pub async fn resolve_manifest_files(manifest: &ModrinthIndex) -> Result<Vec<Mod>
 
 fn bundled_mod_file_name(entry_name: &str) -> Option<String> {
     let relative = entry_name
-        .strip_prefix("overrides/mods/")
-        .or_else(|| entry_name.strip_prefix("client-overrides/mods/"))?;
+        .strip_prefix(OVERRIDES_PREFIX)
+        .or_else(|| entry_name.strip_prefix(CLIENT_OVERRIDES_PREFIX))?
+        .strip_prefix("mods/")?;
     if !relative.to_ascii_lowercase().ends_with(".jar") {
         return None;
     }
@@ -571,13 +575,18 @@ fn bundled_mod_file_name(entry_name: &str) -> Option<String> {
 
 pub async fn extract_bundled_mods(pack_path: &Path, target_dir: &Path) -> Result<Vec<PathBuf>> {
     let mut zip = open_archive(pack_path).await?;
+    let archive_names = entry_names(zip.file());
     let bundled: Vec<(usize, String)> = zip
         .file()
         .entries()
         .iter()
         .enumerate()
         .filter_map(|(index, entry)| {
-            bundled_mod_file_name(entry.filename().as_str().ok()?).map(|name| (index, name))
+            let entry_name = entry.filename().as_str().ok()?;
+            if is_replaced_by_client_override(entry_name, &archive_names) {
+                return None;
+            }
+            bundled_mod_file_name(entry_name).map(|name| (index, name))
         })
         .collect();
 
@@ -597,6 +606,19 @@ pub async fn extract_bundled_mods(pack_path: &Path, target_dir: &Path) -> Result
         }
     }
     Ok(extracted)
+}
+
+fn entry_names(archive: &async_zip::ZipFile) -> HashSet<String> {
+    archive
+        .entries()
+        .iter()
+        .filter_map(|entry| entry.filename().as_str().ok().map(str::to_string))
+        .collect()
+}
+
+pub fn is_replaced_by_client_override(name: &str, archive_names: &HashSet<String>) -> bool {
+    name.strip_prefix(OVERRIDES_PREFIX)
+        .is_some_and(|path| !path.is_empty() && !path.ends_with('/') && archive_names.contains(&format!("{CLIENT_OVERRIDES_PREFIX}{path}")))
 }
 
 /// Extracts files from the "overrides" or "client-overrides" directory within a .mrpack archive
@@ -656,12 +678,15 @@ pub async fn extract_mrpack_overrides(
         num_entries
     );
 
+    let archive_names = entry_names(zip_lister.file());
+
     // Count override files for progress tracking
     let mut override_file_count = 0usize;
     for index in 0..num_entries {
         if let Some(entry) = zip_lister.file().entries().get(index) {
             if let Ok(name) = entry.filename().as_str() {
-                if (name.starts_with("overrides/") || name.starts_with("client-overrides/")) && !name.ends_with('/') {
+                let is_override = name.starts_with(OVERRIDES_PREFIX) || name.starts_with(CLIENT_OVERRIDES_PREFIX);
+                if is_override && !name.ends_with('/') && !is_replaced_by_client_override(name, &archive_names) {
                     override_file_count += 1;
                 }
             }
@@ -704,11 +729,15 @@ pub async fn extract_mrpack_overrides(
             entry_uncompressed_size = entry.uncompressed_size();
         }
 
+        if is_replaced_by_client_override(&entry_filename_str, &archive_names) {
+            continue;
+        }
+
         let (is_override_type, path_prefix_to_strip) =
-            if entry_filename_str.starts_with("overrides/") {
-                (true, "overrides/")
-            } else if entry_filename_str.starts_with("client-overrides/") {
-                (true, "client-overrides/")
+            if entry_filename_str.starts_with(OVERRIDES_PREFIX) {
+                (true, OVERRIDES_PREFIX)
+            } else if entry_filename_str.starts_with(CLIENT_OVERRIDES_PREFIX) {
+                (true, CLIENT_OVERRIDES_PREFIX)
             } else {
                 (false, "")
             };
