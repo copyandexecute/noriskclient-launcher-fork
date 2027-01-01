@@ -1,15 +1,16 @@
 use crate::error::{AppError, Result};
+use crate::utils::command_line::split_command;
 use std::path::Path;
 use std::process::Command;
 
 pub fn run_pre_launch_hook(hook: &str, game_directory: &Path) -> Result<()> {
-    let mut parts = hook.split(' ');
-    let Some(program) = parts.next() else {
+    let parts = split_command(hook);
+    let Some((program, args)) = parts.split_first() else {
         return Ok(());
     };
 
     let status = Command::new(program)
-        .args(parts)
+        .args(args)
         .current_dir(game_directory)
         .status()
         .map_err(|e| {
