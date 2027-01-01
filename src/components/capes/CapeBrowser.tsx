@@ -42,6 +42,10 @@ import { ConfirmDeletionModal } from "./ConfirmDeletionModal";
 import { CapeGuidelinesModal } from "./CapeGuidelinesModal";
 import { isCapeInReview } from "../../utils/cape-error-translations";
 import { translateApiError } from "../../utils/nrc-error-translations";
+import { capeTagsEnabled } from "../../services/feature-flags-service";
+import { useFeatureFlagsStore } from "../../store/feature-flags-store";
+import { capeTagLabelKey, findCapeTag, type CapeTag } from "../../lib/cape-tags";
+import { CapeTagChips } from "./CapeTagChips";
 import { isExperimentalMode } from "../../services/launcher-config-service";
 
 const PAGE_SIZE = 100;
@@ -83,6 +87,8 @@ export function CapeBrowser(): JSX.Element {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isExperimental, setIsExperimental] = useState(false);
   const [isModerator, setIsModerator] = useState(false);
+  const tagsEnabled = useFeatureFlagsStore((state) => capeTagsEnabled(state.flags));
+  const isBrowsingAll = !filters.showOwnedOnly && !filters.showFavoritesOnly && !filters.showVanillaOnly;
 
   useEffect(() => {
     isExperimentalMode().then(setIsExperimental).catch(() => {});
@@ -184,11 +190,11 @@ export function CapeBrowser(): JSX.Element {
       return myCapes;
     }
 
-    if (filters.showFavoritesOnly) {
+    if (filters.showFavoritesOnly || filters.tag) {
       return allCapes;
     }
     return [createNoCapePlaceholder(), ...allCapes];
-  }, [filters.showOwnedOnly, filters.showFavoritesOnly, filters.showVanillaOnly, myCapes, allCapes, vanillaCapes, favoriteCapeIds, searchQuery]); // Add searchQuery to trigger re-render when search changes
+  }, [filters.showOwnedOnly, filters.showFavoritesOnly, filters.showVanillaOnly, filters.tag, myCapes, allCapes, vanillaCapes, favoriteCapeIds, searchQuery]); // Add searchQuery to trigger re-render when search changes
 
   const paginationInfo = useMemo(() => {
     // When searching, always use allPagination for search results
@@ -414,6 +420,7 @@ export function CapeBrowser(): JSX.Element {
               currentFilters.timeFrame === ""
                 ? undefined
                 : currentFilters.timeFrame,
+            tag: currentFilters.tag,
           };
           response = await browseCapes(browseOptions);
           nextCursorRef.current = response.nextCursor;
@@ -606,9 +613,28 @@ export function CapeBrowser(): JSX.Element {
   const handleSearchEnter = (value: string) => {
     // Immediately trigger search when Enter is pressed
     // This bypasses the debouncing for instant search
-    if (!isLoadingRef.current) {
-      fetchCapesData(0, filters, value, false);
+    if (isLoadingRef.current) return;
+
+    const tag = tagsEnabled && !filters.showVanillaOnly
+      ? findCapeTag(value, (candidate) => t(capeTagLabelKey(candidate)))
+      : undefined;
+    if (tag) {
+      browseTag(tag);
+      return;
     }
+
+    const newFilters = value.trim() ? { ...filters, tag: undefined } : filters;
+    setFilters(newFilters);
+    fetchCapesData(0, newFilters, value, false);
+  };
+
+  const browseTag = (tag: CapeTag | undefined) => {
+    if (isLoadingRef.current) return;
+    const newFilters = { ...filters, showOwnedOnly: false, showFavoritesOnly: false, showVanillaOnly: false, tag };
+    setFilters(newFilters);
+    setSearchQuery("");
+    setCurrentPage(0);
+    fetchCapesData(0, newFilters, "", false);
   };
 
 
@@ -850,7 +876,7 @@ export function CapeBrowser(): JSX.Element {
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   onClick={() => {
-                    const newFilters = { ...filters, showOwnedOnly: false, showFavoritesOnly: false, showVanillaOnly: false };
+                    const newFilters = { ...filters, showOwnedOnly: false, showFavoritesOnly: false, showVanillaOnly: false, tag: undefined };
                     setFilters(newFilters);
                     setSearchQuery("");
                     setCurrentPage(0);
@@ -877,7 +903,7 @@ export function CapeBrowser(): JSX.Element {
                 <button
                   onClick={() => {
                     if (!activeAccount) return;
-                    const newFilters = { ...filters, showOwnedOnly: true, showFavoritesOnly: false, showVanillaOnly: false };
+                    const newFilters = { ...filters, showOwnedOnly: true, showFavoritesOnly: false, showVanillaOnly: false, tag: undefined };
                     setFilters(newFilters);
                     setSearchQuery("");
                     setCurrentPage(0);
@@ -905,7 +931,7 @@ export function CapeBrowser(): JSX.Element {
 
                 <button
                   onClick={() => {
-                    const newFilters = { ...filters, showOwnedOnly: false, showFavoritesOnly: true, showVanillaOnly: false };
+                    const newFilters = { ...filters, showOwnedOnly: false, showFavoritesOnly: true, showVanillaOnly: false, tag: undefined };
                     setFilters(newFilters);
                     setSearchQuery("");
                     setCurrentPage(0);
@@ -926,7 +952,7 @@ export function CapeBrowser(): JSX.Element {
                 <button
                   onClick={() => {
                     if (!activeAccount) return;
-                    const newFilters = { ...filters, showOwnedOnly: false, showFavoritesOnly: false, showVanillaOnly: true };
+                    const newFilters = { ...filters, showOwnedOnly: false, showFavoritesOnly: false, showVanillaOnly: true, tag: undefined };
                     setFilters(newFilters);
                     setSearchQuery("");
                     setCurrentPage(0);
@@ -954,7 +980,7 @@ export function CapeBrowser(): JSX.Element {
                   {!filters.showVanillaOnly ? (
                     <SearchWithFilters
                       compact
-                      placeholder={t('capes.searchPlayerPlaceholder')}
+                      placeholder={t(tagsEnabled ? 'capes.searchPlayerOrTagPlaceholder' : 'capes.searchPlayerPlaceholder')}
                       searchValue={searchQuery}
                       onSearchChange={handleSearchChange}
                       onSearchEnter={handleSearchEnter}
@@ -1032,6 +1058,14 @@ export function CapeBrowser(): JSX.Element {
                   )}
                 </div>
               </div>
+              {tagsEnabled && isBrowsingAll && (
+                <CapeTagChips
+                  selected={filters.tag ? [filters.tag] : []}
+                  onToggle={(tag) => browseTag(tag === filters.tag ? undefined : tag)}
+                  isDisabled={() => isLoading || isFetchingMore}
+                  className="mt-3"
+                />
+              )}
             </div>
             </>)}
 
@@ -1059,7 +1093,7 @@ export function CapeBrowser(): JSX.Element {
                 isLoading={isLoading}
                 isEquippingCapeId={isEquippingCapeId}
                 equippedCapeId={equippedCapeId}
-                searchQuery={searchQuery}
+                searchQuery={searchQuery || (filters.tag ? t(capeTagLabelKey(filters.tag)) : "")}
                 canDelete={(filters.showOwnedOnly && !!activeAccount) && !(searchQuery && searchQuery.trim() !== "") && !filters.showVanillaOnly}
                 onDeleteCape={handleDeleteCapeClick}
                 loadMoreItems={loadMoreCapes}

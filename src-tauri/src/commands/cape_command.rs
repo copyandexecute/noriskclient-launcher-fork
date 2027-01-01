@@ -17,6 +17,7 @@ pub struct BrowseCapesPayload {
     filter_has_elytra: Option<bool>,
     filter_creator: Option<String>,
     time_frame: Option<String>,
+    tag: Option<String>,
     norisk_token: Option<String>,
     request_uuid: Option<String>,
 }
@@ -98,6 +99,7 @@ pub async fn browse_capes(
         filter_has_elytra: payload.filter_has_elytra,
         filter_creator: filter_creator_uuid.as_ref(),
         time_frame: payload.time_frame.as_deref(),
+        tag: payload.tag.as_deref(),
     };
     let result = cape_api
         .browse_capes_page(
@@ -643,6 +645,7 @@ pub async fn delete_cape(
 #[tauri::command]
 pub async fn upload_cape(
     image_path: String,
+    tags: Option<Vec<String>>,
     norisk_token: Option<String>,
     player_uuid: Option<Uuid>,
 ) -> Result<CapeUploadResponse, CommandError> {
@@ -704,6 +707,7 @@ pub async fn upload_cape(
             &token_to_use,
             &uuid_to_use,
             &image_path_buf,
+            tags.as_deref().unwrap_or_default(),
             is_experimental,
         )
         .await

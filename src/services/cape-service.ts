@@ -114,17 +114,20 @@ export interface CapeUploadResponse {
  * Upload a new cape image for the active player
  *
  * @param imagePath Path to the cape image file (PNG)
+ * @param tags Tags other players can find the cape with
  * @param noriskToken Optional NoRisk token
  * @param playerUuid Optional UUID of the player (defaults to active account)
  * @returns A promise that resolves to the cape upload response with hash
  */
 export const uploadCape = (
   imagePath: string,
+  tags?: string[],
   noriskToken?: string,
   playerUuid?: string
 ): Promise<CapeUploadResponse> => {
   return invoke('upload_cape', {
     imagePath,
+    tags,
     noriskToken,
     playerUuid
   });

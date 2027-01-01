@@ -42,3 +42,12 @@ fn a_backend_without_names_still_lists_its_capes() {
     assert!(shown["capes"][0].get("creatorName").is_none());
     assert_eq!(shown["nextCursor"], "3:abc");
 }
+
+#[test]
+fn a_cape_keeps_the_tags_its_creator_picked() {
+    let mut tagged = cape();
+    tagged["tags"] = serde_json::json!(["nature", "cute"]);
+    let shown = page(serde_json::json!({ "capes": [tagged, cape()] }));
+    assert_eq!(shown["capes"][0]["tags"], serde_json::json!(["nature", "cute"]));
+    assert!(shown["capes"][1].get("tags").is_none());
+}

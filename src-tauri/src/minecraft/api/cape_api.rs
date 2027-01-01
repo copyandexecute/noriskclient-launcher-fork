@@ -36,6 +36,8 @@ pub struct CosmeticCape {
     pub blur_hash: Option<String>,
     #[serde(default, rename = "creatorName", skip_serializing_if = "Option::is_none")]
     pub creator_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
 }
 
 impl CosmeticCape {
@@ -108,6 +110,7 @@ pub struct CapeBrowseQuery<'a> {
     pub filter_has_elytra: Option<bool>,
     pub filter_creator: Option<&'a Uuid>,
     pub time_frame: Option<&'a str>,
+    pub tag: Option<&'a str>,
 }
 
 const LEGACY_CURSOR: &str = "page:";
@@ -228,7 +231,7 @@ impl CapeApi {
         }
         match self.browse_v2(norisk_token, query, cursor, limit, is_experimental).await? {
             Some(page) => Ok(page),
-            None if cursor.is_none() => {
+            None if cursor.is_none() && query.tag.is_none() => {
                 self.browse_legacy(norisk_token, query, 0, limit, request_uuid, is_experimental)
                     .await
             }
@@ -261,6 +264,9 @@ impl CapeApi {
         }
         if let Some(time_frame) = query.time_frame {
             params.insert("timeFrame", time_frame.to_string());
+        }
+        if let Some(tag) = query.tag {
+            params.insert("tag", tag.to_string());
         }
 
         let response = nrc_get(url)
@@ -502,6 +508,7 @@ impl CapeApi {
         norisk_token: &str,
         player_uuid: &Uuid,
         image_path: &PathBuf,
+        tags: &[String],
         is_experimental: bool,
     ) -> Result<CapeUploadResponse> {
         let endpoint = "cape";
@@ -525,6 +532,9 @@ impl CapeApi {
 
         let mut query_params = HashMap::new();
         query_params.insert("uuid", player_uuid.to_string());
+        if !tags.is_empty() {
+            query_params.insert("tags", tags.join(","));
+        }
 
         debug!(
             "[Cape API] Sending POST request with image data ({} bytes) and parameters: {:?}",
