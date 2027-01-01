@@ -15,7 +15,7 @@ export function FriendsScreen({ refreshing, onRetry }: FriendsScreenProps) {
 
   return (
     <div
-      className="fw-root relative flex h-full flex-col overflow-hidden !border-0 !bg-transparent !bg-none pt-[env(safe-area-inset-top)]"
+      className="fw-root relative flex h-full flex-col overflow-hidden !border-0 !bg-transparent !bg-none pt-[var(--screen-top,env(safe-area-inset-top))]"
     >
       {unavailableReason ? (
         <FriendsUnavailable message={unavailableReason} onRetry={onRetry} />

@@ -1,7 +1,6 @@
 import { memo, type MouseEvent } from "react";
 import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
-import type { FriendsFriendUser } from "../../../../store/friends-store";
 import type { ChatImage, ChatMessage } from "../../../../store/chat-store";
 import { imageBox } from "../../../../lib/chat-images";
 import { splitLinks } from "../../../../lib/text-links";
@@ -17,11 +16,11 @@ import type { Delivery } from "../../../../lib/outbox";
 import { DeliveryNote } from "./DeliveryNote";
 import { MessageActionBar, MessageQuote, MessageReactions } from "./MessageExtras";
 
-export function ConversationStart({ friend }: { friend: FriendsFriendUser }) {
+export function ConversationStart({ name, isGroup }: { name: string; isGroup: boolean }) {
   const { t } = useTranslation();
   return (
     <p className="fw-meta fw-faint px-5 pb-1 pt-6 text-center">
-      {t("chat.conversation_start", { name: friend.username })}
+      {t(isGroup ? "groups.start" : "chat.conversation_start", { name })}
     </p>
   );
 }
@@ -38,10 +37,10 @@ interface MessageRowProps {
   own: boolean;
   targeted: boolean;
   me: string | undefined;
-  friendUuid: string;
-  friendName: string;
+  nameOf: (uuid: string) => string;
+  showSender: boolean;
   backendActions: boolean;
-  onOpenProfile: () => void;
+  onOpenProfile: (uuid: string) => void;
   onAction: (id: MessageActionId, message: ChatMessage) => void;
   onMenu: (message: ChatMessage, event?: MouseEvent) => void;
   onReact: (message: ChatMessage, emoji: string) => void;
@@ -60,8 +59,8 @@ export const MessageRow = memo(function MessageRow({
   own,
   targeted,
   me,
-  friendUuid,
-  friendName,
+  nameOf,
+  showSender,
   backendActions,
   onOpenProfile,
   onAction,
@@ -71,6 +70,7 @@ export const MessageRow = memo(function MessageRow({
 }: MessageRowProps) {
   const { t } = useTranslation();
   const clock = formatClock(ts);
+  const sender = own ? "" : nameOf(message.senderId);
   const deleted = message.deleted;
   const actions = delivery ? [] : messageActions(message, own, backendActions);
   const menu = actions.length > 0 ? (event?: MouseEvent) => onMenu(message, event) : undefined;
@@ -86,7 +86,7 @@ export const MessageRow = memo(function MessageRow({
     <MessageActionBar actions={actions} onAction={(id) => onAction(id, message)} onMenu={menu} />
   );
   const reactions = backendActions && (
-    <MessageReactions message={message} me={me} friendName={friendName} onToggle={onReact} />
+    <MessageReactions message={message} me={me} nameOf={nameOf} onToggle={onReact} />
   );
 
   const dayDivider = newDay && ts > 0 && (
@@ -115,15 +115,16 @@ export const MessageRow = memo(function MessageRow({
         {!own && (
           <span className="fw-bubble-avatar" aria-hidden={!last}>
             {last && (
-              <button type="button" className="cursor-pointer" onClick={onOpenProfile} aria-label={friendName}>
-                <PlayerAvatar uuid={friendUuid} name={friendName} size={28} />
+              <button type="button" className="cursor-pointer" onClick={() => onOpenProfile(message.senderId)} aria-label={sender}>
+                <PlayerAvatar uuid={message.senderId} name={sender} size={28} />
               </button>
             )}
           </span>
         )}
         <div className="fw-message fw-message-bubble" {...frame}>
+          {showSender && first && !own && <p className="fw-meta fw-muted fw-bubble-sender">{sender}</p>}
           {backendActions && !deleted && message.replyTo && (
-            <MessageQuote reply={message.replyTo} original={original} me={me} friendName={friendName} onJump={onJump} />
+            <MessageQuote reply={message.replyTo} original={original} me={me} nameOf={nameOf} onJump={onJump} />
           )}
           <div
             className="fw-bubble"

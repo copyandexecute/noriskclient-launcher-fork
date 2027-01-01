@@ -6,7 +6,7 @@ use norisk_voice::audio::{AudioControls, AudioDevice, AudioStarted, CaptureSink,
 use norisk_voice::audio_thread::{AudioThread, StreamRequest};
 use norisk_voice::call::{CallEffect, CallMachine};
 use norisk_voice::control::{CallEndReason, ClientControl, SecretInfo, ServerControl, ShareToken};
-use norisk_voice::desktop::{input_devices, output_devices};
+use norisk_voice::device::{input_devices, output_devices};
 use norisk_voice::game_control::{ControlInput, GameControl, GameControlEvent};
 use norisk_voice::session::{IncomingAudio, Session, SessionConfig, SessionEvent};
 use norisk_voice::view::VoiceView;
@@ -26,6 +26,7 @@ pub enum Command {
     Connected,
     Disconnected,
     Call { players: Vec<Uuid> },
+    CallChat { chat: String },
     Join { group: Uuid },
     Decline { group: Uuid },
     Invite { players: Vec<Uuid> },
@@ -247,6 +248,7 @@ impl<O: Fn(Output)> Runtime<O> {
             Command::Connected => self.step(CallMachine::reconnected),
             Command::Disconnected => self.step(CallMachine::disconnected),
             Command::Call { players } => self.step(|m| m.call(players)),
+            Command::CallChat { chat } => self.step(|m| m.call_chat(chat)),
             Command::Join { group } => self.step(|m| m.join(group)),
             Command::Decline { group } => self.step(|m| m.decline(group)),
             Command::Invite { players } => self.step(|m| m.invite(players)),

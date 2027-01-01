@@ -1,6 +1,6 @@
 use crate::error::{AppError, CommandError};
 use crate::friends::api::FriendsApi;
-use crate::friends::chat::{ChatAuth, ChatBackend, ChatCapabilities, ChatMessage, ChatSummary, ImageUpload, MessagePage, OutgoingMessage, SyncedMessages};
+use crate::friends::chat::{ChatAuth, ChatBackend, ChatCapabilities, ChatMessage, ChatSummary, GroupChange, ImageUpload, MessagePage, OutgoingMessage, SyncedMessages};
 use crate::friends::models::{FriendRequestWithUsers, FriendsFriendUser, FriendsUser, OnlineState, StoredFriends};
 use crate::state::db::launcher_pool;
 use crate::state::offline_snapshot::{OfflineSnapshot, Part};
@@ -208,6 +208,18 @@ pub async fn get_private_chats() -> Result<Vec<ChatSummary>, CommandError> {
     let chats = ChatBackend::current().chats(&auth).await?;
     remember(auth.account, auth.is_experimental, Part::Chats, &chats).await;
     Ok(chats)
+}
+
+#[tauri::command]
+pub async fn create_group_chat(name: String, members: Vec<Uuid>) -> Result<ChatSummary, CommandError> {
+    let auth = chat_auth().await?;
+    Ok(ChatBackend::current().create_group(&auth, &name, &members).await?)
+}
+
+#[tauri::command(rename_all = "camelCase")]
+pub async fn change_group_chat(chat_id: String, change: GroupChange) -> Result<(), CommandError> {
+    let auth = chat_auth().await?;
+    Ok(ChatBackend::current().change_group(&auth, &chat_id, &change).await?)
 }
 
 #[tauri::command(rename_all = "camelCase")]

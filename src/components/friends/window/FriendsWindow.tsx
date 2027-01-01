@@ -17,6 +17,7 @@ import { BackgroundEffect } from "../../effects/BackgroundEffect";
 import { useBackgroundEffectStore } from "../../../store/background-effect-store";
 import { useQualitySettingsStore } from "../../../store/quality-settings-store";
 import { POPOUT_CHAT_UUID } from "./popout";
+import { friendConversation } from "./conversation";
 import { followFriends } from "../../../lib/friend-events";
 import { IncomingCallPopup } from "../../voice/IncomingCallPopup";
 import { VoiceSounds } from "../../voice/VoiceSounds";
@@ -109,7 +110,7 @@ export function FriendsWindow() {
         <FriendsUnavailable message={unavailableReason} onRetry={() => void refreshAll({ manual: true })} />
       ) : POPOUT_CHAT_UUID ? (
         <div className="relative z-10 flex min-h-0 flex-1">
-          {popoutFriend && <ChatView key={popoutFriend.uuid} friend={popoutFriend} />}
+          {popoutFriend && <ChatView key={popoutFriend.uuid} conversation={friendConversation(popoutFriend)} />}
         </div>
       ) : (
         <FriendsPanel

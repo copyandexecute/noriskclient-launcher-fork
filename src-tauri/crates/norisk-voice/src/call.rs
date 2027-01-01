@@ -338,9 +338,12 @@ impl CallMachine {
     fn on_snapshot(&mut self, snapshot: CallSnapshot) {
         let group = snapshot.group;
         let member = snapshot.has_member(self.me);
+        let was_member = self.calls.get(&group).is_some_and(|call| call.has_member(self.me));
         match self.link {
             Link::Dialing if member && snapshot.caller == self.me => self.link = Link::InCall(group),
             Link::Joining(joining) if member && joining == group => self.link = Link::InCall(group),
+            Link::Moved { group: parked, .. } if !member && parked == group => self.link = Link::Idle,
+            Link::Idle | Link::Moved { .. } if member && !was_member => self.link = Link::Moved { group, to: String::new() },
             _ => {}
         }
         let ring_left = snapshot.ringing.iter().find(|r| r.player == self.me).map(|r| r.ms_left);

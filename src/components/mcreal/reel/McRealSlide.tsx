@@ -27,7 +27,7 @@ interface McRealSlideProps extends McRealSlideActions {
   onSwap: (postId: string, shown: McRealImageSlot) => void;
 }
 
-const BELOW_HEADER = "calc(env(safe-area-inset-top) + 56px)";
+const BELOW_HEADER = "calc(var(--screen-top, env(safe-area-inset-top)) + 56px)";
 const railButton = "themed-radius flex h-12 w-12 flex-col items-center justify-center bg-black/45 text-white";
 const shadowText = "[text-shadow:0_1px_6px_rgba(0,0,0,0.6)]";
 

@@ -11,6 +11,8 @@ import { FriendsUnavailable } from "./FriendsUnavailable";
 import { ChatView } from "./chat/ChatView";
 import { RequestsView } from "./RequestsView";
 import { FriendsRail } from "./rail/FriendsRail";
+import { GroupRail } from "./groups/GroupRail";
+import { useOpenConversation } from "./conversation";
 import "./friends-window.css";
 
 const LIST_POLL_MS = 30_000;
@@ -107,10 +109,10 @@ export function useFriendsUnavailableReason(refreshing: boolean): string | null 
 
 export function FriendsDetail({ fallback, withRail = false }: { fallback: ReactNode; withRail?: boolean }) {
   const activeView = useFriendsStore((s) => s.activeView);
-  const activeChatFriend = useFriendsStore((s) => s.activeChatFriend);
+  const conversation = useOpenConversation();
   const { incoming, outgoing } = useFriendRequests();
 
-  if (activeView === "chat" && activeChatFriend) return <ChatView key={activeChatFriend.uuid} friend={activeChatFriend} withRail={withRail} />;
+  if (conversation) return <ChatView key={conversation.key} conversation={conversation} withRail={withRail} />;
   if (activeView === "requests") return <RequestsView incoming={incoming} outgoing={outgoing} />;
   return <>{fallback}</>;
 }
@@ -126,11 +128,11 @@ export const FriendsPanel = forwardRef<HTMLInputElement, FriendsPanelProps>(func
   searchRef,
 ) {
   const activeView = useFriendsStore((s) => s.activeView);
-  const activeChatFriend = useFriendsStore((s) => s.activeChatFriend);
+  const conversation = useOpenConversation();
   const hasLoadedFriends = useFriendsStore((s) => s.hasLoadedFriends);
   const unavailableReason = useFriendsUnavailableReason(refreshing);
   const { incoming } = useFriendRequests();
-  const rail = showRail && activeView === "chat" ? activeChatFriend : null;
+  const rail = showRail ? conversation : null;
 
   if (unavailableReason) return <FriendsUnavailable message={unavailableReason} onRetry={onRetry} />;
 
@@ -140,7 +142,8 @@ export const FriendsPanel = forwardRef<HTMLInputElement, FriendsPanelProps>(func
       <main className={`min-w-0 flex-1 md:flex ${activeView ? "flex" : "hidden"}`}>
         <FriendsDetail fallback={<Welcome incomingCount={incoming.length} ready={hasLoadedFriends} />} withRail={!!rail} />
       </main>
-      {rail && <FriendsRail friend={rail} />}
+      {rail?.friend && <FriendsRail friend={rail.friend} />}
+      {rail?.group && <GroupRail chat={rail.group} />}
     </div>
   );
 });

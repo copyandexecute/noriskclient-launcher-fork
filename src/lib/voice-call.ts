@@ -123,13 +123,19 @@ export function callForChat(view: VoiceView, chatId: string, chatMembers: string
   const byId = known ? view.calls.find((call) => call.group === known) : undefined;
   if (byId) return byId;
   if (chatMembers.length !== 2) return null;
-  const ours = view.calls.find((call) => people(call).every((uuid) => chatMembers.some((m) => sameUuid(m, uuid))));
+  const ours = view.calls.find(
+    (call) => !chatOfCall(chatCalls, call.group) && people(call).every((uuid) => chatMembers.some((m) => sameUuid(m, uuid))),
+  );
   return ours ?? callWithoutChat(view, chatMembers, chatCalls);
+}
+
+export function chatOfCall(chatCalls: ChatCalls, group: string): string | undefined {
+  return Object.keys(chatCalls).find((chatId) => chatCalls[chatId] === group);
 }
 
 function callWithoutChat(view: VoiceView, chatMembers: string[], chatCalls: ChatCalls): CallView | null {
   const call = currentCall(view);
-  if (!call || Object.values(chatCalls).includes(call.group)) return null;
+  if (!call || chatOfCall(chatCalls, call.group)) return null;
   return chatMembers.every((uuid) => call.members.some((m) => sameUuid(m.uuid, uuid))) ? call : null;
 }
 
@@ -162,7 +168,8 @@ export function stageShown(call: CallView | null, dialing: boolean): boolean {
 
 const MOVED_TARGETS = ["game", "launcher", "mobile"];
 
-export function movedKey(movedTo: string | null): string {
+export function movedKey(movedTo: string | null, onPhone = false): string {
+  if (onPhone && movedTo === "launcher") return "voice.moved.other";
   return `voice.moved.${movedTo && MOVED_TARGETS.includes(movedTo) ? movedTo : "other"}`;
 }
 
@@ -176,11 +183,11 @@ export function commandErrorKey(error: unknown): string {
   return "voice.end.unavailable";
 }
 
-export function chatCallTiles(call: CallView | null, me: string, peer: string): CallTile[] {
+export function chatCallTiles(call: CallView | null, me: string, peers: string[]): CallTile[] {
   if (call) return callTiles(call);
   return [
     { uuid: me, ringing: false, muted: false, deafened: false },
-    { uuid: peer, ringing: true, muted: false, deafened: false },
+    ...peers.map((uuid) => ({ uuid, ringing: true, muted: false, deafened: false })),
   ];
 }
 

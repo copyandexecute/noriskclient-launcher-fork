@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import { useThemeStore } from "../../store/useThemeStore";
+import { isMobile } from "../../lib/platform";
 
 interface TooltipProps {
   content: string | React.ReactNode;
@@ -62,6 +63,7 @@ export function Tooltip({
   };
 
   const showTooltip = (e: React.MouseEvent) => {
+    if (isMobile) return;
     isHoveringRef.current = true;
 
     // Sofort die Position aktualisieren

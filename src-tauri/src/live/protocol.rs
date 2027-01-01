@@ -1,3 +1,6 @@
+use crate::feature_flags::{FeatureFlags, CALLS_FLAG};
+use crate::friends::chat::V2_FLAG;
+use crate::utils::api_base::ws_url;
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -26,10 +29,12 @@ impl GatewayClient {
     }
 }
 
-pub fn gateway_url(is_experimental: bool, client: GatewayClient, player: &Uuid) -> Option<String> {
-    is_experimental.then(|| {
-        crate::utils::api_base::ws_url(true, &format!("{}/ws?uuid={player}&broker=nats", client.path()))
-    })
+pub fn is_live_enabled(is_experimental: bool, flags: &FeatureFlags) -> bool {
+    is_experimental || [V2_FLAG, CALLS_FLAG].into_iter().any(|key| flags.is_on_or(key, false))
+}
+
+pub fn gateway_url(is_experimental: bool, client: GatewayClient, player: &Uuid) -> String {
+    ws_url(is_experimental, &format!("{}/ws?uuid={player}&broker=nats", client.path()))
 }
 
 pub fn parse_frame(text: &str) -> Option<(&str, Value)> {

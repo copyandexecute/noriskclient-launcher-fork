@@ -71,7 +71,7 @@ export function McRealScreen({ onOpenChat }: { onOpenChat: () => void }) {
 
       <header
         className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/60 to-transparent px-4 pb-6"
-        style={{ paddingTop: "calc(env(safe-area-inset-top) + 8px)" }}
+        style={{ paddingTop: "calc(var(--screen-top, env(safe-area-inset-top)) + 8px)" }}
       >
         <div className="flex items-center gap-3">
           <span className="flex w-12 items-center gap-1 text-amber-400">

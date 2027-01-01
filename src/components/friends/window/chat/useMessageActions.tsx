@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, type MouseEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { useFriendsStore, type FriendsFriendUser } from "../../../../store/friends-store";
+import { useFriendsStore } from "../../../../store/friends-store";
 import type { ChatMessage } from "../../../../store/chat-store";
 import { lastEditable, messageActions, type MessageActionId } from "../../../../lib/chat-messages";
 import { sameUuid } from "../../../../lib/uuid";
@@ -23,7 +23,8 @@ interface Picker {
 }
 
 export function useMessageActions(
-  friend: FriendsFriendUser,
+  nameOf: (uuid: string) => string,
+  isGroup: boolean,
   { messages, capabilities, edit, remove, toggleReaction }: ChatMessages,
   findRow: (messageId: string) => HTMLElement | null,
 ) {
@@ -58,7 +59,7 @@ export function useMessageActions(
   const confirmDelete = async (message: ChatMessage) => {
     const confirmed = await confirm({
       title: t("chat.delete_title"),
-      message: t("chat.delete_body"),
+      message: t(isGroup ? "chat.delete_body_group" : "chat.delete_body"),
       confirmText: t("common.delete"),
       cancelText: t("common.cancel"),
       type: "danger",
@@ -81,7 +82,7 @@ export function useMessageActions(
       case "delete":
         return void confirmDelete(message);
       case "report":
-        return report({ kind: "message", accused: message.senderId, name: friend.username, messageId: message.id });
+        return report({ kind: "message", accused: message.senderId, name: nameOf(message.senderId), messageId: message.id });
     }
   };
 

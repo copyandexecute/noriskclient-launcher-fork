@@ -1,42 +1,59 @@
+import type { ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
 import { useVoiceStore } from "../../store/voice-store";
 import { useShareStore } from "../../store/share-store";
 import { useFriendsStore } from "../../store/friends-store";
+import { findGroup, useChatStore } from "../../store/chat-store";
 import { currentCall, isLinked, movedKey, type VoiceView } from "../../lib/voice-call";
 import { sameUuid } from "../../lib/uuid";
+import { isMobile } from "../../lib/platform";
 import { Tooltip } from "../ui/Tooltip";
-import { usePlayerName } from "./hooks";
+import { useCallGroup, usePlayerName } from "./hooks";
 import "./voice-call.css";
 import "./share.css";
 
 type Tone = "ok" | "wait" | "bad";
 
 function connection(view: VoiceView, named: boolean): { key: string; tone: Tone } {
-  if (view.phase === "moved") return { key: movedKey(view.movedTo), tone: "wait" };
+  if (view.phase === "moved") return { key: movedKey(view.movedTo, isMobile), tone: "wait" };
   if (view.phase === "dialing" || view.waiting) return { key: named ? "voice.calling_name" : "voice.calling", tone: "wait" };
   if (view.phase === "joining") return { key: "voice.connecting", tone: "wait" };
   return view.audioConnected ? { key: "voice.connected", tone: "ok" } : { key: "voice.reconnecting", tone: "bad" };
 }
 
-export function VoicePanel() {
+interface VoicePanelProps {
+  controls?: ReactNode;
+  onOpenChat?: () => void;
+}
+
+export function VoicePanel({ controls, onOpenChat }: VoicePanelProps) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
   const view = useVoiceStore((s) => s.view);
   const { hangUp, takeOver } = useVoiceStore.getState();
   const friends = useFriendsStore((s) => s.friends);
-  const openChat = useFriendsStore((s) => s.openChat);
+  const { openChat, openGroup } = useFriendsStore.getState();
   const sharing = useShareStore((s) => s.own.phase !== "idle");
   const stopSharing = useShareStore((s) => s.stop);
   const call = currentCall(view);
   const others = call ? [...call.members.map((m) => m.uuid), ...call.ringing.map((r) => r.uuid)].filter((u) => !sameUuid(u, view.me)) : [];
   const dialingPeer = useVoiceStore((s) => s.dialingPeer);
+  const callGroup = useCallGroup(call?.group);
+  const dialingGroup = useChatStore((s) => findGroup(s.chats, dialingPeer));
+  const group = callGroup ?? dialingGroup;
   const firstName = usePlayerName(others[0] ?? dialingPeer);
+  const calledName = group?.name || firstName;
   const peer = friends.find((f) => sameUuid(f.uuid, others[0] ?? dialingPeer));
-  const state = connection(view, !!firstName);
+  const state = connection(view, !!calledName);
+  const showChat = () => {
+    if (group) openGroup(group.id);
+    else if (peer) openChat(peer);
+    onOpenChat?.();
+  };
   const cancelling = view.waiting || view.phase === "dialing";
-  const title = others.length > 1 ? t("voice.call_with_many", { name: firstName, count: others.length - 1 }) : firstName || t("voice.call_title");
+  const title = group ? group.name : others.length > 1 ? t("voice.call_with_many", { name: firstName, count: others.length - 1 }) : firstName || t("voice.call_title");
 
   return (
     <AnimatePresence initial={false}>
@@ -53,20 +70,21 @@ export function VoicePanel() {
             <div className="min-w-0 flex-1">
               <p className="vc-signal fw-name flex items-center gap-1 truncate" data-tone={state.tone}>
                 <Icon icon={state.tone === "ok" ? "mdi:signal-cellular-3" : "mdi:signal-cellular-1"} className="h-4 w-4 shrink-0" />
-                <span className="truncate">{t(state.key, { name: firstName })}</span>
+                <span className="truncate">{t(state.key, { name: calledName })}</span>
               </p>
               <button
                 type="button"
                 className="fw-meta fw-faint block max-w-full truncate bg-transparent text-left hover:text-[var(--fw-ink)] hover:underline disabled:no-underline"
-                onClick={() => peer && openChat(peer)}
-                disabled={!peer}
+                onClick={showChat}
+                disabled={!peer && !group}
               >
                 {title}
               </button>
               {view.audioConnected && !view.microphone && (
-                <p className="fw-meta block truncate text-[var(--fw-danger)]">{t("voice.no_microphone")}</p>
+                <p className="fw-meta block truncate text-[var(--fw-danger)]">{t(isMobile ? "voice.microphone_blocked" : "voice.no_microphone")}</p>
               )}
             </div>
+            {view.phase !== "moved" && controls}
             {view.phase === "moved" && (
               <Tooltip content={t("voice.take_over")} position="top">
                 <button type="button" className="fw-icon-btn vc-panel-btn" onClick={() => void takeOver()} aria-label={t("voice.take_over")}>

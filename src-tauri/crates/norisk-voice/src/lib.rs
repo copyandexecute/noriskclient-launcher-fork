@@ -10,7 +10,14 @@ pub mod session;
 pub mod view;
 pub mod wire;
 
-#[cfg(feature = "desktop-audio")]
+#[cfg(any(feature = "desktop-audio", target_os = "android", target_os = "ios"))]
 pub mod audio_thread;
-#[cfg(feature = "desktop-audio")]
-pub mod desktop;
+#[cfg(target_os = "android")]
+#[path = "android.rs"]
+pub mod device;
+#[cfg(target_os = "ios")]
+#[path = "ios.rs"]
+pub mod device;
+#[cfg(all(feature = "desktop-audio", not(any(target_os = "android", target_os = "ios"))))]
+#[path = "desktop.rs"]
+pub mod device;

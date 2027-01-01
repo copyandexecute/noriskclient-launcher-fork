@@ -7,7 +7,7 @@ export function HomeScreen() {
   const account = useMinecraftAuthStore((s) => s.activeAccount);
 
   return (
-    <div className="relative flex h-full items-center justify-center px-4 pt-[env(safe-area-inset-top)]">
+    <div className="relative flex h-full items-center justify-center px-4 pt-[var(--screen-top,env(safe-area-inset-top))]">
       <PlayRetroGrid className="pointer-events-none absolute inset-0" />
       <div className="relative flex w-full max-w-[500px] flex-col items-center">
         <PlayerRig playerName={account ? accountDisplayName(account) : undefined} outline={PLAY_RIG_OUTLINE} />

@@ -14,10 +14,13 @@ import { CountBadge } from "./CountBadge";
 import { SelfBar } from "./SelfBar";
 import { VoicePanel } from "../../voice/VoicePanel";
 import { CallIndicator } from "../../voice/CallIndicator";
-import { lastMessageText } from "./chat/last-message";
-import { isOnlineState, statusMeta } from "./status";
+import { lastMessageText, lastSender } from "./chat/last-message";
+import { useChatCapabilities } from "./chat/useChatCapabilities";
+import { FriendPickerModal } from "./groups/FriendPickerModal";
+import { GroupAvatar } from "./groups/GroupAvatar";
+import { isOnlineState, presenceText } from "./status";
 import { formatListStamp } from "./time";
-import { buildPeopleSections, type PeopleSection, type SectionKey } from "./people-sections";
+import { buildPeopleSections, rowKey, type PeopleSection, type SectionKey } from "./people-sections";
 
 interface FriendsListPaneProps {
   incomingCount: number;
@@ -32,6 +35,8 @@ export const FriendsListPane = forwardRef<HTMLInputElement, FriendsListPaneProps
   const activeView = useFriendsStore((s) => s.activeView);
   const openView = useFriendsStore((s) => s.openView);
   const [query, setQuery] = useState("");
+  const [creating, setCreating] = useState(false);
+  const hasGroups = useChatCapabilities()?.groups;
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
 
   return (
@@ -48,6 +53,17 @@ export const FriendsListPane = forwardRef<HTMLInputElement, FriendsListPaneProps
             compact
             className="min-w-0 flex-1"
           />
+          {hasGroups && (
+            <button
+              type="button"
+              className="fw-icon-btn"
+              onClick={() => setCreating(true)}
+              title={t("groups.new")}
+              aria-label={t("groups.new")}
+            >
+              <Icon icon="solar:users-group-rounded-bold" className="h-4 w-4" />
+            </button>
+          )}
           <button
             type="button"
             className="fw-icon-btn"
@@ -68,6 +84,7 @@ export const FriendsListPane = forwardRef<HTMLInputElement, FriendsListPaneProps
 
       <VoicePanel />
       <SelfBar />
+      {creating && <FriendPickerModal onClose={() => setCreating(false)} />}
     </aside>
   );
 });
@@ -113,7 +130,7 @@ function PeopleList({ query, scroller }: { query: string; scroller: HTMLElement 
 
   if (isLoading) return <ListSkeleton />;
 
-  if (friends.length === 0) {
+  if (friends.length === 0 && !chats.some((chat) => chat.isGroup)) {
     return (
       <ListEmpty
         icon="solar:users-group-rounded-bold"
@@ -132,7 +149,7 @@ function PeopleList({ query, scroller }: { query: string; scroller: HTMLElement 
       <Virtuoso
         customScrollParent={scroller}
         data={items}
-        computeItemKey={(_, item) => (item.kind === "header" ? `h:${item.section.key}` : `${item.section}:${item.row.friend.uuid}`)}
+        computeItemKey={(_, item) => (item.kind === "header" ? `h:${item.section.key}` : `${item.section}:${rowKey(item.row)}`)}
         itemContent={(_, item) =>
           item.kind === "header" ? (
             <SectionHeader
@@ -144,7 +161,7 @@ function PeopleList({ query, scroller }: { query: string; scroller: HTMLElement 
             <div className="pb-px">
               <ChatRow chat={item.row.chat} friend={item.row.friend} unread={item.row.unread} onMenu={menu.open} />
             </div>
-          ) : (
+          ) : item.row.friend && (
             <div className="pb-px">
               <FriendRow friend={item.row.friend} unread={item.row.unread} onMenu={menu.open} />
             </div>
@@ -268,10 +285,10 @@ const FriendRow = memo(function FriendRow({
         <span className="fw-meta fw-faint block truncate">
           {online && friend.server
             ? t("friends.playing_on", { server: friend.server })
-            : t(statusMeta(friend.state).labelKey)}
+            : presenceText(friend, t)}
         </span>
       </span>
-      <CallIndicator friendUuid={friend.uuid} />
+      <CallIndicator partner={friend.uuid} />
       <CountBadge count={unread} />
     </button>
   );
@@ -284,42 +301,50 @@ const ChatRow = memo(function ChatRow({
   onMenu,
 }: {
   chat: ComputedChat;
-  friend: FriendsFriendUser;
+  friend: FriendsFriendUser | null;
   unread: number;
   onMenu: OpenFriendMenu;
 }) {
   const { t } = useTranslation();
-  const isActive = useFriendsStore((s) => s.activeView === "chat" && s.activeChatFriend?.uuid === friend.uuid);
-  const openChat = useFriendsStore((s) => s.openChat);
+  const isActive = useFriendsStore(
+    (s) => s.activeView === "chat" && (friend ? s.activeChatFriend?.uuid === friend.uuid : s.activeGroup === chat.id),
+  );
+  const { openChat, openGroup } = useFriendsStore.getState();
   const currentUserUuid = useFriendsStore((s) => s.currentUser?.uuid);
   const latest = chat.lastMessage;
-  const own = !!latest && latest.senderId.toLowerCase() === currentUserUuid?.toLowerCase();
+  const partner = friend?.uuid ?? chat.id;
+  const sender = lastSender(chat, currentUserUuid, t);
 
   return (
     <button
       type="button"
       className="fw-row"
       data-active={isActive}
-      {...prefetchOnHover(friend.uuid)}
-      onClick={() => openChat(friend)}
-      onContextMenu={(e) => onMenu(friend, e)}
+      {...prefetchOnHover(partner)}
+      onClick={() => (friend ? openChat(friend) : openGroup(chat.id))}
+      onContextMenu={friend ? (e) => onMenu(friend, e) : undefined}
     >
-      <PlayerAvatar uuid={friend.uuid} name={friend.username} size={32} status={friend.state} />
+      {friend ? (
+        <PlayerAvatar uuid={friend.uuid} name={friend.username} size={32} status={friend.state} />
+      ) : (
+        <GroupAvatar chat={chat} size={32} />
+      )}
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
-          <span className={`fw-name min-w-0 flex-1 truncate ${unread > 0 ? "fw-ink" : "fw-muted"}`}>{friend.username}</span>
-          <span className="fw-meta fw-faint fw-num shrink-0">{formatListStamp(messageTime(latest), t)}</span>
+          <span className={`fw-name min-w-0 flex-1 truncate ${unread > 0 ? "fw-ink" : "fw-muted"}`}>{friend?.username ?? chat.name}</span>
+          <span className="fw-meta fw-faint fw-num shrink-0">{formatListStamp(messageTime(latest) || chat.activeAt, t)}</span>
         </span>
         <span className="flex items-center gap-2">
           <span className={`fw-meta block min-w-0 flex-1 truncate ${unread > 0 ? "fw-muted" : "fw-faint"}`}>
-            {own && <span className="fw-faint">{t("chat.you_prefix")} </span>}
+            {sender && <span className="fw-faint">{sender} </span>}
+            {!latest && t("groups.members", { count: chat.members.length })}
             {latest?.deleted ? (
               <span className="italic">{t("chat.message_deleted")}</span>
             ) : (
               latest && (lastMessageText(latest, t) || t("chat.message_without_text"))
             )}
           </span>
-          <CallIndicator friendUuid={friend.uuid} />
+          <CallIndicator partner={partner} />
           <CountBadge count={unread} />
         </span>
       </span>

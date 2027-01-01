@@ -3,9 +3,10 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
 import { useVoiceStore } from "../../store/voice-store";
+import { isMobile } from "../../lib/platform";
 import { isLinked, type RingView } from "../../lib/voice-call";
 import { PlayerAvatar } from "../friends/window/PlayerAvatar";
-import { usePlayerName } from "./hooks";
+import { useCallGroup, usePlayerName } from "./hooks";
 import "../friends/window/friends-window.css";
 import "./voice-call.css";
 
@@ -17,6 +18,7 @@ function RingCard({ ring }: { ring: RingView }) {
   const name = ring.fromName ?? knownName;
   const call = view.calls.find((c) => c.group === ring.group);
   const others = call ? call.members.length - 1 : 0;
+  const groupName = useCallGroup(ring.group)?.name;
   const busy = isLinked(view);
   const acceptLabel = busy ? t("voice.switch_call") : t("voice.accept");
 
@@ -26,7 +28,7 @@ function RingCard({ ring }: { ring: RingView }) {
         <PlayerAvatar uuid={ring.from} name={name} size={72} />
       </span>
       <div className="min-w-0 text-center">
-        <p className="fw-name-lg fw-ink truncate">{name}</p>
+        <p className="fw-name-lg fw-ink truncate">{groupName ? t("groups.sender_in", { name, group: groupName }) : name}</p>
         <p className="fw-meta fw-muted">{others > 0 ? t("voice.incoming_group", { count: others }) : t("voice.incoming")}</p>
         {busy && <p className="fw-meta fw-faint mt-1">{t("voice.incoming_busy")}</p>}
       </div>
@@ -55,6 +57,7 @@ export function IncomingCallPopup() {
         <motion.div
           key={ring.group}
           className="fw-portal vc-popup"
+          data-phone={isMobile}
           role="alertdialog"
           aria-label={t("voice.incoming")}
           initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}

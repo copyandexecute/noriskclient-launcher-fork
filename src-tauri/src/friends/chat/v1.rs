@@ -5,6 +5,7 @@ use crate::utils::api_base::api_url;
 use crate::utils::http_client::{nrc_delete, nrc_get, nrc_post, nrc_put};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::collections::HashMap;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -123,6 +124,11 @@ impl From<Chat> for ChatSummary {
             name: chat.name,
             unread: chat.unread_messages.unwrap_or(0),
             last_message: chat.latest_message.map(|m| LastMessage::from(&ChatMessage::from(m))),
+            is_group: false,
+            owner: None,
+            names: HashMap::new(),
+            active_at: 0,
+            muted: false,
         }
     }
 }

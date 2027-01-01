@@ -8,6 +8,7 @@ use tokio::sync::mpsc::UnboundedSender;
 
 const ME: &str = "00000000-0000-4000-8000-000000000001";
 const FRIEND: &str = "00000000-0000-4000-8000-000000000002";
+const CHAT: &str = "65f0c0ffee0000000000abcd";
 
 struct Game {
     inputs: UnboundedSender<Input>,
@@ -48,6 +49,14 @@ fn calling_a_friend_dials_and_hanging_up_leaves() {
     assert_eq!(sent, ["nrc:join", "voicechat:request_secret", "nrc:call", "nrc:voice_status"]);
     game.command(json!({ "type": "hangUp" }));
     assert_eq!(game.until_state(|view| view.phase == VoicePhase::Idle), ["nrc:leave"]);
+}
+
+#[test]
+fn calling_a_group_dials_its_chat() {
+    let game = Game::new();
+    game.command(json!({ "type": "callChat", "chat": CHAT }));
+    let sent = game.until_state(|view| view.phase == VoicePhase::Dialing);
+    assert_eq!(sent, ["nrc:join", "voicechat:request_secret", "nrc:call_chat", "nrc:voice_status"]);
 }
 
 #[test]

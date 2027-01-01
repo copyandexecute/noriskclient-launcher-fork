@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+import { placeOf } from "../../../lib/friend-presence";
 import type { OnlineState } from "../../../store/friends-store";
 
 interface StatusMeta {
@@ -22,4 +24,10 @@ export function isOnlineState(state: OnlineState | undefined): boolean {
 export function statusMeta(state: OnlineState, self = false): StatusMeta {
   if (state === "INVISIBLE" && !self) return STATUS.OFFLINE;
   return STATUS[state] ?? STATUS.OFFLINE;
+}
+
+export function presenceText(friend: { state: OnlineState; clients?: string[] }, t: TFunction): string {
+  const status = t(statusMeta(friend.state).labelKey);
+  const place = isOnlineState(friend.state) ? placeOf(friend.clients) : null;
+  return place ? `${status} · ${t(`friends.place.${place}`)}` : status;
 }

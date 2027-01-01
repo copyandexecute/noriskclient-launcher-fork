@@ -4,12 +4,16 @@ import { useTranslation } from "react-i18next";
 import { Virtuoso } from "react-virtuoso";
 import { useFriendsStore, type FriendsFriendUser } from "../../../store/friends-store";
 import { messageTime, useChatStore, type ComputedChat } from "../../../store/chat-store";
-import { buildPeopleSections, type SectionKey, type SectionRow } from "../../../components/friends/window/people-sections";
+import { buildPeopleSections, rowKey, type SectionKey, type SectionRow } from "../../../components/friends/window/people-sections";
 import { PlayerAvatar } from "../../../components/friends/window/PlayerAvatar";
 import { CountBadge } from "../../../components/friends/window/CountBadge";
-import { isOnlineState, statusMeta } from "../../../components/friends/window/status";
+import { isOnlineState, presenceText } from "../../../components/friends/window/status";
 import { formatListStamp } from "../../../components/friends/window/time";
-import { lastMessageText } from "../../../components/friends/window/chat/last-message";
+import { lastMessageText, lastSender } from "../../../components/friends/window/chat/last-message";
+import { useChatCapabilities } from "../../../components/friends/window/chat/useChatCapabilities";
+import { FriendPickerModal } from "../../../components/friends/window/groups/FriendPickerModal";
+import { GroupAvatar } from "../../../components/friends/window/groups/GroupAvatar";
+import { CallIndicator } from "../../../components/voice/CallIndicator";
 import { tapHaptic } from "../../../lib/haptics";
 import { MOBILE_TAB_BAR_SPACE } from "../../MobileTabBar";
 
@@ -28,6 +32,8 @@ export function MessengerHome({ incomingRequests }: MessengerHomeProps) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
+  const [creating, setCreating] = useState(false);
+  const hasGroups = useChatCapabilities()?.groups;
   const openView = useFriendsStore((s) => s.openView);
   const friends = useFriendsStore((s) => s.friends);
   const isLoading = useFriendsStore((s) => s.isLoading);
@@ -66,6 +72,11 @@ export function MessengerHome({ incomingRequests }: MessengerHomeProps) {
     >
       <header className="flex items-center gap-2 px-4 pb-2 pt-3">
         <h1 className="fw-title min-w-0 flex-1 truncate text-3xl">{t("mobile.friends.title")}</h1>
+        {hasGroups && (
+          <button type="button" className="fw-icon-btn h-10 w-10" onClick={() => setCreating(true)} aria-label={t("groups.new")}>
+            <Icon icon="solar:users-group-rounded-bold" className="h-6 w-6" />
+          </button>
+        )}
         <button
           type="button"
           className="fw-icon-btn relative h-10 w-10"
@@ -108,7 +119,7 @@ export function MessengerHome({ incomingRequests }: MessengerHomeProps) {
           <Virtuoso
             customScrollParent={scroller}
             data={items}
-            computeItemKey={(_, item) => (item.kind === "header" ? `h:${item.key}` : `${item.key}:${item.row.friend.uuid}`)}
+            computeItemKey={(_, item) => (item.kind === "header" ? `h:${item.key}` : `${item.key}:${rowKey(item.row)}`)}
             itemContent={(_, item) =>
               item.kind === "header" ? (
                 <ListSectionTitle label={t(SECTION_LABEL_KEY[item.key])} count={item.count} />
@@ -119,6 +130,7 @@ export function MessengerHome({ incomingRequests }: MessengerHomeProps) {
           />
         )
       )}
+      {creating && <FriendPickerModal onClose={() => setCreating(false)} />}
     </div>
   );
 }
@@ -157,37 +169,43 @@ const ConversationRow = memo(function ConversationRow({
   unread,
   me,
 }: {
-  friend: FriendsFriendUser;
+  friend: FriendsFriendUser | null;
   chat?: ComputedChat;
   unread: number;
   me: string | undefined;
 }) {
   const { t } = useTranslation();
-  const openChat = useFriendsStore((s) => s.openChat);
-  const online = isOnlineState(friend.state);
+  const { openChat, openGroup } = useFriendsStore.getState();
+  const online = !!friend && isOnlineState(friend.state);
   const latest = chat?.lastMessage;
-  const ownLatest = !!latest && latest.senderId.toLowerCase() === me?.toLowerCase();
 
   const preview = latest
     ? latest.deleted
       ? t("chat.message_deleted")
-      : `${ownLatest ? `${t("chat.you_prefix")} ` : ""}${lastMessageText(latest, t)}`
-    : online && friend.server
+      : `${lastSender(chat, me, t)} ${lastMessageText(latest, t)}`.trim()
+    : !friend
+      ? t("groups.members", { count: chat?.members.length ?? 0 })
+      : online && friend.server
       ? t("friends.playing_on", { server: friend.server })
-      : t(statusMeta(friend.state).labelKey);
+      : presenceText(friend, t);
 
   return (
     <button
       type="button"
       className="flex w-full items-center gap-3 bg-transparent px-4 py-2.5 text-left active:bg-white/5"
-      onClick={() => openChat(friend)}
+      onClick={() => (friend ? openChat(friend) : chat && openGroup(chat.id))}
     >
-      <PlayerAvatar uuid={friend.uuid} name={friend.username} size={48} status={friend.state} dim={!online && !latest} />
+      {friend ? (
+        <PlayerAvatar uuid={friend.uuid} name={friend.username} size={48} status={friend.state} dim={!online && !latest} />
+      ) : (
+        chat && <GroupAvatar chat={chat} size={48} />
+      )}
       <span className="fw-sep flex min-w-0 flex-1 flex-col gap-0.5 self-stretch justify-center pb-2.5">
         <span className="flex items-baseline gap-2">
           <span className={`fw-name-lg min-w-0 flex-1 truncate ${unread > 0 || online ? "fw-ink" : "fw-muted"}`}>
-            {friend.username}
+            {friend?.username ?? chat?.name}
           </span>
+          <CallIndicator partner={friend?.uuid ?? chat?.id ?? ""} />
           {latest && <span className="fw-meta fw-faint fw-num shrink-0">{formatListStamp(messageTime(latest), t)}</span>}
         </span>
         <span className="flex items-center gap-2">

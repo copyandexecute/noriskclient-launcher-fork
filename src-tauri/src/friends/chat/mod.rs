@@ -35,7 +35,7 @@ impl ChatBackend {
 
     pub fn capabilities(self) -> ChatCapabilities {
         let v2 = self == Self::V2;
-        ChatCapabilities { images: v2, actions: v2 }
+        ChatCapabilities { images: v2, actions: v2, groups: v2 }
     }
 
     pub async fn private_chat(self, auth: &ChatAuth, friend: &Uuid) -> Result<ChatSummary> {
@@ -49,6 +49,29 @@ impl ChatBackend {
         match self {
             Self::V1 => v1::chats(auth).await,
             Self::V2 => v2::chats(auth).await,
+        }
+    }
+
+    fn require_groups(self) -> Result<()> {
+        match self {
+            Self::V1 => Err(AppError::InvalidOperation("Groups are not supported by this chat".into())),
+            Self::V2 => Ok(()),
+        }
+    }
+
+    pub async fn create_group(self, auth: &ChatAuth, name: &str, members: &[Uuid]) -> Result<ChatSummary> {
+        self.require_groups()?;
+        v2::create_group(auth, name, members).await
+    }
+
+    pub async fn change_group(self, auth: &ChatAuth, chat_id: &str, change: &GroupChange) -> Result<()> {
+        self.require_groups()?;
+        match change {
+            GroupChange::Add { members } => v2::add_members(auth, chat_id, members).await,
+            GroupChange::Remove { member } => v2::remove_member(auth, chat_id, member).await,
+            GroupChange::Rename { name } => v2::rename_group(auth, chat_id, name).await,
+            GroupChange::Mute { muted } => v2::mute(auth, chat_id, *muted).await,
+            GroupChange::Leave => v2::leave_group(auth, chat_id).await,
         }
     }
 

@@ -651,3 +651,12 @@
 .fw-root .fw-dot {
   border-radius: 50% !important;
 }
+
+.fw-group-avatar {
+  position: relative;
+  flex-shrink: 0;
+}
+.fw-group-avatar .fw-avatar { position: absolute; top: 0; left: 0; }
+.fw-group-avatar .fw-avatar + .fw-avatar { top: auto; left: auto; right: 0; bottom: 0; }
+.fw-group-avatar[data-alone="true"] .fw-avatar { top: 16%; left: 16%; }
+.fw-bubble-sender { padding: 0 2px 3px; }

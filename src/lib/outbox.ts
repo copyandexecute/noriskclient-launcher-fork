@@ -6,7 +6,7 @@ export type Delivery = "sending" | "failed";
 export interface OutgoingMessage {
   id: string;
   chatId: string;
-  friendUuid: string;
+  partner: string;
   senderId: string;
   content: string;
   files: File[];
@@ -19,7 +19,7 @@ export interface OutgoingMessage {
   sent: ChatMessage | null;
 }
 
-export type Draft = Pick<OutgoingMessage, "chatId" | "friendUuid" | "senderId" | "content" | "files" | "replyTo" | "sentAfter">;
+export type Draft = Pick<OutgoingMessage, "chatId" | "partner" | "senderId" | "content" | "files" | "replyTo" | "sentAfter">;
 
 export function toChatMessage(outgoing: OutgoingMessage): ChatMessage {
   const { id, chatId, senderId, content, images, replyTo, createdAt } = outgoing;

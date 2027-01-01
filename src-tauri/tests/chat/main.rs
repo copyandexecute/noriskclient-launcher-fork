@@ -5,7 +5,7 @@ mod presence;
 use base64::Engine;
 use noriskclient_launcher_v3_lib::feature_flags::{FeatureFlags, FlagState};
 use noriskclient_launcher_v3_lib::friends::chat::media::{check_images, image_type};
-use noriskclient_launcher_v3_lib::friends::chat::{live, v1, v2, ChatBackend, ChatCapabilities, ChatMessage, ChatSummary, ImageUpload};
+use noriskclient_launcher_v3_lib::friends::chat::{live, v1, v2, ChatBackend, ChatCapabilities, ChatMessage, ChatSummary, GroupChange, ImageUpload};
 use noriskclient_launcher_v3_lib::live::protocol::app_event;
 use serde_json::{json, Value};
 use uuid::Uuid;
@@ -97,7 +97,7 @@ fn a_v2_call_card_survives_and_unknown_cards_do_not_break_the_message() {
 fn the_v2_chat_list_is_normalized() {
     let chat: ChatSummary = serde_json::from_value::<v2::ChatView>(json!({
         "id": "c1", "type": "DIRECT", "name": null, "members": [me(), friend()], "lastActivityAt": 9,
-        "lastMessage": { "id": "m9", "senderId": friend(), "content": "", "images": 2, "createdAt": 9 },
+        "lastMessage": { "id": "m9", "senderId": friend(), "content": "", "images": 2, "card": "call", "createdAt": 9 },
         "unread": 3, "mentions": 0, "mutedUntil": null, "readUpTo": {}, "names": {}
     }))
     .unwrap()
@@ -106,17 +106,37 @@ fn the_v2_chat_list_is_normalized() {
     assert_eq!(chat.unread, 3);
     let last = chat.last_message.unwrap();
     assert_eq!(last.image_count, 2);
+    assert!(last.is_call);
     assert_eq!(last.created_at, 9);
     assert!(!last.deleted);
 }
 
 #[test]
-fn group_chats_stay_out_of_the_v2_direct_chats() {
-    let chats = ["GROUP", "DIRECT"].map(|kind| {
-        serde_json::from_value::<v2::ChatView>(json!({ "id": kind, "type": kind, "members": [me(), friend()] })).unwrap()
-    });
-    let direct = v2::direct_chats(chats.into());
-    assert_eq!(direct.iter().map(|chat| chat.id.as_str()).collect::<Vec<_>>(), ["DIRECT"]);
+fn a_v2_group_keeps_its_owner_and_the_names_of_strangers() {
+    let group = |extra: Value| -> ChatSummary {
+        let mut chat = json!({ "id": "g", "type": "GROUP", "name": "Squad", "members": [me(), friend()], "owner": friend(), "lastActivityAt": 9, "names": { friend().to_string(): "Dev" } });
+        chat.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        serde_json::from_value::<v2::ChatView>(chat).unwrap().into()
+    };
+    let chat = group(json!({ "mutedUntil": null }));
+    assert!(chat.is_group && !chat.muted);
+    assert_eq!((chat.owner, chat.active_at), (Some(friend()), 9));
+    assert_eq!(chat.names[&friend()], "Dev");
+    assert!(group(json!({ "mutedUntil": i64::MAX })).muted);
+    assert!(!group(json!({ "mutedUntil": 1 })).muted);
+}
+
+#[test]
+fn chats_stored_before_groups_existed_still_load() {
+    let chat: ChatSummary = serde_json::from_value(json!({ "id": "c", "members": [me()], "name": null, "unread": 0, "lastMessage": null })).unwrap();
+    assert!(!chat.is_group && chat.names.is_empty());
+}
+
+#[test]
+fn group_changes_arrive_from_the_app() {
+    let change: GroupChange = serde_json::from_value(json!({ "kind": "remove", "member": friend() })).unwrap();
+    assert!(matches!(change, GroupChange::Remove { member } if member == friend()));
+    assert!(matches!(serde_json::from_value(json!({ "kind": "leave" })).unwrap(), GroupChange::Leave));
 }
 
 #[test]
@@ -212,8 +232,8 @@ fn the_flag_picks_the_backend_and_v1_stays_the_default() {
 
 #[test]
 fn only_v2_offers_images_and_message_actions() {
-    assert_eq!(ChatBackend::V2.capabilities(), ChatCapabilities { images: true, actions: true });
-    assert_eq!(ChatBackend::V1.capabilities(), ChatCapabilities { images: false, actions: false });
+    assert_eq!(ChatBackend::V2.capabilities(), ChatCapabilities { images: true, actions: true, groups: true });
+    assert_eq!(ChatBackend::V1.capabilities(), ChatCapabilities { images: false, actions: false, groups: false });
 }
 
 fn upload(bytes: &[u8]) -> ImageUpload {

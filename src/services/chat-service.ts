@@ -5,6 +5,7 @@ import type { ImageUpload } from "../lib/chat-images";
 export interface ChatCapabilities {
   images: boolean;
   actions: boolean;
+  groups: boolean;
 }
 
 export const getChatCapabilities = (): Promise<ChatCapabilities> => invoke("chat_capabilities");
@@ -13,6 +14,19 @@ export const getPrivateChats = (): Promise<ComputedChat[]> => invoke("get_privat
 
 export const getOrCreateChat = (friendUuid: string): Promise<ComputedChat> =>
   invoke("get_or_create_chat", { friendUuid });
+
+export const createGroupChat = (name: string, members: string[]): Promise<ComputedChat> =>
+  invoke("create_group_chat", { name, members });
+
+export type GroupChange =
+  | { kind: "add"; members: string[] }
+  | { kind: "remove"; member: string }
+  | { kind: "rename"; name: string }
+  | { kind: "mute"; muted: boolean }
+  | { kind: "leave" };
+
+export const changeGroupChat = (chatId: string, change: GroupChange): Promise<void> =>
+  invoke("change_group_chat", { chatId, change });
 
 export const getChatMessages = (chatId: string, cursor: string | null = null): Promise<MessagePage> =>
   invoke("get_chat_messages", { chatId, cursor });

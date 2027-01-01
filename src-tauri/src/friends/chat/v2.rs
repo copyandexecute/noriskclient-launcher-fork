@@ -6,9 +6,12 @@ use crate::utils::api_utils::parse_response_with_logging;
 use crate::utils::http_client::{nrc_delete, nrc_get, nrc_patch, nrc_post, nrc_put};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::collections::HashMap;
 use uuid::Uuid;
 
+const MUTED_FOREVER: i64 = 253_402_300_799_000;
 const GROUP: &str = "GROUP";
+const CALL_CARD: &str = "call";
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -73,6 +76,8 @@ pub struct LastMessageView {
     pub content: String,
     #[serde(default)]
     pub images: u32,
+    #[serde(default)]
+    pub card: Option<String>,
     pub created_at: i64,
 }
 
@@ -90,6 +95,14 @@ pub struct ChatView {
     pub unread: u32,
     #[serde(default)]
     pub last_message: Option<LastMessageView>,
+    #[serde(default)]
+    pub owner: Option<Uuid>,
+    #[serde(default)]
+    pub names: HashMap<Uuid, String>,
+    #[serde(default)]
+    pub last_activity_at: i64,
+    #[serde(default)]
+    pub muted_until: Option<i64>,
 }
 
 #[derive(Deserialize)]
@@ -193,14 +206,15 @@ impl From<ChatView> for ChatSummary {
                 created_at: last.created_at,
                 deleted: false,
                 image_count: last.images,
-                card: None,
+                is_call: last.card.as_deref() == Some(CALL_CARD),
             }),
+            is_group: chat.kind == GROUP,
+            owner: chat.owner,
+            names: chat.names,
+            active_at: chat.last_activity_at,
+            muted: chat.muted_until.is_some_and(|until| until > chrono::Utc::now().timestamp_millis()),
         }
     }
-}
-
-pub fn direct_chats(chats: Vec<ChatView>) -> Vec<ChatSummary> {
-    chats.into_iter().filter(|chat| chat.kind != GROUP).map(Into::into).collect()
 }
 
 pub fn live_event(kind: &str, payload: Value) -> Option<Value> {
@@ -234,12 +248,59 @@ pub async fn private_chat(auth: &ChatAuth, friend: &Uuid) -> Result<ChatSummary>
         .map(Into::into)
 }
 
+pub async fn create_group(auth: &ChatAuth, name: &str, members: &[Uuid]) -> Result<ChatSummary> {
+    nrc_post(url(auth, "chats/group"))
+        .bearer(&auth.token)
+        .json_body(&json!({ "name": name, "members": members }))
+        .json::<ChatView>("Chat v2 create group")
+        .await
+        .map(Into::into)
+}
+
+pub async fn add_members(auth: &ChatAuth, chat_id: &str, members: &[Uuid]) -> Result<()> {
+    nrc_post(chat_url(auth, chat_id, "members"))
+        .bearer(&auth.token)
+        .json_body(&json!({ "members": members }))
+        .expect_success("Chat v2 add members")
+        .await
+}
+
+pub async fn rename_group(auth: &ChatAuth, chat_id: &str, name: &str) -> Result<()> {
+    nrc_patch(url(auth, &format!("chats/{}", urlencoding::encode(chat_id))))
+        .bearer(&auth.token)
+        .json_body(&json!({ "name": name }))
+        .expect_success("Chat v2 rename group")
+        .await
+}
+
+pub async fn remove_member(auth: &ChatAuth, chat_id: &str, member: &Uuid) -> Result<()> {
+    nrc_delete(chat_url(auth, chat_id, &format!("members/{member}")))
+        .bearer(&auth.token)
+        .expect_success("Chat v2 remove member")
+        .await
+}
+
+pub async fn leave_group(auth: &ChatAuth, chat_id: &str) -> Result<()> {
+    nrc_post(chat_url(auth, chat_id, "leave"))
+        .bearer(&auth.token)
+        .expect_success("Chat v2 leave group")
+        .await
+}
+
+pub async fn mute(auth: &ChatAuth, chat_id: &str, muted: bool) -> Result<()> {
+    nrc_put(chat_url(auth, chat_id, "mute"))
+        .bearer(&auth.token)
+        .json_body(&json!({ "until": muted.then_some(MUTED_FOREVER) }))
+        .expect_success("Chat v2 mute")
+        .await
+}
+
 pub async fn chats(auth: &ChatAuth) -> Result<Vec<ChatSummary>> {
     let list = nrc_get(url(auth, "chats"))
         .bearer(&auth.token)
         .json::<ChatList>("Chat v2 chats")
         .await?;
-    Ok(direct_chats(list.chats))
+    Ok(list.chats.into_iter().map(Into::into).collect())
 }
 
 async fn page(auth: &ChatAuth, chat_id: &str, cursor: Option<&str>, limit: u32) -> Result<(MessagePage, Option<i64>)> {

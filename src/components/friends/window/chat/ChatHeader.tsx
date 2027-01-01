@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { FriendsFriendUser } from "../../../../store/friends-store";
 import { BackButton } from "../BackButton";
 import { PlayerAvatar } from "../PlayerAvatar";
-import { isOnlineState, statusMeta } from "../status";
+import { isOnlineState, presenceText, statusMeta } from "../status";
 import { useFriendActions } from "../useFriendActions";
 import { POPOUT_CHAT_UUID } from "../popout";
 import { isMobile } from "../../../../lib/platform";
@@ -17,13 +17,13 @@ export function ChatHeader({ friend, onOpenProfile }: { friend: FriendsFriendUse
   const { busy, togglePing, remove, popOut, confirmDialog } = useFriendActions();
   const online = isOnlineState(friend.state);
   const status = statusMeta(friend.state);
-  const { shown, ringing } = useChatCallState(friend.uuid);
-  const inCall = !isMobile && shown;
+  const { shown: inCall, ringing } = useChatCallState(friend.uuid);
 
   return (
     <header
       className={cn("vc-header fw-line-b relative z-10 flex h-14 shrink-0 items-center gap-3 px-5", inCall && "vc-surface")}
       data-call={inCall}
+      data-phone={isMobile}
       style={inCall ? undefined : { backgroundColor: "var(--fw-bg)" }}
     >
       <BackButton />
@@ -49,7 +49,7 @@ export function ChatHeader({ friend, onOpenProfile }: { friend: FriendsFriendUse
             </p>
           ) : (
             <p className="fw-meta fw-faint flex items-center gap-1.5 truncate">
-              <span>{t(status.labelKey)}</span>
+              <span className="shrink-0">{online && friend.server ? t(status.labelKey) : presenceText(friend, t)}</span>
               {online && friend.server && (
                 <>
                   <span aria-hidden>·</span>
@@ -61,7 +61,7 @@ export function ChatHeader({ friend, onOpenProfile }: { friend: FriendsFriendUse
         </div>
       </button>
       <div className="flex items-center gap-0.5">
-        <CallButton friendUuid={friend.uuid} name={friend.username} />
+        <CallButton partner={friend.uuid} name={friend.username} />
         <button
           type="button"
           className="fw-icon-btn"

@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">"NoRisk Launcher"</string>
     <string name="main_activity_title">"NoRisk Launcher"</string>
+    <string name="call_ongoing">"Call in progress"</string>
 </resources>

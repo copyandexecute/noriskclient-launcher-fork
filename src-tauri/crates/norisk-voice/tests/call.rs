@@ -363,6 +363,33 @@ fn voice_moving_away_parks_the_call_until_taken_over() {
 }
 
 #[test]
+fn a_call_answered_on_another_device_can_be_taken_over() {
+    let mut m = machine();
+    m.server(ring(GROUP));
+    m.server(snapshot(GROUP, FRIEND, &[FRIEND, ME], &[]));
+    assert_eq!(*m.link(), Link::Moved { group: GROUP, to: String::new() });
+    assert_eq!(m.take_over(), vec![CallEffect::Join, CallEffect::RequestSecret, status(false, false)]);
+    assert_eq!(*m.link(), Link::InCall(GROUP));
+}
+
+#[test]
+fn leaving_on_the_other_device_lets_the_parked_call_go() {
+    let mut m = in_call_with_friend();
+    m.server(ServerControl::VoiceMoved("game".into()));
+    m.server(snapshot(GROUP, ME, &[FRIEND], &[]));
+    assert_eq!(*m.link(), Link::Idle);
+}
+
+#[test]
+fn a_parked_call_that_was_hung_up_here_stays_away() {
+    let mut m = in_call_with_friend();
+    m.server(ServerControl::VoiceMoved("game".into()));
+    m.hang_up();
+    m.server(snapshot(GROUP, ME, &[ME, FRIEND], &[]));
+    assert_eq!(*m.link(), Link::Idle);
+}
+
+#[test]
 fn hanging_up_a_parked_call_does_not_touch_the_other_device() {
     let mut m = in_call_with_friend();
     m.server(ServerControl::VoiceMoved("game".into()));
