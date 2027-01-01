@@ -65,8 +65,8 @@ export async function deleteProfile(id: string): Promise<void> {
   return invoke<void>("delete_profile", { id });
 }
 
-export async function repairProfile(id: string): Promise<void> {
-  return invoke<void>("repair_profile", { id });
+export async function repairProfile(id: string): Promise<string[]> {
+  return invoke<string[]>("repair_profile", { id });
 }
 
 export async function copyProfile(params: CopyProfileParams): Promise<string> {
@@ -121,6 +121,19 @@ export async function getProfileDirectorySize(
   subPath?: string,
 ): Promise<number> {
   return invoke<number>("get_profile_directory_size", { profileId, subPath });
+}
+
+export async function renameProfileEntry(
+  profileId: string,
+  subPath: string,
+  name: string,
+  newName: string,
+): Promise<void> {
+  return invoke("rename_profile_entry", { profileId, subPath, name, newName });
+}
+
+export async function deleteProfileEntry(profileId: string, subPath: string, name: string): Promise<void> {
+  return invoke("delete_profile_entry", { profileId, subPath, name });
 }
 
 export async function listModConfigFiles(profileId: string, modPath: string): Promise<string[]> {

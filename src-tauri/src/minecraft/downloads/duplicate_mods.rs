@@ -1,5 +1,6 @@
-use crate::minecraft::downloads::mod_resolver::TargetMod;
-use crate::utils::mod_config::read_mod_ids;
+use crate::minecraft::downloads::mod_resolver::{is_newer, TargetMod};
+use crate::utils::mod_config::{read_declared_mods, read_mod_ids};
+use crate::utils::mod_metadata::{FORGE_METADATA, NEOFORGE_METADATA};
 use std::collections::{HashMap, HashSet};
 
 struct ModIds {
@@ -44,6 +45,58 @@ pub fn find_shadowed(
             let shared_ids = ModIds::of(target);
             let winner = own.iter().find(|own| own.covers(&shared_ids))?;
             Some((key.clone(), winner.filename.clone()))
+        })
+        .collect()
+}
+
+struct ModCopy<'a> {
+    key: &'a String,
+    filename: &'a String,
+    version: String,
+}
+
+impl ModCopy<'_> {
+    fn replaces(&self, other: &ModCopy) -> bool {
+        if self.version == other.version {
+            return self.key < other.key;
+        }
+        is_newer(&self.version, &other.version)
+    }
+}
+
+pub fn find_older_copies(
+    mods: &HashMap<String, TargetMod>,
+    keys: &HashSet<String>,
+) -> HashMap<String, String> {
+    let mut copies: HashMap<(&str, Vec<String>), Vec<ModCopy>> = HashMap::new();
+    for (key, target) in keys.iter().filter_map(|key| mods.get_key_value(key)) {
+        for metadata_file in [NEOFORGE_METADATA, FORGE_METADATA] {
+            let mut declared = read_declared_mods(&target.cache_path, metadata_file).unwrap_or_default();
+            if declared.is_empty() {
+                continue;
+            }
+            declared.sort_by(|a, b| a.id.cmp(&b.id));
+            let version = declared[0].version.clone();
+            if !version.starts_with(|c: char| c.is_ascii_alphanumeric()) {
+                break;
+            }
+            let ids = declared.into_iter().map(|declared| declared.id).collect();
+            let copy = ModCopy { key, filename: &target.filename, version };
+            copies.entry((metadata_file, ids)).or_default().push(copy);
+            break;
+        }
+    }
+
+    copies
+        .values()
+        .flat_map(|copies| {
+            let newest = copies
+                .iter()
+                .find(|copy| copies.iter().all(|other| other.key == copy.key || copy.replaces(other)));
+            copies.iter().filter_map(move |copy| {
+                let newest = newest.filter(|newest| newest.key != copy.key)?;
+                Some((copy.key.clone(), newest.filename.clone()))
+            })
         })
         .collect()
 }

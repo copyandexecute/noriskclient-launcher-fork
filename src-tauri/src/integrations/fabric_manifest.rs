@@ -1,4 +1,6 @@
 use crate::utils::file_utils::read_zip_entry_bytes;
+use crate::utils::mod_config::ModLinks;
+use crate::utils::mod_metadata::FABRIC_METADATA;
 use async_zip::tokio::read::seek::ZipFileReader;
 use semver::{Prerelease, Version};
 use serde::{Deserialize, Serialize};
@@ -8,8 +10,6 @@ use std::io::Cursor;
 use std::path::Path;
 use tokio::fs::File;
 use tokio::io::{AsyncBufRead, AsyncSeek, BufReader};
-
-const MANIFEST_FILE: &str = "fabric.mod.json";
 
 #[derive(Deserialize, Debug, Clone)]
 pub struct FabricManifest {
@@ -63,6 +63,13 @@ impl FabricManifest {
         serde_json::from_str(content).ok()
     }
 
+    pub fn into_links(self) -> ModLinks {
+        ModLinks {
+            provides: std::iter::once(self.id).chain(self.provides).collect(),
+            requires: self.depends.into_keys().collect(),
+        }
+    }
+
     pub async fn read(jar: &Path) -> Option<Self> {
         Self::read_from(&mut open_zip(jar).await?).await
     }
@@ -86,7 +93,7 @@ impl FabricManifest {
     async fn read_from<R: AsyncBufRead + AsyncSeek + Unpin>(
         zip: &mut ZipFileReader<R>,
     ) -> Option<Self> {
-        let bytes = read_entry(zip, MANIFEST_FILE).await?;
+        let bytes = read_entry(zip, FABRIC_METADATA).await?;
         Self::parse(&String::from_utf8_lossy(&bytes))
     }
 

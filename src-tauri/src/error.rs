@@ -1,5 +1,7 @@
+use crate::minecraft::minecraft_auth::{MinecraftAuthStep, MinecraftAuthenticationError};
 use fastnbt::error::Error as FastNbtError;
 use fs_extra::error::Error as FsExtraError;
+use reqwest::StatusCode;
 use serde::Serialize;
 use std::io;
 use thiserror::Error;
@@ -27,6 +29,9 @@ pub enum AppError {
 
     #[error("Could not reach {host}: {reason}")]
     ServerUnreachable { host: String, reason: String },
+
+    #[error("Files from the NoRisk pack are missing: {} ({reason})", .mods.join(", "))]
+    PackFilesMissing { mods: Vec<String>, reason: String },
 
     #[error("JSON error: {0}")]
     Json(#[from] serde_json::Error),
@@ -104,9 +109,7 @@ pub enum AppError {
     DiscordError(String),
 
     #[error("Minecraft authentication error: {0}")]
-    MinecraftAuthenticationError(
-        #[from] crate::minecraft::minecraft_auth::MinecraftAuthenticationError,
-    ),
+    MinecraftAuthenticationError(#[from] MinecraftAuthenticationError),
 
     #[error("User is not logged in, no credentials available!")]
     NoCredentialsError,
@@ -287,6 +290,13 @@ impl From<AppError> for CommandError {
                 args: Some(vec![host.clone(), reason.clone()]),
                 status: None,
             },
+            AppError::PackFilesMissing { mods, reason } => CommandError {
+                message: error.to_string(),
+                kind: "PackFilesMissing".to_string(),
+                translatable_key: Some("errors.pack_files_missing".to_string()),
+                args: Some(vec![mods.join(", "), reason.clone()]),
+                status: None,
+            },
             AppError::FileInUse(path) => CommandError {
                 message: error.to_string(),
                 kind: "FileInUse".to_string(),
@@ -300,6 +310,28 @@ impl From<AppError> for CommandError {
                 translatable_key: Some("errors.sources_jar".to_string()),
                 args: Some(vec![mod_name.clone()]),
                 status: None,
+            },
+            AppError::MinecraftAuthenticationError(MinecraftAuthenticationError::DeserializeResponse {
+                step: MinecraftAuthStep::MinecraftToken,
+                status_code: StatusCode::FORBIDDEN,
+                ..
+            }) => CommandError {
+                message: error.to_string(),
+                kind: "MinecraftSignInRefused".to_string(),
+                translatable_key: Some("auth.errors.minecraft_refused".to_string()),
+                args: None,
+                status: Some(StatusCode::FORBIDDEN.as_u16()),
+            },
+            AppError::MinecraftAuthenticationError(MinecraftAuthenticationError::DeserializeResponse {
+                step: MinecraftAuthStep::MinecraftToken,
+                status_code: StatusCode::TOO_MANY_REQUESTS,
+                ..
+            }) => CommandError {
+                message: error.to_string(),
+                kind: "MinecraftSignInRateLimited".to_string(),
+                translatable_key: Some("auth.errors.minecraft_rate_limited".to_string()),
+                args: None,
+                status: Some(StatusCode::TOO_MANY_REQUESTS.as_u16()),
             },
             AppError::InvalidSkinImage => CommandError {
                 message: error.to_string(),

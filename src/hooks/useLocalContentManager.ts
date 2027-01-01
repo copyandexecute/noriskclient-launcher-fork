@@ -15,11 +15,12 @@ import { revealItemInDir } from '../utils/opener-utils';
 import { getUpdateIdentifier, getContentPlatform, getInstalledCurseForgeFile } from '../utils/update-identifier-utils';
 import { versionLoadersForContent } from '../utils/mod-install';
 import { parseErrorMessage } from "../utils/error-utils";
+import { warnAboutMissingDependencies } from "../utils/missing-dependency-warning";
 import { warnAboutModConflicts } from "../utils/mod-conflict-warning";
 import { logWarn } from '../utils/logging-utils';
 import { contentCacheKey, useContentCacheStore } from '../store/content-cache-store';
 import { archiveIconKey, useIconCacheStore } from '../store/icon-cache-store';
-import { ownModuleIcon } from '../lib/pack-preview-order';
+import { isOwnNoriskMod, useNoriskModDetails } from './useNoriskModDetails';
 import { useProjectIcons } from './useProjectIcons';
 import type { ProjectIconRef } from './useProjectIcons';
 
@@ -76,6 +77,8 @@ interface UseLocalContentManagerReturn<T extends LocalContentItem> {
   itemToDeleteForDialog: T | null;
 
   getItemIcon: (item: T) => string | null;
+  getItemName: (item: T) => string;
+  getItemDescription: (item: T) => string | null;
   getItemPlatformDisplayName: (item: T) => string;
 
   contentUpdates: Record<string, UnifiedVersion>;
@@ -87,7 +90,7 @@ interface UseLocalContentManagerReturn<T extends LocalContentItem> {
   // Anzahl der tatsächlich aktualisierbaren Updates (nur mods mit enabled updates)
   updatableContentCount: number;
 
-  fetchData: (initialFetch?: boolean) => Promise<void>;
+  fetchData: (initialFetch?: boolean, behaviour?: CacheBehaviour) => Promise<void>;
   handleToggleItemEnabled: (item: T) => Promise<void>;
   handleDeleteItem: (item: T) => void;
   handleBatchToggleSelected: () => Promise<void>;
@@ -343,6 +346,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
   const modrinthIcons = useIconCacheStore(state => state.modrinthIcons);
   const curseforgeIcons = useIconCacheStore(state => state.curseforgeIcons);
   const archiveIcons = useIconCacheStore(state => state.archiveIcons);
+  const noriskDetailsOf = useNoriskModDetails(items);
 
   // Helper function to determine which platform to use for an item
   const getItemPlatform = useCallback((item: T): 'modrinth' | 'curseforge' | 'local' => {
@@ -391,8 +395,18 @@ export function useLocalContentManager<T extends LocalContentItem>({
         break;
     }
 
-    return archiveIcons[archiveIconKey(item)] || (item.norisk_info ? ownModuleIcon(item.norisk_info.mod_id) : null);
-  }, [getItemPlatform, modrinthIcons, curseforgeIcons, archiveIcons]);
+    return noriskDetailsOf(item)?.icon ?? archiveIcons[archiveIconKey(item)] ?? null;
+  }, [getItemPlatform, modrinthIcons, curseforgeIcons, archiveIcons, noriskDetailsOf]);
+
+  const getItemName = useCallback(
+    (item: T): string => noriskDetailsOf(item)?.name ?? getDisplayFileName(item),
+    [noriskDetailsOf, getDisplayFileName],
+  );
+
+  const getItemDescription = useCallback(
+    (item: T): string | null => noriskDetailsOf(item)?.description ?? null,
+    [noriskDetailsOf],
+  );
 
   // Helper function to get platform display name
   const getItemPlatformDisplayName = useCallback((item: T): string => {
@@ -510,7 +524,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
     }
   }, [profile?.id, contentType, getDisplayFileName]);
 
-  const fetchData = useCallback(async (initialFetch = true): Promise<void> => {
+  const fetchData = useCallback(async (initialFetch = true, behaviour: CacheBehaviour = 'must_revalidate'): Promise<void> => {
     if (profile?.id) {
       useContentCacheStore.getState().invalidate(contentCacheKey(profile.id, contentType));
     }
@@ -521,7 +535,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
       setSearchQuery(""); // Clear search query on refresh
     }
     setIsInitialLoadProcessComplete(false); // Reset flag for new load process
-    await fetchBasicInfo('must_revalidate');
+    await fetchBasicInfo(behaviour);
   }, [fetchBasicInfo, profile?.id, contentType, setSearchQuery]);
 
   // Initial data fetch (Phase 1)
@@ -566,7 +580,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
       const { archiveIcons: cached, mergeArchiveIcons } = useIconCacheStore.getState();
       const wanted = new Map<string, string>(); // icon key -> path to read it from
       for (const item of items) {
-        if (!item.path) continue;
+        if (!item.path || isOwnNoriskMod(item)) continue;
         const lowerPath = item.path.toLowerCase();
         const isJar = lowerPath.endsWith('.jar');
         if (!isJar && !lowerPath.endsWith('.zip')) continue;
@@ -607,10 +621,11 @@ export function useLocalContentManager<T extends LocalContentItem>({
   const filteredItems = useMemo(() => {
     if (!searchQuery) return items;
     return items.filter((item) =>
-      getDisplayFileName(item).toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.filename.toLowerCase().includes(searchQuery.toLowerCase())
+      getItemName(item).toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.filename.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      getItemDescription(item)?.toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [items, searchQuery, getDisplayFileName]);
+  }, [items, searchQuery, getItemName, getItemDescription]);
 
   const handleItemSelectionChange = useCallback((itemId: string, isSelected: boolean) => {
     setSelectedItemIds(prev => {
@@ -712,11 +727,15 @@ export function useLocalContentManager<T extends LocalContentItem>({
     const alsoChanged = result.norisk_changed.filter((change) => change.mod_id !== item.filename);
     setItems((prev) => withNoriskChanges(prev, [{ mod_id: item.filename, enabled }, ...alsoChanged]));
     if (alsoChanged.length === 0) return;
+    const nameOfId = (modId: string) => {
+      const changed = items.find((other) => other.filename === modId);
+      return changed ? getItemName(changed) : modId;
+    };
     toast.success(i18n.t(
       enabled ? 'profiles.v3.noriskPack.alsoEnabled' : 'profiles.v3.noriskPack.alsoDisabled',
-      { name: getDisplayFileName(item), mods: alsoChanged.map((change) => change.mod_id).join(', ') },
+      { name: getItemName(item), mods: alsoChanged.map((change) => nameOfId(change.mod_id)).join(', ') },
     ));
-  }, [getDisplayFileName]);
+  }, [items, getItemName]);
 
   const handleToggleItemEnabled = useCallback(async (item: T) => {
     if (!profile) {
@@ -763,13 +782,13 @@ export function useLocalContentManager<T extends LocalContentItem>({
       );
       onRefreshRequiredRef.current?.();
     } catch (err) {
-      console.error(`Failed to toggle ${getDisplayFileName(item)}:`, err);
+      console.error(`Failed to toggle ${getItemName(item)}:`, err);
       const errorMsg = parseErrorMessage(err);
-      toast.error(i18n.t('content_manager.errors.toggle_failed', { name: getDisplayFileName(item), error: errorMsg }));
+      toast.error(i18n.t('content_manager.errors.toggle_failed', { name: getItemName(item), error: errorMsg }));
     } finally {
       setItemBeingToggled(null);
     }
-  }, [profile, contentType, getDisplayFileName, toggleNoriskMod]);
+  }, [profile, contentType, getItemName, toggleNoriskMod]);
 
   const handleDeleteItem = useCallback((item: T) => {
     if (!item.path) { // Use path
@@ -891,11 +910,11 @@ export function useLocalContentManager<T extends LocalContentItem>({
             successfulOperations++;
           } catch (err) {
             const errorDetail = parseErrorMessage(err);
-            errors.push(i18n.t("content_manager.errors.toggle_item_failed", { name: getDisplayFileName(item), error: errorDetail }));
+            errors.push(i18n.t("content_manager.errors.toggle_item_failed", { name: getItemName(item), error: errorDetail }));
           }
         } else {
           // Error already toasted by createTogglePayload if it returned null
-          errors.push(i18n.t("content_manager.errors.toggle_payload_failed", { name: getDisplayFileName(item) }));
+          errors.push(i18n.t("content_manager.errors.toggle_payload_failed", { name: getItemName(item) }));
         }
       } else {
         errors.push(i18n.t("content_manager.errors.item_not_found_toggle", { id: itemId }));
@@ -908,7 +927,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
       if (onRefreshRequiredRef.current) onRefreshRequiredRef.current();
     }
     setSelectedItemIds(new Set());
-  }, [profile, selectedItemIds, items, contentType, getDisplayFileName]); 
+  }, [profile, selectedItemIds, items, contentType, getItemName]); 
 
   const handleBatchDeleteSelected = useCallback(() => {
     if (!profile || selectedItemIds.size === 0) return;
@@ -1077,7 +1096,10 @@ export function useLocalContentManager<T extends LocalContentItem>({
     const oldPath = item.path;
     const pathSeparator = oldPath.includes('/') ? '/' : '\\';
     const dirPath = oldPath.substring(0, oldPath.lastIndexOf(pathSeparator));
-    const newPath = `${dirPath}${pathSeparator}${newFilename}`;
+    const disabledSuffix = oldPath.endsWith(".disabled") ? ".disabled" : "";
+    const newPath = `${dirPath}${pathSeparator}${newFilename}${disabledSuffix}`;
+
+    const name = item.modrinth_info?.name || item.curseforge_info?.name || newVersion.name;
 
     // Plattform-spezifische Info-Updates
     const platform = newVersion.source;
@@ -1089,7 +1111,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
         ...(item.modrinth_info || {}),
         project_id: newVersion.project_id,
         version_id: newVersion.id,
-        name: newVersion.name,
+        name,
         version_number: newVersion.version_number,
         download_url: primaryFile.url,
       };
@@ -1099,7 +1121,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
         ...(item.curseforge_info || {}),
         project_id: newVersion.project_id,
         file_id: newVersion.id,
-        name: newVersion.name,
+        name,
         version_number: newVersion.version_number,
         download_url: primaryFile.url,
       };
@@ -1110,7 +1132,6 @@ export function useLocalContentManager<T extends LocalContentItem>({
       filename: newFilename,
       path: newPath,
       path_str: newPath,
-      is_disabled: false,
       sha1_hash: newSha1,
       fallback_version: newVersion.version_number,
       modrinth_info: updatedModrinthInfo,
@@ -1151,7 +1172,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
       isUpdateOperation?: boolean;
     } = {}
   ): Promise<T> => {
-    await UnifiedService.switchContentVersion(
+    const missingDependencies = await UnifiedService.switchContentVersion(
       profile.id,
       mapUiContentTypeToBackend(contentType),
       item,
@@ -1160,9 +1181,10 @@ export function useLocalContentManager<T extends LocalContentItem>({
 
     const updatedItem = buildSwitchedItem(item, newVersion);
     applySwitchedItems([{ item, updatedItem }], options.removeUpdateNotification === true);
+    warnAboutMissingDependencies('content.install.missing_dependencies', missingDependencies, getDisplayFileName(item));
     if (contentType === 'Mod') void warnAboutModConflicts(profile.id);
     return updatedItem;
-  }, [profile, contentType, buildSwitchedItem, applySwitchedItems]);
+  }, [profile, contentType, buildSwitchedItem, applySwitchedItems, getDisplayFileName]);
 
   const handleUpdateContentItem = useCallback(async (item: T, updateVersion: UnifiedVersion, suppressOwnToast: boolean = false) => {
     // 1. Initial checks
@@ -1587,6 +1609,8 @@ export function useLocalContentManager<T extends LocalContentItem>({
     handleCloseDeleteDialog,
     itemToDeleteForDialog,
     getItemIcon,
+    getItemName,
+    getItemDescription,
     getItemPlatformDisplayName,
     contentUpdates,
     isCheckingUpdates,

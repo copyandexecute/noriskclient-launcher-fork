@@ -1,5 +1,7 @@
 use crate::error::{AppError, CommandError};
 use crate::utils::file_utils;
+#[cfg(desktop)]
+use crate::utils::mod_info::{read_mod_infos, ModInfo};
 use log::{debug, error, info, warn};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -308,6 +310,18 @@ pub async fn get_icons_for_archives(
     Ok(results_map)
 }
 
+#[cfg(desktop)]
+#[tauri::command]
+pub async fn get_mod_infos(
+    jar_paths: Vec<PathBuf>,
+    languages: Vec<String>,
+) -> Result<HashMap<PathBuf, ModInfo>, CommandError> {
+    let infos = tokio::task::spawn_blocking(move || read_mod_infos(jar_paths, &languages))
+        .await
+        .map_err(|e| AppError::Other(format!("Reading the mod descriptions failed: {e}")))?;
+    Ok(infos)
+}
+
 #[tauri::command]
 pub async fn get_image_thumbnail(path: String, size: u32) -> Result<String, CommandError> {
     let source = PathBuf::from(&path);
@@ -327,6 +341,24 @@ pub async fn get_image_thumbnail(path: String, size: u32) -> Result<String, Comm
         .map_err(|e| CommandError::from(AppError::Other(format!("Thumbnail task failed: {e}"))))?
         .map_err(|e| CommandError::from(AppError::Other(format!("Could not create a thumbnail for {}: {}", path, e))))?;
     Ok(target.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
+pub async fn get_icon_thumbnail(path: String, size: u32) -> Result<String, CommandError> {
+    let source = PathBuf::from(&path);
+    let size = size.clamp(32, 1024);
+    let target = crate::utils::preview_cache::icon_thumbnail_path(&source, size)
+        .await
+        .ok_or_else(|| CommandError::from(AppError::FileNotFound(source.clone())))?;
+    if target.is_file() {
+        return Ok(target.to_string_lossy().into_owned());
+    }
+    let output = target.clone();
+    let shrunk = tokio::task::spawn_blocking(move || crate::utils::preview_cache::create_icon_thumbnail(&source, &output, size))
+        .await
+        .map_err(|e| CommandError::from(AppError::Other(format!("Icon thumbnail task failed: {e}"))))?
+        .map_err(|e| CommandError::from(AppError::Other(format!("Could not shrink the icon {}: {}", path, e))))?;
+    Ok(if shrunk { target.to_string_lossy().into_owned() } else { path })
 }
 
 /// Lists all launcher log files from the logs directory

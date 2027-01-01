@@ -1,13 +1,17 @@
 use std::fs::File;
-use std::io::Read;
+use std::io::{Cursor, Read, Seek};
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
+use zip::ZipArchive;
 
 use crate::error::{AppError, Result};
+use crate::integrations::fabric_manifest::FabricManifest;
+use crate::state::profile_state::ModLoader;
 use crate::utils::file_utils::write_atomic_sync;
 use crate::utils::import_safety::safe_relative_path;
-use crate::utils::mod_icon::MOD_METADATA_FILES;
+use crate::utils::mod_metadata::{
+    toml_required_ids, DeclaredMod, ModMetadata, FABRIC_METADATA, FORGE_METADATA, MOD_METADATA_FILES, NEOFORGE_METADATA,
+};
 use crate::utils::path_utils::to_forward_slashes;
 use crate::utils::symlink_utils::is_link;
 
@@ -19,44 +23,33 @@ const GENERIC_NAME_ENDINGS: [&str; 8] = [
 ];
 const MAX_CONFIG_BYTES: u64 = 1024 * 1024;
 const MAX_METADATA_BYTES: u64 = 1024 * 1024;
+const MAX_NESTED_JAR_BYTES: u64 = 64 * 1024 * 1024;
+const MAX_NESTED_JAR_DEPTH: usize = 3;
 const MAX_CONFIG_FILES: usize = 200;
 const MAX_CONFIG_DEPTH: usize = 4;
 
-pub fn declared_mod_ids(metadata_file: &str, content: &str) -> Vec<String> {
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ModLinks {
+    pub provides: Vec<String>,
+    pub requires: Vec<String>,
+}
+
+fn declared_links(metadata_file: &str, content: &str) -> ModLinks {
     match metadata_file {
-        "fabric.mod.json" => json_id(content, &["id"]),
-        "quilt.mod.json" => json_id(content, &["quilt_loader", "id"]),
-        _ => toml_mod_ids(content),
+        FABRIC_METADATA => FabricManifest::parse(content).map(FabricManifest::into_links).unwrap_or_default(),
+        _ => ModLinks {
+            provides: ModMetadata::parse(metadata_file, content).into_ids(),
+            requires: toml_required_ids(content),
+        },
     }
 }
 
-fn json_id(content: &str, keys: &[&str]) -> Vec<String> {
-    let Ok(root) = serde_json::from_str::<Value>(content) else {
-        return Vec::new();
-    };
-    keys.iter()
-        .try_fold(&root, |node, key| node.get(key))
-        .and_then(Value::as_str)
-        .map(|id| vec![id.to_string()])
-        .unwrap_or_default()
-}
-
-fn toml_mod_ids(content: &str) -> Vec<String> {
-    let mut in_mods = false;
-    let mut ids = Vec::new();
-    for line in content.lines().map(|line| line.split('#').next().unwrap_or_default().trim()) {
-        if line.starts_with('[') {
-            in_mods = line.replace(' ', "") == "[[mods]]";
-            continue;
-        }
-        let Some((key, value)) = line.split_once('=') else {
-            continue;
-        };
-        if in_mods && key.trim() == "modId" {
-            ids.push(value.trim().trim_matches(|c| c == '"' || c == '\'').to_string());
-        }
+fn metadata_files_for(loader: ModLoader) -> &'static [&'static str] {
+    match loader {
+        ModLoader::Forge => &[FORGE_METADATA, FABRIC_METADATA],
+        ModLoader::NeoForge => &[NEOFORGE_METADATA, FORGE_METADATA, FABRIC_METADATA],
+        _ => &[FABRIC_METADATA],
     }
-    ids
 }
 
 pub fn belongs_to_mod(entry_stem: &str, mod_id: &str) -> bool {
@@ -81,28 +74,83 @@ fn name_words(name: &str) -> Vec<String> {
         .collect()
 }
 
-pub fn read_mod_ids(jar: &Path) -> Result<Vec<String>> {
+pub(crate) fn open_jar(jar: &Path) -> Result<Option<ZipArchive<File>>> {
     let file = match File::open(jar) {
         Ok(file) => file,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(AppError::Io(e)),
     };
-    let mut archive = zip::ZipArchive::new(file)
-        .map_err(|e| AppError::ArchiveReadError(format!("{}: {e}", jar.display())))?;
+    ZipArchive::new(file)
+        .map(Some)
+        .map_err(|e| AppError::ArchiveReadError(format!("{}: {e}", jar.display())))
+}
+
+pub(crate) fn read_text_entry<R: Read + Seek>(archive: &mut ZipArchive<R>, name: &str) -> Result<Option<String>> {
+    let Ok(entry) = archive.by_name(name) else {
+        return Ok(None);
+    };
+    let mut bytes = Vec::new();
+    entry.take(MAX_METADATA_BYTES).read_to_end(&mut bytes).map_err(AppError::Io)?;
+    Ok(Some(String::from_utf8_lossy(&bytes).into_owned()))
+}
+
+pub fn read_mod_ids(jar: &Path) -> Result<Vec<String>> {
+    let Some(mut archive) = open_jar(jar)? else {
+        return Ok(Vec::new());
+    };
     let mut ids = Vec::new();
     for metadata_file in MOD_METADATA_FILES {
-        let Ok(entry) = archive.by_name(metadata_file) else {
+        let Some(content) = read_text_entry(&mut archive, metadata_file)? else {
             continue;
         };
-        let mut bytes = Vec::new();
-        entry.take(MAX_METADATA_BYTES).read_to_end(&mut bytes).map_err(AppError::Io)?;
-        for id in declared_mod_ids(metadata_file, &String::from_utf8_lossy(&bytes)) {
+        for id in ModMetadata::parse(metadata_file, &content).into_ids() {
             if !ids.contains(&id) {
                 ids.push(id);
             }
         }
     }
     Ok(ids)
+}
+
+pub fn read_mod_links(jar: &Path, loader: ModLoader) -> Result<ModLinks> {
+    let Some(mut archive) = open_jar(jar)? else {
+        return Ok(ModLinks::default());
+    };
+    links_in(&mut archive, loader, MAX_NESTED_JAR_DEPTH)
+}
+
+fn links_in<R: Read + Seek>(archive: &mut ZipArchive<R>, loader: ModLoader, depth: usize) -> Result<ModLinks> {
+    let mut links = ModLinks::default();
+    for metadata_file in metadata_files_for(loader) {
+        if let Some(content) = read_text_entry(archive, metadata_file)? {
+            links = declared_links(metadata_file, &content);
+            break;
+        }
+    }
+    if depth == 0 {
+        return Ok(links);
+    }
+    let nested: Vec<String> = archive.file_names().filter(|name| name.ends_with(".jar")).map(str::to_string).collect();
+    for name in nested {
+        links.provides.extend(nested_ids(archive, &name, loader, depth - 1).unwrap_or_default());
+    }
+    Ok(links)
+}
+
+fn nested_ids<R: Read + Seek>(archive: &mut ZipArchive<R>, name: &str, loader: ModLoader, depth: usize) -> Option<Vec<String>> {
+    let entry = archive.by_name(name).ok()?;
+    let mut bytes = Vec::new();
+    entry.take(MAX_NESTED_JAR_BYTES).read_to_end(&mut bytes).ok()?;
+    let mut nested = ZipArchive::new(Cursor::new(bytes)).ok()?;
+    Some(links_in(&mut nested, loader, depth).ok()?.provides)
+}
+
+pub fn read_declared_mods(jar: &Path, metadata_file: &str) -> Result<Vec<DeclaredMod>> {
+    let Some(mut archive) = open_jar(jar)? else {
+        return Ok(Vec::new());
+    };
+    let content = read_text_entry(&mut archive, metadata_file)?;
+    Ok(content.map(|content| ModMetadata::parse(metadata_file, &content).mods).unwrap_or_default())
 }
 
 pub fn list_config_files(config_dir: &Path, mod_ids: &[String]) -> Result<Vec<String>> {

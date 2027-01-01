@@ -11,11 +11,13 @@ import { ToggleSwitch } from "../../../../ui/ToggleSwitch";
 import { CheckboxV2 } from "../../../../ui/CheckboxV2";
 import { ThemedDropdown, ThemedDropdownItem, ThemedDropdownDivider } from "../../shared/ThemedDropdown";
 import { VersionSelectDropdown } from "../../shared/VersionSelectDropdown";
+import { TILE_LAYOUT, TILE_NAME } from "./tileStyles";
 
 export interface ContentTileProps {
   item: LocalContentItem;
   displayName: string;
   iconUrl: string | null;
+  description?: string | null;
   platformLabel: string;
   busy: boolean;
   onToggle: () => void;
@@ -41,7 +43,6 @@ export interface ContentTileProps {
   versionError: string | null;
   onVersionClick: () => void;
   onSwitchVersion: (v: UnifiedVersion) => void;
-  updateAvailable: UnifiedVersion | null;
   isSwitchingVersion?: boolean;
 }
 
@@ -49,6 +50,7 @@ export function ContentTile({
   item,
   displayName,
   iconUrl,
+  description,
   busy,
   onToggle,
   onDelete,
@@ -63,7 +65,6 @@ export function ContentTile({
   versionError,
   onVersionClick,
   onSwitchVersion,
-  updateAvailable,
   isSwitchingVersion,
   selectMode,
   isSelected,
@@ -85,6 +86,8 @@ export function ContentTile({
     item.fallback_version ||
     "";
 
+  const fileSizeText = item.file_size > 0 ? formatFileSize(item.file_size) : "";
+
   const isSwitchable =
     !!(item.modrinth_info?.project_id || item.curseforge_info?.project_id);
 
@@ -101,7 +104,7 @@ export function ContentTile({
     <div
       onContextMenu={(e) => { e.preventDefault(); onMenuToggle(true); }}
       style={isSelected ? { backgroundColor: `${accentColor.value}1a`, borderColor: `${accentColor.value}66` } : undefined}
-      className={`group relative flex items-center gap-4 p-3 rounded-lg border transition-colors ${
+      className={`group relative ${TILE_LAYOUT} transition-colors ${
         isSelected
           ? ""
           : `bg-black/20 border-white/10 hover:border-white/20 hover:bg-black/30 ${!enabled ? "opacity-55" : ""}`
@@ -145,7 +148,7 @@ export function ContentTile({
           {onNameClick ? (
             <button
               onClick={(e) => { e.stopPropagation(); onNameClick(); }}
-              className={`text-sm text-white font-minecraft truncate normal-case underline-offset-2 text-left ${!enabled ? "line-through" : "hover:underline decoration-white/40"}`}
+              className={`${TILE_NAME} underline-offset-2 text-left ${!enabled ? "line-through" : "hover:underline decoration-white/40"}`}
               style={!enabled ? { textDecorationColor: accentColor.value, textDecorationThickness: "2px" } : undefined}
               title={displayName}
             >
@@ -153,7 +156,7 @@ export function ContentTile({
             </button>
           ) : (
             <div
-              className={`text-sm text-white font-minecraft truncate normal-case ${!enabled ? "line-through" : ""}`}
+              className={`${TILE_NAME} ${!enabled ? "line-through" : ""}`}
               style={!enabled ? { textDecorationColor: accentColor.value, textDecorationThickness: "2px" } : undefined}
               title={displayName}
             >
@@ -180,77 +183,82 @@ export function ContentTile({
           )}
         </div>
         <div className="flex items-center gap-2 mt-1 text-xs font-minecraft">
-          <div className="relative min-w-0">
-            <button
-              ref={versionButtonRef}
-              onClick={(e) => { e.stopPropagation(); if (isSwitchable && !isSwitchingVersion) onVersionClick(); }}
-              disabled={!isSwitchable || isSwitchingVersion}
-              className={`inline-flex items-center gap-1 h-5 max-w-full truncate px-1.5 rounded transition-colors ${
-                isSwitchingVersion
-                  ? "text-amber-200 bg-amber-400/10 cursor-wait"
-                  : isSwitchable
-                    ? "text-white/70 hover:text-white hover:bg-white/5 cursor-pointer"
-                    : "text-white/45 cursor-default"
-              }`}
+          {description ? (
+            <Tooltip
+              wrapperClassName="min-w-0"
+              content={
+                <>
+                  <span className="block">{description}</span>
+                  <span className="mt-1 block break-words text-white/60">
+                    {[versionText && t("mods.version_label", { version: versionText }), fileSizeText].filter(Boolean).join(" · ")}
+                  </span>
+                </>
+              }
             >
-              {isSwitchingVersion && (
-                <Icon icon="svg-spinners:ring-resize" className="w-3 h-3 flex-shrink-0" />
-              )}
-              {!isSwitchingVersion && updateAvailable && (() => {
-                const isFromModPack = !!item.modpack_origin;
-                const active = isFromModPack
-                  ? item.updates_enabled === true
-                  : item.updates_enabled !== false;
-                return (
-                  <span
-                    className={`inline-block w-1.5 h-1.5 rounded-full flex-shrink-0 ${
-                      active ? "bg-amber-400 animate-pulse" : "bg-white/30"
-                    }`}
-                  />
-                );
-              })()}
-              <span className="truncate">{isSwitchingVersion ? t("profiles.v3.tile.switching") : (versionText || "—")}</span>
-              {isSwitchable && !isSwitchingVersion && <Icon icon="solar:alt-arrow-down-linear" className="w-3 h-3 flex-shrink-0 opacity-60" />}
-            </button>
+              <span className="line-clamp-3 break-words normal-case leading-snug text-white/60">{description}</span>
+            </Tooltip>
+          ) : (
+            <div className="relative min-w-0">
+              <button
+                ref={versionButtonRef}
+                onClick={(e) => { e.stopPropagation(); if (isSwitchable && !isSwitchingVersion) onVersionClick(); }}
+                disabled={!isSwitchable || isSwitchingVersion}
+                className={`inline-flex items-center gap-1 h-5 max-w-full truncate px-1.5 rounded transition-colors ${
+                  isSwitchingVersion
+                    ? "text-amber-200 bg-amber-400/10 cursor-wait"
+                    : isSwitchable
+                      ? "text-white/70 hover:text-white hover:bg-white/5 cursor-pointer"
+                      : "text-white/45 cursor-default"
+                }`}
+              >
+                {isSwitchingVersion && (
+                  <Icon icon="svg-spinners:ring-resize" className="w-3 h-3 flex-shrink-0" />
+                )}
+                <span className="truncate">{isSwitchingVersion ? t("profiles.v3.tile.switching") : (versionText || "—")}</span>
+                {isSwitchable && !isSwitchingVersion && <Icon icon="solar:alt-arrow-down-linear" className="w-3 h-3 flex-shrink-0 opacity-60" />}
+              </button>
 
-            <VersionSelectDropdown
-              open={versionDropdownOpen}
-              onClose={() => onVersionClick()}
-              triggerRef={versionButtonRef}
-              versions={availableVersions}
-              loading={isLoadingVersions}
-              error={versionError}
-              currentVersionId={currentVersionId}
-              onSelect={onSwitchVersion}
-            />
-          </div>
+              <VersionSelectDropdown
+                open={versionDropdownOpen}
+                onClose={() => onVersionClick()}
+                triggerRef={versionButtonRef}
+                versions={availableVersions}
+                loading={isLoadingVersions}
+                error={versionError}
+                currentVersionId={currentVersionId}
+                onSelect={onSwitchVersion}
+              />
+            </div>
+          )}
 
-          {item.file_size > 0 && (
-            <span className="text-white/30 flex-shrink-0">{formatFileSize(item.file_size)}</span>
+          {!description && fileSizeText && (
+            <span className="text-white/30 flex-shrink-0">{fileSizeText}</span>
           )}
         </div>
       </div>
 
-      {onQuickUpdate && (
-        <Tooltip content={isQuickUpdating ? t("profiles.v3.tile.updating") : (quickUpdateTooltip ?? t("profiles.v3.tile.updateToLatest"))}>
-          <button
-            onClick={(e) => { e.stopPropagation(); if (!quickUpdateDisabled && !isQuickUpdating) onQuickUpdate(); }}
-            disabled={quickUpdateDisabled || isQuickUpdating}
-            className={`h-8 w-8 rounded-md border flex items-center justify-center flex-shrink-0 transition-colors ${
-              isQuickUpdating
-                ? "bg-amber-400/20 border-amber-400/40 text-amber-200 cursor-wait"
-                : quickUpdateDisabled
-                  ? "bg-white/5 border-white/10 text-white/30 cursor-not-allowed grayscale"
-                  : "bg-amber-400/15 hover:bg-amber-400/30 border-amber-400/30 text-amber-200 hover:text-amber-100"
-            }`}
-          >
-            <Icon
-              icon={isQuickUpdating ? "solar:refresh-bold" : "solar:arrow-up-bold"}
-              className={`w-4 h-4 ${isQuickUpdating ? "animate-spin" : ""}`}
-            />
-          </button>
-        </Tooltip>
-      )}
+      <div className={`-mr-1 h-6 flex-shrink-0 ${description && !onQuickUpdate ? "w-0" : "w-6"}`}>
+        {onQuickUpdate && (
+          <Tooltip content={isQuickUpdating ? t("profiles.v3.tile.updating") : (quickUpdateTooltip ?? t("profiles.v3.tile.updateToLatest"))}>
+            <button
+              type="button"
+              aria-label={t("profiles.v3.tile.updateToLatest")}
+              onClick={(e) => { e.stopPropagation(); onQuickUpdate(); }}
+              disabled={quickUpdateDisabled || isQuickUpdating}
+              className={`flex h-6 w-6 items-center justify-center rounded transition-colors animate-in fade-in duration-200 ${
+                quickUpdateDisabled
+                  ? "cursor-not-allowed text-white/30"
+                  : "text-emerald-400 enabled:hover:bg-emerald-400/20 enabled:hover:text-emerald-300 disabled:cursor-wait"
+              }`}
+            >
+              <Icon
+                icon={isQuickUpdating ? "svg-spinners:ring-resize" : "solar:arrow-up-bold"}
+                className="h-4 w-4"
+              />
+            </button>
+          </Tooltip>
+        )}
+      </div>
 
       <div
         className="flex-shrink-0"

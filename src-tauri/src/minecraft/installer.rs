@@ -5,9 +5,9 @@ use crate::error::{AppError, Result};
 use crate::integrations::norisk_packs::NoriskModpacksConfig;
 use crate::minecraft::api::mc_api::MinecraftApiService;
 use crate::minecraft::api::NoRiskApi;
-use crate::minecraft::downloads::copied_mods;
+use crate::minecraft::downloads::{copied_mods, switched_off_mods};
 use crate::minecraft::downloads::forge_libraries_download::ForgeLibrariesDownload;
-use crate::minecraft::downloads::java_download::JavaDownloadService;
+use crate::minecraft::downloads::java_download::{java_architecture, JavaDownloadService};
 use crate::minecraft::downloads::mc_assets_download::MinecraftAssetsDownloadService;
 use crate::minecraft::downloads::mc_client_download::MinecraftClientDownloadService;
 use crate::minecraft::downloads::mc_libraries_download::MinecraftLibrariesDownloadService;
@@ -19,6 +19,7 @@ use crate::minecraft::downloads::ModDownloadService;
 use crate::minecraft::dto::JavaDistribution;
 use crate::minecraft::launch::launch_summary::LaunchSummary;
 use crate::minecraft::launch::pre_launch_hook::run_pre_launch_hook;
+use crate::minecraft::launch::window_size::fit_to_screens;
 use crate::minecraft::{
     base64_intrinsics_mitigation, parse_jvm_rules, plan_jvm_rules, sets_gc, JvmContext, MinecraftLaunchParameters,
     MinecraftLauncher,
@@ -33,11 +34,11 @@ use uuid::Uuid;
 use super::minecraft_auth::Credentials;
 use super::modloader::ModloaderFactory;
 use crate::minecraft::downloads::MinecraftLoggingDownloadService;
-use crate::utils::mc_utils;
-use crate::utils::system_info::Architecture;
+use crate::utils::{main_window, mc_utils};
+use crate::utils::system_info::{OperatingSystem, ARCHITECTURE, OS};
 use tokio::fs as async_fs;
 
-async fn emit_progress_event(
+pub(crate) async fn emit_progress_event(
     state: &State,
     event_type: EventType,
     profile_id: Uuid,
@@ -158,6 +159,7 @@ pub async fn install_minecraft_version(
     extra_jvm_args: Vec<String>,
     // Use the passed-in profile as-is instead of reloading by id (override launches).
     skip_profile_reload: bool,
+    start_without_missing_files: bool,
 ) -> Result<()> {
     // Convert string modloader to ModLoader enum
     let modloader_enum = match modloader_str {
@@ -271,7 +273,6 @@ pub async fn install_minecraft_version(
     let piston_meta = api_service.get_piston_meta(&version.url).await?;
     piston_meta.display_info();
 
-    // Get Java version from Minecraft version manifest
     let java_version = piston_meta.java_version.major_version as u32;
     info!("Checking Java {} for Minecraft...", java_version);
 
@@ -311,14 +312,20 @@ pub async fn install_minecraft_version(
                         java_info.architecture
                     );
 
-                    let wrong_arch = java_info.architecture == Architecture::AARCH64
-                        && JavaDownloadService::new()
-                            .needs_x86_64_java(Some(&piston_meta.java_version.component));
+                    let needed_arch = java_architecture(
+                        OS,
+                        ARCHITECTURE,
+                        Some(&piston_meta.java_version.component),
+                    );
+                    let wrong_arch =
+                        OS == OperatingSystem::OSX && java_info.architecture != needed_arch;
 
                     if wrong_arch {
                         info!(
-                            "Custom Java at {} is arm64, but this version needs x86_64 Java. Downloading Java...",
-                            path.display()
+                            "Custom Java at {} is {}, but this version needs {} Java. Downloading Java...",
+                            path.display(),
+                            java_info.architecture,
+                            needed_arch
                         );
                         custom_java_valid = false;
                         std::path::PathBuf::new()
@@ -490,15 +497,17 @@ pub async fn install_minecraft_version(
             libraries_service.download_libraries(&piston_meta.libraries).await
         }).await?;
 
-        timed_step(&state, &summary, EventType::ExtractingNatives, profile.id, "natives", "Extracting natives", || async {
-            natives_service.extract_natives(&piston_meta.libraries, version_id, cache_natives).await
+        let natives_in_use = timed_step(&state, &summary, EventType::ExtractingNatives, profile.id, "natives", "Extracting natives", || async {
+            let is_version_running = state.process_manager.is_version_running(version_id);
+            natives_service.prepare_for_launch(&piston_meta.libraries, version_id, cache_natives, is_version_running).await
         }).await?;
 
         summary_phase!(summary, "assets", {
             assets_service
                 .download_assets_with_progress(&piston_meta.asset_index, profile.id)
                 .await
-        })
+        })?;
+        Ok::<_, AppError>(natives_in_use)
     };
 
     let norisk_overrides_step = async {
@@ -515,7 +524,7 @@ pub async fn install_minecraft_version(
     };
 
     let (vanilla_result, norisk_overrides_result) = tokio::join!(vanilla_steps, norisk_overrides_step);
-    vanilla_result?;
+    let _natives_in_use = vanilla_result?;
     norisk_overrides_result?;
 
     NoriskNativesDownloadService::install_in_background(&FFMPEG);
@@ -547,9 +556,16 @@ pub async fn install_minecraft_version(
         profile.settings.memory.max
     };
 
+    let main_window = state.event_state.app().and_then(main_window::window);
+    let resolution = match (profile.settings.resolution.clone(), main_window) {
+        (Some(wanted), Some(window)) => Some(fit_to_screens(wanted, &window)),
+        (wanted, _) => wanted,
+    };
+
     let mut launch_params = MinecraftLaunchParameters::new(profile.id, memory_max)
         .with_old_minecraft_arguments(piston_meta.minecraft_arguments.clone())
-        .with_resolution(profile.settings.resolution.clone())
+        .with_resolution(resolution)
+        .with_fullscreen(profile.settings.fullscreen)
         .with_experimental_mode(is_experimental_mode);
 
     // Add Quick Play parameters if provided
@@ -576,7 +592,7 @@ pub async fn install_minecraft_version(
     if modloader_enum != ModLoader::Vanilla {
         // Resolve loader version using the new modloader factory method
         let mut install_profile = profile.clone();
-        let config_now: NoriskModpacksConfig = state.norisk_pack_manager.get_config().await;
+        let config_now = state.norisk_pack_manager.get_config().await;
         let resolved_loader = crate::minecraft::modloader::ModloaderFactory::resolve_loader_version(
             profile,
             version_id,
@@ -607,8 +623,12 @@ pub async fn install_minecraft_version(
             launcher_config.concurrent_downloads,
         );
         let modloader_result = summary_phase!(summary, "modloader", {
-            modloader_installer.install(version_id, &install_profile).await?
+            modloader_installer.install(version_id, &install_profile).await
         });
+        if modloader_result.is_err() {
+            crate::minecraft::downloads::check_files_again_on_next_start().await;
+        }
+        let modloader_result = modloader_result?;
 
         // Apply modloader specific parameters to launch parameters
         if let Some(main_class) = modloader_result.main_class {
@@ -616,6 +636,8 @@ pub async fn install_minecraft_version(
         } else {
             launch_params = launch_params.with_main_class(&piston_meta.main_class);
         }
+
+        launch_params = launch_params.with_loader_version(modloader_result.loader_version);
 
         mods_to_copy = modloader_result.copied_mods;
 
@@ -698,7 +720,7 @@ pub async fn install_minecraft_version(
     final_game_args.extend(profile.settings.extra_game_args.clone());
     launch_params = launch_params.with_additional_game_args(final_game_args);
 
-    let loaded_norisk_config: Option<NoriskModpacksConfig> = if let Some(pack_id) =
+    let loaded_norisk_config = if let Some(pack_id) =
         &profile.selected_norisk_pack_id
     {
         if let Some(request) = pack_config_request {
@@ -726,6 +748,10 @@ pub async fn install_minecraft_version(
         }).await?;
     }
 
+    let mod_cache_dir = LAUNCHER_DIRECTORY.meta_dir().join("mod_cache");
+    let mut pack_download_error = None;
+    let accepted_missing = state.process_manager.accepted_missing_files.of(profile.id);
+
     // --- Step: Download mods from selected Norisk Pack (if any) ---
     if let Some(selected_pack_id) = profile.effective_norisk_pack_id().await {
         // Use the already loaded config
@@ -750,7 +776,8 @@ pub async fn install_minecraft_version(
 
             let norisk_downloader_service =
                 NoriskPackDownloadService::with_concurrency(launcher_config.concurrent_downloads)
-                    .with_stats(summary.mods.clone());
+                    .with_stats(summary.mods.clone())
+                    .with_single_attempt_for(accepted_missing.clone());
             let loader_str = modloader_enum.as_str();
             let pack_download_start = Instant::now();
             match summary_phase!(summary, format!("pack mods '{}'", selected_pack_id), {
@@ -760,6 +787,7 @@ pub async fn install_minecraft_version(
                         &selected_pack_id,
                         version_id,
                         loader_str,
+                        &mod_cache_dir,
                     )
                     .await
             })
@@ -796,6 +824,7 @@ pub async fn install_minecraft_version(
                         Some(e.to_string()),
                     )
                     .await?;
+                    pack_download_error = Some(e);
                 }
             }
         } else {
@@ -823,7 +852,13 @@ pub async fn install_minecraft_version(
     )
     .await?;
 
-    let mod_cache_dir = LAUNCHER_DIRECTORY.meta_dir().join("mod_cache");
+    let instance_path = state
+        .profile_manager
+        .calculate_instance_path_for_profile(profile)?;
+    let instance_mods_dir = instance_path.join("mods");
+    copied_mods::remove(&instance_mods_dir).await;
+    let mod_dirs = state.profile_manager.mod_scan_dirs(profile)?;
+    switched_off_mods::put_aside(&profile.mods, &mod_dirs).await;
 
     // ---> NEW: Get custom mods for this profile <---
     info!("Listing custom mods for profile '{}'...", profile.name);
@@ -876,17 +911,12 @@ pub async fn install_minecraft_version(
 
     // Call the resolver function using the already loaded config (or None)
     let resolve_start = Instant::now();
-    let instance_path = state
-        .profile_manager
-        .calculate_instance_path_for_profile(profile)?;
-    let instance_mods_dir = instance_path.join("mods");
-    copied_mods::remove(&instance_mods_dir).await;
     let root_mods =
         crate::minecraft::downloads::mod_resolver::collect_instance_root_mods(&instance_path).await;
     let (target_mods, mut mod_resolution) = summary_phase!(summary, "resolve", {
         crate::minecraft::downloads::mod_resolver::resolve_target_mods(
             profile,
-            loaded_norisk_config.as_ref(),
+            loaded_norisk_config.as_deref(),
             Some(&custom_mod_infos),
             &sync_result.extra_mods,
             &root_mods,
@@ -896,6 +926,15 @@ pub async fn install_minecraft_version(
         )
         .await?
     });
+
+    let missing_pack_mods = mod_resolution.missing_pack_mods();
+    let may_start = start_without_missing_files || missing_pack_mods.iter().all(|id| accepted_missing.contains(id));
+    if modloader_enum != ModLoader::Vanilla && !may_start {
+        return Err(AppError::PackFilesMissing {
+            mods: missing_pack_mods,
+            reason: pack_download_error.map_or_else(|| "not found in the mod cache".to_string(), |e| e.to_string()),
+        });
+    }
 
     let jar_loaders = mod_resolution.jar_loaders();
     if !jar_loaders.is_empty() {
@@ -1069,13 +1108,15 @@ pub async fn install_minecraft_version(
         )
         .await?;
 
-        run_pre_launch_hook(hook, &game_directory).inspect_err(|e| error!("{}", e))?;
+        summary_phase!(summary, "pre-launch hook", {
+            run_pre_launch_hook(hook, &game_directory).inspect_err(|e| error!("{}", e))?
+        });
         info!("Pre-launch hook executed successfully");
     }
 
     // --- Launch Minecraft ---
     timed_step(&state, &summary, EventType::LaunchingMinecraft, profile.id, "launch", "Launching Minecraft", || async {
-        launcher.launch(&piston_meta, launch_params, Some(profile.clone())).await
+        launcher.launch(&piston_meta, launch_params, Some(profile.clone()), &summary).await
     }).await?;
 
     summary.log(&profile.name, version_id, modloader_str, total_start.elapsed().as_millis());

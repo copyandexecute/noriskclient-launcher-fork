@@ -1,4 +1,5 @@
 use crate::error::{AppError, Result};
+use crate::utils::mod_metadata::{LEGACY_FORGE_METADATA, MOD_METADATA_FILES};
 use crate::utils::world_archive::LEVEL_FILE;
 use async_zip::tokio::read::seek::ZipFileReader;
 use log::debug;
@@ -108,6 +109,9 @@ fn classify_archive(entries: &[String]) -> DroppedKind {
             .any(|entry| entry.split_once('/').is_some_and(|(root, _)| root == name))
     };
 
+    if MOD_METADATA_FILES.into_iter().any(has_file) || has_file(LEGACY_FORGE_METADATA) {
+        return DroppedKind::Mod;
+    }
     if has_file("pack.mcmeta") {
         return match (has_folder("assets"), has_folder("data")) {
             (true, true) => DroppedKind::ResourceAndDataPack,
