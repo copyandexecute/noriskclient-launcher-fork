@@ -94,6 +94,8 @@
   "settings.dev_server.unusual": "Adresse de serveur de dev inhabituelle, merci de la vérifier.",
   "settings.open_logs": "Ouvrir les Logs au Démarrage",
   "settings.open_logs.tooltip": "Ouvrir automatiquement la fenêtre des logs du jeu au lancement de Minecraft. Utile pour déboguer les problèmes.",
+  "settings.crash_windows": "Afficher les fenêtres après un crash",
+  "settings.crash_windows.tooltip": "Mettre le launcher et le journal du jeu au premier plan quand Minecraft plante. Si désactivé, le rapport de crash attend dans le launcher.",
   "settings.hide_window": "Masquer la Fenêtre au Lancement",
   "settings.hide_window.tooltip": "Masquer automatiquement la fenêtre du launcher quand Minecraft démarre. Réduit l'encombrement du bureau pendant le jeu.",
   "settings.close_to_tray": "Continuer en arrière-plan",

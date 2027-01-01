@@ -94,6 +94,8 @@
   "settings.dev_server.unusual": "Необычный адрес dev-сервера, проверьте его.",
   "settings.open_logs": "Открывать логи после запуска",
   "settings.open_logs.tooltip": "Автоматически открывать окно логов игры при запуске Minecraft. Полезно для отладки проблем.",
+  "settings.crash_windows": "Показывать окна после сбоя",
+  "settings.crash_windows.tooltip": "Выводить лаунчер и лог игры на передний план при сбое Minecraft. Если выключено, отчёт о сбое ждёт в лаунчере.",
   "settings.hide_window": "Скрывать окно при запуске",
   "settings.hide_window.tooltip": "Автоматически скрывать окно лаунчера при запуске Minecraft. Уменьшает загромождение рабочего стола во время игры.",
   "settings.close_to_tray": "Работать в фоне",

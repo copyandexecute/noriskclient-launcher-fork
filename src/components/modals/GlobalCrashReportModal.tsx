@@ -11,6 +11,7 @@ import { Icon } from '@iconify/react';
 import { toast } from 'react-hot-toast';
 import { getProfile } from '../../services/profile-service';
 import { uploadLog } from '../../services/log-service';
+import { getLauncherConfig } from '../../services/launcher-config-service';
 import { LOG_VIEW_LEVELS, checkCrashLog, fetchCrashReport, getLogViewText } from '../../services/process-service';
 import type { CrashlogDto, ProcessMetadata } from '../../types/processState';
 import type { CrashCheckResult } from '../../types/crash-analysis';
@@ -98,6 +99,9 @@ export function GlobalCrashReportModal() {
   useEffect(() => {
     const focusRelevantWindow = async () => {
       if (isCrashModalOpen && crashData?.process_id) {
+        const config = await getLauncherConfig().catch(() => null);
+        if (config?.show_windows_after_crash === false) return;
+
         const crashedProcessId = crashData.process_id;
 
         // Try to find existing single log window for this process

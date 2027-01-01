@@ -94,6 +94,8 @@
   "settings.dev_server.unusual": "Nietypowy adres serwera deweloperskiego, sprawdź go.",
   "settings.open_logs": "Otwórz logi po uruchomieniu",
   "settings.open_logs.tooltip": "Automatycznie otwórz okno logów gry podczas uruchamiania Minecrafta. Przydatne do debugowania problemów.",
+  "settings.crash_windows": "Pokaż okna po awarii",
+  "settings.crash_windows.tooltip": "Przenosi launcher i log gry na wierzch, gdy Minecraft ulegnie awarii. Po wyłączeniu raport o awarii czeka w launcherze.",
   "settings.hide_window": "Ukryj okno przy starcie",
   "settings.hide_window.tooltip": "Automatycznie ukryj okno launchera po uruchomieniu Minecrafta. Zmniejsza bałagan na pulpicie podczas gry.",
   "settings.close_to_tray": "Działaj w tle",
