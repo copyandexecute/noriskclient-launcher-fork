@@ -312,7 +312,7 @@ export function CapeBrowser(): JSX.Element {
 
   // Load VANILLA capes when account becomes available and vanilla tab is active
   useEffect(() => {
-    if (activeAccount && filters.showVanillaOnly && vanillaCapes.length === 0) {
+    if (activeAccount && filters.showVanillaOnly) {
       fetchOwnedCapes(activeAccount.id);
     }
   }, [activeAccount?.id, filters.showVanillaOnly, fetchOwnedCapes]);
@@ -777,6 +777,11 @@ export function CapeBrowser(): JSX.Element {
     }
   };
 
+  const refreshVanillaCapes = async (accountId: string) => {
+    await fetchOwnedCapes(accountId, true);
+    if (useVanillaCapeStore.getState().loadFailed) toast.error(t('capes.failedToLoadCapes'));
+  };
+
   const handleUploadClick = () => {
     if (useThemeStore.getState().hasAcceptedCapeGuidelines) {
       openFilePickerAndUpload();
@@ -986,6 +991,19 @@ export function CapeBrowser(): JSX.Element {
                 <div className="flex items-center gap-3">
                   {activeAccount && (
                     <>
+                      {filters.showVanillaOnly && (
+                        <button
+                          onClick={() => refreshVanillaCapes(activeAccount.id)}
+                          disabled={isLoadingVanilla || isEquippingCapeId !== null}
+                          className="flex items-center gap-2 px-4 py-2 bg-black/30 hover:bg-black/40 text-white/70 hover:text-white border border-white/10 hover:border-white/20 rounded-lg font-smallcaps text-base transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                          title={t('common.refresh')}
+                        >
+                          <div className="w-4 h-4 flex items-center justify-center">
+                            <Icon icon="solar:refresh-bold" className={`w-4 h-4${isLoadingVanilla ? " animate-spin" : ""}`} />
+                          </div>
+                          <span>{t('common.refresh')}</span>
+                        </button>
+                      )}
                       <div className="relative" ref={templateMenuRef}>
                         <button
                           onClick={() => setShowTemplateMenu(!showTemplateMenu)}
@@ -1036,7 +1054,7 @@ export function CapeBrowser(): JSX.Element {
             </>)}
 
             {/* Cape List */}
-            {activeAccount && filters.showVanillaOnly && vanillaLoadFailed ? (
+            {activeAccount && filters.showVanillaOnly && vanillaLoadFailed && vanillaCapes.length === 0 ? (
               <EmptyState
                 icon="solar:danger-triangle-bold"
                 message={t('capes.failedToLoadCapes')}
