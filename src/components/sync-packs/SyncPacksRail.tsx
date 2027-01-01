@@ -14,10 +14,12 @@ const USES = [
 interface SyncPacksRailProps {
   onCreate: () => void;
   createDisabled: boolean;
+  onImport: () => void;
+  importDisabled: boolean;
   feedbackUrl: string;
 }
 
-export function SyncPacksRail({ onCreate, createDisabled, feedbackUrl }: SyncPacksRailProps) {
+export function SyncPacksRail({ onCreate, createDisabled, onImport, importDisabled, feedbackUrl }: SyncPacksRailProps) {
   const { t } = useTranslation();
   const accent = useThemeStore((state) => state.accentColor.value);
 
@@ -43,6 +45,9 @@ export function SyncPacksRail({ onCreate, createDisabled, feedbackUrl }: SyncPac
 
       <AccentButton icon="solar:add-circle-bold" onClick={onCreate} disabled={createDisabled}>
         {t("syncPacks.create")}
+      </AccentButton>
+      <AccentButton icon="solar:import-bold" onClick={onImport} disabled={importDisabled}>
+        {t("syncPacks.import")}
       </AccentButton>
     </div>
   );

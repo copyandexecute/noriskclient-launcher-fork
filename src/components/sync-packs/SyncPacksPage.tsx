@@ -61,6 +61,7 @@ export function SyncPacksPage() {
     refresh,
     addPreset,
     createPack,
+    importPack,
     applyToggle,
   } = controller;
 
@@ -222,6 +223,8 @@ export function SyncPacksPage() {
         <SyncPacksRail
           onCreate={() => setIsCreating(true)}
           createDisabled={showBusy || isCreating}
+          onImport={() => void importPack()}
+          importDisabled={showBusy}
           feedbackUrl={SYNC_PACKS_DISCORD_URL}
         />
       </RailPanel>

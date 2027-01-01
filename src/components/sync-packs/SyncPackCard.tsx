@@ -55,6 +55,7 @@ export function SyncPackCard({
     deletePack,
     openFolder,
     renamePack,
+    exportPack,
     setPackIcon,
     removeTarget,
     removeMod,
@@ -224,6 +225,15 @@ export function SyncPackCard({
               }}
             >
               {t("syncPacks.openFolder")}
+            </ThemedDropdownItem>
+            <ThemedDropdownItem
+              icon="solar:export-linear"
+              onClick={() => {
+                setMenuOpen(false);
+                void exportPack(pack);
+              }}
+            >
+              {t("syncPacks.export")}
             </ThemedDropdownItem>
             <ThemedDropdownDivider />
             <ThemedDropdownItem
