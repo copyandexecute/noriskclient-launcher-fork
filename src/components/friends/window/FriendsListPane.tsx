@@ -73,6 +73,7 @@ export const FriendsListPane = forwardRef<HTMLInputElement, FriendsListPaneProps
 });
 
 const SECTION_META: Record<SectionKey, { labelKey: string; icon: string }> = {
+  favorites: { labelKey: "friends.section_favorites", icon: "solar:star-bold" },
   recent: { labelKey: "friends.section_recent", icon: "solar:chat-line-bold" },
   friends: { labelKey: "friends.section_friends", icon: "solar:users-group-rounded-bold" },
 };
@@ -161,7 +162,7 @@ type OpenFriendMenu = (friend: FriendsFriendUser, event: MouseEvent<HTMLElement>
 function useFriendMenu() {
   const { t } = useTranslation();
   const openChat = useFriendsStore((s) => s.openChat);
-  const { busy, togglePing, remove, copy, popOut, confirmDialog } = useFriendActions();
+  const { busy, togglePing, toggleFavorite, remove, copy, popOut, confirmDialog } = useFriendActions();
   const { menu, open, close } = useCardContextMenu<FriendsFriendUser>();
 
 
@@ -170,6 +171,17 @@ function useFriendMenu() {
   const items: ContextMenuItem<FriendsFriendUser>[] = friend
     ? [
         { id: "chat", label: t("friends.menu.open_chat"), icon: "solar:chat-line-bold", onClick: openChat },
+        ...(friend.favorite == null
+          ? []
+          : [
+              {
+                id: "favorite",
+                label: t(friend.favorite ? "friends.menu.unfavorite" : "friends.menu.favorite"),
+                icon: friend.favorite ? "solar:star-linear" : "solar:star-bold",
+                disabled: busy,
+                onClick: toggleFavorite,
+              },
+            ]),
         {
           id: "popout",
           label: t("friends.menu.pop_out"),
@@ -229,7 +241,7 @@ function SectionHeader({
       <Icon icon={SECTION_META[section.key].icon} className="fw-faint h-3 w-3" />
       <span className="fw-label">{t(SECTION_META[section.key].labelKey)}</span>
       <span className="fw-label fw-num">{section.rows.length}</span>
-      {section.key === "friends" && section.online > 0 && (
+      {section.key !== "recent" && section.online > 0 && (
         <span className="fw-label fw-num ml-auto flex items-center gap-1.5">
           <span className="fw-dot" style={{ backgroundColor: "var(--fw-online)" }} />
           {t("friends.online_count", { count: section.online })}

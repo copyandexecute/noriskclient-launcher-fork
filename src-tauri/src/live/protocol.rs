@@ -49,6 +49,7 @@ pub fn app_event(channel: &str, payload: Value) -> Option<(&'static str, Value)>
         "nrc_friends:friend_online" => "friends:friend_online",
         "nrc_friends:friend_offline" => "friends:friend_offline",
         "nrc_friends:friend_changed_online_state" => "friends:status_changed",
+        "nrc_friends:friend_update" => "friends:friend_updated",
         "nrc_friends:friend_request" => "friends:request_received",
         "nrc_friends:server_change" => "friends:server_changed",
         "nrc_chat:presence" => "friends:presence",
