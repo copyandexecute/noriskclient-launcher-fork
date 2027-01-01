@@ -121,11 +121,12 @@ export interface ModrinthSearchV2Props {
   ) => void;
   installTarget?: ContentInstallTarget;
   installedOverride?: { projectIds: string[]; versionIds: string[] } | null;
+  onShowServers?: () => void;
 }
 
 const RESULTS_PREFETCH_DISTANCE = 600;
 
-const ALL_MODRINTH_PROJECT_TYPES: ModrinthProjectType[] = ['modpack', 'mod', 'resourcepack', 'shader', 'datapack'];
+export const ALL_MODRINTH_PROJECT_TYPES: ModrinthProjectType[] = ['modpack', 'mod', 'resourcepack', 'shader', 'datapack'];
 
 // Define the order for known headers, others will be alphabetical
 const PREFERRED_HEADER_ORDER = ["resolutions", "performance impact", "features", "categories"];
@@ -152,6 +153,7 @@ export function ModrinthSearchV2({
   traceScope,
   installTarget,
   installedOverride,
+  onShowServers,
 }: ModrinthSearchV2Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -2765,6 +2767,7 @@ export function ModrinthSearchV2({
           onSearchTermChange={setSearchTerm}
           projectType={projectType}
           onProjectTypeChange={handleProjectTypeChange}
+          onShowServers={onShowServers}
           allProjectTypes={allowedProjectTypes || ALL_MODRINTH_PROJECT_TYPES} // Use filtered list
           profiles={internalProfiles}
           selectedProfile={selectedProfile}

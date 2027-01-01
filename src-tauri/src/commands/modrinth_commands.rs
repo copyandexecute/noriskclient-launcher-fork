@@ -6,6 +6,7 @@ use crate::integrations::modrinth::{
     self, search_projects, ModrinthProjectType, ModrinthSearchResponse, ModrinthSortType,
     ModrinthVersion,
 };
+use crate::integrations::modrinth_servers::{self, ModrinthServerPage, ModrinthServerSort};
 use crate::integrations::mrpack;
 use crate::integrations::unified_mod::{
     get_mod_versions_unified, search_mods_unified, switch_modpack_version,
@@ -60,6 +61,17 @@ pub async fn search_modrinth_projects(
     .map_err(CommandError::from)?;
 
     Ok(result)
+}
+
+#[tauri::command]
+pub async fn search_modrinth_servers(
+    query: String,
+    sort: ModrinthServerSort,
+    offset: u32,
+) -> Result<ModrinthServerPage, CommandError> {
+    modrinth_servers::search_servers(&query, sort, offset)
+        .await
+        .map_err(CommandError::from)
 }
 
 #[tauri::command]

@@ -6,7 +6,7 @@ import type {
 import { UnifiedSortType, ModPlatform } from "../../../types/unified";
 // Profile type will be defined locally
 import { SearchWithFilters } from "../../ui/SearchWithFilters";
-import { GroupTabs, type GroupTab } from "../../ui/GroupTabs";
+import { ContentTypeTabs } from "../ContentTypeTabs";
 import { TagBadge } from "../../ui/TagBadge";
 import { Icon } from "@iconify/react";
 import { cn } from "../../../lib/utils";
@@ -26,6 +26,7 @@ interface ModrinthSearchControlsV2Props {
   onSearchTermChange: (term: string) => void;
   projectType: ModrinthProjectType;
   onProjectTypeChange: (type: ModrinthProjectType) => void;
+  onShowServers?: () => void;
   allProjectTypes: ModrinthProjectType[]; // This will be ALL_MODRINTH_PROJECT_TYPES from parent
   profiles: Profile[];
   selectedProfile: Profile | null;
@@ -58,6 +59,7 @@ export const ModrinthSearchControlsV2: React.FC<
   onSearchTermChange,
   projectType,
   onProjectTypeChange,
+  onShowServers,
   allProjectTypes,
   profiles,
   selectedProfile,
@@ -92,21 +94,14 @@ export const ModrinthSearchControlsV2: React.FC<
     (filterClientRequired ? 1 : 0) +
     (filterServerRequired ? 1 : 0);
 
-  // Create groups array for project types
-  const groups: GroupTab[] = allProjectTypes.map(type => ({
-    id: type,
-    name: type.charAt(0).toUpperCase() + type.slice(1) + 's',
-    count: 0, // Could be populated with result counts if needed
-  }));
-
   return (
     <>
       {/* Group Tabs for Project Types */}
-      <GroupTabs
-        groups={groups}
-        activeGroup={projectType}
-        onGroupChange={onProjectTypeChange}
-        showAddButton={false}
+      <ContentTypeTabs
+        types={allProjectTypes}
+        active={projectType}
+        onTypeChange={onProjectTypeChange}
+        onShowServers={onShowServers}
       />
 
       {/* Search & Filter Header */}
