@@ -27,7 +27,7 @@ async function loadMissingJarInfos(items: LocalContentItem[]): Promise<void> {
   );
   if (wanted.length === 0) return;
   try {
-    const infos = await invoke<Record<string, NoriskModJarInfo>>("get_norisk_mod_infos", {
+    const infos = await invoke<Record<string, NoriskModJarInfo>>("get_mod_infos", {
       jarPaths: wanted.map((item) => item.path_str),
       languages: JAR_LANGUAGE_CODES,
     });

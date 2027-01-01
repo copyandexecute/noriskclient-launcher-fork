@@ -10,8 +10,8 @@ use serde_json::Value;
 use zip::ZipArchive;
 
 use crate::error::Result;
-use crate::utils::mod_config::{declared_mod_ids, open_jar, read_text_entry};
-use crate::utils::mod_icon::{declared_icon_path, mcmod_entry, LEGACY_FORGE_METADATA_FILE, MOD_METADATA_FILES};
+use crate::utils::mod_config::{open_jar, read_text_entry};
+use crate::utils::mod_metadata::{ModMetadata, LEGACY_FORGE_METADATA, MOD_METADATA_FILES};
 
 const MAX_ICON_BYTES: u64 = 512 * 1024;
 const MAX_ICON_PIXELS: u32 = 1024;
@@ -20,17 +20,17 @@ const MAX_DESCRIPTION_CHARS: usize = 300;
 const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-pub struct NoriskModInfo {
+pub struct ModInfo {
     pub name: Option<String>,
     pub icon: Option<String>,
     pub description: Option<String>,
     pub translations: HashMap<String, String>,
 }
 
-pub fn read_norisk_mod_infos(jars: Vec<PathBuf>, languages: &[String]) -> HashMap<PathBuf, NoriskModInfo> {
+pub fn read_mod_infos(jars: Vec<PathBuf>, languages: &[String]) -> HashMap<PathBuf, ModInfo> {
     let mut infos = HashMap::new();
     for jar in jars {
-        match read_norisk_mod_info(&jar, languages) {
+        match read_mod_info(&jar, languages) {
             Ok(Some(info)) => {
                 infos.insert(jar, info);
             }
@@ -41,42 +41,27 @@ pub fn read_norisk_mod_infos(jars: Vec<PathBuf>, languages: &[String]) -> HashMa
     infos
 }
 
-pub fn read_norisk_mod_info(jar: &Path, languages: &[String]) -> Result<Option<NoriskModInfo>> {
+pub fn read_mod_info(jar: &Path, languages: &[String]) -> Result<Option<ModInfo>> {
     let Some(mut archive) = open_jar(jar)? else {
         return Ok(None);
     };
-    for metadata_file in MOD_METADATA_FILES.into_iter().chain([LEGACY_FORGE_METADATA_FILE]) {
-        let Some(metadata) = read_text_entry(&mut archive, metadata_file)? else {
+    for metadata_file in MOD_METADATA_FILES.into_iter().chain([LEGACY_FORGE_METADATA]) {
+        let Some(content) = read_text_entry(&mut archive, metadata_file)? else {
             continue;
         };
-        let Some(mod_id) = declared_mod_ids(metadata_file, &metadata).into_iter().next() else {
+        let metadata = ModMetadata::parse(metadata_file, &content);
+        let Some(main) = metadata.mods.first() else {
             continue;
         };
-        let entry = mod_entry(metadata_file, &metadata).unwrap_or_default();
-        let text = |field: &str, max_chars| plain_text(entry.get(field)?.as_str()?, max_chars);
-        return Ok(Some(NoriskModInfo {
-            name: text("name", MAX_NAME_CHARS).or_else(|| text("displayName", MAX_NAME_CHARS)),
-            icon: declared_icon_path(metadata_file, &metadata).and_then(|path| read_icon(&mut archive, &path)),
-            description: text("description", MAX_DESCRIPTION_CHARS),
-            translations: read_translations(&mut archive, &mod_id, languages)?,
+        let plain = |text: &Option<String>, max_chars| plain_text(text.as_deref()?, max_chars);
+        return Ok(Some(ModInfo {
+            name: plain(&metadata.name, MAX_NAME_CHARS),
+            icon: metadata.icon.as_deref().and_then(|path| read_icon(&mut archive, path)),
+            description: plain(&metadata.description, MAX_DESCRIPTION_CHARS),
+            translations: read_translations(&mut archive, &main.id, languages)?,
         }));
     }
     Ok(None)
-}
-
-fn mod_entry(metadata_file: &str, metadata: &str) -> Option<Value> {
-    match metadata_file {
-        "fabric.mod.json" => serde_json::from_str(metadata).ok(),
-        "quilt.mod.json" => {
-            let root: Value = serde_json::from_str(metadata).ok()?;
-            root.pointer("/quilt_loader/metadata").cloned()
-        }
-        LEGACY_FORGE_METADATA_FILE => mcmod_entry(metadata),
-        _ => {
-            let root: Value = toml::from_str(metadata).ok()?;
-            root.get("mods")?.get(0).cloned()
-        }
-    }
 }
 
 fn read_translations(

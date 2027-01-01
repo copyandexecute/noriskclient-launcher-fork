@@ -1,5 +1,6 @@
 use crate::minecraft::downloads::mod_resolver::{is_newer, TargetMod};
-use crate::utils::mod_config::{read_mod_ids, read_toml_mods};
+use crate::utils::mod_config::{read_declared_mods, read_mod_ids};
+use crate::utils::mod_metadata::{FORGE_METADATA, NEOFORGE_METADATA};
 use std::collections::{HashMap, HashSet};
 
 struct ModIds {
@@ -48,8 +49,6 @@ pub fn find_shadowed(
         .collect()
 }
 
-const FORGE_METADATA_FILES: [&str; 2] = ["META-INF/neoforge.mods.toml", "META-INF/mods.toml"];
-
 struct ModCopy<'a> {
     key: &'a String,
     filename: &'a String,
@@ -71,8 +70,8 @@ pub fn find_older_copies(
 ) -> HashMap<String, String> {
     let mut copies: HashMap<(&str, Vec<String>), Vec<ModCopy>> = HashMap::new();
     for (key, target) in keys.iter().filter_map(|key| mods.get_key_value(key)) {
-        for metadata_file in FORGE_METADATA_FILES {
-            let mut declared = read_toml_mods(&target.cache_path, metadata_file).unwrap_or_default();
+        for metadata_file in [NEOFORGE_METADATA, FORGE_METADATA] {
+            let mut declared = read_declared_mods(&target.cache_path, metadata_file).unwrap_or_default();
             if declared.is_empty() {
                 continue;
             }

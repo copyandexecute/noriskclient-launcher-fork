@@ -13,6 +13,7 @@ use crate::utils::file_names::is_sources_jar;
 use crate::utils::file_utils::read_file_content_lossy;
 use crate::utils::hash_utils;
 use crate::utils::mc_utils;
+use crate::utils::mod_metadata;
 use crate::utils::norisk_dependencies::with_following_modules;
 use crate::utils::path_utils;
 use async_trait::async_trait;
@@ -402,10 +403,10 @@ impl ModLoader {
     pub fn jar_manifest(&self) -> Option<&'static str> {
         match *self {
             Self::Vanilla => None,
-            Self::Forge => Some("META-INF/mods.toml"),
-            Self::Fabric => Some("fabric.mod.json"),
-            Self::Quilt => Some("quilt.mod.json"),
-            Self::NeoForge => Some("META-INF/neoforge.mods.toml"),
+            Self::Forge => Some(mod_metadata::FORGE_METADATA),
+            Self::Fabric => Some(mod_metadata::FABRIC_METADATA),
+            Self::Quilt => Some(mod_metadata::QUILT_METADATA),
+            Self::NeoForge => Some(mod_metadata::NEOFORGE_METADATA),
         }
     }
 }

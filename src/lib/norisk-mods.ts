@@ -14,20 +14,12 @@ const MODS_WITH_OWN_ICON = new Set([
   "nrcvoicechat",
 ]);
 
-const DEFAULT_NAMES: Record<string, string> = {
+const SPECIAL_NAMES: Record<string, string> = {
   nrcabstraction: "NRC Core Library",
-  nrcanimations: "NRC Animations",
   nrcclient: "NoRisk Client",
-  nrccompat: "NRC Compat",
-  nrccosmetics: "NRC Cosmetics",
-  nrcfriends: "NRC Friends",
   nrcmcreal: "NRC McReal",
-  nrcmini: "NRC Mini",
-  nrcminigames: "NRC Minigames",
-  nrcmixinbootstrap: "NRC Mixin Bootstrap",
   nrcmodbrowser: "NRC Mod Browser",
   nrcowolib: "NRC UI Library",
-  nrcstandalone: "NRC Standalone",
   nrcvoicechat: "NRC VoiceChat",
 };
 
@@ -63,6 +55,11 @@ function modIdOf(packModId: string): string {
   return packModId.toLowerCase().replace(/-/g, "");
 }
 
+function defaultName(packModId: string): string {
+  const words = packModId.split("-").slice(1).map((word) => word.charAt(0).toUpperCase() + word.slice(1));
+  return SPECIAL_NAMES[modIdOf(packModId)] ?? ["NRC", ...words].join(" ");
+}
+
 export function defaultDescriptionKey(packModId: string): string {
   return `profiles.v3.noriskMods.${modIdOf(packModId)}`;
 }
@@ -89,6 +86,6 @@ export function noriskModDetails(
     source?.description ||
     defaultDescription ||
     null;
-  const name = source?.name || DEFAULT_NAMES[modIdOf(packModId)] || packModId;
+  const name = source?.name || defaultName(packModId);
   return { name, icon: source?.icon ?? defaultIcon, description };
 }

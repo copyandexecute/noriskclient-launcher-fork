@@ -2,7 +2,7 @@ use std::fs::File;
 use std::io::{Cursor, Write};
 use std::path::{Path, PathBuf};
 
-use noriskclient_launcher_v3_lib::utils::norisk_mod_info::{read_norisk_mod_info, NoriskModInfo};
+use noriskclient_launcher_v3_lib::utils::mod_info::{read_mod_info, ModInfo};
 
 const FABRIC: &str = r#"{"id":"nrcnew","name":"NRC New","description":"New mod.","icon":"assets/nrcnew/icon.png"}"#;
 const ICON_PATH: &str = "assets/nrcnew/icon.png";
@@ -24,10 +24,10 @@ fn jar(dir: &Path, entries: &[(&str, &[u8])]) -> PathBuf {
     path
 }
 
-fn read(entries: &[(&str, &[u8])]) -> Option<NoriskModInfo> {
+fn read(entries: &[(&str, &[u8])]) -> Option<ModInfo> {
     let dir = tempfile::tempdir().unwrap();
     let languages = ["en_us", "de_de", "fr_fr"].map(str::to_string);
-    read_norisk_mod_info(&jar(dir.path(), entries), &languages).unwrap()
+    read_mod_info(&jar(dir.path(), entries), &languages).unwrap()
 }
 
 #[test]
@@ -114,5 +114,5 @@ fn quilt_jars_are_read_and_long_names_are_cut() {
 fn missing_and_undescribed_jars_give_nothing() {
     assert_eq!(read(&[("readme.txt", b"hi")]), None);
     assert_eq!(read(&[("fabric.mod.json", b"not json")]), None);
-    assert_eq!(read_norisk_mod_info(Path::new("/does/not/exist.jar"), &[]).unwrap(), None);
+    assert_eq!(read_mod_info(Path::new("/does/not/exist.jar"), &[]).unwrap(), None);
 }

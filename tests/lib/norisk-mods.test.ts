@@ -50,11 +50,12 @@ test("a missing or old jar of a known mod shows the defaults", () => {
 
 test("the libraries have their proper default names", () => {
   assert.equal(noriskModDetails("nrc-abstraction", null, "de", "Standard")?.name, "NRC Core Library");
+  assert.equal(noriskModDetails("nrc-mixin-bootstrap", null, "de", "")?.name, "NRC Mixin Bootstrap");
   assert.equal(noriskModDetails("nrc-owolib", null, "de", "Standard")?.name, "NRC UI Library");
 });
 
 test("an unknown mod is described by its jar alone", () => {
   const jar = { name: "NRC Brand New", icon: "data:image/png;base64,NEW", description: "Something new.", translations: {} };
   assert.deepEqual(noriskModDetails("nrc-brand-new", jar, "de", ""), { name: jar.name, icon: jar.icon, description: "Something new." });
-  assert.deepEqual(noriskModDetails("nrc-brand-new", null, "de", ""), { name: "nrc-brand-new", icon: "/nrc-mod.png", description: null });
+  assert.deepEqual(noriskModDetails("nrc-brand-new", null, "de", ""), { name: "NRC Brand New", icon: "/nrc-mod.png", description: null });
 });
