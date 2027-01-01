@@ -19,7 +19,7 @@ import { PERMISSION } from "../../../constants/permissions";
 import { invalidateAnalyticsCache } from "../../../services/analytics-service";
 import { LANGUAGE_OPTIONS, type SupportedLanguage } from "../../../i18n";
 import { useSettingsConfig, useSettingsKeywords } from "./settings-context";
-import { supportsClips } from "../../../utils/platform";
+import { isMacOS, supportsClips } from "../../../utils/platform";
 import { useCapturePermissionsReady } from "../../../store/capture-permissions-store";
 import { useStreamerModeStore } from "../../../store/streamer-mode-store";
 import { STREAMER_MODE_SETTINGS, type StreamerModeSetting } from "../../../lib/streamer-mode";
@@ -307,6 +307,21 @@ export function GeneralTab() {
             <ToggleSwitch
               checked={tempConfig?.close_to_tray || false}
               onChange={(checked) => tempConfig && setTempConfig({ ...tempConfig, close_to_tray: checked })}
+              disabled={saving}
+              size="md"
+            />
+          </SettingRow>
+        )}
+        {!isMobile && !isMacOS() && (
+          <SettingRow
+            label={t("settings.high_performance_gpu")}
+            description={t("settings.high_performance_gpu.tooltip")}
+            searchKeywords={kw("settings.high_performance_gpu", "gpu", "graphics card", "grafikkarte", "nvidia", "amd", "intel", "fps")}
+            disabled={saving}
+          >
+            <ToggleSwitch
+              checked={tempConfig?.prefer_high_performance_gpu || false}
+              onChange={(checked) => tempConfig && setTempConfig({ ...tempConfig, prefer_high_performance_gpu: checked })}
               disabled={saving}
               size="md"
             />

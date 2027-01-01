@@ -98,6 +98,8 @@
   "settings.hide_window.tooltip": "Automatycznie ukryj okno launchera po uruchomieniu Minecrafta. Zmniejsza bałagan na pulpicie podczas gry.",
   "settings.close_to_tray": "Działaj w tle",
   "settings.close_to_tray.tooltip": "Zamknięcie okna nie wyłącza launchera: działa dalej jako mała ikona obok zegara na pasku zadań (na Macu w pasku menu u góry), więc uruchomiona gra dalej się ładuje. Aby go naprawdę zamknąć: kliknij ikonę prawym przyciskiem i wybierz „Quit”.",
+  "settings.high_performance_gpu": "Używaj wydajnej karty graficznej",
+  "settings.high_performance_gpu.tooltip": "Jeśli komputer ma dwie karty graficzne, Minecraft uruchamia się na szybszej. Działa od następnego uruchomienia gry i zużywa więcej baterii.",
   "settings.concurrent_downloads": "Równoczesne pobieranie",
   "settings.concurrent_downloads.tooltip": "Maksymalna liczba plików pobieranych jednocześnie. Niższe wartości zmniejszają użycie łącza, ale spowalniają pobieranie.",
   "settings.concurrent_io": "Równoczesne operacje I/O",

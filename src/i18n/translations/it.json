@@ -98,6 +98,8 @@
   "settings.hide_window.tooltip": "Nascondi automaticamente la finestra del launcher quando Minecraft si avvia. Riduce il disordine sul desktop durante il gioco.",
   "settings.close_to_tray": "Continua in background",
   "settings.close_to_tray.tooltip": "Chiudere la finestra non chiude il launcher: resta attivo come piccola icona accanto all'orologio nella barra delle applicazioni (su Mac, nella barra dei menu in alto), così un gioco avviato continua a caricarsi. Per chiuderlo davvero: clic destro sull'icona e «Quit».",
+  "settings.high_performance_gpu": "Usa la scheda grafica ad alte prestazioni",
+  "settings.high_performance_gpu.tooltip": "Se il tuo PC ha due schede grafiche, Minecraft si avvia su quella più veloce. Vale dal prossimo avvio del gioco e consuma più batteria.",
   "settings.concurrent_downloads": "Download simultanei",
   "settings.concurrent_downloads.tooltip": "Numero massimo di file scaricati contemporaneamente. Valori più bassi riducono l'uso della banda ma rallentano i download.",
   "settings.concurrent_io": "Operazioni I/O simultanee",

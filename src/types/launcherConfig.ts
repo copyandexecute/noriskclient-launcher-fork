@@ -186,6 +186,7 @@ export interface LauncherConfig {
   hooks: Hooks;
   hide_on_process_start: boolean;
   close_to_tray: boolean;
+  prefer_high_performance_gpu: boolean;
   sandbox: SandboxSettings;
   global_memory_settings: MemorySettings;
   use_global_jvm_args: boolean;

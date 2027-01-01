@@ -261,6 +261,9 @@ bzip2-sys = { version = "0.1.13", features = ["static"] }
 [target.'cfg(target_os = "macos")'.dependencies]
 norisk-capture = { path = "crates/norisk-capture" }
 
+[target.'cfg(windows)'.dependencies.winreg]
+version = "0.56"
+
 [target.'cfg(windows)'.dependencies.webview2-com]
 version = "0.39"
 
