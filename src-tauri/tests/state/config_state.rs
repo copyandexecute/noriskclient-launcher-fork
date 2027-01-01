@@ -566,6 +566,31 @@ mod clip_quality_tests {
 }
 
 #[test]
+fn global_memory_replaces_the_amount_of_a_profile_only_when_switched_on() {
+    use noriskclient_launcher_v3_lib::state::profile_state::Profile;
+
+    let mut config = LauncherConfig::default();
+    config.global_memory_settings.max = 12288;
+    let mut profile: Profile = serde_json::from_value(serde_json::json!({
+        "id": "00000000-0000-0000-0000-000000000007",
+        "name": "Pack",
+        "path": "pack",
+        "game_version": "1.21.11",
+        "loader": "fabric",
+        "settings": { "memory": { "min": 1024, "max": 4096 } }
+    }))
+    .unwrap();
+    assert_eq!(config.memory_max_for(&profile), 4096);
+
+    config.use_global_memory = true;
+    assert_eq!(config.memory_max_for(&profile), 12288);
+
+    config.use_global_memory = false;
+    profile.is_standard_version = true;
+    assert_eq!(config.memory_max_for(&profile), 12288);
+}
+
+#[test]
 fn the_backend_follows_the_dev_server_only_in_experimental_mode() {
     let backend = |is_experimental, dev_server: Option<&str>| {
         LauncherConfig { is_experimental, dev_server: dev_server.map(str::to_string), ..Default::default() }.backend_domain()

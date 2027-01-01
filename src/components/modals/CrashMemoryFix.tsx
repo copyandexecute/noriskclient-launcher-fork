@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "@iconify/react";
 import { toast } from "react-hot-toast";
 import { formatGb, leavesLittleMemory, maxHeapOf, memoryAfterCrash, withMaxHeap } from "../../lib/memory";
-import { getGlobalJvmArgs, getGlobalMemorySettings, setGlobalJvmArgs, setGlobalMemorySettings } from "../../services/launcher-config-service";
+import { getGlobalJvmArgs, getSharedMemorySettings, setGlobalJvmArgs, setGlobalMemorySettings } from "../../services/launcher-config-service";
 import * as ProfileService from "../../services/profile-service";
 import { useProfileStore } from "../../store/profile-store";
 import type { FullMemory } from "../../types/crash-analysis";
@@ -26,18 +26,21 @@ interface Memory {
   currentMb: number;
   suggestedMb: number;
   systemMb: number;
-  forAllStandard: boolean;
+  isStandard: boolean;
+  isShared: boolean;
 }
 
-async function loadGlobalSetup(): Promise<MemorySetup> {
-  const [memory, args] = await Promise.all([getGlobalMemorySettings(), getGlobalJvmArgs()]);
-  return { memory, ownArgs: args.use_global_jvm_args ? args.global_jvm_args : null };
+function noteKeyFor({ isShared, isStandard }: Memory): string {
+  if (!isShared) return "crash_analysis.applies_note";
+  return isStandard ? "profiles.settings.appliesToAllStandard" : "profiles.settings.appliesToAllProfiles";
 }
 
-const profileSetup = ({ memory, use_custom_jvm_args, jvm_args }: ProfileSettings): MemorySetup => ({
-  memory,
-  ownArgs: use_custom_jvm_args ? jvm_args : null,
-});
+async function loadGlobalArgs(): Promise<string | null> {
+  const { use_global_jvm_args, global_jvm_args } = await getGlobalJvmArgs();
+  return use_global_jvm_args ? global_jvm_args : null;
+}
+
+const profileArgs = ({ use_custom_jvm_args, jvm_args }: ProfileSettings): string | null => (use_custom_jvm_args ? jvm_args : null);
 
 const withMax = ({ memory, ownArgs }: MemorySetup, max: number): MemorySetup => ({
   memory: { ...memory, max },
@@ -50,10 +53,15 @@ async function loadMemory(profileId: string, full: FullMemory): Promise<Memory |
     ProfileService.getSystemRamMb(),
     ProfileService.getDefaultMemoryMaxMb(),
   ]);
-  const before = profile.is_standard_version ? await loadGlobalSetup() : profileSetup(profile.settings);
-  const currentMb = maxHeapOf(before.ownArgs ?? "") ?? before.memory.max;
+  const isStandard = profile.is_standard_version;
+  const ownArgs = isStandard ? await loadGlobalArgs() : profileArgs(profile.settings);
+  const heapInArgs = maxHeapOf(ownArgs ?? "");
+  const shared = isStandard || heapInArgs === null ? await getSharedMemorySettings(isStandard) : null;
+  const before = { memory: shared ?? profile.settings.memory, ownArgs };
+  const currentMb = heapInArgs ?? before.memory.max;
   const suggestedMb = memoryAfterCrash(full, currentMb, defaultMb, systemMb);
-  return suggestedMb === null ? null : { before, currentMb, suggestedMb, systemMb, forAllStandard: profile.is_standard_version };
+  if (suggestedMb === null) return null;
+  return { before, currentMb, suggestedMb, systemMb, isStandard, isShared: shared !== null };
 }
 
 export function CrashMemoryFix({ profileId, full }: { profileId: string; full: FullMemory }) {
@@ -83,12 +91,13 @@ export function CrashMemoryFix({ profileId, full }: { profileId: string; full: F
   const [min, max] = full === "game" ? [memory.currentMb, memory.systemMb] : [Math.min(LEAST_MB, memory.suggestedMb), memory.currentMb];
 
   const save = async ({ memory: settings, ownArgs }: MemorySetup) => {
-    if (!memory.forAllStandard) {
-      await patchProfile(profileId, { settings: { memory: settings, ...(ownArgs !== null && { jvm_args: ownArgs }) } });
+    if (memory.isShared) await setGlobalMemorySettings(settings);
+    if (memory.isStandard) {
+      if (ownArgs !== null) await setGlobalJvmArgs({ global_jvm_args: ownArgs });
       return;
     }
-    await setGlobalMemorySettings(settings);
-    if (ownArgs !== null) await setGlobalJvmArgs({ global_jvm_args: ownArgs });
+    const patch = { ...(!memory.isShared && { memory: settings }), ...(ownArgs !== null && { jvm_args: ownArgs }) };
+    if (Object.keys(patch).length > 0) await patchProfile(profileId, { settings: patch });
   };
 
   const toggle = async () => {
@@ -137,7 +146,7 @@ export function CrashMemoryFix({ profileId, full }: { profileId: string; full: F
       )}
       <div className="flex items-center justify-between gap-3">
         <p className="font-sans text-xs text-white/40">
-          {memory.forAllStandard ? t("profiles.settings.appliesToAllStandard") : t("crash_analysis.applies_note")}
+          {t(noteKeyFor(memory))}
         </p>
         <Button
           variant={applied ? "secondary" : "success"}

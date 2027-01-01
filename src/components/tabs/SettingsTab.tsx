@@ -88,6 +88,7 @@ export function SettingsTab({ onClose }: SettingsTabProps) {
       { id: "language", label: t("settings.language") },
       { id: "accent", label: t("settings.accent_color.title") },
       { id: "behaviour", label: t("settings.sections.behaviour") },
+      ...(isMobile ? [] : [{ id: "memory", label: t("profiles.settings.memoryAllocated") }]),
       { id: "interface", label: t("settings.sections.interface") },
     ],
     appearance: [

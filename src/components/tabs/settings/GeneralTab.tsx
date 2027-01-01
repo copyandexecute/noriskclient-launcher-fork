@@ -19,6 +19,7 @@ import { PERMISSION } from "../../../constants/permissions";
 import { invalidateAnalyticsCache } from "../../../services/analytics-service";
 import { LANGUAGE_OPTIONS, type SupportedLanguage } from "../../../i18n";
 import { useSettingsConfig, useSettingsKeywords } from "./settings-context";
+import { GlobalMemorySection } from "./GlobalMemorySection";
 import { supportsClips } from "../../../utils/platform";
 import { useCapturePermissionsReady } from "../../../store/capture-permissions-store";
 import { useStreamerModeStore } from "../../../store/streamer-mode-store";
@@ -335,6 +336,8 @@ export function GeneralTab() {
           />
         </SettingRow>
       </SettingsSection>
+
+      {!isMobile && <GlobalMemorySection />}
 
       <SettingsSection id="settings-section-interface" title={t("settings.sections.interface")} icon="solar:slider-horizontal-bold" keywords={kw("settings.sections.interface", "downloads", "interface", "oberfläche", "performance")}>
         {!isMobile && (
