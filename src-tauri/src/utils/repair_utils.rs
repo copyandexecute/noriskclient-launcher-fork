@@ -48,6 +48,11 @@ pub async fn repair_profile(profile_id: Uuid) -> Result<Vec<String>> {
             .await?;
         trash_all(&built_jar_folders(&LAUNCHER_DIRECTORY.libraries_dir(), &profile.game_version).await?).await?;
     }
+    if profile.loader == ModLoader::Fabric {
+        if let Err(e) = ForgeLibrariesDownload::new().reload_forgeloader(&profile.game_version, profile.loader.as_str()).await {
+            warn!("Could not load the NRC Fabric mod again: {}", e);
+        }
+    }
     trash_all(&fabric_cache_folders(&game_directory)).await?;
     let broken_mods = repair_mods(&state, &profile, &game_directory).await?;
 
