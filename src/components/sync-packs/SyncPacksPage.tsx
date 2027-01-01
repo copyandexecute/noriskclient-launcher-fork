@@ -15,7 +15,8 @@ import { AddPresetSourceModal } from "./AddPresetSourceModal";
 import { AdoptPreviewModal } from "./AdoptPreviewModal";
 import { DetachModeModal } from "./DetachModeModal";
 import { SyncPackCard } from "./SyncPackCard";
-import { parseSelectionKey, selectionKey } from "./SyncPackRow";
+import { contentKeys, parseSelectionKey } from "./SyncPackRow";
+import { searchPackContent } from "../../lib/sync-pack-search";
 import * as SyncPackService from "../../services/sync-pack-service";
 import type { SyncPackEntryRef } from "../../services/sync-pack-service";
 import { FloatingActionBar, useSelectAllUndo, type FABActionConfig } from "../profiles/v3/shared/FloatingActionBar";
@@ -106,29 +107,32 @@ export function SyncPacksPage() {
     });
   }, []);
 
-  const selectableKeys = useMemo(() => {
-    const keys: string[] = [];
-    for (const pack of controller.packs) {
-      for (const target of pack.targets)
-        keys.push(selectionKey(pack.id, "target", target.path));
-      for (const entry of pack.mods)
-        keys.push(selectionKey(pack.id, "mod", entry.id));
-      for (const jar of controller.localJars[pack.id] ?? [])
-        keys.push(selectionKey(pack.id, "jar", jar));
-    }
-    return keys;
-  }, [controller.packs, controller.localJars]);
+  const { expandedPack, localJars } = controller;
+  const [query, setQuery] = useState("");
+
+  useEffect(() => setQuery(""), [expandedPack]);
+
+  const allKeys = useMemo(
+    () => packs.flatMap((pack) => contentKeys(pack.id, searchPackContent(pack, localJars[pack.id] ?? [], ""))),
+    [packs, localJars],
+  );
+
+  const shownKeys = useMemo(() => {
+    const searched = packs.find((pack) => pack.id === expandedPack);
+    if (!searched || !query.trim()) return allKeys;
+    return contentKeys(searched.id, searchPackContent(searched, localJars[searched.id] ?? [], query));
+  }, [allKeys, packs, localJars, expandedPack, query]);
 
   useEffect(() => {
     setSelection((current) => {
       if (current.size === 0) return current;
-      const valid = new Set(selectableKeys);
+      const valid = new Set(allKeys);
       const next = new Set(
         Array.from(current).filter((key) => valid.has(key)),
       );
       return next.size === current.size ? current : next;
     });
-  }, [selectableKeys]);
+  }, [allKeys]);
 
   const selectedRefs = useCallback((): SyncPackEntryRef[] => {
     return Array.from(selection).flatMap((key): SyncPackEntryRef[] => {
@@ -208,12 +212,12 @@ export function SyncPacksPage() {
     },
   ];
 
-  const allSelected = selection.size > 0 && selection.size === selectableKeys.length;
+  const allSelected = shownKeys.length > 0 && shownKeys.every((key) => selection.has(key));
   const selectAllUndo = useSelectAllUndo(
     allSelected,
     () => new Set(selection),
     setSelection,
-    () => setSelection(new Set(selectableKeys)),
+    () => setSelection(new Set([...selection, ...shownKeys])),
   );
 
   return (
@@ -271,6 +275,8 @@ export function SyncPacksPage() {
               onToggleSelect={toggleSelect}
               controller={controller}
               iconFor={iconFor}
+              query={query}
+              onQueryChange={setQuery}
             />
           ))}
 
@@ -415,7 +421,7 @@ export function SyncPacksPage() {
       <FloatingActionBar
         visible={selection.size > 0}
         count={selection.size}
-        totalCount={selectableKeys.length}
+        totalCount={allKeys.length}
         accent={accentColor.value}
         allSelected={allSelected}
         onSelectAll={selectAllUndo.onSelectAll}
