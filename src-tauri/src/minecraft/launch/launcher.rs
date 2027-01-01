@@ -5,6 +5,7 @@ use crate::minecraft::downloads::norisk_asset_bucket::NoriskAssetBucket;
 use crate::minecraft::downloads::norisk_natives_download::NoriskNativesDownloadService as Natives;
 use crate::minecraft::downloads::mod_resolver::ModResolutionReport;
 use crate::minecraft::dto::piston_meta::PistonMeta;
+use crate::minecraft::launch::applet_game_folder::{may_ignore_game_directory, point_default_folder_at};
 use crate::minecraft::launch::launch_summary::LaunchSummary;
 use crate::minecraft::launch::quick_play::quick_play_arguments;
 use crate::minecraft::launch::sandbox::{is_known_source, should_sandbox, SandboxMode};
@@ -26,6 +27,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Instant;
 use uuid::Uuid;
+
+const APPLET_HOMES_DIR: &str = "applet_homes";
 
 pub struct MinecraftLaunchParameters {
     pub main_class: String,
@@ -499,6 +502,13 @@ impl MinecraftLauncher {
                         );
                     }
                 }
+            }
+        }
+
+        if may_ignore_game_directory(&params.main_class, &piston_meta.asset_index.id) {
+            let home = LAUNCHER_DIRECTORY.meta_dir().join(APPLET_HOMES_DIR).join(params.profile_id.to_string());
+            if let Err(e) = point_default_folder_at(&mut command, &home, &self.game_directory).await {
+                warn!("The game may use the default .minecraft folder instead of the profile: {}", e);
             }
         }
 

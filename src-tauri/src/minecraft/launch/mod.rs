@@ -1,3 +1,4 @@
+pub mod applet_game_folder;
 pub mod classpath;
 pub mod forge_arguments;
 pub mod forge_patcher;

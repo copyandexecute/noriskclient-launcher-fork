@@ -1,4 +1,5 @@
 mod account_skins;
+mod applet_game_folder;
 mod cape_browse;
 mod client_backend;
 mod cosmetic_pack_api;
