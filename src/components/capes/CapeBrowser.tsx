@@ -995,13 +995,11 @@ export function CapeBrowser(): JSX.Element {
                         <button
                           onClick={() => refreshVanillaCapes(activeAccount.id)}
                           disabled={isLoadingVanilla || isEquippingCapeId !== null}
-                          className="flex items-center gap-2 px-4 py-2 bg-black/30 hover:bg-black/40 text-white/70 hover:text-white border border-white/10 hover:border-white/20 rounded-lg font-smallcaps text-base transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="flex items-center justify-center w-[42px] h-[42px] bg-black/30 hover:bg-black/40 text-white/70 hover:text-white border border-white/10 hover:border-white/20 rounded-lg font-smallcaps text-base transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                           title={t('common.refresh')}
+                          aria-label={t('common.refresh')}
                         >
-                          <div className="w-4 h-4 flex items-center justify-center">
-                            <Icon icon="solar:refresh-bold" className={`w-4 h-4${isLoadingVanilla ? " animate-spin" : ""}`} />
-                          </div>
-                          <span>{t('common.refresh')}</span>
+                          <Icon icon="solar:refresh-bold" className={`w-4 h-4${isLoadingVanilla ? " animate-spin" : ""}`} />
                         </button>
                       )}
                       <div className="relative" ref={templateMenuRef}>
