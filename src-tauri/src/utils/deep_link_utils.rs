@@ -21,6 +21,13 @@ pub struct SupportDeepLinkRequest {
     pub code: String,
 }
 
+#[derive(Clone, Serialize, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjectDeepLink {
+    pub source: String,
+    pub project_id: String,
+}
+
 pub const SUPPORT_REQUEST_EVENT: &str = "deep-link-support-request";
 
 #[derive(Clone, Serialize, Debug)]
@@ -108,6 +115,7 @@ pub async fn handle_deep_link(app_handle: &AppHandle, urls: Vec<Url>) {
                 "/request" => handle_support_request(app_handle, &url),
                 path => warn!("[DeepLink] Unknown support path: {}", path),
             },
+            Some("launch") => open_project(app_handle, &url),
             Some(host) => {
                 warn!("[DeepLink] Unknown deep link host: {}", host);
             }
@@ -136,6 +144,36 @@ fn handle_support_request(app_handle: &AppHandle, url: &Url) {
     info!("[DeepLink] Support request received");
     focus_main_window(app_handle);
     deliver(app_handle, SUPPORT_REQUEST_EVENT, SupportDeepLinkRequest { code });
+}
+
+pub fn parse_project_link(url: &Url) -> Option<ProjectDeepLink> {
+    let segments: Vec<&str> = url.path().trim_matches('/').split('/').collect();
+    let [source, project_id] = segments[..] else {
+        return None;
+    };
+    let known_id = match source {
+        "modrinth" => project_id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')),
+        "curseforge" => project_id.chars().all(|c| c.is_ascii_digit()),
+        _ => false,
+    };
+    let valid = known_id
+        && (1..=64).contains(&project_id.len())
+        && project_id.contains(|c: char| c.is_ascii_alphanumeric());
+    valid.then(|| ProjectDeepLink {
+        source: source.to_string(),
+        project_id: project_id.to_string(),
+    })
+}
+
+fn open_project(app_handle: &AppHandle, url: &Url) {
+    let Some(project) = parse_project_link(url) else {
+        warn!("[DeepLink] Project link with unknown source or invalid id ignored");
+        return;
+    };
+    focus_main_window(app_handle);
+    deliver(app_handle, "deep-link-open-project", project);
 }
 
 async fn handle_twitch_deep_link(app_handle: &AppHandle, url: &Url) {

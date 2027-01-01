@@ -281,6 +281,11 @@ export function App() {
     (payload) => openSupportRequestDialog(payload?.code),
   );
 
+  useDeepLinkHandler<{ source: string; projectId: string }>(
+    "deep-link-open-project",
+    ({ source, projectId }) => navigate(`/mods/${source}/${projectId}`),
+  );
+
   useTwitchDeepLinkRequests();
 
   const canShowDeepLinks = ready && !legalPrompt && !isMobile;
