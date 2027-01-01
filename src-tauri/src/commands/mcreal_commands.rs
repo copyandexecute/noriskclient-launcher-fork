@@ -101,6 +101,24 @@ pub async fn mcreal_get_post_image(
 }
 
 #[tauri::command(rename_all = "camelCase")]
+pub async fn mcreal_get_post_video(post_id: String) -> Result<String, CommandError> {
+    let post_id = McRealId::parse(&post_id)?;
+    let ctx = account_ctx(None).await?;
+    let account = ctx.account()?;
+    let cache = McRealImageCache::for_account(account, ctx.is_experimental);
+
+    let path = match cache.video(&post_id).await {
+        Some(path) => path,
+        None => {
+            let video =
+                McRealApi::video(&ctx.token, &account, ctx.is_experimental, &post_id).await?;
+            cache.store_video(&post_id, video).await?
+        }
+    };
+    Ok(path.to_string_lossy().into_owned())
+}
+
+#[tauri::command(rename_all = "camelCase")]
 pub async fn mcreal_vote_post(post_id: String, vote: Option<bool>) -> Result<(), CommandError> {
     let post = McRealId::parse(&post_id)?;
     let ctx = account_ctx(None).await?;

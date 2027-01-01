@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/utils";
 import type { McRealImageSlot, McRealPost } from "../../types/mcreal";
 import { useMcRealImage } from "./useMcRealImage";
+import type { McRealVideoState } from "./useMcRealVideo";
 
 interface McRealPictureProps {
   post: McRealPost;
@@ -27,6 +28,26 @@ export function McRealPicture({ post, slot, locked, enabled = true, className }:
     />
   ) : (
     <div className={cn("h-full w-full", image.failed ? "bg-black/40" : "animate-pulse bg-white/5", className)} />
+  );
+}
+
+export function McRealVideo({ video, className }: { video: McRealVideoState; className?: string }) {
+  if (!video.url) return null;
+  return (
+    <video
+      src={video.url}
+      autoPlay
+      loop
+      muted
+      playsInline
+      disablePictureInPicture
+      onPlaying={video.onPlaying}
+      className={cn(
+        "pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-300",
+        video.running ? "opacity-100" : "opacity-0",
+        className,
+      )}
+    />
   );
 }
 

@@ -4,19 +4,22 @@ import { useTranslation } from "react-i18next";
 import { PlayerAvatar } from "../../friends/window/PlayerAvatar";
 import { formatLateness, minutesLate, uploadClock } from "../../../lib/mcreal";
 import type { McRealImageSlot, McRealPost } from "../../../types/mcreal";
-import { McRealLockOverlay, McRealPicture } from "../McRealMedia";
+import { McRealLockOverlay, McRealPicture, McRealVideo } from "../McRealMedia";
+import { useMcRealVideo } from "../useMcRealVideo";
 
 interface McRealDeskSlideProps {
   post: McRealPost;
   isOwn: boolean;
   locked: boolean;
   active: boolean;
+  paused: boolean;
   onSwap: (postId: string, shown: McRealImageSlot) => void;
 }
 
-export const McRealDeskSlide = memo(function McRealDeskSlide({ post, isOwn, locked, active, onSwap }: McRealDeskSlideProps) {
+export const McRealDeskSlide = memo(function McRealDeskSlide({ post, isOwn, locked, active, paused, onSwap }: McRealDeskSlideProps) {
   const { t } = useTranslation();
   const [swapped, setSwapped] = useState(false);
+  const video = useMcRealVideo(post.id, post.hasVideo && active && !paused && !locked);
   const late = minutesLate(post);
   const name = isOwn ? t("mcreal.you") : post.authorName ?? post.author.slice(0, 8);
   const main: McRealImageSlot = swapped ? "secondary" : "primary";
@@ -26,6 +29,7 @@ export const McRealDeskSlide = memo(function McRealDeskSlide({ post, isOwn, lock
     <>
       <div data-mcreal-media className="absolute inset-0">
         <McRealPicture post={post} slot={main} locked={locked} />
+        <McRealVideo video={video} />
       </div>
 
       {!post.hasVideo && !locked && (
@@ -44,7 +48,7 @@ export const McRealDeskSlide = memo(function McRealDeskSlide({ post, isOwn, lock
         </button>
       )}
 
-      {post.hasVideo && !locked && (
+      {post.hasVideo && !locked && !video.running && (
         <span className="themed-radius absolute left-4 top-4 flex h-8 w-8 items-center justify-center bg-black/50">
           <Icon icon="solar:play-bold" className="h-4 w-4 text-white" />
         </span>

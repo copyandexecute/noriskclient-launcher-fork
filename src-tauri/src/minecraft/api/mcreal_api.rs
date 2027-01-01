@@ -70,13 +70,14 @@ impl McRealApi {
         Ok(McRealPost::list_from_json(&json)?)
     }
 
-    pub async fn image(
+    async fn media(
         token: &str,
         account: &Uuid,
         is_experimental: bool,
         post_id: &McRealId,
         slot: McRealImageSlot,
-    ) -> Result<McRealImage> {
+        supports_video: bool,
+    ) -> Result<reqwest::Response> {
         let response = nrc_get(Self::url(
             is_experimental,
             &format!("/post/{}/image", post_id.as_str()),
@@ -85,26 +86,64 @@ impl McRealApi {
         .query(&[
             ("uuid", account.to_string()),
             ("type", slot.as_query().to_string()),
+            ("supportsVideo", supports_video.to_string()),
         ])
-        .send("McReal image")
+        .send("McReal media")
         .await?;
         if !response.status().is_success() {
             return Err(AppError::Other(format!(
-                "McReal image request failed with {}",
+                "McReal media request failed with {}",
                 response.status()
             )));
         }
+        Ok(response)
+    }
+
+    async fn read_media(response: reqwest::Response) -> Result<Vec<u8>> {
+        let bytes = response
+            .bytes()
+            .await
+            .map_err(|e| AppError::Other(format!("Failed to read McReal media: {e}")))?;
+        Ok(bytes.to_vec())
+    }
+
+    pub async fn image(
+        token: &str,
+        account: &Uuid,
+        is_experimental: bool,
+        post_id: &McRealId,
+        slot: McRealImageSlot,
+    ) -> Result<McRealImage> {
+        let response = Self::media(token, account, is_experimental, post_id, slot, false).await?;
         let blurred = response
             .headers()
             .get(reqwest::header::CONTENT_DISPOSITION)
             .and_then(|value| value.to_str().ok())
             .is_some_and(|value| value.contains("blurred"));
-        let bytes = response
-            .bytes()
-            .await
-            .map_err(|e| AppError::Other(format!("Failed to read McReal image: {e}")))?
-            .to_vec();
+        let bytes = Self::read_media(response).await?;
         Ok(McRealImage { bytes, blurred })
+    }
+
+    pub async fn video(
+        token: &str,
+        account: &Uuid,
+        is_experimental: bool,
+        post_id: &McRealId,
+    ) -> Result<Vec<u8>> {
+        let slot = McRealImageSlot::Primary;
+        let response = Self::media(token, account, is_experimental, post_id, slot, true).await?;
+        let is_video = response
+            .headers()
+            .get(reqwest::header::CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .is_some_and(|value| value.starts_with("video/"));
+        if !is_video {
+            return Err(AppError::Other(format!(
+                "McReal post {} has no playable video",
+                post_id.as_str()
+            )));
+        }
+        Self::read_media(response).await
     }
 
     async fn rate(

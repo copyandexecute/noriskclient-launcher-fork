@@ -18,13 +18,14 @@ interface McRealDeskReelProps {
   onIndexChange: (index: number) => void;
   isOwn: (post: McRealPost) => boolean;
   locked: (post: McRealPost) => boolean;
+  paused: boolean;
   onLike: (post: McRealPost) => void;
   onOpenImage: (post: McRealPost, slot: McRealImageSlot) => void;
   rail: (post: McRealPost, slideHeight: number) => ReactNode;
 }
 
 const DOT_REACH = 3;
-export function McRealDeskReel({ posts, index, onIndexChange, isOwn, locked, onLike, onOpenImage, rail }: McRealDeskReelProps) {
+export function McRealDeskReel({ posts, index, onIndexChange, isOwn, locked, paused, onLike, onOpenImage, rail }: McRealDeskReelProps) {
   const { t } = useTranslation();
   const areaRef = useRef<HTMLDivElement>(null);
   const reelRef = useRef<HTMLDivElement>(null);
@@ -251,7 +252,7 @@ export function McRealDeskReel({ posts, index, onIndexChange, isOwn, locked, onL
               style={{ width: fit.width, height: fit.slide, zIndex: slideIndex }}
               onClick={(event) => onSlideClick(post, slideIndex, event)}
             >
-              <McRealDeskSlide post={post} isOwn={isOwn(post)} locked={locked(post)} active={slideIndex === index} onSwap={onSwap} />
+              <McRealDeskSlide post={post} isOwn={isOwn(post)} locked={locked(post)} active={slideIndex === index} paused={paused} onSwap={onSwap} />
               <div className="mcreal-slide-veil pointer-events-none absolute inset-0 bg-black" />
             </div>
           ))}

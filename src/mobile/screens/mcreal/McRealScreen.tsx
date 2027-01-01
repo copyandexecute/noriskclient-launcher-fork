@@ -43,6 +43,7 @@ export function McRealScreen({ onOpenChat }: { onOpenChat: () => void }) {
         locked={isLocked}
         hasMore={hasMore}
         loading={loading}
+        paused={!!openImage || !!profile}
         resetKey={`${feed}:${sort}:${accountId ?? ""}`}
         bottomSpace={MOBILE_TAB_BAR_SPACE}
         startIndex={reelIndex}

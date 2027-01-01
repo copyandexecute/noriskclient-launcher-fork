@@ -181,6 +181,7 @@ export function McRealDesk({ onClose }: { onClose: () => void }) {
             onIndexChange={setIndex}
             isOwn={feed.isOwn}
             locked={feed.isLocked}
+            paused={!!feed.openImage}
             onLike={feed.onLike}
             onOpenImage={feed.onOpenImage}
             rail={rail}

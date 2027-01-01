@@ -13,6 +13,7 @@ interface McRealReelProps extends McRealSlideActions {
   locked: (post: McRealPost) => boolean;
   hasMore: boolean;
   loading: boolean;
+  paused: boolean;
   resetKey: string;
   startIndex: number;
   onIndexChange: (index: number) => void;
@@ -29,6 +30,7 @@ export function McRealReel({
   locked,
   hasMore,
   loading,
+  paused,
   resetKey,
   startIndex,
   onIndexChange,
@@ -189,6 +191,7 @@ export function McRealReel({
                   locked={locked(post)}
                   near
                   active={slideIndex === index}
+                  paused={paused}
                   bottomSpace={bottomSpace}
                   onSwap={onSwap}
                   {...actions}

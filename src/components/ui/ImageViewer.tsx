@@ -26,6 +26,7 @@ interface ImageViewerProps {
   position?: { index: number; total: number };
   onNavigate?: (delta: -1 | 1) => void;
   onSize?: (size: ImageSize) => void;
+  overlay?: ReactNode;
 }
 
 export function ImageViewer({
@@ -39,6 +40,7 @@ export function ImageViewer({
   position,
   onNavigate,
   onSize,
+  overlay,
 }: ImageViewerProps) {
   const { t } = useTranslation();
   const [size, setSize] = useState<ImageSize | null>(null);
@@ -152,6 +154,7 @@ export function ImageViewer({
               }}
             />
           )}
+          {overlay}
         </div>
         {onNavigate && position && position.index > 0 && arrow(-1)}
         {onNavigate && position && position.index < position.total - 1 && arrow(1)}
