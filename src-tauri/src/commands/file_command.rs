@@ -1,5 +1,7 @@
 use crate::error::{AppError, CommandError};
 use crate::utils::file_utils;
+#[cfg(desktop)]
+use crate::utils::norisk_mod_info::{read_norisk_mod_infos, NoriskModInfo};
 use log::{debug, error, info, warn};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -306,6 +308,18 @@ pub async fn get_icons_for_archives(
         results_map.len()
     );
     Ok(results_map)
+}
+
+#[cfg(desktop)]
+#[tauri::command]
+pub async fn get_norisk_mod_infos(
+    jar_paths: Vec<PathBuf>,
+    languages: Vec<String>,
+) -> Result<HashMap<PathBuf, NoriskModInfo>, CommandError> {
+    let infos = tokio::task::spawn_blocking(move || read_norisk_mod_infos(jar_paths, &languages))
+        .await
+        .map_err(|e| AppError::Other(format!("Reading the NoRisk mods failed: {e}")))?;
+    Ok(infos)
 }
 
 #[tauri::command]

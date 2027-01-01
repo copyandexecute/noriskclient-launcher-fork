@@ -598,6 +598,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
         item={item}
         displayName={getDisplayFileName(item)}
         iconUrl={owner.getItemIcon(item)}
+        description={owner.getItemDescription(item)}
         platformLabel={owner.getItemPlatformDisplayName(item)}
         busy={owner.itemBeingToggled === item.filename || owner.itemBeingDeleted === item.filename}
         onToggle={() => owner.handleToggleItemEnabled(item)}
@@ -680,7 +681,7 @@ export function LocalContentTabV3<T extends LocalContentItem>({
         }
       />
       {!isNrcGroupCollapsed && nrcItems.length > 0 && (
-        <div className="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="mt-3 grid grid-cols-1 xl:grid-cols-2 gap-3">
           {nrcItems.map((item) => (
             <div key={localItemKey(item)}>{renderLocalTile(item, nrcManager)}</div>
           ))}

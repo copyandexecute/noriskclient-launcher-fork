@@ -6,15 +6,22 @@ pub const MOD_METADATA_FILES: [&str; 4] = [
     "META-INF/neoforge.mods.toml",
     "META-INF/mods.toml",
 ];
+pub const LEGACY_FORGE_METADATA_FILE: &str = "mcmod.info";
 
 pub fn declared_icon_path(metadata_file: &str, content: &str) -> Option<String> {
     let path = match metadata_file {
         "fabric.mod.json" => json_icon(content, &["icon"]),
         "quilt.mod.json" => json_icon(content, &["quilt_loader", "metadata", "icon"]),
+        LEGACY_FORGE_METADATA_FILE => mcmod_entry(content)?.get("logoFile")?.as_str().map(str::to_string),
         _ => toml_logo_file(content),
     }?;
     let normalized = path.trim().trim_start_matches('/').to_string();
     (!normalized.is_empty() && normalized.to_lowercase().ends_with(".png")).then_some(normalized)
+}
+
+pub(crate) fn mcmod_entry(content: &str) -> Option<Value> {
+    let root: Value = serde_json::from_str(content).ok()?;
+    root.get("modList").unwrap_or(&root).get(0).cloned()
 }
 
 fn json_icon(content: &str, keys: &[&str]) -> Option<String> {

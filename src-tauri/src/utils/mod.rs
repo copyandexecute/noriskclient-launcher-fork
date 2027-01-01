@@ -34,6 +34,8 @@ pub mod mod_icon;
 #[cfg(desktop)]
 pub mod norisk_dependencies;
 #[cfg(desktop)]
+pub mod norisk_mod_info;
+#[cfg(desktop)]
 pub mod export_utils;
 pub mod hash_utils;
 #[cfg(desktop)]

@@ -10,7 +10,7 @@ use crate::integrations::fabric_manifest::FabricManifest;
 use crate::state::profile_state::ModLoader;
 use crate::utils::file_utils::write_atomic_sync;
 use crate::utils::import_safety::safe_relative_path;
-use crate::utils::mod_icon::MOD_METADATA_FILES;
+use crate::utils::mod_icon::{mcmod_entry, LEGACY_FORGE_METADATA_FILE, MOD_METADATA_FILES};
 use crate::utils::path_utils::to_forward_slashes;
 use crate::utils::symlink_utils::is_link;
 
@@ -43,6 +43,9 @@ pub fn declared_mod_ids(metadata_file: &str, content: &str) -> Vec<String> {
     match metadata_file {
         "fabric.mod.json" => json_id(content, &["id"]),
         "quilt.mod.json" => json_id(content, &["quilt_loader", "id"]),
+        LEGACY_FORGE_METADATA_FILE => mcmod_entry(content)
+            .and_then(|entry| Some(vec![entry.get("modid")?.as_str()?.to_string()]))
+            .unwrap_or_default(),
         _ => toml_mod_ids(content),
     }
 }
@@ -155,7 +158,7 @@ fn name_words(name: &str) -> Vec<String> {
         .collect()
 }
 
-fn open_jar(jar: &Path) -> Result<Option<ZipArchive<File>>> {
+pub(crate) fn open_jar(jar: &Path) -> Result<Option<ZipArchive<File>>> {
     let file = match File::open(jar) {
         Ok(file) => file,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
@@ -166,8 +169,8 @@ fn open_jar(jar: &Path) -> Result<Option<ZipArchive<File>>> {
         .map_err(|e| AppError::ArchiveReadError(format!("{}: {e}", jar.display())))
 }
 
-fn read_metadata<R: Read + Seek>(archive: &mut ZipArchive<R>, metadata_file: &str) -> Result<Option<String>> {
-    let Ok(entry) = archive.by_name(metadata_file) else {
+pub(crate) fn read_text_entry<R: Read + Seek>(archive: &mut ZipArchive<R>, name: &str) -> Result<Option<String>> {
+    let Ok(entry) = archive.by_name(name) else {
         return Ok(None);
     };
     let mut bytes = Vec::new();
@@ -181,7 +184,7 @@ pub fn read_mod_ids(jar: &Path) -> Result<Vec<String>> {
     };
     let mut ids = Vec::new();
     for metadata_file in MOD_METADATA_FILES {
-        let Some(content) = read_metadata(&mut archive, metadata_file)? else {
+        let Some(content) = read_text_entry(&mut archive, metadata_file)? else {
             continue;
         };
         for id in declared_mod_ids(metadata_file, &content) {
@@ -203,7 +206,7 @@ pub fn read_mod_links(jar: &Path, loader: ModLoader) -> Result<ModLinks> {
 fn links_in<R: Read + Seek>(archive: &mut ZipArchive<R>, loader: ModLoader, depth: usize) -> Result<ModLinks> {
     let mut links = ModLinks::default();
     for metadata_file in metadata_files_for(loader) {
-        if let Some(content) = read_metadata(archive, metadata_file)? {
+        if let Some(content) = read_text_entry(archive, metadata_file)? {
             links = declared_links(metadata_file, &content);
             break;
         }
@@ -230,7 +233,7 @@ pub fn read_toml_mods(jar: &Path, metadata_file: &str) -> Result<Vec<DeclaredMod
     let Some(mut archive) = open_jar(jar)? else {
         return Ok(Vec::new());
     };
-    let content = read_metadata(&mut archive, metadata_file)?;
+    let content = read_text_entry(&mut archive, metadata_file)?;
     Ok(content.map(|content| toml_mods(&content)).unwrap_or_default())
 }
 

@@ -20,7 +20,7 @@ import { warnAboutModConflicts } from "../utils/mod-conflict-warning";
 import { logWarn } from '../utils/logging-utils';
 import { contentCacheKey, useContentCacheStore } from '../store/content-cache-store';
 import { archiveIconKey, useIconCacheStore } from '../store/icon-cache-store';
-import { ownModuleIcon } from '../lib/pack-preview-order';
+import { isOwnNoriskMod, useNoriskModDetails } from './useNoriskModDetails';
 import { useProjectIcons } from './useProjectIcons';
 import type { ProjectIconRef } from './useProjectIcons';
 
@@ -77,6 +77,7 @@ interface UseLocalContentManagerReturn<T extends LocalContentItem> {
   itemToDeleteForDialog: T | null;
 
   getItemIcon: (item: T) => string | null;
+  getItemDescription: (item: T) => string | null;
   getItemPlatformDisplayName: (item: T) => string;
 
   contentUpdates: Record<string, UnifiedVersion>;
@@ -344,6 +345,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
   const modrinthIcons = useIconCacheStore(state => state.modrinthIcons);
   const curseforgeIcons = useIconCacheStore(state => state.curseforgeIcons);
   const archiveIcons = useIconCacheStore(state => state.archiveIcons);
+  const noriskDetailsOf = useNoriskModDetails(items);
 
   // Helper function to determine which platform to use for an item
   const getItemPlatform = useCallback((item: T): 'modrinth' | 'curseforge' | 'local' => {
@@ -392,8 +394,13 @@ export function useLocalContentManager<T extends LocalContentItem>({
         break;
     }
 
-    return archiveIcons[archiveIconKey(item)] || (item.norisk_info ? ownModuleIcon(item.norisk_info.mod_id) : null);
-  }, [getItemPlatform, modrinthIcons, curseforgeIcons, archiveIcons]);
+    return noriskDetailsOf(item)?.icon ?? archiveIcons[archiveIconKey(item)] ?? null;
+  }, [getItemPlatform, modrinthIcons, curseforgeIcons, archiveIcons, noriskDetailsOf]);
+
+  const getItemDescription = useCallback(
+    (item: T): string | null => noriskDetailsOf(item)?.description ?? null,
+    [noriskDetailsOf],
+  );
 
   // Helper function to get platform display name
   const getItemPlatformDisplayName = useCallback((item: T): string => {
@@ -567,7 +574,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
       const { archiveIcons: cached, mergeArchiveIcons } = useIconCacheStore.getState();
       const wanted = new Map<string, string>(); // icon key -> path to read it from
       for (const item of items) {
-        if (!item.path) continue;
+        if (!item.path || isOwnNoriskMod(item)) continue;
         const lowerPath = item.path.toLowerCase();
         const isJar = lowerPath.endsWith('.jar');
         if (!isJar && !lowerPath.endsWith('.zip')) continue;
@@ -609,9 +616,10 @@ export function useLocalContentManager<T extends LocalContentItem>({
     if (!searchQuery) return items;
     return items.filter((item) =>
       getDisplayFileName(item).toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.filename.toLowerCase().includes(searchQuery.toLowerCase())
+      item.filename.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      getItemDescription(item)?.toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [items, searchQuery, getDisplayFileName]);
+  }, [items, searchQuery, getDisplayFileName, getItemDescription]);
 
   const handleItemSelectionChange = useCallback((itemId: string, isSelected: boolean) => {
     setSelectedItemIds(prev => {
@@ -1591,6 +1599,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
     handleCloseDeleteDialog,
     itemToDeleteForDialog,
     getItemIcon,
+    getItemDescription,
     getItemPlatformDisplayName,
     contentUpdates,
     isCheckingUpdates,
