@@ -86,6 +86,7 @@ pub mod webkit_gpu_linux;
 pub mod webkit_video_linux;
 #[cfg(target_os = "linux")]
 pub mod appimage_env;
+pub mod host_command;
 #[cfg(target_os = "linux")]
 pub mod clip_toast_x11;
 #[cfg(desktop)]

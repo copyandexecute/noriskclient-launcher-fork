@@ -1481,7 +1481,7 @@ impl ProcessManager {
                 return;
             };
 
-            match std::process::Command::new(program)
+            match crate::utils::host_command::host_command(program)
                 .args(args)
                 .current_dir(&game_dir_clone)
                 .spawn()

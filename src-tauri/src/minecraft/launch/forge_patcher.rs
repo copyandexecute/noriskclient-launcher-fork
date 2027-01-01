@@ -5,6 +5,7 @@ use crate::error::{AppError, Result};
 use crate::minecraft::dto::forge_install_profile::{ForgeInstallProfile, ForgeProcessor};
 use crate::state::event_state::{EventPayload, EventType};
 use crate::state::state_manager::State;
+use crate::utils::host_command::host_command;
 use async_zip::tokio::read::seek::ZipFileReader;
 use log::info;
 use tokio::fs::File;
@@ -469,7 +470,7 @@ impl ForgePatcher {
             info!("JVM Arguments: {:?}", jvm_arguments);
 
             // Execute the processor
-            let mut command = std::process::Command::new(&self.java_path);
+            let mut command = host_command(&self.java_path);
 
             // Add classpath
             command.arg("-cp").arg(classpath);
