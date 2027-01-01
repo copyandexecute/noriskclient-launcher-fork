@@ -8,6 +8,7 @@ pub mod launch_summary;
 pub mod launcher;
 pub mod neo_forge_arguments;
 pub mod neo_forge_patcher;
+pub mod old_language;
 pub mod pack_jvm;
 pub mod pre_launch_hook;
 pub mod quick_play;

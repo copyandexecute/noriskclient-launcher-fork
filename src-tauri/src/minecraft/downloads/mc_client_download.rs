@@ -47,7 +47,7 @@ impl MinecraftClientDownloadService {
         &self,
         client_info: &DownloadInfo,
         version_id: &str,
-    ) -> Result<()> {
+    ) -> Result<PathBuf> {
         let version_dir = self.base_path.join(version_id);
         let target_path = version_dir.join(format!("{}.jar", version_id));
 
@@ -68,7 +68,7 @@ impl MinecraftClientDownloadService {
         DownloadUtils::download_file(&client_info.url, &target_path, config).await?;
 
         debug!("Client jar ready at: {}", target_path.display());
-        Ok(())
+        Ok(target_path)
     }
 
     pub async fn save_version_json(&self, meta: &PistonMeta) -> Result<()> {

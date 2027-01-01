@@ -18,6 +18,7 @@ use crate::minecraft::downloads::norisk_assets_download::install_asset_overrides
 use crate::minecraft::downloads::ModDownloadService;
 use crate::minecraft::dto::JavaDistribution;
 use crate::minecraft::launch::launch_summary::LaunchSummary;
+use crate::minecraft::launch::old_language::use_language_of_old_version;
 use crate::minecraft::launch::pre_launch_hook::run_pre_launch_hook;
 use crate::minecraft::launch::window_size::fit_to_screens;
 use crate::minecraft::{
@@ -531,11 +532,14 @@ pub async fn install_minecraft_version(
 
     // Download Minecraft client
     let client_service = MinecraftClientDownloadService::new().with_stats(summary.client.clone());
-    timed_step(&state, &summary, EventType::DownloadingClient, profile.id, "client", "Downloading client", || async {
+    let client_jar = timed_step(&state, &summary, EventType::DownloadingClient, profile.id, "client", "Downloading client", || async {
         client_service.download_client(&piston_meta.downloads.client, &piston_meta.id).await
     }).await?;
     if modloader_enum == ModLoader::Forge {
         client_service.save_version_json(&piston_meta).await?;
+    }
+    if let Err(e) = use_language_of_old_version(&piston_meta.asset_index.id, client_jar, &game_directory).await {
+        warn!("Failed to check the language of the old Minecraft version (non-critical error): {}", e);
     }
 
     // Create and use Minecraft launcher
