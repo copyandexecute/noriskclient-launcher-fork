@@ -85,6 +85,23 @@ async fn a_change_that_keeps_the_folder_remembers_nothing() {
     assert_eq!(moved.previous_folder(), None);
 }
 
+#[tokio::test]
+async fn a_moved_group_folder_is_still_found_by_a_profile_that_left() {
+    let profile = profile("left-before-rename", "Oldname");
+    let manager = manager_with(&profile).await;
+    add_world("groups/oldname");
+    patch(&manager, &profile, json!({ "group": "modpacks" })).await;
+
+    let groups = profiles_dir().join("groups");
+    manager
+        .follow_moved_folder(&groups.join("oldname"), &groups.join("newname"))
+        .await
+        .unwrap();
+
+    let left = manager.get_profile(profile.id).await.unwrap();
+    assert_eq!(left.previous_folder(), Some(groups.join("newname")));
+}
+
 #[test]
 fn a_previous_folder_outside_the_profiles_is_ignored() {
     for folder in ["../../secrets", "/etc", ""] {

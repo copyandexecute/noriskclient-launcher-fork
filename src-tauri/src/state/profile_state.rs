@@ -1156,6 +1156,24 @@ impl ProfileManager {
         Ok(profile)
     }
 
+    pub async fn follow_moved_folder(&self, from: &Path, to: &Path) -> Result<()> {
+        let affected: Vec<Uuid> = {
+            let mut profiles = self.profiles.write().await;
+            profiles
+                .values_mut()
+                .filter(|profile| profile.previous_folder().as_deref() == Some(from))
+                .map(|profile| {
+                    profile.remember_previous_folder(to);
+                    profile.id
+                })
+                .collect()
+        };
+        for id in affected {
+            self.save_profile_fields(id).await?;
+        }
+        Ok(())
+    }
+
     async fn save_profile_fields(&self, id: Uuid) -> Result<()> {
         let _guard = self.save_lock.lock().await;
 
@@ -2052,19 +2070,19 @@ impl ProfileManager {
     }
 
     /// Helper function to check if a group belongs to NoRisk Client
-    fn is_norisk_client_group(group_name: &str) -> bool {
+    pub(crate) fn is_norisk_client_group(group_name: &str) -> bool {
         let normalized = group_name.to_lowercase();
         normalized == "nrc" || normalized == "noriskclient" || normalized == "norisk client"
     }
 
     /// Helper function to check if a group should NOT use shared Minecraft folder
-    fn is_isolated_group(group_name: &str) -> bool {
+    pub(crate) fn is_isolated_group(group_name: &str) -> bool {
         let normalized = group_name.to_lowercase();
         normalized == "server" || normalized == "modpacks"
     }
 
     /// Sanitizes a group name for safe filesystem usage
-    fn sanitize_group_name(group_name: &str) -> String {
+    pub(crate) fn sanitize_group_name(group_name: &str) -> String {
         sanitize_filename::sanitize(group_name.to_lowercase())
     }
 
