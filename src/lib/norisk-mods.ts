@@ -14,6 +14,23 @@ const MODS_WITH_OWN_ICON = new Set([
   "nrcvoicechat",
 ]);
 
+const DEFAULT_NAMES: Record<string, string> = {
+  nrcabstraction: "NRC Core Library",
+  nrcanimations: "NRC Animations",
+  nrcclient: "NoRisk Client",
+  nrccompat: "NRC Compat",
+  nrccosmetics: "NRC Cosmetics",
+  nrcfriends: "NRC Friends",
+  nrcmcreal: "NRC McReal",
+  nrcmini: "NRC Mini",
+  nrcminigames: "NRC Minigames",
+  nrcmixinbootstrap: "NRC Mixin Bootstrap",
+  nrcmodbrowser: "NRC Mod Browser",
+  nrcowolib: "NRC UI Library",
+  nrcstandalone: "NRC Standalone",
+  nrcvoicechat: "NRC VoiceChat",
+};
+
 const JAR_FALLBACK_LANGUAGE = "en_us";
 const JAR_LANGUAGES: Record<string, string> = {
   en: JAR_FALLBACK_LANGUAGE,
@@ -30,12 +47,14 @@ const JAR_LANGUAGES: Record<string, string> = {
 export const JAR_LANGUAGE_CODES = Object.values(JAR_LANGUAGES);
 
 export interface NoriskModJarInfo {
+  name: string | null;
   icon: string | null;
   description: string | null;
   translations: Record<string, string>;
 }
 
 export interface NoriskModDetails {
+  name: string;
   icon: string;
   description: string | null;
 }
@@ -70,5 +89,6 @@ export function noriskModDetails(
     source?.description ||
     defaultDescription ||
     null;
-  return { icon: source?.icon ?? defaultIcon, description };
+  const name = source?.name || DEFAULT_NAMES[modIdOf(packModId)] || packModId;
+  return { name, icon: source?.icon ?? defaultIcon, description };
 }

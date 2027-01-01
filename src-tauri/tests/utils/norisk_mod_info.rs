@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use noriskclient_launcher_v3_lib::utils::norisk_mod_info::{read_norisk_mod_info, NoriskModInfo};
 
-const FABRIC: &str = r#"{"id":"nrcnew","description":"New mod.","icon":"assets/nrcnew/icon.png"}"#;
+const FABRIC: &str = r#"{"id":"nrcnew","name":"NRC New","description":"New mod.","icon":"assets/nrcnew/icon.png"}"#;
 const ICON_PATH: &str = "assets/nrcnew/icon.png";
 
 fn png(side: u32) -> Vec<u8> {
@@ -31,7 +31,7 @@ fn read(entries: &[(&str, &[u8])]) -> Option<NoriskModInfo> {
 }
 
 #[test]
-fn fabric_jar_gives_icon_description_and_wanted_languages() {
+fn fabric_jar_gives_name_icon_description_and_wanted_languages() {
     let info = read(&[
         ("fabric.mod.json", FABRIC.as_bytes()),
         (ICON_PATH, &png(256)),
@@ -40,6 +40,7 @@ fn fabric_jar_gives_icon_description_and_wanted_languages() {
         ("assets/nrcnew/lang/pl_pl.json", br#"{"modmenu.descriptionTranslation.nrcnew":"Nowy mod."}"#),
     ])
     .unwrap();
+    assert_eq!(info.name.as_deref(), Some("NRC New"));
     assert!(info.icon.unwrap().starts_with("data:image/png;base64,iVBOR"));
     assert_eq!(info.description.as_deref(), Some("New mod."));
     assert_eq!(info.translations.len(), 1);
@@ -48,9 +49,10 @@ fn fabric_jar_gives_icon_description_and_wanted_languages() {
 
 #[test]
 fn forge_and_neoforge_jars_are_read() {
-    let toml = "modLoader=\"javafml\"\n[[mods]]\nmodId=\"nrcnew\"\ndescription=\"Has a # and a \\\"quote\\\".\"\nlogoFile=\"nrcnew-icon.png\"\n";
+    let toml = "modLoader=\"javafml\"\n[[mods]]\nmodId=\"nrcnew\"\ndisplayName=\"NRC New\"\ndescription=\"Has a # and a \\\"quote\\\".\"\nlogoFile=\"nrcnew-icon.png\"\n";
     for metadata_file in ["META-INF/mods.toml", "META-INF/neoforge.mods.toml"] {
         let info = read(&[(metadata_file, toml.as_bytes()), ("nrcnew-icon.png", &png(256))]).unwrap();
+        assert_eq!(info.name.as_deref(), Some("NRC New"));
         assert_eq!(info.description.as_deref(), Some("Has a # and a \"quote\"."));
         assert!(info.icon.is_some());
     }
@@ -58,7 +60,7 @@ fn forge_and_neoforge_jars_are_read() {
 
 #[test]
 fn old_forge_jars_are_read_from_mcmod_info() {
-    let entry = r#"{"modid":"nrcnew","description":"Old Forge.","logoFile":"nrcnew-icon.png"}"#;
+    let entry = r#"{"modid":"nrcnew","name":"NRC New","description":"Old Forge.","logoFile":"nrcnew-icon.png"}"#;
     let language = br#"{"fml.menu.mods.info.description.nrcnew":"Altes Forge."}"#;
     for metadata in [format!("[{entry}]"), format!("{{\"modListVersion\":2,\"modList\":[{entry}]}}")] {
         let info = read(&[
@@ -67,6 +69,7 @@ fn old_forge_jars_are_read_from_mcmod_info() {
             ("assets/nrcnew/lang/de_de.json", language),
         ])
         .unwrap();
+        assert_eq!(info.name.as_deref(), Some("NRC New"));
         assert_eq!(info.description.as_deref(), Some("Old Forge."));
         assert_eq!(info.translations["de_de"], "Altes Forge.");
         assert!(info.icon.is_some());
@@ -94,6 +97,17 @@ fn descriptions_become_one_short_line() {
     let long = describe(&"ü".repeat(5000)).unwrap();
     assert_eq!(long.chars().count(), 301);
     assert!(long.ends_with('…'));
+}
+
+#[test]
+fn quilt_jars_are_read_and_long_names_are_cut() {
+    let name = "N".repeat(500);
+    let metadata = serde_json::json!({
+        "quilt_loader": { "id": "nrcnew", "metadata": { "name": name, "description": "Quilt mod." } }
+    });
+    let info = read(&[("quilt.mod.json", metadata.to_string().as_bytes())]).unwrap();
+    assert_eq!(info.name.unwrap().chars().count(), 61);
+    assert_eq!(info.description.as_deref(), Some("Quilt mod."));
 }
 
 #[test]

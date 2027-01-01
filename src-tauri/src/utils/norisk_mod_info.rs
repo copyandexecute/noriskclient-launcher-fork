@@ -15,11 +15,13 @@ use crate::utils::mod_icon::{declared_icon_path, mcmod_entry, LEGACY_FORGE_METAD
 
 const MAX_ICON_BYTES: u64 = 512 * 1024;
 const MAX_ICON_PIXELS: u32 = 1024;
+const MAX_NAME_CHARS: usize = 60;
 const MAX_DESCRIPTION_CHARS: usize = 300;
 const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct NoriskModInfo {
+    pub name: Option<String>,
     pub icon: Option<String>,
     pub description: Option<String>,
     pub translations: HashMap<String, String>,
@@ -50,27 +52,31 @@ pub fn read_norisk_mod_info(jar: &Path, languages: &[String]) -> Result<Option<N
         let Some(mod_id) = declared_mod_ids(metadata_file, &metadata).into_iter().next() else {
             continue;
         };
+        let entry = mod_entry(metadata_file, &metadata).unwrap_or_default();
+        let text = |field: &str, max_chars| plain_text(entry.get(field)?.as_str()?, max_chars);
         return Ok(Some(NoriskModInfo {
+            name: text("name", MAX_NAME_CHARS).or_else(|| text("displayName", MAX_NAME_CHARS)),
             icon: declared_icon_path(metadata_file, &metadata).and_then(|path| read_icon(&mut archive, &path)),
-            description: declared_description(metadata_file, &metadata).and_then(|text| plain_text(&text)),
+            description: text("description", MAX_DESCRIPTION_CHARS),
             translations: read_translations(&mut archive, &mod_id, languages)?,
         }));
     }
     Ok(None)
 }
 
-fn declared_description(metadata_file: &str, metadata: &str) -> Option<String> {
-    let json = || serde_json::from_str::<Value>(metadata).ok();
-    let text = match metadata_file {
-        "fabric.mod.json" => json()?.get("description")?.as_str()?.to_string(),
-        "quilt.mod.json" => json()?.pointer("/quilt_loader/metadata/description")?.as_str()?.to_string(),
-        LEGACY_FORGE_METADATA_FILE => mcmod_entry(metadata)?.get("description")?.as_str()?.to_string(),
-        _ => {
-            let root: toml::Value = toml::from_str(metadata).ok()?;
-            root.get("mods")?.get(0)?.get("description")?.as_str()?.to_string()
+fn mod_entry(metadata_file: &str, metadata: &str) -> Option<Value> {
+    match metadata_file {
+        "fabric.mod.json" => serde_json::from_str(metadata).ok(),
+        "quilt.mod.json" => {
+            let root: Value = serde_json::from_str(metadata).ok()?;
+            root.pointer("/quilt_loader/metadata").cloned()
         }
-    };
-    Some(text)
+        LEGACY_FORGE_METADATA_FILE => mcmod_entry(metadata),
+        _ => {
+            let root: Value = toml::from_str(metadata).ok()?;
+            root.get("mods")?.get(0).cloned()
+        }
+    }
 }
 
 fn read_translations(
@@ -91,20 +97,20 @@ fn read_translations(
             continue;
         };
         let text = keys.iter().find_map(|key| texts.get(key)?.as_str());
-        if let Some(description) = text.and_then(plain_text) {
+        if let Some(description) = text.and_then(|text| plain_text(text, MAX_DESCRIPTION_CHARS)) {
             translations.insert(language.clone(), description);
         }
     }
     Ok(translations)
 }
 
-fn plain_text(text: &str) -> Option<String> {
+fn plain_text(text: &str, max_chars: usize) -> Option<String> {
     let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
     let text: String = text.chars().filter(|c| !c.is_control()).collect();
-    if text.chars().count() <= MAX_DESCRIPTION_CHARS {
+    if text.chars().count() <= max_chars {
         return (!text.is_empty()).then_some(text);
     }
-    let shortened: String = text.chars().take(MAX_DESCRIPTION_CHARS).collect();
+    let shortened: String = text.chars().take(max_chars).collect();
     Some(format!("{}…", shortened.trim_end()))
 }
 

@@ -7,6 +7,7 @@ import { defaultDescriptionKey, defaultNoriskModIcon, noriskModDetails } from ".
 const require = createRequire(import.meta.url);
 
 const friendsJar = {
+  name: "NRC Friends 2",
   icon: "data:image/png;base64,AAAA",
   description: "Friends list.",
   translations: { en_us: "Friends list.", de_de: "Freundesliste." },
@@ -33,6 +34,7 @@ test("every launcher language has the default descriptions", () => {
 
 test("the jar wins over the defaults, in the language of the launcher", () => {
   assert.deepEqual(noriskModDetails("nrc-friends", friendsJar, "de", "Standard"), {
+    name: "NRC Friends 2",
     icon: friendsJar.icon,
     description: "Freundesliste.",
   });
@@ -40,14 +42,19 @@ test("the jar wins over the defaults, in the language of the launcher", () => {
 });
 
 test("a missing or old jar of a known mod shows the defaults", () => {
-  const defaults = { icon: "/icons/norisk-mods/nrcfriends.png", description: "Standard" };
-  const oldJar = { icon: "data:image/png;base64,OLD", description: "Friends module for NoRisk Client", translations: {} };
+  const defaults = { name: "NRC Friends", icon: "/icons/norisk-mods/nrcfriends.png", description: "Standard" };
+  const oldJar = { name: "Old name", icon: "data:image/png;base64,OLD", description: "Friends module for NoRisk Client", translations: {} };
   assert.deepEqual(noriskModDetails("nrc-friends", null, "de", "Standard"), defaults);
   assert.deepEqual(noriskModDetails("nrc-friends", oldJar, "de", "Standard"), defaults);
 });
 
+test("the libraries have their proper default names", () => {
+  assert.equal(noriskModDetails("nrc-abstraction", null, "de", "Standard")?.name, "NRC Core Library");
+  assert.equal(noriskModDetails("nrc-owolib", null, "de", "Standard")?.name, "NRC UI Library");
+});
+
 test("an unknown mod is described by its jar alone", () => {
-  const jar = { icon: "data:image/png;base64,NEW", description: "Something new.", translations: {} };
-  assert.deepEqual(noriskModDetails("nrc-brand-new", jar, "de", ""), { icon: jar.icon, description: "Something new." });
-  assert.deepEqual(noriskModDetails("nrc-brand-new", null, "de", ""), { icon: "/nrc-mod.png", description: null });
+  const jar = { name: "NRC Brand New", icon: "data:image/png;base64,NEW", description: "Something new.", translations: {} };
+  assert.deepEqual(noriskModDetails("nrc-brand-new", jar, "de", ""), { name: jar.name, icon: jar.icon, description: "Something new." });
+  assert.deepEqual(noriskModDetails("nrc-brand-new", null, "de", ""), { name: "nrc-brand-new", icon: "/nrc-mod.png", description: null });
 });

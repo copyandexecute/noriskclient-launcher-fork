@@ -77,6 +77,7 @@ interface UseLocalContentManagerReturn<T extends LocalContentItem> {
   itemToDeleteForDialog: T | null;
 
   getItemIcon: (item: T) => string | null;
+  getItemName: (item: T) => string;
   getItemDescription: (item: T) => string | null;
   getItemPlatformDisplayName: (item: T) => string;
 
@@ -397,6 +398,11 @@ export function useLocalContentManager<T extends LocalContentItem>({
     return noriskDetailsOf(item)?.icon ?? archiveIcons[archiveIconKey(item)] ?? null;
   }, [getItemPlatform, modrinthIcons, curseforgeIcons, archiveIcons, noriskDetailsOf]);
 
+  const getItemName = useCallback(
+    (item: T): string => noriskDetailsOf(item)?.name ?? getDisplayFileName(item),
+    [noriskDetailsOf, getDisplayFileName],
+  );
+
   const getItemDescription = useCallback(
     (item: T): string | null => noriskDetailsOf(item)?.description ?? null,
     [noriskDetailsOf],
@@ -615,11 +621,11 @@ export function useLocalContentManager<T extends LocalContentItem>({
   const filteredItems = useMemo(() => {
     if (!searchQuery) return items;
     return items.filter((item) =>
-      getDisplayFileName(item).toLowerCase().includes(searchQuery.toLowerCase()) ||
+      getItemName(item).toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.filename.toLowerCase().includes(searchQuery.toLowerCase()) ||
       getItemDescription(item)?.toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [items, searchQuery, getDisplayFileName, getItemDescription]);
+  }, [items, searchQuery, getItemName, getItemDescription]);
 
   const handleItemSelectionChange = useCallback((itemId: string, isSelected: boolean) => {
     setSelectedItemIds(prev => {
@@ -721,11 +727,15 @@ export function useLocalContentManager<T extends LocalContentItem>({
     const alsoChanged = result.norisk_changed.filter((change) => change.mod_id !== item.filename);
     setItems((prev) => withNoriskChanges(prev, [{ mod_id: item.filename, enabled }, ...alsoChanged]));
     if (alsoChanged.length === 0) return;
+    const nameOfId = (modId: string) => {
+      const changed = items.find((other) => other.filename === modId);
+      return changed ? getItemName(changed) : modId;
+    };
     toast.success(i18n.t(
       enabled ? 'profiles.v3.noriskPack.alsoEnabled' : 'profiles.v3.noriskPack.alsoDisabled',
-      { name: getDisplayFileName(item), mods: alsoChanged.map((change) => change.mod_id).join(', ') },
+      { name: getItemName(item), mods: alsoChanged.map((change) => nameOfId(change.mod_id)).join(', ') },
     ));
-  }, [getDisplayFileName]);
+  }, [items, getItemName]);
 
   const handleToggleItemEnabled = useCallback(async (item: T) => {
     if (!profile) {
@@ -772,13 +782,13 @@ export function useLocalContentManager<T extends LocalContentItem>({
       );
       onRefreshRequiredRef.current?.();
     } catch (err) {
-      console.error(`Failed to toggle ${getDisplayFileName(item)}:`, err);
+      console.error(`Failed to toggle ${getItemName(item)}:`, err);
       const errorMsg = parseErrorMessage(err);
-      toast.error(i18n.t('content_manager.errors.toggle_failed', { name: getDisplayFileName(item), error: errorMsg }));
+      toast.error(i18n.t('content_manager.errors.toggle_failed', { name: getItemName(item), error: errorMsg }));
     } finally {
       setItemBeingToggled(null);
     }
-  }, [profile, contentType, getDisplayFileName, toggleNoriskMod]);
+  }, [profile, contentType, getItemName, toggleNoriskMod]);
 
   const handleDeleteItem = useCallback((item: T) => {
     if (!item.path) { // Use path
@@ -900,11 +910,11 @@ export function useLocalContentManager<T extends LocalContentItem>({
             successfulOperations++;
           } catch (err) {
             const errorDetail = parseErrorMessage(err);
-            errors.push(i18n.t("content_manager.errors.toggle_item_failed", { name: getDisplayFileName(item), error: errorDetail }));
+            errors.push(i18n.t("content_manager.errors.toggle_item_failed", { name: getItemName(item), error: errorDetail }));
           }
         } else {
           // Error already toasted by createTogglePayload if it returned null
-          errors.push(i18n.t("content_manager.errors.toggle_payload_failed", { name: getDisplayFileName(item) }));
+          errors.push(i18n.t("content_manager.errors.toggle_payload_failed", { name: getItemName(item) }));
         }
       } else {
         errors.push(i18n.t("content_manager.errors.item_not_found_toggle", { id: itemId }));
@@ -917,7 +927,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
       if (onRefreshRequiredRef.current) onRefreshRequiredRef.current();
     }
     setSelectedItemIds(new Set());
-  }, [profile, selectedItemIds, items, contentType, getDisplayFileName]); 
+  }, [profile, selectedItemIds, items, contentType, getItemName]); 
 
   const handleBatchDeleteSelected = useCallback(() => {
     if (!profile || selectedItemIds.size === 0) return;
@@ -1599,6 +1609,7 @@ export function useLocalContentManager<T extends LocalContentItem>({
     handleCloseDeleteDialog,
     itemToDeleteForDialog,
     getItemIcon,
+    getItemName,
     getItemDescription,
     getItemPlatformDisplayName,
     contentUpdates,
