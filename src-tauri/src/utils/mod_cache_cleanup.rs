@@ -22,7 +22,7 @@ const FABRIC_CACHE_DIR: &str = ".fabric";
 const FABRIC_GAME_COPIES: &str = "remappedJars";
 const FABRIC_UNPACKED_MODS: &str = "processedMods";
 const LAST_JAR_CHECK: &str = ".nrc-last-check";
-const CONCURRENT_JAR_CHECKS: usize = 16;
+const MAX_CONCURRENT_JAR_CHECKS: usize = 16;
 const FILE_TIME_PRECISION: Duration = Duration::from_secs(2);
 
 /// Every filename that ANY profile or ANY pack could place in mod_cache.
@@ -211,7 +211,7 @@ pub async fn remove_broken_jars(dir: &Path) {
             let settled = !DownloadUtils::is_broken_jar(&path, &path).await || remove_broken_jar(&path).await;
             (settled, start.elapsed())
         })
-        .buffer_unordered(CONCURRENT_JAR_CHECKS)
+        .buffer_unordered(concurrent_jar_checks())
         .collect()
         .await;
     let slowest = results.iter().map(|(_, elapsed)| *elapsed).max().unwrap_or_default();
@@ -223,6 +223,11 @@ pub async fn remove_broken_jars(dir: &Path) {
     if results.iter().all(|(settled, _)| *settled) {
         remember_jar_check(dir, started).await;
     }
+}
+
+fn concurrent_jar_checks() -> usize {
+    let cores = std::thread::available_parallelism().map_or(1, |cores| cores.get());
+    (cores / 2).clamp(1, MAX_CONCURRENT_JAR_CHECKS)
 }
 
 async fn last_jar_check(dir: &Path) -> Option<SystemTime> {
