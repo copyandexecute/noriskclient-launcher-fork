@@ -783,6 +783,7 @@
   "profiles.pin": "Przypnij",
   "profiles.unpin": "Odepnij",
   "profiles.groups_title": "Grupy",
+  "profiles.moreNoriskProfiles": "Więcej profili NoRisk",
   "profiles.no_profiles_in_group": "Brak profili w tej grupie.",
   "profiles.searchProfiles": "Szukaj profili...",
   "profiles.sort.name": "Nazwa",

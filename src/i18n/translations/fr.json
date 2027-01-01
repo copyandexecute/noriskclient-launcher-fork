@@ -784,6 +784,7 @@
   "profiles.pin": "Épingler",
   "profiles.unpin": "Désépingler",
   "profiles.groups_title": "Groupes",
+  "profiles.moreNoriskProfiles": "Autres profils NoRisk",
   "profiles.no_profiles_in_group": "Aucun profil dans ce groupe.",
   "profiles.searchProfiles": "Rechercher des profils...",
   "profiles.sort.name": "Nom",

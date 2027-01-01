@@ -229,11 +229,13 @@ interface ThemeState {
   profilesTabSortBy: string;
   profilesTabVersionFilters: string[];
   profilesTabLayoutMode: "list" | "grid" | "compact";
+  profilesTabPresetsCollapsed: boolean;
   setProfilesTabActiveGroup: (group: string) => void;
   setProfilesTabSortBy: (sortBy: string) => void;
   setProfilesTabVersionFilters: (filters: string[]) => void;
   toggleProfilesTabVersionFilter: (version: string) => void;
   setProfilesTabLayoutMode: (mode: "list" | "grid" | "compact") => void;
+  toggleProfilesTabPresets: () => void;
   // Global context menu management
   openContextMenuId: string | null;
   setOpenContextMenuId: (id: string | null) => void;
@@ -279,6 +281,7 @@ export const useThemeStore = create<ThemeState>()(
       profilesTabSortBy: "last_played",
       profilesTabVersionFilters: [],
       profilesTabLayoutMode: "list",
+      profilesTabPresetsCollapsed: true,
       // Global context menu management - defaults
       openContextMenuId: null,
       // Mod source selection - defaults
@@ -444,6 +447,10 @@ export const useThemeStore = create<ThemeState>()(
 
       setProfilesTabLayoutMode: (mode: "list" | "grid" | "compact") => {
         set({ profilesTabLayoutMode: mode });
+      },
+
+      toggleProfilesTabPresets: () => {
+        set((state) => ({ profilesTabPresetsCollapsed: !state.profilesTabPresetsCollapsed }));
       },
 
       // Global context menu management

@@ -20,13 +20,14 @@ import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
 import { usePinnedProfilesStore } from "../../store/usePinnedProfilesStore";
 import { setDiscordState } from "../../utils/discordRpc";
-import { isInGroup, isNrcGroup } from "../../lib/profile-groups";
+import { isInGroup, isNrcGroup, splitUnusedPresets } from "../../lib/profile-groups";
 import { compareByLastPlayed } from "../../utils/profile-sort";
 
 // A vertical virtualizer row: a version-section divider header, or a row of up to N cards.
 type VirtualRow =
   | { type: "cards"; profiles: Profile[] }
-  | { type: "header"; version: string };
+  | { type: "header"; version: string }
+  | { type: "presets"; count: number };
 
 const LAYOUT_ICONS = {
   list: "solar:list-bold",
@@ -45,6 +46,7 @@ export function ProfilesTabV2() {
     loading,
     error,
     fetchProfiles,
+    lastPlayedProfileId,
   } = useProfileStore();
   const navigate = useNavigate();
   const { requestDelete, deleteDialog } = useDeleteProfile();
@@ -57,11 +59,13 @@ export function ProfilesTabV2() {
     profilesTabSortBy,
     profilesTabVersionFilters,
     profilesTabLayoutMode,
+    profilesTabPresetsCollapsed,
     setProfilesTabActiveGroup,
     setProfilesTabSortBy,
     setProfilesTabVersionFilters,
     toggleProfilesTabVersionFilter,
     setProfilesTabLayoutMode,
+    toggleProfilesTabPresets,
   } = useThemeStore();
   
   useEffect(() => { setDiscordState("Managing Profiles"); }, []);
@@ -247,7 +251,17 @@ export function ProfilesTabV2() {
       return out;
     };
 
-    if (selectedVersions.length === 0) return chunk(sortedProfiles);
+    if (selectedVersions.length === 0) {
+      if (activeGroup !== "all" || searchQuery !== "") return chunk(sortedProfiles);
+
+      const { main, presets } = splitUnusedPresets(sortedProfiles, pinnedProfileIds, lastPlayedProfileId);
+      if (presets.length === 0) return chunk(main);
+      return [
+        ...chunk(main),
+        { type: "presets", count: presets.length },
+        ...(profilesTabPresetsCollapsed ? [] : chunk(presets)),
+      ];
+    }
 
     const sections = new Map<string, Profile[]>();
     sortedProfiles.forEach((profile) => {
@@ -264,7 +278,16 @@ export function ProfilesTabV2() {
       out.push(...chunk(list));
     });
     return out;
-  }, [sortedProfiles, selectedVersions, columnCount]);
+  }, [
+    sortedProfiles,
+    selectedVersions,
+    columnCount,
+    activeGroup,
+    searchQuery,
+    pinnedProfileIds,
+    lastPlayedProfileId,
+    profilesTabPresetsCollapsed,
+  ]);
 
   const gridColsClass = columnCount === 5 ? "grid-cols-5" : columnCount === 2 ? "grid-cols-2" : "grid-cols-1";
 
@@ -384,6 +407,24 @@ export function ProfilesTabV2() {
             style={{ height: "100%" }}
             itemContent={(_index, row: VirtualRow | undefined) => {
               if (!row) return null;
+              if (row.type === "presets") {
+                return (
+                  <button
+                    type="button"
+                    aria-expanded={!profilesTabPresetsCollapsed}
+                    onClick={toggleProfilesTabPresets}
+                    className="mb-3 flex w-full items-center gap-3 rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 text-left font-minecraft text-sm text-white/70 transition-colors hover:border-white/20 hover:bg-white/5 hover:text-white"
+                  >
+                    <Icon icon="solar:bolt-bold" className="h-4 w-4 shrink-0" />
+                    <span className="truncate">{t('profiles.moreNoriskProfiles')}</span>
+                    <span className="text-xs text-white/40 tabular-nums">{row.count}</span>
+                    <Icon
+                      icon="solar:alt-arrow-down-bold"
+                      className={`ml-auto h-4 w-4 shrink-0 transition-transform ${profilesTabPresetsCollapsed ? "" : "rotate-180"}`}
+                    />
+                  </button>
+                );
+              }
               if (row.type === "header") {
                 return (
                   // Version divider header, e.g. "── 26.1 ──────────────"

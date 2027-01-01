@@ -754,6 +754,7 @@
   "profiles.pin": "Pin to top",
   "profiles.unpin": "Unpin",
   "profiles.groups_title": "Groups",
+  "profiles.moreNoriskProfiles": "More NoRisk profiles",
   "profiles.no_profiles_in_group": "No profiles in this group.",
   "profiles.searchProfiles": "Search profiles...",
   "profiles.sort.name": "Name",

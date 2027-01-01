@@ -782,6 +782,7 @@
   "profiles.pin": "Fissa in alto",
   "profiles.unpin": "Sblocca",
   "profiles.groups_title": "Gruppi",
+  "profiles.moreNoriskProfiles": "Altri profili NoRisk",
   "profiles.no_profiles_in_group": "Nessun profilo in questo gruppo.",
   "profiles.searchProfiles": "Cerca profili...",
   "profiles.sort.name": "Nome",

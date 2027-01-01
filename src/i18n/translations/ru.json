@@ -783,6 +783,7 @@
   "profiles.pin": "Закрепить",
   "profiles.unpin": "Открепить",
   "profiles.groups_title": "Группы",
+  "profiles.moreNoriskProfiles": "Другие профили NoRisk",
   "profiles.no_profiles_in_group": "В этой группе нет профилей.",
   "profiles.searchProfiles": "Поиск профилей...",
   "profiles.sort.name": "Название",
