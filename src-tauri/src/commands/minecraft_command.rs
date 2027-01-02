@@ -10,7 +10,7 @@ use crate::minecraft::dto::fabric_meta::FabricVersionInfo;
 use crate::minecraft::dto::minecraft_profile::MinecraftProfile;
 use crate::minecraft::dto::quilt_meta::QuiltVersionInfo;
 use crate::minecraft::dto::VersionManifest;
-use crate::state::skin_state::MinecraftSkin;
+use crate::state::skin_state::{default_skin_folder, MinecraftSkin, SkinFolderImport};
 use crate::state::state_manager::State;
 use crate::utils::mc_utils;
 use log::{debug, error, info, warn};
@@ -229,6 +229,23 @@ pub async fn get_all_skins() -> Result<Vec<MinecraftSkin>, CommandError> {
 
     debug!("Command completed: get_all_skins");
     Ok(skins)
+}
+
+#[tauri::command]
+pub async fn import_skins_from_folder() -> Result<SkinFolderImport, CommandError> {
+    Ok(State::get().await?.skin_manager.import_folder(&default_skin_folder()).await?)
+}
+
+#[tauri::command]
+pub async fn open_skin_folder(app: tauri::AppHandle) -> Result<(), CommandError> {
+    use tauri_plugin_opener::OpenerExt;
+
+    let folder = default_skin_folder();
+    tokio::fs::create_dir_all(&folder).await.map_err(AppError::file_access(&folder))?;
+    app.opener()
+        .open_path(folder.to_string_lossy(), None::<&str>)
+        .map_err(|e| AppError::Other(e.to_string()))?;
+    Ok(())
 }
 
 const ACCOUNT_SKIN_DOWNLOADS: usize = 6;

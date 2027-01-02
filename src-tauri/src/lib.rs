@@ -951,6 +951,8 @@ pub fn run() {
             install_content_to_profile,
             commands::minecraft_command::get_account_skins,
             commands::minecraft_command::get_applied_skin_ids,
+            commands::minecraft_command::import_skins_from_folder,
+            commands::minecraft_command::open_skin_folder,
             commands::minecraft_command::add_skin_locally,
             commands::minecraft_command::get_base64_from_skin_source_command,
             #[cfg(desktop)]

@@ -1922,6 +1922,10 @@ pub fn skin_pixels(base64_data: &str) -> Option<image::RgbaImage> {
     Some(pixels)
 }
 
+pub fn has_slim_arms(skin: &image::RgbaImage) -> bool {
+    skin.height() == 64 && skin.get_pixel(54, 20)[3] == 0
+}
+
 async fn read_skin_source(source: &SkinSource) -> Result<String> {
     match source {
         SkinSource::Profile(profile_data) => {
