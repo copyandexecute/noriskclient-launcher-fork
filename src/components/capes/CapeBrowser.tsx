@@ -5,7 +5,7 @@ import {
   downloadTemplateAndOpenExplorer,
   equipCape,
   getPlayerCapes,
-  getOwnedCapesList,
+  getAllOwnedCapes,
   unequipCape,
 } from "../../services/cape-service";
 import type {
@@ -275,11 +275,7 @@ export function CapeBrowser(): JSX.Element {
 
       try {
         setIsLoadingMy(true);
-        const response = await getOwnedCapesList();
-        const accepted = response.ACCEPTED || [];
-        const inReview = response.IN_REVIEW || [];
-        const denied = response.DENIED || [];
-        const allOwned = [...accepted, ...inReview, ...denied];
+        const allOwned = await getAllOwnedCapes();
         setMyCapes(allOwned);
         setMyPagination({
           currentPage: 0,
@@ -380,11 +376,7 @@ export function CapeBrowser(): JSX.Element {
           const setCapes = getCapesSetter(currentFilters.showOwnedOnly);
           const setPagination = getPaginationSetter(currentFilters.showOwnedOnly);
           try {
-            const ownedResponse = await getOwnedCapesList();
-            const accepted = ownedResponse.ACCEPTED || [];
-            const inReview = ownedResponse.IN_REVIEW || [];
-            const denied = ownedResponse.DENIED || [];
-            const allOwned = [...accepted, ...inReview, ...denied];
+            const allOwned = await getAllOwnedCapes();
             setCapes(allOwned);
             setPagination({
               currentPage: 0,
