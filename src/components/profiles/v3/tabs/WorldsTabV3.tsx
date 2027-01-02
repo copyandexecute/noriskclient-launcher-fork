@@ -11,6 +11,7 @@ import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-hot-toast";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
+import { openProfileFolder } from "../../../../utils/open-profile-folder";
 import { revealItemInDir } from "../../../../utils/opener-utils";
 
 import type { Profile } from "../../../../types/profile";
@@ -263,18 +264,6 @@ export function WorldsTabV3({ profile, isActive = true, onRefresh, onLaunchReque
       handleQuickPlayLaunch(world.folder_name, undefined);
     }
   }, [profile.id, onLaunchRequest, handleQuickPlayLaunch, t]);
-
-  const handleOpenFolder = useCallback(async (world: WorldInfo) => {
-    if (!world.icon_path) {
-      toast.error(t("worlds.path_not_available"));
-      return;
-    }
-    try {
-      await revealItemInDir(world.icon_path);
-    } catch (err) {
-      toast.error(t("worlds.open_folder_failed", { error: parseErrorMessage(err) }));
-    }
-  }, [t]);
 
   const handleDelete = useCallback((world: WorldInfo) => {
     const modalId = `delete-world-${world.folder_name}`;
@@ -592,7 +581,7 @@ export function WorldsTabV3({ profile, isActive = true, onRefresh, onLaunchReque
                 onPlay={() => handlePlay(world)}
                 onCopy={() => handleCopy([world])}
                 onExport={() => handleExport(world)}
-                onOpenFolder={() => handleOpenFolder(world)}
+                onOpenFolder={() => openProfileFolder(profile.id, `saves/${world.folder_name}`)}
                 onDelete={() => handleDelete(world)}
                 menuOpen={hoverMenuId === world.folder_name}
                 onMenuToggle={(open) => setHoverMenuId(open ? world.folder_name : null)}
