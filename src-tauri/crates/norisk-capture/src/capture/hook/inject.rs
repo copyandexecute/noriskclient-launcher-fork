@@ -375,6 +375,12 @@ fn inject_through_remote_thread(pid: u32, dll: &Path) -> Result<()> {
 }
 
 pub fn is_module_loaded(pid: u32, file_name: &str) -> Result<bool> {
+    Ok(loaded_modules(pid)?
+        .iter()
+        .any(|name| name.eq_ignore_ascii_case(file_name)))
+}
+
+pub fn loaded_modules(pid: u32) -> Result<Vec<String>> {
     let snapshot = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, pid) }
         .with_context(|| format!("could not list the modules of process {pid}"))?;
     let snapshot = HandleGuard(snapshot);
@@ -384,19 +390,13 @@ pub fn is_module_loaded(pid: u32, file_name: &str) -> Result<bool> {
         ..Default::default()
     };
 
-    if unsafe { Module32FirstW(snapshot.0, &mut entry) }.is_err() {
-        return Ok(false);
+    let mut modules = Vec::new();
+    let mut more = unsafe { Module32FirstW(snapshot.0, &mut entry) }.is_ok();
+    while more {
+        modules.push(crate::capture::utf16_to_string(&entry.szModule));
+        more = unsafe { Module32NextW(snapshot.0, &mut entry) }.is_ok();
     }
-
-    loop {
-        let name = crate::capture::utf16_to_string(&entry.szModule);
-        if name.eq_ignore_ascii_case(file_name) {
-            return Ok(true);
-        }
-        if unsafe { Module32NextW(snapshot.0, &mut entry) }.is_err() {
-            return Ok(false);
-        }
-    }
+    Ok(modules)
 }
 
 struct HandleGuard(HANDLE);

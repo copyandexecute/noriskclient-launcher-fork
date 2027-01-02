@@ -597,6 +597,10 @@ fn hook_handshake(
     use crate::capture::hook::{self, HookStep};
     const BUDGET: Duration = Duration::from_millis(6_000);
 
+    if crate::renderer::draws_with_vulkan(&hook::loaded_modules(target.pid)?) {
+        anyhow::bail!("process {} draws with Vulkan, which is recorded from its window", target.pid);
+    }
+
     let dll = hook::locate_hook_dll()?;
 
     let mut session = hook::HookSession::new(target.pid, target.hwnd, fps)?;
