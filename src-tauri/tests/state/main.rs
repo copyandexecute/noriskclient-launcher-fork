@@ -13,4 +13,5 @@ mod profile_folder;
 mod profile_patch;
 mod profile_state;
 mod profile_store;
+mod skin_folder;
 mod sync_pack_state;

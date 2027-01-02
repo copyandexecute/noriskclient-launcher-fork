@@ -28,6 +28,7 @@ import { PlayerPreview3D } from "../launcher/PlayerPreview3D";
 import { AccentButton } from "../ui/AccentButton";
 import { CardContextMenu, useCardContextMenu } from "../ui/CardContextMenu";
 import type { ContextMenuItem } from "../ui/SettingsContextMenu";
+import { isMobile } from "../../lib/platform";
 import { skinsMissingFrom } from "../../utils/skin-list";
 
 function useDelayedFlag(active: boolean, delayMs: number): boolean {
@@ -46,6 +47,7 @@ function useDelayedFlag(active: boolean, delayMs: number): boolean {
 }
 
 const NO_SKINS: string[] = [];
+const NAMED_FILES = 3;
 const PREVIEW_WIDTH = 120;
 const PREVIEW_HEIGHT = 190;
 
@@ -429,11 +431,43 @@ export function SkinsTab() {
     }
   }, [activeAccount]);
 
+  const importFromFolder = useCallback(async () => {
+    if (isMobile) return;
+    try {
+      const { added, unreadable } = await MinecraftSkinService.importSkinsFromFolder();
+      if (added.length > 0) {
+        setLocalSkins((skins) => [...skins, ...added]);
+        toast.success(t("skins.folderImported", { count: added.length }));
+      }
+      if (unreadable.length > 0) {
+        const more = unreadable.length > NAMED_FILES ? ", …" : "";
+        toast.error(t("skins.folderUnreadable", { files: unreadable.slice(0, NAMED_FILES).join(", ") + more }));
+      }
+    } catch (err) {
+      console.error("Could not import the skins from the folder:", err);
+      toast.error(parseErrorMessage(err));
+    }
+  }, [t]);
+
+  const openSkinFolder = async () => {
+    try {
+      await MinecraftSkinService.openSkinFolder();
+    } catch (err) {
+      toast.error(t("profiles.openFolderError", { error: parseErrorMessage(err) }));
+    }
+  };
+
+  useEffect(() => {
+    window.addEventListener("focus", importFromFolder);
+    return () => window.removeEventListener("focus", importFromFolder);
+  }, [importFromFolder]);
+
   const loadLocalSkins = useCallback(async () => {
     setLocalSkinsLoading(true);
     setLocalSkinsError(null);
 
     try {
+      await importFromFolder();
       const skins = await MinecraftSkinService.getAllSkins();
 
       setLocalSkins(skins);
@@ -451,7 +485,7 @@ export function SkinsTab() {
       setLocalSkinsError(parseErrorMessage(err));
       setLocalSkinsLoading(false);
     }
-  }, [selectedSkinId]);
+  }, [selectedSkinId, importFromFolder]);
 
   const activeAccountId = activeAccount?.id;
   useEffect(() => {
@@ -670,11 +704,26 @@ export function SkinsTab() {
     [openMenu],
   );
 
+  const toolbarButtonClass =
+    "flex items-center gap-2 min-h-[42px] px-4 py-2 bg-black/30 hover:bg-black/40 text-white/70 hover:text-white border border-white/10 hover:border-white/20 rounded-lg font-smallcaps text-base transition-all duration-200";
+
+  const openFolderButton = !isMobile && (
+    <button
+      onClick={() => void openSkinFolder()}
+      className={toolbarButtonClass}
+      title={t("skins.openFolderHint")}
+      aria-label={t("skins.openFolder")}
+    >
+      <Icon icon="solar:folder-open-bold" className="w-4 h-4" />
+      <span className="hidden xl:inline">{t("skins.openFolder")}</span>
+    </button>
+  );
+
   // Add skin button
   const addSkinButton = (
     <button
       onClick={() => startEditSkin(null)}
-      className="flex items-center gap-2 px-4 py-2 bg-black/30 hover:bg-black/40 text-white/70 hover:text-white border border-white/10 hover:border-white/20 rounded-lg font-smallcaps text-base transition-all duration-200"
+      className={toolbarButtonClass}
       title={t('skins.addSkin')}
       disabled={!activeAccount}
     >
@@ -722,6 +771,7 @@ export function SkinsTab() {
                 onSearchEnter={() => {}}
               />
             </div>
+            {openFolderButton}
             {addSkinButton}
           </div>
         )}

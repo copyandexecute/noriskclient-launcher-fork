@@ -7,6 +7,7 @@ import type {
     SkinVariant,
     AddLocalSkinCommandPayload,
     SkinSourceDetails, // Keep this for internal construction
+    SkinFolderImport,
     ActiveSkin // Local source of truth for the active account's applied skin
 } from "../types/localSkin"; // Relative path
 
@@ -34,6 +35,14 @@ export class MinecraftSkinService {
 
     static async getAccountSkins(): Promise<MinecraftSkin[]> {
         return await invoke<MinecraftSkin[]>("get_account_skins");
+    }
+
+    static async importSkinsFromFolder(): Promise<SkinFolderImport> {
+        return await invoke<SkinFolderImport>("import_skins_from_folder");
+    }
+
+    static async openSkinFolder(): Promise<void> {
+        await invoke("open_skin_folder");
     }
 
     /**

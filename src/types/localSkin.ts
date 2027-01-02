@@ -27,6 +27,11 @@ export interface SkinDatabase {
   skins?: MinecraftSkin[] | null;
 }
 
+export interface SkinFolderImport {
+  added: MinecraftSkin[];
+  unreadable: string[];
+}
+
 // --- Payload Types for add_skin_locally command ---
 
 export interface ProfileSourceData {
