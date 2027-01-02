@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import type { CapesBrowseResponse, BrowseCapesOptions, GetPlayerCapesPayloadOptions, CosmeticCape, OwnedCapesResponse } from '../types/noriskCapes';
 import { invalidateEquippedCosmetics } from './cosmetic-cache';
+import { collectOwnedCapes } from '../lib/owned-capes';
 
 export const getCapeImageUrl = (hash: string, isExperimental: boolean): string => {
   const base = isExperimental ? 'https://cdn.norisk.gg/capes-staging/prod' : 'https://cdn.norisk.gg/capes/prod';
@@ -216,10 +217,12 @@ export const getCapesByHashes = (
   return invoke('get_capes_by_hashes', { hashes, noriskToken });
 };
 
-export const getOwnedCapesList = (
+const getOwnedCapesList = (
   page?: number,
   limit?: number,
   noriskToken?: string,
 ): Promise<OwnedCapesResponse> => {
   return invoke('get_owned_capes_list', { page, limit, noriskToken });
 };
+
+export const getAllOwnedCapes = (): Promise<CosmeticCape[]> => collectOwnedCapes(getOwnedCapesList);
