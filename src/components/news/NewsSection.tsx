@@ -8,6 +8,7 @@ import { cn } from "../../lib/utils";
 import { NewsCard } from "../ui/NewsCard";
 import { useThemeStore } from "../../store/useThemeStore";
 import { AdventCalendarLink } from "./AdventCalendarLink";
+import { IssuesLink } from "./IssuesLink";
 import { NEWS_PAGE_SIZE, useNewsStore } from "../../store/useNewsStore";
 import { newsLocale } from "../../types/launcherNews";
 
@@ -123,6 +124,7 @@ export function NewsSection({ className }: { className?: string }) {
   return (
     <div className={cn("h-full flex flex-col", className)}>
       <AdventCalendarLink />
+      <IssuesLink />
       <div className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden no-scrollbar relative">
         {renderContent()}
 

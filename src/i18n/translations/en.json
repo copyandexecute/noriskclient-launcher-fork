@@ -10,6 +10,8 @@
   "news.title": "News",
   "news.no_news_available": "No news available at the moment.",
   "news.item": "News Item",
+  "news.issues.title": "Bugs & Ideas",
+  "news.issues.subtitle": "Report and vote",
   "settings.tabs.general": "General",
   "settings.tabs.appearance": "Design",
   "settings.tabs.ads": "Ads & Privacy",
