@@ -10,6 +10,8 @@
   "news.title": "Neuigkeiten",
   "news.no_news_available": "Momentan keine Neuigkeiten verfügbar.",
   "news.item": "Neuigkeit",
+  "news.issues.title": "Bugs & Wünsche",
+  "news.issues.subtitle": "Melden und abstimmen",
   "settings.tabs.general": "Allgemein",
   "settings.tabs.appearance": "Design",
   "settings.tabs.ads": "Werbung & Datenschutz",

@@ -62,6 +62,8 @@
   "news.title": "Новости",
   "news.no_news_available": "Новостей пока нет.",
   "news.item": "Новость",
+  "news.issues.title": "Ошибки и идеи",
+  "news.issues.subtitle": "Сообщай и голосуй",
   "settings.tabs.general": "Общие",
   "settings.tabs.appearance": "Оформление",
   "settings.tabs.ads": "Реклама и конфиденциальность",

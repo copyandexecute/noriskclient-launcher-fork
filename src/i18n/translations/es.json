@@ -62,6 +62,8 @@
   "news.title": "Noticias",
   "news.no_news_available": "No hay noticias disponibles en este momento.",
   "news.item": "Noticia",
+  "news.issues.title": "Errores e ideas",
+  "news.issues.subtitle": "Informa y vota",
   "settings.tabs.general": "General",
   "settings.tabs.appearance": "Diseño",
   "settings.tabs.ads": "Anuncios y privacidad",

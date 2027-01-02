@@ -62,6 +62,8 @@
   "news.title": "Haberler",
   "news.no_news_available": "Şu anda mevcut haber yok.",
   "news.item": "Haber",
+  "news.issues.title": "Hatalar ve fikirler",
+  "news.issues.subtitle": "Bildir ve oy ver",
   "settings.tabs.general": "Genel",
   "settings.tabs.appearance": "Görünüm",
   "settings.tabs.ads": "Reklamlar ve gizlilik",

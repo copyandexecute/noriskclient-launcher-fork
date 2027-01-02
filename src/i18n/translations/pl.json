@@ -62,6 +62,8 @@
   "news.title": "Aktualności",
   "news.no_news_available": "Brak dostępnych aktualności.",
   "news.item": "Wpis",
+  "news.issues.title": "Błędy i pomysły",
+  "news.issues.subtitle": "Zgłaszaj i głosuj",
   "settings.tabs.general": "Ogólne",
   "settings.tabs.appearance": "Wygląd",
   "settings.tabs.ads": "Reklamy i prywatność",

@@ -62,6 +62,8 @@
   "news.title": "Notícias",
   "news.no_news_available": "Nenhuma notícia disponível no momento.",
   "news.item": "Notícia",
+  "news.issues.title": "Bugs e ideias",
+  "news.issues.subtitle": "Reporte e vote",
   "settings.tabs.general": "Geral",
   "settings.tabs.appearance": "Aparência",
   "settings.tabs.ads": "Anúncios e privacidade",
